@@ -204,7 +204,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## PurchaseTable.defineProps
 
-**Fuente:** [src/modules/purchases/components/PurchaseTable.vue](../../../../../src/modules/purchases/components/PurchaseTable.vue) · línea 11, columna 27. **Declaración:** SFC contract.
+**Fuente:** [src/modules/purchases/components/PurchaseTable.vue](../../../../../src/modules/purchases/components/PurchaseTable.vue) · línea 10, columna 27. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -221,12 +221,12 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## PurchaseTable.defineEmits
 
-**Fuente:** [src/modules/purchases/components/PurchaseTable.vue](../../../../../src/modules/purchases/components/PurchaseTable.vue) · línea 18, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/purchases/components/PurchaseTable.vue](../../../../../src/modules/purchases/components/PurchaseTable.vue) · línea 17, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
 | `query` | `query: [changes: Partial<PurchaseQuery>];` |
-| `open` | `open: [row: PurchaseRow, action: 'view' \| 'edit'];` |
+| `open` | `open: [row: PurchaseRow];` |
 
 | Relación | Destino | Origen de la referencia |
 | --- | --- | --- |
@@ -294,7 +294,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## PurchaseEditorPage.defineProps
 
-**Fuente:** [src/modules/purchases/pages/PurchaseEditorPage.vue](../../../../../src/modules/purchases/pages/PurchaseEditorPage.vue) · línea 14, columna 27. **Declaración:** SFC contract.
+**Fuente:** [src/modules/purchases/pages/PurchaseEditorPage.vue](../../../../../src/modules/purchases/pages/PurchaseEditorPage.vue) · línea 15, columna 27. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -310,13 +310,14 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## PurchaseEditorPage.defineEmits
 
-**Fuente:** [src/modules/purchases/pages/PurchaseEditorPage.vue](../../../../../src/modules/purchases/pages/PurchaseEditorPage.vue) · línea 20, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/purchases/pages/PurchaseEditorPage.vue](../../../../../src/modules/purchases/pages/PurchaseEditorPage.vue) · línea 21, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
 | `saved` | `saved: [confirmation: MutationConfirmation];` |
 | `close` | `close: [];` |
 | `reload` | `reload: [];` |
+| `edit` | `edit: [];` |
 | `correct` | `correct: [detail: PurchaseDetail];` |
 | `cancel` | `cancel: [detail: PurchaseDetail];` |
 | `createSupplier` | `createSupplier: [request: LookupCreation];` |

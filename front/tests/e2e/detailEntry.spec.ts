@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { mockPurchases } from './purchaseFixtures.js';
-import { mockIssues } from './issueFixtures.js';
+import { mockIssues, openIssueMode } from './issueFixtures.js';
 import { chooseOption } from './warehouseFixtures.js';
 import { material, pageOf } from '../fixtures/inventory.js';
 
@@ -75,13 +75,40 @@ test(
   },
 );
 
+test('una salida nueva solicita sólo existencias positivas al buscar el material', async ({
+  page,
+}) => {
+  await mockIssues(page);
+  await page.route('**/api/warehouse/materials?**', (route) => {
+    const onlyInStock = new URL(route.request().url()).searchParams.get('onlyInStock') === 'true';
+    const exhausted = {
+      ...material,
+      id: '99999999-9999-4999-8999-999999999997',
+      currentStock: '0',
+      material: { ...material.material, name: 'Lona agotada' },
+    };
+    return route.fulfill({ json: pageOf(onlyInStock ? [material] : [material, exhausted]) });
+  });
+  await page.goto('/salidas/materiales');
+  const lookup = page.waitForRequest((request) =>
+    new URL(request.url()).pathname.endsWith('/api/warehouse/materials'),
+  );
+  await page.getByRole('button', { name: 'Nueva salida', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Registrar salida', exact: true });
+  await chooseOption(page, 'Material', 'Lona · 2 × 50 · ROLLO · Proveedor Central', dialog);
+  expect(new URL((await lookup).url()).searchParams.get('onlyInStock')).toBe('true');
+  await dialog.getByRole('combobox', { name: 'Material', exact: true }).press('ArrowDown');
+  await expect(page.getByRole('option', { name: /Lona agotada/ })).toHaveCount(0);
+});
+
 test('detalles: salidas distingue proveedores del mismo material en tabla y fichas', async ({
   page,
 }, info) => {
   await mockIssues(page);
   const otherSupplier = '99999999-9999-4999-8999-999999999998';
-  await page.route('**/api/warehouse/materials?**', (route) =>
-    route.fulfill({
+  await page.route('**/api/warehouse/materials?**', (route) => {
+    expect(new URL(route.request().url()).searchParams.has('onlyInStock')).toBe(false);
+    return route.fulfill({
       json: pageOf([
         material,
         {
@@ -90,17 +117,17 @@ test('detalles: salidas distingue proveedores del mismo material en tabla y fich
           supplier: { id: otherSupplier, tradeName: 'Proveedor Alterno' },
         },
       ]),
-    }),
-  );
+    });
+  });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/salidas/materiales');
-  await page.getByRole('button', { name: 'Editar salida', exact: true }).click();
+  await openIssueMode(page, 'Editar salida');
   const dialog = page.getByRole('dialog');
   await expect(
     dialog.getByText('Proveedor Central', { exact: true }).filter({ visible: true }),
   ).toBeVisible();
   await chooseOption(page, 'Material', 'Lona · 2 × 50 · ROLLO · Proveedor Alterno', dialog);
-  await dialog.getByLabel('Cantidad', { exact: true }).fill('0.75');
+  await dialog.getByLabel('Cantidad', { exact: true }).fill('1');
   await dialog.getByRole('button', { name: 'Agregar', exact: true }).click();
   await expect(
     dialog.getByText('Proveedor Alterno', { exact: true }).filter({ visible: true }),

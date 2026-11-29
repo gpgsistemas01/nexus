@@ -2,6 +2,7 @@ import { supplyWasteIssue } from './wasteIssueDetailService.js';
 import { buildInitialIssueSupplyDetails } from '../issues/issueSupplyRules.js';
 import { PERMISSIONS } from '../../../shared/constants/permissions.js';
 import { findPage } from '../../../repository/paginationRepository.js';
+import { withIssueReturnConditions } from '../../../repository/warehouse/issueDetailRepository.js';
 import { DOCUMENT_REFERENCE_TYPES } from '../../../constants/documentReferenceTypes.js';
 import { PRISMA_ERROR_CODES } from '../../../constants/prisma.js';
 import { FULFILLMENT_STATUS_NAMES } from '../../../shared/constants/fulfillmentStatuses.js';
@@ -44,6 +45,7 @@ export const findAllWasteIssues = async ({
     observationsSearch = '',
     includeCounts = true,
     includeDetails = true,
+    includeReturnCondition = false,
     id = null,
     orderBy = 'requestDate',
     orderDir = 'desc'
@@ -91,7 +93,8 @@ export const findAllWasteIssues = async ({
         }
     });
 
-    return { ...page, data: page.data.map(normalizeWasteIssueResponse) };
+    const normalized = { ...page, data: page.data.map(normalizeWasteIssueResponse) };
+    return includeReturnCondition ? withIssueReturnConditions({ db, page: normalized, isWaste: true }) : normalized;
 };
 
 const createWasteIssueTransaction = async ({ wasteIssueDto, userId, supplyImmediately }) => getDb().$transaction(async tx => {

@@ -12,6 +12,7 @@ describe('migración de muestra de merma', () => {
     await connection.connect();
     try {
       await connection.query('CREATE TEMP TABLE "Waste" (LIKE public."Waste" INCLUDING DEFAULTS INCLUDING CONSTRAINTS)');
+      await connection.query('ALTER TABLE "Waste" DROP COLUMN "convertedQuantityRounded"');
       await connection.query('ALTER TABLE "Waste" DROP COLUMN "sampleLengthM", DROP COLUMN "sampleNetWeightKg"');
       const supplierId = randomUUID();
       await connection.query('INSERT INTO "Waste" ("id", "supplierId", "presentationId", "unitMeasureId", "name", "base", "height", "weightKg", "updatedAt") VALUES ($1,$2,$2,$2,$3,1.5,2,1,$4)', [randomUUID(), supplierId, 'Histórica', new Date('2026-10-15T12:00:00Z')]);

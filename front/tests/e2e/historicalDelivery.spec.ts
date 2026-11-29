@@ -240,10 +240,11 @@ test(
   async ({ page }) => {
     await mockIssues(page);
     await page.goto('/salidas/materiales');
-    await expect(page.getByRole('button', { name: 'Surtir detalle', exact: true })).toBeVisible();
     await expect(
       page.getByRole('button', { name: 'Registrar entregas históricas', exact: true }),
     ).toHaveCount(0);
+    await page.getByRole('button', { name: 'Consultar salida', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Surtir salida', exact: true })).toBeVisible();
   },
 );
 
@@ -263,10 +264,10 @@ test('la devolución de una entrega histórica exige declarar la entrada física
   });
   await page.goto('/salidas/materiales');
   await expect(page.getByRole('button', { name: 'Editar salida', exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Devolver material surtido', exact: true }).click();
+  await page.getByRole('button', { name: 'Consultar salida', exact: true }).click();
   await expect(
     page
-      .getByRole('dialog', { name: /^Devolver salida - Folio SAL-001$/ })
+      .getByRole('dialog', { name: /^Consultar salida - Folio SAL-001$/ })
       .getByText('Regularizada por entrega histórica', { exact: true }),
   ).toBeVisible();
   const totals = page.getByRole('dialog').getByLabel('Totales de salida');

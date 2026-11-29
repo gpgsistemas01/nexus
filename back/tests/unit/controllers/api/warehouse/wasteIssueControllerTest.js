@@ -65,6 +65,7 @@ describe('wasteIssueController', () => {
     expect(findAllWasteIssues).toHaveBeenCalledWith({
       accesses: undefined,
       includeDetails: false,
+      includeReturnCondition: true,
       skip: 10,
       take: 5,
       search: 'SAL-MER-2026',

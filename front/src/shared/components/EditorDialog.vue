@@ -88,6 +88,7 @@ const titleId = useId();
                     </form>
                 </VCardText>
                 <VCardActions class="editor-actions">
+                    <slot name="feedback" />
                     <span
                         v-if="note"
                         class="editor-note"

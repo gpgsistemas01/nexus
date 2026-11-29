@@ -31,9 +31,9 @@ Las reglas se agrupan por tema. Cada identificador conserva una obligación veri
 | RN-013 | Las cantidades solicitadas o recibidas, las nuevas devoluciones y las entradas adicionales de merma deben ser positivas. El saldo final de un ajuste admite cero; su diferencia puede ser positiva, negativa o cero. Las diferencias de corrección y reversión no se validan como cantidades de entrega. | Implementado |
 | RN-014 | Cada nueva devolución debe ser positiva y no superar el saldo entregado, calculado como cantidad suministrada menos devoluciones anteriores; el acumulado devuelto no debe superar el acumulado suministrado. | Implementado |
 | RN-015 | Cada surtido debe ser positivo y no superar la cantidad pendiente ni la existencia disponible. La cantidad entregada se acumula; el detalle permanece `Pendiente` con cero entregado, pasa a `Surtido parcial` con una entrega incompleta y a `Surtido` al completar la solicitud. Las devoluciones se rigen por `RN-028`. | Implementado |
-| RN-016 | Una salida debe estar `Pendiente` sin cantidades entregadas, `Surtido parcial` cuando alguna cantidad se entregó y queda saldo por entregar, y `Surtido` cuando todos los detalles alcanzan sus cantidades solicitadas. Las devoluciones conservan ese cumplimiento hasta la cancelación total definida por `RN-029`. | Implementado |
-| RN-028 | Una devolución parcial debe conservar el detalle como `Surtido`; devolver todo el saldo entregado restante debe marcarlo `Cancelado`, sin una operación de cancelación separada. | Implementado |
-| RN-029 | Una salida debe quedar `Cancelada` sólo cuando todos sus detalles queden cancelados después de sus devoluciones. | Implementado |
+| RN-016 | Una salida debe estar `Pendiente` sin cantidades entregadas, `Surtido parcial` cuando alguna cantidad se entregó y queda saldo por entregar, y `Surtido` cuando todos los detalles alcanzan sus cantidades solicitadas. Las devoluciones conservan ese cumplimiento y se muestran por separado según `RN-029`. | Implementado |
+| RN-028 | Se admite devolver partidas con saldo entregado en salidas con surtido parcial o completo. La devolución actualiza el acumulado devuelto, conserva lo solicitado y lo surtido y mantiene el cumplimiento. | Implementado |
+| RN-029 | El listado muestra Sin devolución, Devolución parcial o Devolución total como condición derivada por partida. Es total cuando se devolvió toda la cantidad surtida de cada partida y existe al menos una devolución. Los estados de cancelación históricos se conservan. | Implementado |
 
 ## Identidad y estado de registros
 

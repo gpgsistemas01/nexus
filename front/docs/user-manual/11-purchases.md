@@ -98,7 +98,7 @@ pulsar **Agregar** y guardar la compra. El alta auxiliar guarda sólo la identid
 
 ## Editar o corregir
 
-- **Editar compra:** cambie **Factura/Remisión**, el número de factura cuando corresponda, **Persona que recibe**, **Fecha y hora de recepción** u **Observaciones**; pulse **Actualizar**.
+- Desde **Consultar compra**, pulse **Editar compra** para modificar los datos autorizados del encabezado o agregar partidas. Guarde con **Actualizar**.
 - **Agregar detalles:** prepare las nuevas partidas y confirme; compruebe la existencia recibida.
 - **Corregir detalle:** capture **Cantidad correcta** y **Costo por presentación correcto** y confirme **Corregir detalle**.
 - **Cancelar detalle:** compruebe la partida y confirme la reversión de su existencia.
@@ -133,7 +133,9 @@ no modifica datos.
 
 ## Consultar una compra
 
-**Ver compra** muestra encabezado, partidas y totales. Use **Regresar** para cerrar.
+**Consultar compra** es la acción de cada fila del listado. Muestra encabezado,
+partidas y totales. Use **Regresar** para cerrar. En una compra nueva, el selector
+incluye artículos habilitados aunque estén agotados y omite el saldo actual.
 
 | Situación | Qué muestra la compra |
 | --- | --- |

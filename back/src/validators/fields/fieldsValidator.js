@@ -170,7 +170,8 @@ export const validateIssueDetailsArray = ({
     exclusiveMinimum = true,
     itemIdField,
     minimumQuantity = 0,
-    requireSupplier = false
+    requireSupplier = false,
+    allowRollGroups = false
 }) => body('details')
     .isArray({ min: 1 }).withMessage(errorMap['details'].REQUIRED)
     .bail()
@@ -204,6 +205,10 @@ export const validateIssueDetailsArray = ({
                 throw new Error(errorMap['details'].INVALID_FORMAT_SUPPLIER);
             }
 
+            if (allowRollGroups && detail.rollGroup !== undefined && !isValidIssueRollGroup(detail.rollGroup)) {
+                throw new Error('El número de rollo de origen debe ser un entero positivo de hasta ocho dígitos.');
+            }
+
             const quantity = typeof detail.quantity === 'number' || typeof detail.quantity === 'string'
                 ? Number(detail.quantity) : NaN;
             const hasInvalidQuantity = exclusiveMinimum
@@ -233,9 +238,12 @@ export const validateGoodsIssueDetailsArray = ({ allowDetailId = false } = {}) =
         exclusiveMinimum: false,
         itemIdField: 'materialId',
         minimumQuantity: DECIMAL_INPUT_FORMAT.minimumPositive,
-        requireSupplier: true
+        requireSupplier: true,
+        allowRollGroups: true
     })
 ;
+
+const isValidIssueRollGroup = value => Number.isInteger(value) && value > 0 && value <= 99999999;
 
 export const validateIssueProjectQuantityDetailsEdition =
     body('details')
@@ -260,6 +268,11 @@ export const validateIssueProjectQuantityDetailsEdition =
                 const isSuppliedRaw = detail?.isSupplied;
                 const isSupplied = isSuppliedRaw === 'true' ? true
                     : isSuppliedRaw === 'false' ? false : isSuppliedRaw;
+
+                if (detail.rollGroup !== undefined && !isValidIssueRollGroup(detail.rollGroup)) {
+                    errors[detailId] ??= {};
+                    errors[detailId].rollGroup = 'El número de rollo de origen debe ser un entero positivo de hasta ocho dígitos.';
+                }
 
                 if (Object.hasOwn(detail, 'quantityToSupply') || Object.hasOwn(detail, 'expectedSuppliedQuantity')) {
                     const rawSupply = detail.quantityToSupply;

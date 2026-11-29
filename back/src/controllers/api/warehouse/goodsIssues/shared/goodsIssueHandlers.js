@@ -29,6 +29,7 @@ export const buildListHandler = findAllGoodsIssues => async (req, res) => {
 
     const result = await findAllGoodsIssues({
         includeDetails: false,
+        includeReturnCondition: true,
         ...query,
         accesses: req.user?.accesses
     });

@@ -10,7 +10,7 @@ import StateBadge from '../../../shared/components/StateBadge.vue';
 import {
     numberText,
     currencyText,
-    convertedQuantityText,
+    quantityWithTwoDecimalsText,
 } from '../../../shared/utils/formatNumbers.js';
 import InventoryRowActions from './InventoryRowActions.vue';
 import { inventoryHeaders, INVENTORY_SORT_COLUMNS } from '../inventoryTable.js';
@@ -57,8 +57,7 @@ const cardValue = (row: InventoryRow, key: string) => {
     if (['base', 'height', 'currentStock', 'minStock'].includes(key))
         return numberText(row[key as 'base' | 'height' | 'currentStock' | 'minStock']);
 
-    if (key === 'convertedQuantity')
-        return convertedQuantityText(row.convertedQuantity, row.unitMeasure);
+    if (key === 'convertedQuantity') return quantityWithTwoDecimalsText(row.convertedQuantity);
 
     if (key === 'maxUnitCost') return currencyText(row.maxUnitCost);
 
@@ -117,7 +116,7 @@ const rowProps = ({ item }: { item: InventoryRow }) => ({
                 {{ numberText(item[key]) }}
             </template>
             <template #[`item.convertedQuantity`]="{ item }">
-                {{ convertedQuantityText(item.convertedQuantity, item.unitMeasure) }}
+                {{ quantityWithTwoDecimalsText(item.convertedQuantity) }}
             </template>
             <template #[`item.currentStock`]="{ item }">
                 <strong>{{ numberText(item.currentStock) }}</strong>

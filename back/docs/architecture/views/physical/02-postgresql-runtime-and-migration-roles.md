@@ -444,5 +444,20 @@ conserva un neto de referencia, se sigue comprobando su diferencia con el total 
 No elimina columnas ni actualiza datos anteriores. Aplicar `npm run db:migrate` antes
 de iniciar el backend nuevo; las migraciones previas no se modifican.
 
+### Saldo convertido de consulta
+
+La migración `20261128120000_store_rounded_inventory_conversion` agrega
+`convertedQuantityRounded` en `SupplierMaterial` y `Waste`. PostgreSQL guarda
+el redondeo como `DECIMAL(18,2)` y lo recalcula en la misma escritura del
+saldo. Los listados, reportes de inventario y plantillas usan ese valor.
+`convertedQuantity` conserva la precisión operativa necesaria para sumar y
+descontar movimientos. Los documentos históricos conservan sus importes y
+cantidades originales.
+
+Agregar las columnas generadas almacenadas requiere reescribir ambas tablas
+y tomar bloqueos exclusivos. Programe la migración en una ventana adecuada
+al tamaño del inventario. Una reversión de la aplicación puede conservar las
+columnas porque las escrituras previas usan el saldo de origen.
+
 El [procedimiento de respaldo y restauración](03-supabase-backup-and-restore.md) detalla
 la copia nativa con DBeaver y la preparación de un destino local o remoto.

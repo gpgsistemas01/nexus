@@ -16,6 +16,7 @@ describe('migración de referencias de muestra sólo históricas', () => {
     await connection.connect();
     try {
       await connection.query('CREATE TEMP TABLE "Waste" (LIKE public."Waste" INCLUDING DEFAULTS INCLUDING CONSTRAINTS)');
+      await connection.query('ALTER TABLE "Waste" DROP COLUMN "convertedQuantityRounded"');
       await connection.query('ALTER TABLE "Waste" DROP CONSTRAINT "Waste_full_roll_reference_check"');
       await connection.query(previousConstraint);
       const supplierId = randomUUID();

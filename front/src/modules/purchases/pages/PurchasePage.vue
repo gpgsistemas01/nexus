@@ -164,7 +164,7 @@ onMounted(() => {
             :is-loading="isLoading"
             :is-reading="isReading"
             @query="list.applyQuery"
-            @open="actions.open"
+            @open="actions.open($event, 'view')"
         />
         <VAlert
             v-else
@@ -192,6 +192,7 @@ onMounted(() => {
         @saved="actions.handleSaved"
         @close="actions.close"
         @reload="actions.reload"
+        @edit="actions.edit"
         @correct="actions.correct"
         @cancel="actions.cancel"
         @create-supplier="emit('createSupplier', $event)"

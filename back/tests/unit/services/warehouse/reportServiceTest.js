@@ -81,7 +81,7 @@ describe('consulta del reporte de mermas', () => {
       base: 1.52,
       height: 4,
       currentStock: 2,
-      convertedQuantity: 12.16,
+      convertedQuantityRounded: 12.16,
       maxUnitCost: 20,
       weightKg: '1.23',
       supplier: { tradeName: 'Proveedor A' },
@@ -97,7 +97,8 @@ describe('consulta del reporte de mermas', () => {
       supplierId: 'supplier-1',
       name: 'Lona',
       supplier: 'Proveedor A',
-      weightKg: 1.23
+      weightKg: 1.23,
+      convertedQuantity: 12.16
     })]);
     expect(wasteFindMany).toHaveBeenCalledWith(expect.objectContaining({
       where: {

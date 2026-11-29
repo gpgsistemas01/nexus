@@ -17,6 +17,7 @@ import { getDataTableOrder, getDataTablePaging, getDataTableSearch } from '../..
 import { emitInventoryUpdated } from '../../../utils/socketUtils.js';
 import { PERMISSIONS } from '../../../shared/constants/permissions.js';
 import { findWasteMaterialTemplates } from '../../../services/warehouse/wastes/wasteMaterialService.js';
+import { toInventoryStockView } from '../../../dtos/inventoryStockDTO.js';
 
 export const getWasteMaterialTemplates = async (req, res) => {
     const { skip, take } = getDataTablePaging(req.query);
@@ -48,10 +49,11 @@ export const getAllWastes = async (req, res) => {
         supplierId,
         orderBy,
         orderDir,
+        ...(req.query.onlyInStock === 'true' && { onlyInStock: true }),
         canReadCosts: req.user.permissions.includes(PERMISSIONS.INVENTORY_COSTS_READ)
     });
 
-    return res.status(200).json(result);
+    return res.status(200).json({ ...result, data: result.data.map(toInventoryStockView) });
 };
 
 export const registerWaste = async (req, res) => {
@@ -68,7 +70,7 @@ export const registerWaste = async (req, res) => {
     emitInventoryUpdated({ context: 'waste', source: 'waste-created' });
 
     return res.status(200).json({
-        waste,
+        waste: toInventoryStockView(waste),
         code: successCodeMessages.CREATED_WASTE
     });
 };
@@ -84,7 +86,7 @@ export const editWaste = async (req, res) => {
     });
 
     return res.status(200).json({
-        waste,
+        waste: toInventoryStockView(waste),
         code: successCodeMessages.UPDATED_WASTE
     });
 };
@@ -103,7 +105,7 @@ export const editWasteStock = async (req, res) => {
     emitInventoryUpdated({ context: 'waste', source: 'waste-stock-adjustment-created' });
 
     return res.status(200).json({
-        waste,
+        waste: toInventoryStockView(waste),
         code: successCodeMessages.UPDATED_WASTE
     });
 };
@@ -114,5 +116,5 @@ export const registerWasteStockAddition = async (req, res) => {
 
     emitInventoryUpdated({ context: 'waste', source: 'waste-stock-added' });
 
-    return res.status(200).json({ waste, code: successCodeMessages.UPDATED_WASTE });
+    return res.status(200).json({ waste: toInventoryStockView(waste), code: successCodeMessages.UPDATED_WASTE });
 };

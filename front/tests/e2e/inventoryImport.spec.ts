@@ -109,6 +109,7 @@ test('un archivo de otra operación muestra el rechazo y permite elegir otra pla
 test('una plantilla de conteo vencida pide descargar otra y permite validar el reemplazo', async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
   await mockWarehouse(page);
   const batch = inventoryImportDraft();
   batch.mode = 'adjust';
@@ -133,11 +134,21 @@ test('una plantilla de conteo vencida pide descargar otra y permite validar el r
       buffer: Buffer.from(name),
     });
   await upload('conteo-vencido.xlsx');
+  await dialog
+    .getByText('El servidor descarta el archivo', { exact: false })
+    .scrollIntoViewIfNeeded();
+  await expect(
+    dialog.getByRole('combobox', { name: 'Operación del archivo', exact: true }),
+  ).not.toBeInViewport();
   await validate.click();
-  await expect(dialog.getByRole('alert').filter({ hasText: 'Descarga una nueva' })).toBeVisible();
+  const alert = dialog.getByRole('alert').filter({ hasText: 'Descarga una nueva' });
+  await expect(alert).toBeInViewport({ ratio: 1 });
+  await expect(validate).toBeInViewport({ ratio: 1 });
+  await expect(dialog.getByText('conteo-vencido.xlsx', { exact: false })).toBeVisible();
   await expect(confirm).toHaveCount(0);
   await expect(dialog.getByRole('button', { name: 'Descargar plantilla' })).toBeEnabled();
   await upload('conteo-actual.xlsx');
+  await expect(alert).toHaveCount(0);
   await validate.click();
   await expect(confirm).toBeEnabled();
 });
@@ -178,8 +189,8 @@ test('el selector asigna una operación a todo el Excel y cambiarla retira el ar
       id: ids.material,
       name: 'Artículo contado',
       action: 'update',
-      before: { currentStock: 2 },
-      after: { currentStock: 0 },
+      before: { currentStock: 2, convertedQuantity: 26.129999 },
+      after: { currentStock: 0, convertedQuantity: 0 },
       details: { difference: -2, reason: 'Conteo físico', observations: 'Conteo comprobado' },
       errors: [],
       warnings: [],
@@ -233,6 +244,7 @@ test('el selector asigna una operación a todo el Excel y cambiarla retira el ar
   await expect(dialog.getByText('se omiten del ajuste.', { exact: false })).toHaveCount(0);
   await expect(dialog.getByText('Motivo del ajuste', { exact: true })).toBeVisible();
   await expect(dialog.getByText('Conteo comprobado', { exact: true })).toHaveCount(1);
+  await expect(dialog.getByText('26.13 → 0.00', { exact: true })).toBeVisible();
   await expect(
     dialog.getByRole('combobox', { name: 'Operación del archivo', exact: true }),
   ).toHaveCount(0);
@@ -240,6 +252,7 @@ test('el selector asigna una operación a todo el Excel y cambiarla retira el ar
   await dialog.getByRole('button', { name: 'Confirmar importación', exact: true }).click();
   await expect(dialog.getByText(referenceNumber, { exact: true })).toHaveCount(1);
   await expect(dialog.getByText('Ajuste aplicado. Folio', { exact: false })).toBeVisible();
+  await expect(dialog.getByText('26.13 → 0.00', { exact: true })).toBeVisible();
   expect(uploads).toBe(1);
   expect(writes).toHaveLength(1);
 });

@@ -4,6 +4,8 @@ export const GOODS_ISSUE_DETAIL_SELECT = {
     id: true,
     materialId: true,
     quantity: true,
+    rollGroup: true,
+    rollCutId: true,
     convertedQuantity: true,
     maxUnitCost: true,
     materialName: true,

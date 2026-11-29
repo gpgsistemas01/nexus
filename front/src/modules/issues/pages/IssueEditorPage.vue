@@ -1,10 +1,16 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue';
+import { VBtn } from 'vuetify/components/VBtn';
 import { PERMISSIONS } from '@nexus/permissions';
 import { usePageAccess } from '../../../app/composables/usePageAccess.js';
 import { useIssueEditor } from '../composables/useIssueEditor.js';
 import { ISSUE_CONFIG } from '../issueConfig.js';
-import { canReturnIssue, canReturnIssueDetail } from '../issueRules.js';
+import {
+    canEditIssue,
+    canSupplyIssue,
+    canReturnIssue,
+    canReturnIssueDetail,
+} from '../issueRules.js';
 import type { IssueResource, IssueTarget, IssueHeaderSelect, IssueDetail } from '../issue.js';
 import type { MutationConfirmation } from '../../../shared/http/recordContract.js';
 import type { LookupCreation } from '../../../shared/lookup.js';
@@ -22,9 +28,10 @@ const emit = defineEmits<{
     detailSaved: [result: MutationConfirmation];
     close: [];
     reload: [];
+    changeMode: [mode: 'edit' | 'supply'];
     createClient: [request: LookupCreation];
 }>();
-const { has, onDenied } = usePageAccess();
+const { has, onDenied, session } = usePageAccess();
 const editor = useIssueEditor({
     ...props,
     has,
@@ -99,6 +106,7 @@ const canReturnDetails = computed(
         (mode === 'view' || mode === 'return') &&
         !!issueDocument &&
         canReturnIssue(issueDocument) &&
+        issueDocument.details.some(canReturnIssueDetail) &&
         has(ISSUE_CONFIG[props.resource].supplyPermission),
 );
 
@@ -143,12 +151,38 @@ const openReturnDialog = (line: IssueDetail) => {
         @close="emit('close')"
         @reload="emit('reload')"
     >
+        <template #actions>
+            <template v-if="mode === 'view' && issueDocument">
+                <VBtn
+                    v-if="
+                        has(ISSUE_CONFIG[resource].managePermission) && canEditIssue(issueDocument)
+                    "
+                    variant="outlined"
+                    @click="emit('changeMode', 'edit')"
+                >
+                    Editar salida
+                </VBtn>
+                <VBtn
+                    v-if="
+                        has(ISSUE_CONFIG[resource].supplyPermission) &&
+                        canSupplyIssue(issueDocument)
+                    "
+                    color="primary"
+                    variant="flat"
+                    @click="emit('changeMode', 'supply')"
+                >
+                    Surtir salida
+                </VBtn>
+            </template>
+        </template>
         <template #entry="{ columns }">
             <IssueLineEntryPage
                 :columns="columns"
                 :resource="resource"
                 :is-disabled="editor.isSubmitting.value"
                 :can-read="canReadItems"
+                :only-in-stock="mode === 'create'"
+                :is-warehouse="session.user.value?.organization?.isWarehouse === true"
                 @add="editor.addDetail"
             />
         </template>

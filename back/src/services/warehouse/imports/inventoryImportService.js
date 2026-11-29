@@ -18,7 +18,13 @@ import { createServiceLogger, logServiceInfo } from '../../../utils/logger.js';
 const logger = createServiceLogger('warehouse.inventoryImport');
 const json = value => JSON.parse(JSON.stringify(value));
 const hash = value => createHash('sha256').update(value).digest('hex');
-const publicRow = ({ dto, reference, ...row }) => row;
+const publicStockSnapshot = snapshot => snapshot?.convertedQuantity == null ? snapshot : ({
+    ...snapshot,
+    convertedQuantity: new Prisma.Decimal(snapshot.convertedQuantity).toDecimalPlaces(2).toNumber()
+});
+const publicRow = ({ dto, reference, before, after, ...row }) => ({
+    ...row, before: publicStockSnapshot(before), after: publicStockSnapshot(after)
+});
 
 const owned = async ({ id, user, db = getDb() }) => {
     if (!UUID_V4_PATTERN.test(id ?? '')) throw new InventoryImportError('NOT_FOUND');

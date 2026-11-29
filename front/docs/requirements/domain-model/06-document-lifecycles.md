@@ -11,8 +11,9 @@ los efectos de inventario para evitar repetirlos en las flechas.
 **Notación:** estados de negocio, guardas entre corchetes y final del ciclo operativo.
 **Lectura visual:** [estados y transiciones](../../architecture/views/diagram-reading.md#estados).
 
-El ciclo es común a los tres tipos de salida. Cada detalle acumula las entregas indicadas; la salida queda parcialmente surtida
-si algún detalle conserva saldo pendiente después de una entrega. Sólo se devuelve cuando la salida completa está `Surtido`.
+El ciclo es común a los tres tipos de salida. Cada detalle acumula las entregas indicadas.
+La salida queda parcialmente surtida si conserva saldo pendiente después de una entrega.
+Una salida con surtido parcial o completo admite devoluciones sobre las partidas con saldo entregado.
 
 ```mermaid
 stateDiagram-v2
@@ -20,19 +21,18 @@ stateDiagram-v2
     state "Pendiente" as Pendiente
     state "Surtido parcial" as Parcial
     state "Surtido" as Surtido
-    state "Cancelado" as Cancelado
     [*] --> Pendiente: registrar salida
     Pendiente --> Parcial: surtir [queda saldo pendiente]
     Pendiente --> Surtido: surtir [todos los detalles pendientes]
-    Parcial --> Parcial: surtir [queda saldo pendiente]
+    Parcial --> Parcial: surtir con saldo pendiente o devolver
     Parcial --> Surtido: surtir [todos los pendientes]
-    Surtido --> Surtido: devolver [no completa todos los saldos]
-    Surtido --> Cancelado: devolver [último saldo completo]
-    Cancelado --> [*]
+    Surtido --> Surtido: devolver
 ```
 
-La salida pasa a cumplimiento `Cancelado` y estado general `Cancelada` sólo cuando
-todos sus detalles están íntegramente devueltos; no existe cancelación directa.
+El listado deriva la condición de devolución por partida. Una devolución es total
+si se devolvió todo lo entregado en cada partida que tuvo surtido. Puede haber
+cantidades pendientes de surtir en esa misma salida. Los documentos previamente
+cancelados permanecen consultables con su estado histórico.
 
 ## Cumplimiento de un detalle de material, consumible o merma
 
@@ -42,25 +42,21 @@ todos sus detalles están íntegramente devueltos; no existe cancelación direct
 **Lectura visual:** [estados y transiciones](../../architecture/views/diagram-reading.md#estados).
 
 El saldo entregado es la cantidad surtida menos las devoluciones anteriores.
-Una devolución parcial conserva `Surtido`; devolver todo el saldo cancela el detalle.
-Ambas transiciones requieren que el encabezado de la salida esté completamente
-`Surtido`; un detalle ya entregado no puede devolverse mientras otro siga pendiente.
+Una devolución acumula lo devuelto y conserva lo solicitado, lo surtido y el
+cumplimiento del detalle.
 
 ```mermaid
 stateDiagram-v2
     direction TB
     state "Pendiente" as Pendiente
     state "Surtido" as Surtido
-    state "Cancelado" as Cancelado
     state "Surtido parcial" as Parcial
     [*] --> Pendiente: registrar detalle
     Pendiente --> Parcial: surtir [entrega menor que el pendiente]
-    Parcial --> Parcial: surtir [queda saldo pendiente]
+    Parcial --> Parcial: surtir con saldo pendiente o devolver
     Parcial --> Surtido: surtir [completa el saldo pendiente]
     Pendiente --> Surtido: surtir toda la cantidad pendiente
-    Surtido --> Surtido: devolver [salida surtida y retorno parcial]
-    Surtido --> Cancelado: devolver [salida surtida y retorno total]
-    Cancelado --> [*]
+    Surtido --> Surtido: devolver
 ```
 
 ## Estado de una compra de material o consumible

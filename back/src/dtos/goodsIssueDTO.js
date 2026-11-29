@@ -6,6 +6,7 @@ const buildGoodsIssueDto = (body = {}) => ({
         itemIdField: 'materialId',
         mapAdditionalFields: detail => ({
             supplierId: detail.supplierId.trim(),
+            ...(detail.rollGroup !== undefined && { rollGroup: detail.rollGroup }),
             ...(detail.presentationId && {
                 presentationId: detail.presentationId.trim()
             })
@@ -18,7 +19,9 @@ export const createGoodsIssueDtoForRegister = (body = {}) => ({ ...buildGoodsIss
 export const createGoodsIssueDtoForEdit = (body = {}) => buildGoodsIssueDto(body);
 
 export const createGoodsIssueDetailsDtoForEdit = (body = {}) => ({
-    details: createIssueSupplyDetailsDto(body.details)
+    details: createIssueSupplyDetailsDto(body.details, {
+        mapAdditionalFields: detail => detail.rollGroup === undefined ? {} : { rollGroup: detail.rollGroup }
+    })
 });
 
 

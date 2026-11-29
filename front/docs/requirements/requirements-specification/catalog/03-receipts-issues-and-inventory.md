@@ -51,19 +51,19 @@ a Almacén y administración.
 | RF-REC-011 | Las compras de consumibles deben rechazar detalles o documentos del contexto de materiales, y viceversa, sin cambios parciales; las operaciones de compra se rigen por `RF-REC-001` a `RF-REC-008`. | Implementado |
 | RF-ISS-001 | Nexus debe permitir a los usuarios autorizados de áreas operativas, al Personal de almacén o al Administrador del sistema consultar salidas de material o consumible, sus detalles y contexto sin modificar existencias; cada consulta se limita a su contexto. | Implementado |
 | RF-ISS-002 | Vue debe permitir a Personal de almacén o al Administrador del sistema capturar y confirmar una cantidad positiva de surtido hasta el saldo pendiente; debe mostrar el acumulado y estado devuelto por la API, que descuenta sólo la cantidad entregada. | Implementado |
-| RF-ISS-003 | Nexus debe permitir al Personal de almacén o al Administrador del sistema devolver una cantidad positiva que no exceda el saldo entregado de un detalle de material o consumible, sólo cuando la salida esté completamente surtida, y conservar el vínculo con documento, detalle y movimiento inverso. | Implementado |
-| RF-ISS-004 | Nexus debe permitir a los usuarios autorizados de áreas operativas, al Personal de almacén o al Administrador del sistema crear una salida de material o consumible con encabezado y detalles válidos del mismo contexto. Las solicitudes sin surtido al guardar quedan pendientes y conservan el stock. Almacén con permiso de surtido surte automáticamente al guardar. Sistemas con permiso de surtido puede elegir esta modalidad. El alta y el descuento se confirman en una transacción que valida stock. | Implementado |
+| RF-ISS-003 | Nexus debe permitir al Personal de almacén o al Administrador del sistema devolver una cantidad positiva que no exceda el saldo entregado de un detalle de material o consumible, cuando la salida esté en Surtido parcial o Surtido, y conservar el vínculo con documento, detalle y movimiento inverso. | Implementado |
+| RF-ISS-004 | Nexus debe permitir a los usuarios autorizados de áreas operativas, al Personal de almacén o al Administrador del sistema crear una salida de material o consumible con encabezado y detalles válidos del mismo contexto. Las solicitudes sin surtido al guardar quedan pendientes y conservan el stock. Almacén con permiso de surtido surte automáticamente al guardar. Sistemas con permiso de surtido puede elegir esta modalidad. El alta y el descuento se confirman en una transacción que valida stock. En el registro nuevo el selector de partidas muestra sólo existencias mayores que cero. | Implementado |
 | RF-ISS-005 | Nexus debe permitir a los usuarios autorizados de áreas operativas, al Personal de almacén o al Administrador del sistema actualizar únicamente los campos admitidos del encabezado de una salida cuyo estado permita edición. Las cuentas operativas conservan el área original en toda edición. | Implementado |
 | RF-ISS-006 | Nexus debe permitir a los usuarios autorizados de áreas operativas, al Personal de almacén o al Administrador del sistema agregar o actualizar detalles todavía modificables sin reescribir cantidades surtidas o devueltas. | Implementado |
 | RF-ISS-007 | Las salidas de materiales y consumibles deben tener series anuales independientes y folios únicos: `SMA-AAAA-consecutivo` para materiales y `SCO-AAAA-consecutivo` para consumibles. Crear una salida de un contexto no debe consumir el contador del otro; un fallo al guardar tampoco debe consumir un consecutivo. | Implementado |
 | RF-ISS-008 | Las salidas históricas con prefijos `SAL`, `SAL-MAT` o `SAL-CON` deben adoptar el prefijo de su clasificación registrada, conservando año, consecutivo, identidad, detalles e inventario. Las nuevas series deben continuar por encima del máximo emitido y del contador anterior; una colisión debe impedir la conversión completa sin cambios parciales. | Implementado |
 | RF-ISS-009 | Administrador en Sistemas o Coordinador en Almacén debe poder consultar salidas elegibles en páginas de 100 con total, seleccionar hasta 100 y registrar por lote entregas históricas con corte, motivo, declaración y revisión original. La selección masiva agrega las salidas de la página visible hasta llenar el lote y conserva las selecciones al navegar. Vue muestra el recibo y la procedencia; el servidor completa sólo el pendiente, conserva devoluciones y valores desconocidos, sin descontar stock ni generar movimientos. Cancelados o revisiones viejas bloquean el lote. Las salidas regularizadas admiten consulta y devolución con confirmación de entrada física actual. La edición queda bloqueada. | Implementado |
 | RF-WST-001 | Nexus debe permitir a los usuarios autorizados de áreas operativas, al Personal de almacén o al Administrador del sistema consultar el inventario de mermas y sus existencias; corresponde a la misma consulta de `RF-CAT-004`, no a documentos de salida. | Implementado |
-| RF-WST-002 | Nexus debe permitir a los usuarios autorizados de áreas operativas, al Personal de almacén o al Administrador del sistema crear una salida de merma con encabezado y detalles válidos. Las solicitudes sin surtido al guardar quedan pendientes y conservan el stock. Almacén con permiso de surtido surte automáticamente al guardar. Sistemas con permiso de surtido puede elegir esta modalidad. El alta y el descuento se confirman en una transacción que valida stock. | Implementado |
+| RF-WST-002 | Nexus debe permitir a los usuarios autorizados de áreas operativas, al Personal de almacén o al Administrador del sistema crear una salida de merma con encabezado y detalles válidos. Las solicitudes sin surtido al guardar quedan pendientes y conservan el stock. Almacén con permiso de surtido surte automáticamente al guardar. Sistemas con permiso de surtido puede elegir esta modalidad. El alta y el descuento se confirman en una transacción que valida stock. En el registro nuevo el selector de partidas muestra sólo existencias mayores que cero. | Implementado |
 | RF-WST-003 | Vue debe permitir a Personal de almacén o al Administrador del sistema capturar y confirmar una cantidad positiva de surtido de merma hasta el saldo pendiente; debe mostrar el acumulado y estado devuelto por la API, que descuenta sólo la cantidad entregada. | Implementado |
 | RF-WST-004 | Nexus debe permitir a los usuarios autorizados de áreas operativas, al Personal de almacén o al Administrador del sistema actualizar únicamente los campos admitidos del encabezado de una salida de merma cuyo estado permita edición. Las cuentas operativas conservan el área original en toda edición. | Implementado |
 | RF-WST-005 | Nexus debe permitir a los usuarios autorizados de áreas operativas, al Personal de almacén o al Administrador del sistema agregar o actualizar detalles de merma todavía modificables sin reescribir cantidades surtidas o devueltas. | Implementado |
-| RF-WST-006 | Nexus debe permitir al Personal de almacén o al Administrador del sistema devolver una cantidad positiva que no exceda el saldo entregado de un detalle de merma, sólo cuando la salida esté completamente surtida, y confirmar existencia y movimiento inverso como una sola operación. | Implementado |
+| RF-WST-006 | Nexus debe permitir al Personal de almacén o al Administrador del sistema devolver una cantidad positiva que no exceda el saldo entregado de un detalle de merma, cuando la salida esté en Surtido parcial o Surtido, y confirmar existencia y movimiento inverso como una sola operación. | Implementado |
 | RF-WST-007 | Nexus debe permitir a los usuarios autorizados de áreas operativas, al Personal de almacén o al Administrador del sistema consultar salidas de merma, sus detalles y contexto sin modificar existencias. | Implementado |
 | RF-ADJ-001 | Nexus debe permitir al Administrador del sistema establecer la nueva existencia total no negativa de un material, consumible o merma mediante un ajuste con motivo y observaciones; se aplica inmediatamente, se deriva su tipo de la diferencia y el usuario queda registrado como creador y aprobador, sin una aprobación posterior. | Implementado |
 | RF-ADJ-002 | Al aplicar un ajuste, Nexus debe actualizar atómicamente la existencia y cantidad convertida, y generar el movimiento con los valores anterior, nuevo y diferencia. | Implementado |
@@ -114,6 +114,15 @@ a Almacén y administración.
 - **CA-RF-ISS-002-2:** cada surtido de materiales, consumibles y mermas guarda el
   máximo unitario vigente al surtir. La consulta de movimientos con permiso de
   costos lo muestra en la unidad de conversión sin IVA.
+- **CA-RF-ISS-002-3:** un material en ROLLO admite rollos completos o tiras a todo
+  el ancho. Cada tira tiene partida y altura propias. El surtido suma las alturas
+  por unidad de origen, descuenta una unidad y, si queda largo, ingresa el
+  sobrante bajo la identidad correspondiente del mismo proveedor. Los movimientos,
+  las partidas y la reutilización o creación de la identidad son atómicos.
+- **CA-RF-ISS-002-4:** Almacén captura directamente los kilos y metros de artículos
+  registrados con esas presentaciones. Los demás perfiles habilitan su campo con
+  la casilla respectiva. Todos los perfiles autorizados a solicitar rollos pueden
+  elegir **Cortar tira**. Los permisos de surtido se aplican en el servidor.
 - **CA-RF-ISS-003-1:** la nueva devolución no supera cantidad suministrada menos
   devoluciones anteriores. Una devolución parcial conserva `Surtido`; devolver el saldo
   completo cancela el detalle. Cancelar todos los detalles cancela la salida.
@@ -121,6 +130,9 @@ a Almacén y administración.
   costos distintos, o saldo con y sin costo verificado, Vue pide seleccionar
   el surtido y el servidor limita la devolución a su saldo. Los históricos sin
   costo comprobable se muestran como `Sin verificar` en Movimientos.
+- **CA-RF-ISS-003-3:** una tira se devuelve completa, con las dimensiones y costo
+  del corte registrado. Se ingresa como una pieza independiente. Una solicitud
+  con cortes se confirma desde Surtir con su movimiento de inventario.
 - **CA-RF-ISS-001-2:** con `inventory:costs-read`, la salida muestra costo por unidad
   de conversión, importes por partida y totales solicitado y entregado neto, sin IVA.
   El entregado resta las devoluciones y excluye partidas canceladas. Vue deriva los
@@ -129,8 +141,8 @@ a Almacén y administración.
   La API omite costos para las demás áreas.
 - **CA-RF-WST-003-1:** se aplican las mismas condiciones de cantidad parcial y saldo
   a merma; la existencia y sus movimientos permanecen independientes.
-- **CA-RF-WST-006-1:** se aplican las mismas condiciones de saldo y cancelación derivada
-  de devolución, sin una acción de cancelación directa de la salida.
+- **CA-RF-WST-006-1:** se aplican las mismas reglas de saldo y condición de devolución,
+  conservando el cumplimiento del detalle y el estado de la salida de merma.
 - **CA-RF-ADJ-001-1:** la cantidad indicada es el saldo final, no un incremento. Puede
   ser cero; la diferencia con la existencia anterior puede ser positiva, negativa o cero.
   No se admite una existencia final negativa.

@@ -77,6 +77,15 @@
             "default": false
           },
           "description": "true: devuelve los artículos únicos del tipo de la ruta, sin campos de oferta. Ignora supplierId y conserva búsqueda y paginación."
+        },
+        {
+          "name": "onlyInStock",
+          "in": "query",
+          "description": "Filtra las existencias con saldo por presentación mayor que cero antes de contar y paginar. El registro de una salida nueva usa este filtro.",
+          "schema": {
+            "type": "boolean",
+            "default": false
+          }
         }
       ]
     },
@@ -212,6 +221,15 @@
             "default": false
           },
           "description": "true: devuelve los artículos únicos del tipo de la ruta, sin campos de oferta. Ignora supplierId y conserva búsqueda y paginación."
+        },
+        {
+          "name": "onlyInStock",
+          "in": "query",
+          "description": "Filtra las existencias con saldo por presentación mayor que cero antes de contar y paginar. El registro de una salida nueva usa este filtro.",
+          "schema": {
+            "type": "boolean",
+            "default": false
+          }
         }
       ]
     },
@@ -596,6 +614,15 @@
         },
         {
           "$ref": "../openapi.json#/components/parameters/SupplierId"
+        },
+        {
+          "name": "onlyInStock",
+          "in": "query",
+          "description": "Filtra las existencias con saldo por presentación mayor que cero antes de contar y paginar. El registro de una salida nueva usa este filtro.",
+          "schema": {
+            "type": "boolean",
+            "default": false
+          }
         }
       ]
     },
@@ -847,7 +874,7 @@
           "$ref": "../openapi.json#/components/responses/DatabaseSchemaUnavailable"
         }
       },
-      "description": "Devuelve cabeceras sin details; consulte GET /{id} para obtener los detalles.",
+      "description": "Devuelve cabeceras sin details; consulte GET /{id} para obtener los detalles. Cada fila incluye returnCondition, derivada del surtido y de las devoluciones por partida.",
       "tags": [
         "Salidas de mermas"
       ],
@@ -1323,7 +1350,8 @@
       "tags": [
         "Salidas de mermas"
       ],
-      "summary": "Devolver un detalle de salida de mermas"
+      "summary": "Devolver un detalle de salida de mermas",
+      "description": "Admite devoluciones por partida en salidas con Surtido parcial o Surtido. Conserva la cantidad solicitada, el acumulado surtido y el cumplimiento."
     }
   },
   "/api/warehouse/suppliers": {
@@ -1551,7 +1579,7 @@
           "$ref": "../openapi.json#/components/responses/DatabaseSchemaUnavailable"
         }
       },
-      "description": "Opera exclusivamente en el contexto de materiales. El servidor fija el tipo desde la ruta; no puede cambiarse mediante el cuerpo ni los parámetros de consulta. Los documentos o detalles del contexto contrario se rechazan con 404. Devuelve cabeceras sin details; consulte GET /{id} para obtener los detalles.",
+      "description": "Opera exclusivamente en el contexto de materiales. El servidor fija el tipo desde la ruta; no puede cambiarse mediante el cuerpo ni los parámetros de consulta. Los documentos o detalles del contexto contrario se rechazan con 404. Devuelve cabeceras sin details; consulte GET /{id} para obtener los detalles. Cada fila incluye returnCondition, derivada del surtido y de las devoluciones por partida.",
       "tags": [
         "Salidas de materiales"
       ],
@@ -1690,7 +1718,7 @@
           "$ref": "../openapi.json#/components/responses/DatabaseSchemaUnavailable"
         }
       },
-      "description": "Opera exclusivamente en el contexto de consumibles. El servidor fija el tipo desde la ruta; no puede cambiarse mediante el cuerpo ni los parámetros de consulta. Los documentos o detalles del contexto contrario se rechazan con 404. Devuelve cabeceras sin details; consulte GET /{id} para obtener los detalles.",
+      "description": "Opera exclusivamente en el contexto de consumibles. El servidor fija el tipo desde la ruta; no puede cambiarse mediante el cuerpo ni los parámetros de consulta. Los documentos o detalles del contexto contrario se rechazan con 404. Devuelve cabeceras sin details; consulte GET /{id} para obtener los detalles. Cada fila incluye returnCondition, derivada del surtido y de las devoluciones por partida.",
       "tags": [
         "Salidas de consumibles"
       ],
@@ -2448,7 +2476,7 @@
           "description": "UUID del detalle."
         }
       ],
-      "description": "Opera exclusivamente en el contexto de materiales. El servidor fija el tipo desde la ruta; no puede cambiarse mediante el cuerpo ni los parámetros de consulta. Los documentos o detalles del contexto contrario se rechazan con 404.",
+      "description": "Opera exclusivamente en el contexto de materiales. El servidor fija el tipo desde la ruta; no puede cambiarse mediante el cuerpo ni los parámetros de consulta. Los documentos o detalles del contexto contrario se rechazan con 404. Admite devoluciones por partida en salidas con Surtido parcial o Surtido. Conserva la cantidad solicitada, el acumulado surtido y el cumplimiento.",
       "tags": [
         "Salidas de materiales"
       ],
@@ -2542,7 +2570,7 @@
           "description": "UUID del detalle."
         }
       ],
-      "description": "Opera exclusivamente en el contexto de consumibles. El servidor fija el tipo desde la ruta; no puede cambiarse mediante el cuerpo ni los parámetros de consulta. Los documentos o detalles del contexto contrario se rechazan con 404.",
+      "description": "Opera exclusivamente en el contexto de consumibles. El servidor fija el tipo desde la ruta; no puede cambiarse mediante el cuerpo ni los parámetros de consulta. Los documentos o detalles del contexto contrario se rechazan con 404. Admite devoluciones por partida en salidas con Surtido parcial o Surtido. Conserva la cantidad solicitada, el acumulado surtido y el cumplimiento.",
       "tags": [
         "Salidas de consumibles"
       ],

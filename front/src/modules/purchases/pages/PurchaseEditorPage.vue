@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { VBtn } from 'vuetify/components/VBtn';
 import { PERMISSIONS } from '@nexus/permissions';
 import { usePageAccess } from '../../../app/composables/usePageAccess.js';
 import { usePurchaseEditor } from '../composables/usePurchaseEditor.js';
@@ -21,6 +22,7 @@ const emit = defineEmits<{
     saved: [confirmation: MutationConfirmation];
     close: [];
     reload: [];
+    edit: [];
     correct: [detail: PurchaseDetail];
     cancel: [detail: PurchaseDetail];
     createSupplier: [request: LookupCreation];
@@ -57,7 +59,7 @@ const canCreateItem = computed(
         has(PERMISSIONS.UNIT_MEASURES_READ),
 );
 const title = document
-    ? `${props.target.action === 'edit' ? 'Editar' : 'Ver'} compra - Folio ${document.referenceNumber}`
+    ? `${props.target.action === 'edit' ? 'Editar' : 'Consultar'} compra - Folio ${document.referenceNumber}`
     : 'Registrar compra';
 </script>
 
@@ -99,6 +101,17 @@ const title = document
             emit('createSupplier', { search: $event, onCreated: editor.selectCreatedSupplier })
         "
     >
+        <template #actions>
+            <VBtn
+                v-if="target.action === 'view' && document && canEditPurchase(document)"
+                :disabled="!canChangeDetails"
+                color="primary"
+                variant="flat"
+                @click="emit('edit')"
+            >
+                Editar compra
+            </VBtn>
+        </template>
         <template #entry="{ columns }">
             <PurchaseLineEntryPage
                 v-if="supplier && !editor.isReadOnly"

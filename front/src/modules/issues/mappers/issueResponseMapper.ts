@@ -1,5 +1,5 @@
 import { ResponseContractError } from '../../../shared/clientError.js';
-import { FULFILLMENT_STATUS_NAMES } from '@nexus/issue-statuses';
+import { FULFILLMENT_STATUS_NAMES, ISSUE_RETURN_CONDITIONS } from '@nexus/issue-statuses';
 import { mapUniqueRecords, readText } from '../../../shared/http/recordContract.js';
 import { isRecord } from '../../../shared/utils/isRecord.js';
 import { ISSUE_CONFIG } from '../issueConfig.js';
@@ -55,8 +55,14 @@ export const normalizeIssueRow = (value: unknown, resource: IssueResource): Issu
     if (value.observations != null && typeof value.observations !== 'string')
         throw createInvalidResponseError();
 
+    const returnCondition = Object.values(ISSUE_RETURN_CONDITIONS).find(
+        (condition) => condition === value.returnCondition,
+    );
+    if (value.returnCondition !== undefined && !returnCondition) throw createInvalidResponseError();
+
     return {
         ...header,
+        ...(returnCondition && { returnCondition }),
         ...(value.historicalDeliveryBatch != null && {
             historicalDelivery: readHistoricalEvidence(value.historicalDeliveryBatch),
         }),
@@ -107,6 +113,18 @@ const normalizeIssueDetail = (value: unknown, resource: IssueResource): IssueDet
 
     const unit = readOptionalRelation(item.unitMeasure);
     const fulfillmentStatus = readOptionalRelation(value.fulfillmentStatus).name;
+    const quantity = readIssueDecimal(value.quantity);
+    const height = item.height == null ? null : readIssueDecimal(item.height);
+    const rollGroup =
+        resource === 'materials' && value.rollGroup != null
+            ? readIssueDecimal(value.rollGroup)
+            : undefined;
+    if (
+        rollGroup !== undefined &&
+        (!Number.isInteger(rollGroup) || rollGroup < 1 || height == null)
+    )
+        throw createInvalidResponseError();
+
     return {
         id: value.id,
         itemId: readText(value, resource === 'wastes' ? 'wasteId' : 'materialId'),
@@ -114,10 +132,11 @@ const normalizeIssueDetail = (value: unknown, resource: IssueResource): IssueDet
         supplierName: readText(value, 'supplierName'),
         name: readText(value, 'materialName'),
         base: item.base == null ? null : readIssueDecimal(item.base),
-        height: item.height == null ? null : readIssueDecimal(item.height),
+        height: rollGroup == null ? height : quantity,
         presentation: readText(readOptionalRelation(item.presentation), 'name'),
         unitMeasure: typeof unit.symbol === 'string' ? unit.symbol : readText(unit, 'name'),
-        quantity: readIssueDecimal(value.quantity),
+        quantity,
+        ...(rollGroup != null && height != null && { rollGroup, rollLength: height }),
         quantityToSupply: '',
         convertedQuantity: readIssueDecimal(value.convertedQuantity),
         suppliedQuantity:

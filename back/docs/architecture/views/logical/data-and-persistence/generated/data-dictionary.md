@@ -222,6 +222,7 @@ usuarios y responsables se mantiene en el
 | `currentStock` | `Decimal` | Sí | — | `0` | `@db.Decimal(18, 6)` |
 | `minStock` | `Decimal` | Sí | — | `0` | `@db.Decimal(18, 6)` |
 | `convertedQuantity` | `Decimal` | Sí | — | `0` | `@db.Decimal(18, 6)` |
+| `convertedQuantityRounded` | `Decimal` | Sí | — | `dbgenerated("round(\"convertedQuantity\", 2)")` | `@db.Decimal(18, 2)` |
 | `isActive` | `Boolean` | Sí | — | `true` | — |
 | `supplierId` | `String` | Sí | FK | — | `@db.Uuid` |
 | `materialId` | `String` | Sí | FK | — | `@db.Uuid` |
@@ -393,6 +394,8 @@ usuarios y responsables se mantiene en el
 | `supplierName` | `String` | Sí | — | `""` | `@db.VarChar(200)` |
 | `quantity` | `Decimal` | Sí | — | — | `@db.Decimal(18, 6)` |
 | `applyWaste` | `Boolean` | Sí | — | `false` | — |
+| `rollGroup` | `Int?` | No | — | — | — |
+| `rollCutId` | `String?` | No | FK | — | `@db.Uuid` |
 | `convertedQuantity` | `Decimal` | Sí | — | — | `@db.Decimal(18, 6)` |
 | `maxUnitCost` | `Decimal` | Sí | — | — | `@db.Decimal(18, 6)` |
 | `projectConvertedQuantity` | `Decimal?` | No | — | — | `@db.Decimal(18, 6)` |
@@ -409,7 +412,21 @@ usuarios y responsables se mantiene en el
 | `material` | `Material` | `materialId` | Exactamente uno |
 | `supplier` | `Supplier` | `supplierId` | Exactamente uno |
 | `goodsIssue` | `GoodsIssue` | `goodsIssueId` | Exactamente uno |
+| `rollCut` | `GoodsIssueRollCut` | `rollCutId` | Cero o uno |
 | `fulfillmentStatus` | `FulfillmentStatus` | `fulfillmentStatusId` | Exactamente uno |
+
+### `GoodsIssueRollCut`
+
+| Campo | Tipo Prisma | Obligatorio | Claves | Predeterminado | Reglas Prisma/BD |
+| --- | --- | --- | --- | --- | --- |
+| `id` | `String` | Sí | PK | `dbgenerated("gen_random_uuid()")` | `@db.Uuid` |
+| `sourceMovementDetailId` | `String` | Sí | UK,FK | — | `@db.Uuid` |
+| `remainderMovementDetailId` | `String?` | No | UK,FK | — | `@db.Uuid` |
+
+| Relación Prisma | Destino | Campos FK | Cardinalidad desde este modelo |
+| --- | --- | --- | --- |
+| `sourceMovementDetail` | `MovementDetail` | `sourceMovementDetailId` | Exactamente uno |
+| `remainderMovementDetail` | `MovementDetail` | `remainderMovementDetailId` | Cero o uno |
 
 ### `GoodsIssueReturn`
 
@@ -596,6 +613,7 @@ usuarios y responsables se mantiene en el
 | `sourceMaterialId` | `String?` | No | FK | — | `@db.Uuid` |
 | `currentStock` | `Decimal` | Sí | — | `0` | `@db.Decimal(18, 6)` |
 | `convertedQuantity` | `Decimal` | Sí | — | `0` | `@db.Decimal(18, 6)` |
+| `convertedQuantityRounded` | `Decimal` | Sí | — | `dbgenerated("round(\"convertedQuantity\", 2)")` | `@db.Decimal(18, 2)` |
 | `createdAt` | `DateTime` | Sí | — | `now()` | — |
 | `updatedAt` | `DateTime` | Sí | — | — | `@updatedAt` |
 

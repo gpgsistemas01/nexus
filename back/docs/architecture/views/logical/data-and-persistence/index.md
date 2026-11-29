@@ -107,6 +107,7 @@ eliminar la tabla ni aplicar una migración; el ER sigue reflejando el esquema v
 | `Material.type` | El enum `MaterialType` distingue `MATERIAL` y `CONSUMABLE`. Ambos comparten oferta, existencia y movimiento; no es un catálogo administrable. |
 | `GoodsReceipt` y `GoodsReceiptDetail` | Compras de materiales y consumibles comparten tablas. El encabezado conserva `type` y los detalles deben pertenecer al mismo contexto. |
 | `GoodsIssue` y `GoodsIssueDetail` | Salidas de materiales y consumibles comparten tablas, con `type` en el encabezado y validación del contexto de sus detalles. Las mermas conservan sus propios modelos. |
+| `GoodsIssueRollCut` | Agrupa las partidas de tiras que se surtieron de una unidad. Referencia el movimiento de salida del rollo y la entrada del sobrante cuando existe. La cantidad de una tira se expresa en metros lineales. |
 
 Las rutas delegan en fachadas específicas que fijan el contexto en el servidor y
 reutilizan el núcleo transaccional. El frontend elige endpoints, selectores y etiquetas;

@@ -13,9 +13,9 @@ describe('migración consolidada de pesos y vínculo de merma', () => {
         try {
             await connection.query('CREATE TEMP TABLE "Material" (LIKE public."Material" INCLUDING ALL)');
             await connection.query('CREATE TEMP TABLE "SupplierMaterial" (LIKE public."SupplierMaterial" INCLUDING DEFAULTS INCLUDING CONSTRAINTS)');
-            await connection.query('ALTER TABLE "SupplierMaterial" DROP COLUMN "referenceConeWeightKg", DROP COLUMN "referenceRollTotalWeightKg"');
+            await connection.query('ALTER TABLE "SupplierMaterial" DROP COLUMN "referenceConeWeightKg", DROP COLUMN "referenceRollTotalWeightKg", DROP COLUMN "convertedQuantityRounded"');
             await connection.query('CREATE TEMP TABLE "Waste" (LIKE public."Waste" INCLUDING DEFAULTS INCLUDING CONSTRAINTS)');
-            await connection.query('ALTER TABLE "Waste" DROP COLUMN "coneWeightKg", DROP COLUMN "totalWeightKg", DROP COLUMN "sourceMaterialId"');
+            await connection.query('ALTER TABLE "Waste" DROP COLUMN "coneWeightKg", DROP COLUMN "totalWeightKg", DROP COLUMN "sourceMaterialId", DROP COLUMN "convertedQuantityRounded"');
             await connection.query('CREATE UNIQUE INDEX "Waste_supplierId_name_base_height_key" ON "Waste" ("supplierId", "name", "base", "height")');
             const supplierId = randomUUID();
             const insert = async (name, net, cone, total, legacy = false) => connection.query(`INSERT INTO "Waste" ("id", "supplierId", "presentationId", "unitMeasureId", "name", "base", "height", "weightKg", "updatedAt"${legacy ? '' : ', "coneWeightKg", "totalWeightKg"'}) VALUES ($1,$2,$2,$2,$3,1.5,2,$4,'2026-10-13'${legacy ? '' : ',$5,$6'})`, legacy ? [randomUUID(), supplierId, name, net] : [randomUUID(), supplierId, name, net, cone, total]);

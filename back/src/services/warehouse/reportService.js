@@ -12,7 +12,7 @@ const INVENTORY_REPORT_MATERIAL_SELECT = {
     maxUnitCost: true,
     currentStock: true,
     minStock: true,
-    convertedQuantity: true,
+    convertedQuantityRounded: true,
     material: {
         select: {
             name: true,
@@ -31,7 +31,7 @@ const WASTE_REPORT_SELECT = {
     base: true,
     height: true,
     currentStock: true,
-    convertedQuantity: true,
+    convertedQuantityRounded: true,
     maxUnitCost: true,
     name: true,
     weightKg: true,
@@ -49,7 +49,7 @@ const mapMaterialRows = (materials = []) => materials.map((item) => ({
     currentStock: toNumber(item.currentStock),
     minStock: toNumber(item.minStock),
     presentation: item.material.presentation?.name,
-    convertedQuantity: toNumber(item.convertedQuantity),
+    convertedQuantity: toNumber(item.convertedQuantityRounded),
     unitMeasure: item.material.unitMeasure?.name,
     maxUnitCost: toNumber(item.maxUnitCost)
 }));
@@ -66,7 +66,7 @@ const mapWasteRows = (wastes = []) => wastes.map((item) => ({
     currentStock: toNumber(item.currentStock),
     weightKg: item.weightKg == null ? null : toNumber(item.weightKg),
     presentation: item.presentation?.name,
-    convertedQuantity: toNumber(item.convertedQuantity),
+    convertedQuantity: toNumber(item.convertedQuantityRounded),
     unitMeasure: item.unitMeasure?.name,
     maxUnitCost: toNumber(item.maxUnitCost)
 }));
@@ -83,10 +83,10 @@ const mapIssueDetailRow = ({ issue, detail, material, requestDate }) => ({
     materialName: detail.materialName,
     supplierName: detail.supplierName,
     materialBase: toNumber(material?.base),
-    materialHeight: toNumber(material?.height),
+    materialHeight: toNumber(detail.rollGroup == null ? material?.height : detail.quantity),
     requestedQuantity: toNumber(detail.quantity),
     suppliedQuantity: toNumber(detail.suppliedQuantity),
-    presentationName: material?.presentation?.name,
+    presentationName: detail.rollGroup == null ? material?.presentation?.name : 'METRO LINEAL (TIRA)',
     convertedQuantity: toNumber(detail.convertedQuantity),
     convertedUnitMeasureName: material?.unitMeasure?.symbol || material?.unitMeasure?.name,
     projectConvertedQuantity: issue.historicalDeliveryBatch && detail.projectConvertedQuantity == null ? null : toNumber(detail.projectConvertedQuantity),

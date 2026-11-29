@@ -69,6 +69,23 @@ export const usePurchaseActions = (options: {
         if (target && target.action !== 'create') return open(target.document, target.action);
     };
 
+    const edit = () => {
+        const target = editorState.editor.value;
+        if (
+            target?.action !== 'view' ||
+            !canEditPurchase(target.document) ||
+            !options.canManage() ||
+            isChanging.value ||
+            needsReload.value ||
+            reader.isReading.value ||
+            correction.value
+        )
+            return;
+
+        ++editorKey.value;
+        editorState.openEditor({ action: 'edit', document: target.document });
+    };
+
     const handleSaved = (confirmation: MutationConfirmation) => {
         close();
         editorState.onSaved();
@@ -156,6 +173,7 @@ export const usePurchaseActions = (options: {
         isChanging,
         needsReload,
         open,
+        edit,
         create,
         close,
         cancelRead: reader.close,

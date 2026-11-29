@@ -48,7 +48,7 @@ export const createInventoryImportTemplate = async ({ user, resource, mode, quer
     const catalogs = { suppliers: [], presentations: [], units: [], materials: [], reasons: [] };
     let rows = [];
     if (config.mode !== modes.CREATE) {
-        const referenceFields = item => ({ currentStock: Number(item.currentStock), convertedQuantity: Number(item.convertedQuantity),
+        const referenceFields = item => ({ currentStock: Number(item.currentStock), convertedQuantity: Number(item.convertedQuantityRounded),
             base: (item.material ?? item).base == null ? '' : Number((item.material ?? item).base),
             height: (item.material ?? item).height == null ? '' : Number((item.material ?? item).height),
             newStock: '', reasonId: '', observations: '',

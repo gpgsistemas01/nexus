@@ -56,8 +56,13 @@ export const getPerPieceMeasureError = (unit = {}, { base, height } = {}) => {
         ? null : 'Para kg o metros lineales, Base debe ser 1 y Altura debe indicar la medida positiva por pieza.';
 };
 
-export const isFixedUnitPresentation = (presentation = {}) =>
-    /^(KILOGRAMOS?|METRO LINEAL)$/.test(String(presentation.name ?? '').trim().toUpperCase());
+export const getFixedUnitPresentationUnit = (presentation = {}) => {
+    const name = String(presentation.name ?? '').trim().toUpperCase();
+    if (/^KILOGRAMOS?$/.test(name)) return 'kg';
+    return name === 'METRO LINEAL' ? 'm lineales' : '';
+};
+
+export const isFixedUnitPresentation = presentation => Boolean(getFixedUnitPresentationUnit(presentation));
 
 export const applyUnitPresentationMeasurements = (data, presentation) => isFixedUnitPresentation(presentation)
     ? { ...data, base: data.base ?? 1, height: data.height ?? 1 } : data;

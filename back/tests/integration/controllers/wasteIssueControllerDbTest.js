@@ -299,16 +299,16 @@ describe('waste issue controller database integration', () => {
       .send({ returnQuantity: 3, observations: 'Devolución total' })
       .expect(200);
 
-    const canceledIssue = await prisma.wasteIssue.findUnique({
+    const completedIssue = await prisma.wasteIssue.findUnique({
       where: { id: issueId },
       include: { status: true, fulfillmentStatus: true, details: { include: { fulfillmentStatus: true } } }
     });
     const wasteAfterFullReturn = await prisma.waste.findUnique({ where: { id: ids.waste } });
 
-    expect(canceledIssue.fulfillmentStatus.name).toBe('Cancelado');
-    expect(canceledIssue.status.name).toBe('Cancelada');
-    expect(canceledIssue.details[0].fulfillmentStatus.name).toBe('Cancelado');
-    expect(Number(canceledIssue.details[0].returnedQuantity)).toBe(4);
+    expect(completedIssue.fulfillmentStatus.name).toBe('Surtido');
+    expect(completedIssue.status.name).toBe('Aprobada');
+    expect(completedIssue.details[0].fulfillmentStatus.name).toBe('Surtido');
+    expect(Number(completedIssue.details[0].returnedQuantity)).toBe(4);
     expect(Number(wasteAfterFullReturn.currentStock)).toBe(10);
 
     const rejectedSupply = await request(app).patch(`/waste-issues/${ issueId }/details`).send({
@@ -484,7 +484,7 @@ describe('waste issue controller database integration', () => {
       expect(returned.detail.id).toBe(line.id);
       expect(returned).not.toHaveProperty('returnQuantity');
       const saved = await prisma.wasteIssue.findUnique({ where: { id: created.id }, include: { fulfillmentStatus: true } });
-      expect(saved.fulfillmentStatus.name).toBe('Cancelado');
+      expect(saved.fulfillmentStatus.name).toBe('Surtido');
       expect(Number((await prisma.waste.findUnique({ where: { id: ids.waste } })).currentStock)).toBe(10);
     });
   });

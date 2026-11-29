@@ -18,6 +18,7 @@ import {
     canReturnIssueDetail,
     getIssueReturnableQuantity,
     getIssuePendingQuantity,
+    getIssueQuantityUnit,
 } from '../issueRules.js';
 import { getIssueDetailAmounts, getIssueTotals } from '../issueDetails.js';
 import { ISSUE_CONFIG } from '../issueConfig.js';
@@ -163,6 +164,14 @@ const headers = computed<DataTableHeader<IssueDetail>[]>(() => {
 const numeric = ['base', 'height', 'quantity', 'suppliedQuantity', 'returnedQuantity'] as const;
 const sortBy = ref<DataTableSortItem[]>([]);
 
+const quantityText = (item: IssueDetail, value: number | null) => {
+    const formatted = numberText(value);
+    if (value == null || props.resource === 'wastes') return formatted;
+
+    const unit = getIssueQuantityUnit(item, value);
+    return unit ? `${formatted} ${unit}` : formatted;
+};
+
 const projectValue = (item: IssueDetail) =>
     item.isOriginallySupplied && item.projectConvertedQuantity !== ''
         ? convertedQuantityText(item.projectConvertedQuantity, item.unitMeasure, {
@@ -171,8 +180,10 @@ const projectValue = (item: IssueDetail) =>
         : item.projectConvertedQuantity;
 
 const cardValue = (item: IssueDetail, key: string) => {
-    if (['base', 'height', 'quantity', 'suppliedQuantity', 'returnedQuantity'].includes(key))
-        return numberText(item[key as keyof IssueDetail] as number | null);
+    if (key === 'base' || key === 'height') return numberText(item[key]);
+
+    if (key === 'quantity' || key === 'suppliedQuantity' || key === 'returnedQuantity')
+        return quantityText(item, item[key]);
 
     if (key === 'name') return [item.name, item.supplierName ?? ''].filter(Boolean).join('\n');
 
@@ -183,7 +194,7 @@ const cardValue = (item: IssueDetail, key: string) => {
 
     if (key === 'requested' || key === 'delivered') return amountText(detailAmounts(item)[key]);
 
-    if (key === 'pendingQuantity') return numberText(getIssuePendingQuantity(item));
+    if (key === 'pendingQuantity') return quantityText(item, getIssuePendingQuantity(item));
 
     if (key === 'deliveredQuantity') return numberText(getIssueReturnableQuantity(item));
 
@@ -251,7 +262,11 @@ const sortValue = (item: IssueDetail, key: string): unknown => {
                 :key="key"
                 #[`item.${key}`]="{ item }"
             >
-                {{ numberText(item[key]) }}
+                {{
+                    key === 'base' || key === 'height'
+                        ? numberText(item[key])
+                        : quantityText(item, item[key])
+                }}
             </template>
             <template #[`item.name`]="{ item }">
                 <span>{{ item.name }}</span>
@@ -269,7 +284,7 @@ const sortValue = (item: IssueDetail, key: string): unknown => {
                 {{ item.fulfillmentStatus || '—' }}
             </template>
             <template #[`item.pendingQuantity`]="{ item }">
-                {{ numberText(getIssuePendingQuantity(item)) }}
+                {{ quantityText(item, getIssuePendingQuantity(item)) }}
             </template>
             <template #[`item.deliveredQuantity`]="{ item }">
                 {{ numberText(getIssueReturnableQuantity(item)) }}

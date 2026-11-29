@@ -25,9 +25,9 @@ const scenarios = [
     source: purchase,
     responseKey: 'goodsReceipt',
     endpoint: `/api/warehouse/goods-receipts/materials/${purchase.id}`,
-    openLabel: 'Ver compra',
+    openLabel: 'Consultar compra',
     loadingLabel: 'Cargando compra…',
-    viewTitle: 'Ver compra - Folio COM-001',
+    viewTitle: 'Consultar compra - Folio COM-001',
     createLabel: 'Nueva compra',
     createTitle: 'Registrar compra',
   },
@@ -109,8 +109,8 @@ for (const scenario of scenarios) {
 
 for (const [action, state, title] of [
   ['Editar salida', 'Pendiente', 'Editar salida - Folio SAL-001'],
-  ['Surtir detalle', 'Pendiente', 'Surtir salida - Folio SAL-001'],
-  ['Devolver material surtido', 'Surtido', 'Devolver salida - Folio SAL-001'],
+  ['Surtir salida', 'Pendiente', 'Surtir salida - Folio SAL-001'],
+  ['Devolver detalle de salida', 'Surtido', 'Devolver detalle de salida'],
 ] as const) {
   test(`salidas: ${action} comparte la lectura y el reintento antes de abrir`, async ({ page }) => {
     const { writes } = await mockIssues(page, undefined, state);
@@ -126,7 +126,7 @@ for (const [action, state, title] of [
       },
     );
     await page.goto('/salidas/materiales');
-    await page.getByRole('button', { name: action, exact: true }).click();
+    await page.getByRole('button', { name: 'Consultar salida', exact: true }).click();
     const error = page.getByRole('dialog', {
       name: 'No se pudo completar la consulta',
       exact: true,
@@ -135,6 +135,10 @@ for (const [action, state, title] of [
     await expect(page.getByRole('dialog', { name: title, exact: true })).toHaveCount(0);
     isAvailable = true;
     await error.getByRole('button', { name: 'Reintentar consulta', exact: true }).click();
+    await page
+      .getByRole('dialog', { name: /^Consultar salida/ })
+      .getByRole('button', { name: action, exact: true })
+      .click();
     await expect(page.getByRole('dialog', { name: title, exact: true })).toBeVisible();
     expect(attempts).toBe(2);
     expect(writes).toHaveLength(0);
@@ -150,11 +154,15 @@ test('compra: editar consulta el documento antes de abrir y conserva el reintent
     isAvailable ? route.fallback() : route.fulfill({ status: 500, json: {} }),
   );
   await page.goto('/compras/materiales');
-  await page.getByRole('button', { name: 'Editar compra', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Consultar compra', exact: true }).first().click();
   const error = page.getByRole('dialog', { name: 'No se pudo completar la consulta', exact: true });
   await expect(error).toBeVisible();
   isAvailable = true;
   await error.getByRole('button', { name: 'Reintentar consulta', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: /^Consultar compra/ })
+    .getByRole('button', { name: 'Editar compra', exact: true })
+    .click();
   await expect(
     page.getByRole('dialog', { name: 'Editar compra - Folio COM-001', exact: true }),
   ).toBeVisible();

@@ -26,6 +26,7 @@ defineProps<{
     sources: IssueReturnSource[];
     sourceMovementDetailId: string;
     sourceError?: string;
+    isStrip?: boolean;
 }>();
 const emit = defineEmits<{
     update: [field: 'returnQuantity' | 'observations', value: string];
@@ -89,7 +90,7 @@ const sourceTitle = ({ id, date, quantity }: IssueReturnSource) => {
             @update:model-value="emit('selectSource', $event ?? '')"
         />
         <VTextField
-            label="Cantidad a devolver"
+            :label="isStrip ? 'Altura de la tira a devolver (m lineales)' : 'Cantidad a devolver'"
             type="number"
             :min="isPiecePresentation(presentation) ? 1 : 0.01"
             :max="available"
@@ -97,6 +98,7 @@ const sourceTitle = ({ id, date, quantity }: IssueReturnSource) => {
             :model-value="values.returnQuantity"
             :error-messages="errors.returnQuantity"
             :disabled="isSubmitting"
+            :readonly="isStrip"
             @update:model-value="emit('update', 'returnQuantity', $event ?? '')"
             @blur="emit('blur', 'returnQuantity')"
         />

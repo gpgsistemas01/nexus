@@ -29,6 +29,7 @@ en Vue. La detección de contención conserva su cobertura del adaptador Prisma.
 | `DP-IMP-003` | `RF-IMP-001/002`: confundir alta con edición o aplicar sólo parte de un archivo repetido | Integración HTTP/Prisma; particiones por recurso y duplicado interno/existente, transiciones descarga → edición → carga y validación → alta rival → conflicto | IDs nuevos generados por servidor; ID de referencia elegido del catálogo. Descargar y renombrar conserva el ID del destino. Edición sin ID se rechaza. Un duplicado, aun posterior a validar, bloquea todas las filas y conserva stock, historia, folios y recibos previos. | `CP-INT-IMP-003` |
 | `DP-IMP-004` | `RF-IMP-001/002`, `RF-ADJ-001/002`: confundir operación o conteo con entrada | Unitario y HTTP/Prisma; decisiones modo/permiso, particiones de archivo compatible/cruzado, sello vigente/vencido/alterado, cero/vacío/fracción, versión vigente/vieja | Una operación para todo el archivo, columnas iniciales de consulta e IDs/versiones según permiso. Operaciones no admitidas o archivos cruzados se rechazan sin borrador ni escrituras. Conteo reemplaza saldo. Omite filas en blanco y genera AJU/AME sólo si hay cambios; fallo tardío revierte filas, stock e historia. Costos protegidos. | `CP-INT-IMP-004` |
 | `DP-IMP-005` | `RF-IMP-001/002`: persistir una operación no admitida o alterar datos al restringir modos | Integración de migración PostgreSQL; particiones de modo válido/no admitido y transiciones antes/después de migrar | La base admite sólo create/update/adjust; migrar conserva filas y rechaza nuevos modos ajenos. Si hay un valor no admitido, revierte el cambio de restricción y conserva los registros. | `CP-INT-IMP-005` |
+| `DP-IMP-006` | `RF-ADJ-002`: residuo al descontar una cantidad convertida | Migración PostgreSQL e integración HTTP/Prisma. Valores de media centésima, acarreo, alta y actualización. | La consulta guarda dos decimales y descontar la última pieza deja el saldo exacto y el de consulta en cero. | `CP-INT-IMP-006` |
 
 | Caso | Precondiciones y datos | Acción | Resultado esperado | Limpieza |
 | --- | --- | --- | --- | --- |
@@ -37,6 +38,7 @@ en Vue. La detección de contención conserva su cobertura del adaptador Prisma.
 | `CP-INT-IMP-003` | Fixture privada de cada recurso: dos filas válidas y una repetida con otra cantidad inicial; variante con una fila nueva y otra ya registrada. Plantillas reales de actualización y referencia de merma. | Validar/confirmar duplicados; crear un rival tras validar; descargar, editar nombre y subir; omitir ID de edición o elegir referencia del catálogo. | Repetidos: 400 sin cambiar registros, stock, historia, folios ni recibos; se indica la primera fila coincidente. Rival tardío: 409 y ninguna fila aplicada. Editar conserva ID y saldo; faltar ID no crea un alta. La referencia elegida del catálogo genera una merma con ID nuevo. | Hooks del archivo limpian sólo IDs propios en PostgreSQL aislado. |
 | `CP-INT-IMP-004` | Material 2×3 con saldo 2/costo 10, dos proveedores y merma con stock; plantillas reales de Alta, Editar datos y Ajustar existencias. | Seleccionar modo incompatible; descargar/editar/subir conservando IDs; contar cero, positivo e igual (con cantidad convertida existente distinta de la derivada), omitir celdas vacías o con espacios, y confirmar un archivo con todos los conteos en blanco; repetir; cambiar versión; inyectar fallo del recibo de alta y ajuste. | Un XLSX incompatible o un ajuste con sello vencido, ausente o alterado no crea borradores ni escrituras. La frontera de vigencia usa el momento de emisión del servidor. Nueve variantes conservan columnas de consulta y agregan captura técnica. Edición conserva identidad/stock. Un ajuste agrupa saldos distintos en un folio AJU o AME con motivo y movimiento por partida. Las filas iguales conservan versión y conversión. Las filas sin conteo aparecen como omitidas y su versión no condiciona el ajuste. Un archivo sin cambios conserva sólo el recibo y el contador previo. Repetir recupera el mismo documento; el fallo revierte toda la operación. | Hooks propios y trigger retirado en finally. |
 | `CP-INT-IMP-005` | `inventoryImportModesDbTest.js`; tabla temporal con las restricciones previas y filas representativas. | Aplicar la migración, intentar modos no admitidos y repetir con un valor ajeno ya guardado. | Las tres operaciones conservan todos sus datos y se pueden insertar; los modos ajenos fallan sin escrituras. La migración fallida conserva filas y restricción previa. | Cerrar la conexión elimina la tabla temporal; no modifica tablas públicas. |
+| `CP-INT-IMP-006` | Tablas temporales con saldos previos y oferta de una pieza de 0.0144 m². | Aplicar la migración, ajustar y descontar la pieza. | El saldo de consulta de 0.01 m² se guarda con escala 2. El último descuento elimina el saldo sin residuos. | Tablas temporales y fixtures privadas. |
 
 Fuente: [integración HTTP/Prisma](../../tests/integration/controllers/inventoryImportControllerDbTest.js)
 y [fronteras XLSX](../../tests/unit/services/warehouse/inventoryWorkbookTest.js).
@@ -316,6 +318,16 @@ Esta evidencia no sustituye las pruebas de autorización HTTP/Prisma del proyect
 Estas unitarias no demuestran persistencia real, propagación de señales del proveedor
 ni un recorrido completo de navegador; la integración HTTP/Prisma conserva su suite.
 
+## Salidas y existencias para una nueva solicitud
+
+- `goodsIssueControllerDbTest.js` prueba en Materiales y Consumibles la devolución
+  de un surtido parcial, el surtido posterior y el cambio de condición de devolución.
+  Comprueba que se conservan las cantidades solicitada y surtida y que la salida
+  queda aprobada. La prueba de `wasteIssueControllerDbTest.js` cubre la devolución
+  total de una merma sin cancelar la salida.
+- `materialControllerDbTest.js` verifica el orden del filtro de stock y la
+  paginación con una oferta sin stock y una con `0.01` unidades disponibles.
+
 ## Reconocimiento de entregas históricas
 
 | Diseño | Requisito / riesgo | Nivel y técnica | Condición observable | Casos |
@@ -364,6 +376,12 @@ Los casos de navegador de costo total en `purchases.spec.ts` comprueban checkbox
 importe, payload y conservación del flujo normal.
 
 ### Cantidades fraccionarias en KILOGRAMOS y METRO LINEAL
+
+`DP-ISS-ROLL-001` / `CP-INT-ISS-ROLL-001` comprueban `CA-RF-ISS-002-3` y
+`CA-RF-ISS-003-3` en `goodsIssueControllerDbTest.js`. Se validan dos tiras iguales
+como partidas independientes, agotamiento exacto, exceso sin efectos parciales,
+reutilización de la identidad del sobrante, devolución completa y dos confirmaciones
+concurrentes para una existencia de un rollo.
 
 `DP-QTY-002`: fronteras `0`, `0.001`, `0.01`, `0.5` y `1` en validación compartida/HTTP. `CP-INT-QTY-002`: compras de `0.75` en `1 × 1`, con costo capturado `150` y `costIsTotal=false` manipulado, activan el modo total automáticamente y aumentan stock y conversión en `0.75`, con costo unitario `200` y total con IVA `174`. Solicitudes de `0.75` no cambian stock; entregas de `0.25` y `0.5` descuentan exactamente `0.75`. Evidencia en `formValidationParityTest.js`, `goodsReceiptContextDbTest.js` y `goodsIssueControllerDbTest.js`; fixtures aisladas con restauración de presentación y medidas. La cobertura existente de PIEZA conserva el rechazo de fracciones.
 

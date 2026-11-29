@@ -43,6 +43,10 @@ horas del borrador empieza después de validar la carga.
 
 En `Datos` se captura
 `Stock contado` en las filas con conteo, incluido el cero explícito.
+La columna `Conversión` de la plantilla usa el saldo de consulta de
+PostgreSQL a dos decimales. La vista previa y el recibo devuelven la cantidad
+convertida a esa escala. El cálculo del saldo y el historial de movimientos
+conservan la precisión operativa.
 Las filas con esa celda en blanco aparecen en la vista previa y en el recibo
 con `action: "skipped"` y se cuentan en `summary.skipped`. Se omiten al
 validar destinos y al aplicar existencias. `Instrucciones!B4` contiene el motivo activo y

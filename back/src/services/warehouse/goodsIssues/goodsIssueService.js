@@ -2,6 +2,7 @@ import { supplyGoodsIssue } from './goodsIssueDetailService.js';
 import { buildInitialIssueSupplyDetails } from '../issues/issueSupplyRules.js';
 import { PERMISSIONS } from '../../../shared/constants/permissions.js';
 import { findPage } from '../../../repository/paginationRepository.js';
+import { withIssueReturnConditions } from '../../../repository/warehouse/issueDetailRepository.js';
 import {
     GoodsIssueNotFound,
     GoodsIssueRequesterPersonNotFound,
@@ -63,6 +64,7 @@ export const findAllGoodsIssues = async ({
     accesses = [],
     includeCounts = true,
     includeDetails = true,
+    includeReturnCondition = false,
     id = null
 }) => {
 
@@ -101,7 +103,7 @@ export const findAllGoodsIssues = async ({
         })
     };
 
-    return findPage({
+    const page = await findPage({
         model: db.goodsIssue,
         totalWhere: where,
         hasFilters: false,
@@ -138,6 +140,7 @@ export const findAllGoodsIssues = async ({
             }
         }
     });
+    return includeReturnCondition ? withIssueReturnConditions({ db, page }) : page;
 };
 
 export const createGoodsIssue = async ({ goodsIssueDto, type = MATERIAL_TYPES.MATERIAL, accesses = [] }) => {

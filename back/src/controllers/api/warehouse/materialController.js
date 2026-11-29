@@ -17,6 +17,7 @@ import { sanitizeEmptyStrings } from '../../../utils/formattersUtils.js';
 import { getDataTableOrder, getDataTablePaging, getDataTableSearch } from "../../../utils/requestQueryUtils.js";
 import { emitInventoryUpdated } from "../../../utils/socketUtils.js";
 import { PERMISSIONS } from '../../../shared/constants/permissions.js';
+import { toInventoryStockView } from '../../../dtos/inventoryStockDTO.js';
 
 export const getAllMaterials = async (req, res) => {
 
@@ -39,11 +40,12 @@ export const getAllMaterials = async (req, res) => {
         supplierId,
         orderBy,
         orderDir,
+        ...(req.query.onlyInStock === 'true' && { onlyInStock: true }),
         canReadCosts: req.user.permissions.includes(PERMISSIONS.INVENTORY_COSTS_READ),
         canRemoveOffers: req.user.permissions.includes(PERMISSIONS.MATERIALS_WRITE)
     });
 
-    return res.status(200).json(result);
+    return res.status(200).json({ ...result, data: result.data.map(toInventoryStockView) });
 }
 
 export const registerMaterial = async (req, res) => {
@@ -56,7 +58,7 @@ export const registerMaterial = async (req, res) => {
     });
 
     return res.status(200).json({
-        material,
+        material: toInventoryStockView(material),
         code: successCodeMessages.CREATED_MATERIAL
     });
 }
@@ -69,7 +71,7 @@ export const editMaterial = async (req, res) => {
     const material = await updateMaterial(sanitizedMaterialDto, req.params.id, { type: MATERIAL_TYPES.MATERIAL });
 
     return res.status(200).json({
-        material,
+        material: toInventoryStockView(material),
         code: successCodeMessages.UPDATED_MATERIAL
     });
 }
@@ -88,7 +90,7 @@ export const editMaterialStock = async (req, res) => {
     emitInventoryUpdated({ context: 'material', source: 'stock-adjustment-created' });
 
     return res.status(200).json({
-        material,
+        material: toInventoryStockView(material),
         code: successCodeMessages.UPDATED_MATERIAL
     });
 }

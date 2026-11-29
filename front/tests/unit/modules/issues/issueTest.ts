@@ -68,7 +68,13 @@ it.each(['materials', 'consumables', 'wastes'] as const)(
     );
     const added = vi.fn();
     const entry = mountComposable(() =>
-      useIssueLineEntry({ resource, isDisabled: () => false, canRead: () => true, onAdd: added }),
+      useIssueLineEntry({
+        resource,
+        isDisabled: () => false,
+        canRead: () => true,
+        isWarehouse: () => false,
+        onAdd: added,
+      }),
     );
     entry.value.selected.value = item;
     entry.value.update('itemId', item.id);
@@ -377,7 +383,7 @@ describe('salidas Vue: contratos y modos', () => {
   });
   it.each([
     ['Pendiente', 'edit', true, false],
-    ['Surtido parcial', 'header', true, false],
+    ['Surtido parcial', 'header', true, true],
     ['Surtido', 'header', false, true],
     ['Cancelado', 'view', false, false],
   ] as const)('estado %s selecciona %s', (fulfillmentStatus, mode, supply, returns) => {
@@ -758,6 +764,7 @@ it.each(['KILOGRAMOS', 'METRO LINEAL'])(
         resource: 'consumables',
         isDisabled: () => false,
         canRead: () => true,
+        isWarehouse: () => false,
         onAdd: added,
       }),
     );
@@ -776,6 +783,9 @@ it.each(['KILOGRAMOS', 'METRO LINEAL'])(
     );
     entry.value.selected.value = item;
     entry.value.update('itemId', item.id);
+    expect(entry.value.canEnterQuantity.value).toBe(false);
+    entry.value.setPresentation(true);
+    expect(entry.value.canEnterQuantity.value).toBe(true);
     entry.value.update('quantity', '0.75');
     await entry.value.add();
     expect(added).toHaveBeenCalledWith(
@@ -784,6 +794,54 @@ it.each(['KILOGRAMOS', 'METRO LINEAL'])(
     entry.wrapper.unmount();
   },
 );
+
+it('captura tiras iguales de un rollo como partidas independientes y conserva la base', async () => {
+  vi.spyOn(issueLookupService, 'list').mockResolvedValue(pageOf([]));
+  const added = vi.fn();
+  const entry = mountComposable(() =>
+    useIssueLineEntry({
+      resource: 'materials',
+      isDisabled: () => false,
+      canRead: () => true,
+      isWarehouse: () => true,
+      onAdd: added,
+    }),
+  );
+  const item = mapIssueItemOption(
+    {
+      ...material,
+      material: {
+        ...material.material,
+        type: 'MATERIAL',
+        presentation: { ...material.material.presentation, name: 'ROLLO' },
+        base: 2,
+        height: 50,
+      },
+    },
+    'materials',
+  );
+  entry.value.selected.value = item;
+  entry.value.update('itemId', item.id);
+  entry.value.setPresentation(true);
+  entry.value.update('quantity', '5.25');
+  await entry.value.add();
+  expect(entry.value.values.itemId).toBe(item.id);
+  expect(entry.value.values.quantity).toBe('');
+  entry.value.update('quantity', '5.25');
+  await entry.value.add();
+  expect(added).toHaveBeenCalledTimes(2);
+  const [first, second] = added.mock.calls.map(([row]) => row);
+  expect(first).toMatchObject({
+    base: 2,
+    height: 5.25,
+    quantity: 5.25,
+    rollLength: 50,
+    convertedQuantity: 10.5,
+  });
+  expect(second.id).not.toBe(first.id);
+  expect(addIssueDetail([first], second)).toEqual([first, second]);
+  entry.wrapper.unmount();
+});
 
 it('muestra la partida histórica aunque cambien el nombre y las medidas del catálogo', () => {
   const source = structuredClone(issue);

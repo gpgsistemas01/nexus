@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { mdiEyeOutline, mdiPackageUp, mdiUndoVariant } from '@mdi/js';
+import { mdiEyeOutline } from '@mdi/js';
 import type { DataTableHeader } from 'vuetify';
 import ServerTable from '../../../shared/components/ServerTable.vue';
 import TableAction from '../../../shared/components/TableAction.vue';
 import { useTableQuery } from '../../../shared/composables/useTableQuery.js';
-import { canEditIssue, canSupplyIssue, canReturnIssue } from '../issueRules.js';
-import type { IssueRow, IssueQuery, IssueOpenMode } from '../issue.js';
+import type { IssueRow, IssueQuery } from '../issue.js';
 
 const props = defineProps<{
     rows: IssueRow[];
@@ -14,13 +13,11 @@ const props = defineProps<{
     total: number;
     isLoading: boolean;
     isReading: boolean;
-    canManage: boolean;
-    canSupply: boolean;
     showDepartment: boolean;
 }>();
 const emit = defineEmits<{
     query: [changes: Partial<IssueQuery>];
-    open: [row: IssueRow, mode: IssueOpenMode];
+    open: [row: IssueRow];
 }>();
 const headers = computed<DataTableHeader<IssueRow>[]>(() => [
     { title: 'Folio', key: 'referenceNumber', nowrap: true },
@@ -71,38 +68,18 @@ const dateText = (value: string) =>
         </template>
         <template #[`item.fulfillmentStatus`]="{ item }">
             {{ item.fulfillmentStatus }}
+            <p v-if="item.returnCondition">
+                <small>{{ item.returnCondition }}</small>
+            </p>
             <p v-if="item.historicalDelivery"><small>Regularizada por entrega histórica</small></p>
         </template>
         <template #[`item.actions`]="{ item }">
-            <TableAction
-                v-if="canManage && canEditIssue(item)"
-                label="Editar salida"
-                icon="$edit"
-                :is-disabled="isReading"
-                @click="emit('open', item, 'edit')"
-            />
-            <TableAction
-                v-if="canSupply && canSupplyIssue(item)"
-                color="primary"
-                label="Surtir detalle"
-                :icon="`svg:${mdiPackageUp}`"
-                :is-disabled="isReading"
-                @click="emit('open', item, 'supply')"
-            />
-            <TableAction
-                v-if="canSupply && canReturnIssue(item)"
-                color="accent"
-                label="Devolver material surtido"
-                :icon="`svg:${mdiUndoVariant}`"
-                :is-disabled="isReading"
-                @click="emit('open', item, 'return')"
-            />
             <TableAction
                 color="filter-clear"
                 label="Consultar salida"
                 :icon="`svg:${mdiEyeOutline}`"
                 :is-disabled="isReading"
-                @click="emit('open', item, 'view')"
+                @click="emit('open', item)"
             />
         </template>
     </ServerTable>

@@ -86,6 +86,7 @@ export const findAllSupplierMaterials = async ({
     type = null,
     orderBy = 'id',
     orderDir = 'asc',
+    onlyInStock = false,
     canReadCosts = false,
     canRemoveOffers = false
 }) => {
@@ -109,13 +110,14 @@ export const findAllSupplierMaterials = async ({
         material: { type }
     });
 
+    if (onlyInStock) where.currentStock = { gt: 0 };
     if (where.AND.length === 0) delete where.AND;
 
     const db = getDb();
     const page = await findPage({
         model: db.supplierMaterial,
         totalWhere: type ? { material: { type } } : undefined,
-        hasFilters: Boolean(search || supplierId),
+        hasFilters: Boolean(search || supplierId || onlyInStock),
         query: {
             skip,
             take,
@@ -130,6 +132,7 @@ export const findAllSupplierMaterials = async ({
                 currentStock: true,
                 minStock: true,
                 convertedQuantity: true,
+                convertedQuantityRounded: true,
                 material: {
                     select: {
                         id: true,
@@ -183,6 +186,7 @@ export const SUPPLIER_MATERIAL_DETAIL_SELECT = {
     currentStock: true,
     minStock: true,
     convertedQuantity: true,
+    convertedQuantityRounded: true,
     maxUnitCost: true,
     referenceConeWeightKg: true,
     referenceRollTotalWeightKg: true,

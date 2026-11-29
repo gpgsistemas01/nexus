@@ -2,7 +2,7 @@ import { lockWasteIssue } from '../../../../repository/warehouse/documentLockRep
 import { assertHistoricalPhysicalReturn } from '../../issues/historicalReturnRules.js';
 import { resolveIssueReturnAllocations } from '../../issues/issueReturnAllocationService.js';
 import { findAvailableWasteIssueSources } from '../../../../repository/warehouse/issueDetailRepository.js';
-import { FULFILLMENT_STATUS_NAMES, GOODS_ISSUE_STATUS_NAMES } from '../../../../shared/constants/fulfillmentStatuses.js';
+import { canReturnFromFulfillmentStatus, FULFILLMENT_STATUS_NAMES, GOODS_ISSUE_STATUS_NAMES } from '../../../../shared/constants/fulfillmentStatuses.js';
 import {
     WasteIssueDetailNotFound,
     WasteIssueReturnDatabaseError,
@@ -14,7 +14,6 @@ import { createServiceLogger } from '../../../../utils/logger.js';
 import { executeServiceOperation } from '../../../serviceErrorHandler.js';
 import { applyWasteMovement } from '../../wastes/wasteMovementService.js';
 import { INVENTORY_MOVEMENT_TYPES } from '../../../../constants/inventory.js';
-import { findWasteIssueFulfillmentStatusIds } from '../wasteIssueFulfillmentService.js';
 import { assertPieceQuantity } from '../../../inventory/stockHelpers.js';
 import { roundTo } from '../../../../shared/utils/numberUtils.js';
 
@@ -24,12 +23,15 @@ const returnWasteIssueDetailTransaction = ({ id, detailId, returnDto, userId }) 
     await lockWasteIssue({ tx, id });
     const detail = await tx.wasteIssueDetail.findFirst({
         where: { id: detailId, wasteIssueId: id },
-        include: { wasteIssue: { include: { fulfillmentStatus: true } }, waste: { select: { presentation: { select: { name: true } } } } }
+        include: { wasteIssue: { include: { fulfillmentStatus: true, status: true } },
+            fulfillmentStatus: true, waste: { select: { presentation: { select: { name: true } } } } }
     });
 
     if (!detail) throw new WasteIssueDetailNotFound();
     assertHistoricalPhysicalReturn({ issue: detail.wasteIssue, returnDto });
-    if (detail.wasteIssue.fulfillmentStatus.name !== FULFILLMENT_STATUS_NAMES.COMPLETE) {
+    if (!canReturnFromFulfillmentStatus(detail.wasteIssue.fulfillmentStatus?.name)
+        || detail.wasteIssue.status?.name !== GOODS_ISSUE_STATUS_NAMES.APPROVED
+        || detail.fulfillmentStatus?.name === FULFILLMENT_STATUS_NAMES.CANCELED) {
         throw new WasteIssueReturnStatusConflict();
     }
 
@@ -63,37 +65,12 @@ const returnWasteIssueDetailTransaction = ({ id, detailId, returnDto, userId }) 
             returnAllocations
         }]
     });
-    const statusIds = await findWasteIssueFulfillmentStatusIds(tx);
-    const isCanceled = newTotalReturnedQuantity >= suppliedQuantity;
     const updatedDetail = await tx.wasteIssueDetail.update({
         where: { id: detail.id },
-        data: {
-            returnedQuantity: newTotalReturnedQuantity,
-            fulfillmentStatusId: statusIds.get(
-                isCanceled ? FULFILLMENT_STATUS_NAMES.CANCELED : FULFILLMENT_STATUS_NAMES.COMPLETE
-            )
-        },
+        data: { returnedQuantity: newTotalReturnedQuantity },
         include: { fulfillmentStatus: true }
     });
-    const details = await tx.wasteIssueDetail.findMany({
-        where: { wasteIssueId: id },
-        include: { fulfillmentStatus: true }
-    });
-    const allCanceled = details.every(current => (
-        current.fulfillmentStatus.name === FULFILLMENT_STATUS_NAMES.CANCELED
-    ));
-
-    if (allCanceled) {
-        await tx.wasteIssue.update({
-            where: { id },
-            data: {
-                fulfillmentStatus: {
-                    connect: { id: statusIds.get(FULFILLMENT_STATUS_NAMES.CANCELED) }
-                },
-                status: { connect: { name: GOODS_ISSUE_STATUS_NAMES.CANCELED } }
-            }
-        });
-    }
+    await tx.wasteIssue.update({ where: { id }, data: { updatedAt: new Date() } });
 
     const wasteIssueReturn = await tx.wasteIssueReturn.create({
         data: {

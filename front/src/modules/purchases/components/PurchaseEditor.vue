@@ -237,6 +237,7 @@ const emit = defineEmits<{
             </VAlert>
         </section>
         <PurchaseTotals :totals="totals" />
+        <template #actions><slot name="actions" /></template>
     </RecordEditorDialog>
 </template>
 

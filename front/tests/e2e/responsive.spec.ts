@@ -3,7 +3,7 @@ import { PERMISSIONS } from '@nexus/permissions';
 import { mockWarehouse } from './warehouseFixtures.js';
 import { mockRecords } from './recordsFixtures.js';
 import { mockPurchases } from './purchaseFixtures.js';
-import { mockIssues } from './issueFixtures.js';
+import { mockIssues, openIssueMode } from './issueFixtures.js';
 import { mockMovements } from './movementFixtures.js';
 import { mockCatalogs } from './catalogFixtures.js';
 
@@ -211,7 +211,7 @@ for (const width of [600, 768, 900, 1024, 1440]) {
           grossPurchaseAmount: '14320954',
         });
         await page.goto('/compras/materiales');
-        await page.getByRole('button', { name: 'Ver compra', exact: true }).first().click();
+        await page.getByRole('button', { name: 'Consultar compra', exact: true }).first().click();
       } else {
         const fixture = await mockIssues(page);
         Object.assign(fixture.docs.materials.details[0]!, {
@@ -220,23 +220,26 @@ for (const width of [600, 768, 900, 1024, 1440]) {
           convertedQuantity: '12345650',
         });
         await page.goto('/salidas/materiales');
-        await page.getByRole('button', { name: 'Surtir detalle', exact: true }).click();
+        await openIssueMode(page, 'Surtir salida');
       }
       const dialog = page.getByRole('dialog').last();
       const table = dialog.getByRole('table');
+      const itemCellName = resource === 'salidas' ? `${name} Proveedor Central` : name;
       const row = table
         .getByRole('row')
-        .filter({ has: page.getByRole('cell', { name, exact: true }) });
+        .filter({ has: page.getByRole('cell', { name: itemCellName, exact: true }) });
       await expect(row).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       await dialog.screenshot({
         path: test.info().outputPath('partidas.png'),
         animations: 'disabled',
       });
-      const dimensions = await row.getByRole('cell', { name, exact: true }).evaluate((element) => ({
-        width: element.getBoundingClientRect().width,
-        fontSize: Number.parseFloat(getComputedStyle(element).fontSize),
-      }));
+      const dimensions = await row
+        .getByRole('cell', { name: itemCellName, exact: true })
+        .evaluate((element) => ({
+          width: element.getBoundingClientRect().width,
+          fontSize: Number.parseFloat(getComputedStyle(element).fontSize),
+        }));
       expect(dimensions.width).toBeGreaterThanOrEqual(width < 900 ? 180 : 220);
       expect(dimensions.fontSize).toBeGreaterThanOrEqual(14);
       const headerFontSize = await table
@@ -244,7 +247,7 @@ for (const width of [600, 768, 900, 1024, 1440]) {
         .first()
         .evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
       expect(headerFontSize).toBeGreaterThanOrEqual(14);
-      const quantity = row.getByRole('cell', { name: '123,456.5', exact: true });
+      const quantity = row.getByRole('cell', { name: '123,456.5', exact: true }).first();
       const text = await quantity.evaluate((element) => {
         const range = document.createRange();
         range.selectNodeContents(element);

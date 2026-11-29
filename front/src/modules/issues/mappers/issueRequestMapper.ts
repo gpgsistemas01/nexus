@@ -15,6 +15,8 @@ export const mapIssueFormToRequest = (
                 quantityToSupply: Number(row.quantityToSupply),
                 expectedSuppliedQuantity: row.suppliedQuantity,
                 projectConvertedQuantity: Number(row.projectConvertedQuantity),
+                ...(resource === 'materials' &&
+                    row.rollGroup != null && { rollGroup: row.rollGroup }),
             })),
         };
 
@@ -34,7 +36,13 @@ export const mapIssueFormToRequest = (
         details: values.details.map((row) =>
             resource === 'wastes'
                 ? { wasteId: row.itemId, quantity: row.quantity }
-                : { materialId: row.itemId, supplierId: row.supplierId, quantity: row.quantity },
+                : {
+                      materialId: row.itemId,
+                      supplierId: row.supplierId,
+                      quantity: row.quantity,
+                      ...(resource === 'materials' &&
+                          row.rollGroup != null && { rollGroup: row.rollGroup }),
+                  },
         ),
     };
 };

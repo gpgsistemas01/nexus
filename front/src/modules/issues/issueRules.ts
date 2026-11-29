@@ -1,5 +1,10 @@
 import { roundTo } from '@nexus/numbers';
-import { FULFILLMENT_STATUS_NAMES, GOODS_ISSUE_STATUS_NAMES } from '@nexus/issue-statuses';
+import { getFixedUnitPresentationUnit, isRollPresentation } from '@nexus/waste-measurements';
+import {
+    canReturnFromFulfillmentStatus,
+    FULFILLMENT_STATUS_NAMES,
+    GOODS_ISSUE_STATUS_NAMES,
+} from '@nexus/issue-statuses';
 import type { IssueRow, IssueDetail, IssueTarget, IssueWriteTarget } from './issue.js';
 
 const isActiveIssue = (row: IssueRow) =>
@@ -21,7 +26,7 @@ export const canSupplyIssue = (row: IssueRow) =>
         row.fulfillmentStatus === FULFILLMENT_STATUS_NAMES.PARTIAL);
 
 export const canReturnIssue = (row: IssueRow) =>
-    isActiveIssue(row) && row.fulfillmentStatus === FULFILLMENT_STATUS_NAMES.COMPLETE;
+    isActiveIssue(row) && canReturnFromFulfillmentStatus(row.fulfillmentStatus);
 
 export const getIssueReturnableQuantity = (row: IssueDetail) =>
     roundTo(row.suppliedQuantity - row.returnedQuantity);
@@ -31,6 +36,14 @@ export const canReturnIssueDetail = (row: IssueDetail) =>
 
 export const getIssuePendingQuantity = (row: IssueDetail) =>
     roundTo(row.quantity - row.suppliedQuantity);
+
+export const getIssueQuantityUnit = (row: IssueDetail, quantity: number) => {
+    if (row.rollGroup != null) return 'm lineales';
+
+    if (isRollPresentation(row.presentation)) return quantity === 1 ? 'rollo' : 'rollos';
+
+    return getFixedUnitPresentationUnit({ name: row.presentation });
+};
 
 export const isIssueWriteTarget = (target: IssueTarget): target is IssueWriteTarget =>
     target.mode === 'create' ||

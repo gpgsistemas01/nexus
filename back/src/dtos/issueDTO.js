@@ -40,12 +40,13 @@ export const createIssueDetailsDto = (
     ...mapAdditionalFields(detail)
 }));
 
-export const createIssueSupplyDetailsDto = (details = []) => details.map(detail => ({
+export const createIssueSupplyDetailsDto = (details = [], { mapAdditionalFields = () => ({}) } = {}) => details.map(detail => ({
     id: detail.id,
     isSupplied: detail.isSupplied,
     projectConvertedQuantity: detail.projectConvertedQuantity,
     ...(detail.quantityToSupply !== undefined && {
         quantityToSupply: detail.quantityToSupply,
         expectedSuppliedQuantity: detail.expectedSuppliedQuantity
-    })
+    }),
+    ...mapAdditionalFields(detail)
 }));
