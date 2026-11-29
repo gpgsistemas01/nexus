@@ -83,6 +83,8 @@ sequenceDiagram
 ```
 
 El formulario recibe el documento y la partida elegible desde **Consultar salida**.
+En una tira, inicializa la cantidad a devolver con la altura disponible y muestra
+ese campo en sólo lectura.
 Al confirmar, la consulta vuelve a cargar los saldos del mismo folio y el listado
 actualiza la condición de devolución.
 Si falla la lectura posterior, se cierra el documento anterior y se puede reintentar la lectura.

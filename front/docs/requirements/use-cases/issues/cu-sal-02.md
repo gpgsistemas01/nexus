@@ -22,3 +22,7 @@ Familia: [objetivos y realización](index.md).
 
 Almacén surte al guardar con el permiso correspondiente. Sistemas puede elegir
 **Surtir al guardar**. Si falta stock, el alta se revierte por completo.
+En `KILOGRAMOS` y `METRO LINEAL`, la captura se habilita por perfil según
+`CA-RF-ISS-002-4`. En un rollo elegible, **Cortar tira** toma la base del
+material seleccionado y registra una partida por altura capturada. Si el alta
+incluye surtido, la asignación de las tiras a los rollos sigue [CU-SAL-05](cu-sal-05.md).

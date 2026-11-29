@@ -173,7 +173,7 @@ En esta operación el encabezado y la solicitud original son de consulta. Se hab
 la selección de partidas, **Cantidad a surtir** y **Cantidad de proyecto**.
 
 1. Abra **Consultar salida**, pulse **Surtir salida** y marque las partidas que entregará.
-2. Capture **Cantidad a surtir** sin superar el saldo pendiente.
+2. Capture **Cantidad a surtir** sin superar el saldo pendiente. Para tiras, el largo de cada partida se entrega completo. Asigne su origen en **Rollos de origen** y revise el sobrante.
 3. Capture **Cantidad de proyecto**, que expresa el total del detalle para el proyecto.
 4. Pulse **Surtir** y compruebe cantidades, cumplimiento y existencia descontada.
 
@@ -185,7 +185,10 @@ la selección de partidas, **Cantidad a surtir** y **Cantidad de proyecto**.
 
 El artículo debe tener costo máximo mayor que cero. Si falta, configúrelo en **Almacén**.
 La cantidad de proyecto se expresa en la unidad de conversión y sirve para comparar
-lo previsto con la cantidad convertida. El descuento de stock usa **Cantidad a surtir**. En **KILOGRAMOS** y **METRO LINEAL**, puede solicitar y surtir fracciones desde `0.01`: entregar `0.25` descuenta `0.25` del stock y de su cantidad convertida, porque sus medidas son `1 × 1`. Registrar la solicitud no descuenta existencias; cada entrega descuenta sólo lo efectivamente surtido.
+lo previsto con la cantidad convertida. En la entrega directa, el descuento usa
+**Cantidad a surtir**. En **KILOGRAMOS** y **METRO LINEAL**, entregar `0.25` descuenta
+`0.25` tanto del stock como de su cantidad convertida, porque sus medidas son
+`1 × 1`. La solicitud pendiente conserva las existencias hasta el surtido.
 
 ## Devolver una entrega
 

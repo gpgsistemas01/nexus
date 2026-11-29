@@ -15,6 +15,17 @@
 
 Familia: [objetivos y realización](index.md).
 
+## Variante de corte de rollo
+
+El actor marca tiras para surtir por completo y asigna un mismo número en
+**Rollos de origen** a las que saldrán de una unidad del mismo artículo y
+proveedor. Nexus valida el largo por grupo, el número de unidades disponibles
+y que la oferta y el proveedor estén activos.
+Descuenta un rollo de origen por grupo e ingresa un sobrante por cada grupo con
+largo restante, bajo su propia identidad de artículo. Una asignación inválida
+revierte todos los efectos. Véase `CA-RF-ISS-002-3` y
+[`CP-INT-ISS-ROLL-001`](../../../../../back/docs/testing/automated-test-case-index.md#cortes-de-rollo-en-salidas).
+
 ## Diagramas de realización
 
 - [Salida: selección y surtido](../../../architecture/views/processes/07-issues/02-issue-supply.md).

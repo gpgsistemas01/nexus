@@ -20,6 +20,7 @@ uno tiene un nodo propio, aunque no ejecute una delegación durante la petición
 | `Controller` | control | [`goodsIssueHandlers.js`](../../../../../../src/controllers/api/warehouse/goodsIssues/shared/goodsIssueHandlers.js) |
 | `Facade` | control | [`materialGoodsIssueService.js`](../../../../../../src/services/warehouse/goodsIssues/materials/materialGoodsIssueService.js) |
 | `Core` | control | [`goodsIssueDetailService.js`](../../../../../../src/services/warehouse/goodsIssues/goodsIssueDetailService.js) |
+| `RollCut` | control | [`goodsIssueRollCutService.js`](../../../../../../src/services/warehouse/goodsIssues/goodsIssueRollCutService.js) |
 | `DetailRepository` | control | [`issueDetailRepository.js`](../../../../../../src/repository/warehouse/issueDetailRepository.js) |
 | `Helpers` | control | [`goodsIssueHelpers.js`](../../../../../../src/services/warehouse/goodsIssues/goodsIssueHelpers.js) |
 | `Inventory` | control | [`movementService.js`](../../../../../../src/services/inventory/movementService.js) |
@@ -67,6 +68,7 @@ flowchart TB
         StockQuantity["stockQuantity.js"]
         Helpers["goodsIssueHelpers.js"]
         Core["goodsIssueDetailService.js"]
+        RollCut["goodsIssueRollCutService.js"]
         Facade["materialGoodsIssueService.js"]
         Header["issueHeaderService.js"]
         StockBalance["supplierMaterialStockService.js"]
@@ -83,6 +85,7 @@ flowchart TB
     StockBalance -->|import| StockQuantity
     Helpers -->|import| SupplierMaterial
     Core -->|import| Helpers
+    Core -->|import| RollCut
     Header -->|import| Formatter
 ```
 
@@ -182,6 +185,7 @@ sequenceDiagram
     participant Facade@{ "type": "control" } as materialGoodsIssueService.js
     participant Core@{ "type": "control" } as goodsIssueDetailService.js
     participant DetailRepository@{ "type": "control" } as issueDetailRepository.js
+    participant RollCut@{ "type": "control" } as goodsIssueRollCutService.js
     participant DocumentLock@{ "type": "control" } as documentLockRepository.js
     participant Fulfillment@{ "type": "control" } as fulfillmentStatusService.js
     participant Inventory@{ "type": "control" } as movementService.js
@@ -199,12 +203,40 @@ sequenceDiagram
     DetailRepository->>Prisma: tx.$executeRaw(UPDATE GoodsIssueDetail FROM VALUES)
     Prisma-->>DetailRepository: $executeRaw(): Promise[number]
     DetailRepository-->>Core: updateGoodsIssueDetails(): Promise[number]
-    opt Hay pendiente por surtir
-        Core->>Inventory: applyInventoryMovement({ tx, reference, details, movementType })
+    alt Hay tiras seleccionadas
+        Core->>RollCut: applyGoodsIssueRollCuts({ tx, goodsIssueId, strips, movements })
+    else Sin tiras seleccionadas
+        opt Hay entregas directas o de rollos completos
+            Core->>Inventory: applyInventoryMovement({ tx, reference, details, movementType })
+        end
     end
     Core->>Prisma: tx.goodsIssue.update({ where, data, select })
     Prisma-->>Core: commit y salida actualizada
     Core-->>Facade: updateGoodsIssueDetails(): Promise[GoodsIssue]
+```
+
+## Detalle de aplicación de tiras y sobrantes
+
+El servicio agrupa las tiras por artículo, proveedor y unidad de origen.
+Valida los largos y resuelve las identidades de sobrante antes de bloquear
+las existencias de origen y destino. Conserva el `tx` del documento.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant RollCut@{ "type": "control" } as goodsIssueRollCutService.js
+    participant Inventory@{ "type": "control" } as movementService.js
+    participant DetailRepository@{ "type": "control" } as issueDetailRepository.js
+    participant Prisma@{ "type": "database" } as Prisma / PostgreSQL
+    RollCut->>Inventory: applyInventoryMovement(ISSUE)
+    opt Hay sobrantes
+        RollCut->>Inventory: applyInventoryMovement(ENTRY)
+    end
+    loop Por grupo confirmado
+        RollCut->>DetailRepository: createGoodsIssueRollCut({ tx, goodsIssueId, rollGroup, detailIds, ... })
+        DetailRepository->>Prisma: tx.goodsIssueRollCut.create({ data, select })
+        DetailRepository->>Prisma: tx.goodsIssueDetail.updateMany({ where, data })
+    end
 ```
 
 ## Detalle de preparación del movimiento de inventario

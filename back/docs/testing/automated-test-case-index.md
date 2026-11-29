@@ -285,7 +285,7 @@ esta evidencia no sustituye la validación de JWT ni el cierre de sesión HTTP e
 
 | ID de caso | Precondiciones y datos | Acción | Resultado esperado | Limpieza |
 | --- | --- | --- | --- | --- |
-| `CP-INT-QTY-001` | PostgreSQL aislado; fixtures de Materiales, Consumibles y Mermas con presentación PIEZA. Cantidades 0.5/1.5 y enteros 1/2; costo 1.25; etiqueta ROLLO manipulada en el body. | Intentar alta de stock/mínimo y compra/corrección fraccionarias; solicitar, surtir y devolver fracciones. Repetir con enteros. | `409 INVENTORY_PIECE_QUANTITY_REQUIRED`; documentos, saldos y movimientos permanecen como antes del rechazo. Los enteros confirman la operación; el costo decimal se conserva. Una devolución total cancela el documento y reintegra el stock. | Fixtures existentes eliminan sus registros; `withPiecePresentation` restaura la presentación y elimina sólo el catálogo creado por la prueba. |
+| `CP-INT-QTY-001` | PostgreSQL aislado; fixtures de Materiales, Consumibles y Mermas con presentación PIEZA. Cantidades 0.5/1.5 y enteros 1/2; costo 1.25; etiqueta ROLLO manipulada en el body. | Intentar alta de stock/mínimo y compra/corrección fraccionarias; solicitar, surtir y devolver fracciones. Repetir con enteros. | `409 INVENTORY_PIECE_QUANTITY_REQUIRED`; documentos, saldos y movimientos permanecen como antes del rechazo. Los enteros confirman la operación; el costo decimal se conserva. Una devolución total reintegra el stock y conserva el cumplimiento del documento. | Fixtures existentes eliminan sus registros; `withPiecePresentation` restaura la presentación y elimina sólo el catálogo creado por la prueba. |
 
 Fuentes: `materialControllerDbTest.js`, `goodsReceiptContextDbTest.js`,
 `goodsIssueControllerDbTest.js` y `wasteIssueControllerDbTest.js`. Los controladores
@@ -375,13 +375,13 @@ con total 500 produce costo unitario 50, subtotal 500 e importe con IVA 580.
 Los casos de navegador de costo total en `purchases.spec.ts` comprueban checkbox,
 importe, payload y conservación del flujo normal.
 
-### Cantidades fraccionarias en KILOGRAMOS y METRO LINEAL
+## Cortes de rollo en Salidas
 
-`DP-ISS-ROLL-001` / `CP-INT-ISS-ROLL-001` comprueban `CA-RF-ISS-002-3` y
-`CA-RF-ISS-003-3` en `goodsIssueControllerDbTest.js`. Se validan dos tiras iguales
-como partidas independientes, agotamiento exacto, exceso sin efectos parciales,
-reutilización de la identidad del sobrante, devolución completa y dos confirmaciones
-concurrentes para una existencia de un rollo.
+| Diseño y caso | Requisito o riesgo | Técnica y escenarios | Evidencia |
+| --- | --- | --- | --- |
+| `DP-ISS-ROLL-001` / `CP-INT-ISS-ROLL-001` | `CA-RF-ISS-002-3` y `CA-RF-ISS-003-3`. Duplicar descuentos, mezclar rollos, perder el origen del sobrante o admitir una devolución parcial de tira. | HTTP/Prisma en base aislada. Fronteras de largo disponible y decisiones por grupo. Dos tiras iguales mantienen sus partidas; el sobrante existente aumenta su stock; los grupos de dos rollos de la misma identidad se aplican por separado. Un corte que agota el largo no genera sobrante. Exceso, devolución parcial y segundo surtido concurrente de una unidad disponible se rechazan. La devolución completa ingresa una pieza de las medidas de la tira. | [goodsIssueControllerDbTest.js](../../tests/integration/controllers/goodsIssueControllerDbTest.js), bloque de cortes y devoluciones. |
+
+## Cantidades fraccionarias en KILOGRAMOS y METRO LINEAL
 
 `DP-QTY-002`: fronteras `0`, `0.001`, `0.01`, `0.5` y `1` en validación compartida/HTTP. `CP-INT-QTY-002`: compras de `0.75` en `1 × 1`, con costo capturado `150` y `costIsTotal=false` manipulado, activan el modo total automáticamente y aumentan stock y conversión en `0.75`, con costo unitario `200` y total con IVA `174`. Solicitudes de `0.75` no cambian stock; entregas de `0.25` y `0.5` descuentan exactamente `0.75`. Evidencia en `formValidationParityTest.js`, `goodsReceiptContextDbTest.js` y `goodsIssueControllerDbTest.js`; fixtures aisladas con restauración de presentación y medidas. La cobertura existente de PIEZA conserva el rechazo de fracciones.
 

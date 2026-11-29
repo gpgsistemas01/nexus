@@ -74,6 +74,21 @@ la compatibilidad con clientes que surten todo el pendiente seleccionado.
 La cantidad para presentación `PIEZA/PIEZAS` debe ser entera según el registro del
 servidor; una fracción responde `409 INVENTORY_PIECE_QUANTITY_REQUIRED`.
 
+### Tiras de rollo en salidas de materiales
+
+En alta y edición, `rollGroup` distingue una tira de una cantidad directa.
+En esa partida, `quantity` y los acumulados se expresan en metros lineales de
+altura. La API toma la base del material y calcula el área. Al surtir se puede
+asignar otro `rollGroup` y se confirma la altura completa de la tira. El número
+agrupa una unidad del mismo material y proveedor en la confirmación. Un corte
+que supera el largo devuelve `409 ISSUE_ROLL_CUT_CONFLICT`. El detalle devuelto
+incluye `rollCutId` al quedar vinculado al corte.
+
+La devolución admite toda la altura aún entregada de la tira. La API registra
+la entrada de la pieza y obtiene las medidas y el costo del origen persistido.
+El surtido y la devolución requieren `goods:issue-details-manage`.
+Las salidas con tiras quedan fuera de la regularización histórica.
+
 ## Costo de los movimientos y origen de devoluciones
 
 Los listados de movimientos incluyen `unitCost` con permiso `inventory:costs-read`

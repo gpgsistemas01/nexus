@@ -459,5 +459,20 @@ y tomar bloqueos exclusivos. Programe la migración en una ventana adecuada
 al tamaño del inventario. Una reversión de la aplicación puede conservar las
 columnas porque las escrituras previas usan el saldo de origen.
 
+### Migración de cortes de rollo en Salidas
+
+`20261129123000_record_goods_issue_roll_cuts` crea `GoodsIssueRollCut` y añade
+`rollGroup` y `rollCutId` opcionales a `GoodsIssueDetail`. Las partidas anteriores
+conservan sus datos. El grupo debe ser positivo y se requiere cuando un detalle
+referencia un corte. El índice de `rollCutId` facilita consultar las partidas del
+corte. Las claves foráneas preservan las referencias a un movimiento de origen
+y, cuando corresponde, uno de sobrante, con unicidad por referencia.
+
+Aplique la migración con el rol de migraciones antes de iniciar la versión
+que escribe cortes. El rol de aplicación obtiene acceso a la nueva tabla
+mediante los privilegios predeterminados del esquema. Si ya se registraron
+cortes, una reversión técnica debe conservar sus documentos, saldos y movimientos
+relacionados. Use el respaldo de la base cuando se requiera restaurar su estado.
+
 El [procedimiento de respaldo y restauración](03-supabase-backup-and-restore.md) detalla
 la copia nativa con DBeaver y la preparación de un destino local o remoto.

@@ -15,6 +15,11 @@
 
 Familia: [objetivos y realización](index.md).
 
+Si la partida es una tira, el actor confirma el regreso de su altura completa.
+Se recibe una pieza con la misma base y la altura de esa tira, con el costo
+del corte de origen. La confirmación aplica `CA-RF-ISS-003-3` y conserva
+las cantidades solicitadas y surtidas.
+
 ## Diagramas de realización
 
 - [Salida: devolución por saldo leído](../../../architecture/views/processes/07-issues/03-issue-return.md).

@@ -61,6 +61,13 @@ de asignaciones y `LIMIT 1`. Todas las asignaciones de la misma devolución comp
 Cuando falta evidencia histórica, el valor es `null`. Los reportes de Excel
 mantienen la proyección de saldos.
 
+Las entradas y ajustes de Compras aplican las
+[reglas de costo de la recepción y sus cambios](12-goods-receipts-code.md#contratos-de-implementación).
+El surtido guarda el máximo vigente de la oferta, incluido
+el movimiento de origen de un corte. La entrada del sobrante usa el costo de
+ese corte. La devolución de una tira conserva la misma referencia de costo,
+mediante su asignación al movimiento de origen.
+
 En el listado ordenado por fecha con sólo el rango como filtro, el repositorio
 selecciona los identificadores con el índice de fecha y luego carga la página.
 Mantiene la fecha y el identificador como orden y desempate. Los conteos, las

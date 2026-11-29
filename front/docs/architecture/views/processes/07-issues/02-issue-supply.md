@@ -24,7 +24,7 @@ sequenceDiagram
     U->>Form: nowrap: supply(id, changes)
     Form->>Page: nowrap: emit('supply', id, changes)
     Page->>Editor: nowrap: editor.updateDetailSupply(id, changes)
-    opt nowrap: mode === 'supply'
+    opt nowrap: surtido o alta con asignación de rollo
         Editor->>Details: nowrap: updateIssueDetailSupply(<br/>form.values.details, id, changes)
         Details-->>Editor: nowrap: IssueDetail[]
         Editor->>Record: nowrap: record.update('details', details)
@@ -36,6 +36,12 @@ sequenceDiagram
         Record->>Record: nowrap: validated()
     end
 ```
+
+Al marcar una tira, `updateIssueDetailSupply` prepara la altura completa y la
+cantidad de proyecto. [IssueRollCutGroups.vue](../../../../../src/modules/issues/components/IssueRollCutGroups.vue)
+muestra el largo total y el sobrante previsto por material, proveedor y grupo.
+El formulario remite `rollGroup` en las partidas de tira. La API vuelve a
+validar el largo y la existencia antes de aplicar la transacción.
 
 ## Payload y guardado del surtido
 
