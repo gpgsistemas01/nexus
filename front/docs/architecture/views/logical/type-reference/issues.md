@@ -345,7 +345,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## ReadTarget
 
-**Fuente:** [src/modules/issues/composables/useIssueActions.ts](../../../../../src/modules/issues/composables/useIssueActions.ts) · línea 28, columna 5. **Declaración:** type.
+**Fuente:** [src/modules/issues/composables/useIssueActions.ts](../../../../../src/modules/issues/composables/useIssueActions.ts) · línea 33, columna 5. **Declaración:** type.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -467,7 +467,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 **Definición completa:**
 
 ```typescript
-'create' | 'edit' | 'header' | 'view' | 'supply' | 'return'
+'create' | 'edit' | 'header' | 'append' | 'view' | 'supply' | 'return'
 ```
 
 ## IssueRow
@@ -600,7 +600,7 @@ keyof IssueValues
 **Definición completa:**
 
 ```typescript
-'create' | 'edit' | 'header' | 'supply'
+'create' | 'edit' | 'header' | 'append' | 'supply'
 ```
 
 ## IssueOpenMode
@@ -744,7 +744,7 @@ RecordQuery & IssueFilters
 
 ## IssueEditorPage.defineProps
 
-**Fuente:** [src/modules/issues/pages/IssueEditorPage.vue](../../../../../src/modules/issues/pages/IssueEditorPage.vue) · línea 21, columna 27. **Declaración:** SFC contract.
+**Fuente:** [src/modules/issues/pages/IssueEditorPage.vue](../../../../../src/modules/issues/pages/IssueEditorPage.vue) · línea 24, columna 27. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -759,7 +759,7 @@ RecordQuery & IssueFilters
 
 ## IssueEditorPage.defineEmits
 
-**Fuente:** [src/modules/issues/pages/IssueEditorPage.vue](../../../../../src/modules/issues/pages/IssueEditorPage.vue) · línea 26, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/issues/pages/IssueEditorPage.vue](../../../../../src/modules/issues/pages/IssueEditorPage.vue) · línea 29, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -767,7 +767,7 @@ RecordQuery & IssueFilters
 | `detailSaved` | `detailSaved: [result: MutationConfirmation];` |
 | `close` | `close: [];` |
 | `reload` | `reload: [];` |
-| `changeMode` | `changeMode: [mode: 'edit' \| 'supply'];` |
+| `changeMode` | `changeMode: [mode: 'edit' \| 'append' \| 'supply'];` |
 | `createClient` | `createClient: [request: LookupCreation];` |
 
 | Relación | Destino | Origen de la referencia |

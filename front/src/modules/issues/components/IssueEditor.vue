@@ -87,7 +87,13 @@ const stripsToSupply = computed(() => {
         :is-submitting="isSubmitting"
         :is-conflicted="isConflicted"
         :show-submit="mode !== 'view' && mode !== 'return'"
-        :submit-label="mode === 'create' ? 'Guardar' : mode === 'supply' ? 'Surtir' : 'Actualizar'"
+        :submit-label="
+            mode === 'create' || mode === 'append'
+                ? 'Guardar'
+                : mode === 'supply'
+                  ? 'Surtir'
+                  : 'Actualizar'
+        "
         :max-width="1280"
         close-label="Regresar"
         @submit="emit('submit')"
@@ -203,7 +209,7 @@ const stripsToSupply = computed(() => {
                 />
             </VCol>
         </VRow>
-        <h3>Detalles de la salida</h3>
+        <h3>{{ mode === 'append' ? 'Detalles nuevos' : 'Detalles de la salida' }}</h3>
         <VCheckbox
             v-if="canChooseSupplyOnCreate"
             label="Surtir al guardar"

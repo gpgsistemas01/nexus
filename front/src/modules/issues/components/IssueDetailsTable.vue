@@ -176,7 +176,7 @@ const headers = computed<DataTableHeader<IssueDetail>[]>(() => {
                   },
               ]
             : []),
-        ...(canReturnDetails || mode === 'create' || mode === 'edit'
+        ...(canReturnDetails || ['create', 'edit', 'append'].includes(mode)
             ? [
                   {
                       title: 'Acciones',
@@ -395,7 +395,7 @@ const sortValue = (item: IssueDetail, key: string): unknown => {
                     @click="emit('return', item)"
                 />
                 <TableAction
-                    v-else-if="(mode === 'create' || mode === 'edit') && !item.isCanceled"
+                    v-else-if="['create', 'edit', 'append'].includes(mode) && !item.isCanceled"
                     label="Eliminar detalle"
                     icon="$delete"
                     color="error"
@@ -460,7 +460,7 @@ const sortValue = (item: IssueDetail, key: string): unknown => {
                     @click="emit('return', item)"
                 />
                 <TableAction
-                    v-else-if="(mode === 'create' || mode === 'edit') && !item.isCanceled"
+                    v-else-if="['create', 'edit', 'append'].includes(mode) && !item.isCanceled"
                     label="Eliminar detalle"
                     icon="$delete"
                     color="error"

@@ -1,8 +1,7 @@
 import { createIssueDetailsDto, createIssueHeaderDto, createIssueSupplyDetailsDto } from './issueDTO.js';
 
-const buildGoodsIssueDto = (body = {}) => ({
-    ...createIssueHeaderDto(body),
-    details: createIssueDetailsDto(body.details, {
+export const createGoodsIssueItemsDto = details =>
+    createIssueDetailsDto(details, {
         itemIdField: 'materialId',
         mapAdditionalFields: detail => ({
             supplierId: detail.supplierId.trim(),
@@ -11,7 +10,11 @@ const buildGoodsIssueDto = (body = {}) => ({
                 presentationId: detail.presentationId.trim()
             })
         })
-    })
+    });
+
+const buildGoodsIssueDto = (body = {}) => ({
+    ...createIssueHeaderDto(body),
+    details: createGoodsIssueItemsDto(body.details)
 });
 
 export const createGoodsIssueDtoForRegister = (body = {}) => ({ ...buildGoodsIssueDto(body), ...(body.supplyImmediately === true && { supplyImmediately: true }) });

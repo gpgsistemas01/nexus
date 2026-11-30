@@ -44,7 +44,7 @@ export const useIssueEditor = (options: {
     );
     const isReadOnly = mode === 'view' || mode === 'return';
     const canEditHeader = ['create', 'edit', 'header'].includes(mode);
-    const canEditDetails = mode === 'create' || mode === 'edit';
+    const canEditDetails = mode === 'create' || mode === 'edit' || mode === 'append';
     const validationSchema = createIssueValidationSchema({
         resource: options.resource,
         mode,
@@ -52,7 +52,10 @@ export const useIssueEditor = (options: {
         willSupplyOnCreate: () => willSupplyOnCreate.value,
     });
     const form = useForm<IssueValues>({
-        initialValues: createInitialIssueValues(document),
+        initialValues: {
+            ...createInitialIssueValues(document),
+            ...(mode === 'append' && { details: [] }),
+        },
         validateOnMount: false,
         validationSchema,
     });

@@ -161,6 +161,10 @@ a Almacén y administración.
 - **CA-RF-ISS-006-1:** la misma agrupación debe aplicarse cuando se agregan cantidades
   a los detalles de una salida pendiente editable. Agregar no debe modificar stock
   hasta que se ejecute el surtido.
+- **CA-RF-ISS-006-2:** una salida totalmente surtida admite partidas nuevas mediante
+  una acción separada. Conserva encabezado, folio y entregas. Las nuevas partidas
+  quedan pendientes y el documento pasa a Surtido parcial sin descontar stock.
+  En mermas aplica `RF-WST-005` con una partida por merma.
 - **CA-RF-WST-002-2:** al agregar otra vez la misma merma, el cliente debe sumar su
   cantidad y conversión en un único detalle. La regla también aplica al editar
   detalles pendientes conforme a `RF-WST-005`; no permite enviar IDs de merma duplicados.

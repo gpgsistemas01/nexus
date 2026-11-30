@@ -135,10 +135,13 @@ for (const [action, state, title] of [
     await expect(page.getByRole('dialog', { name: title, exact: true })).toHaveCount(0);
     isAvailable = true;
     await error.getByRole('button', { name: 'Reintentar consulta', exact: true }).click();
-    await page
-      .getByRole('dialog', { name: /^Consultar salida/ })
-      .getByRole('button', { name: action, exact: true })
-      .click();
+    const view = page.getByRole('dialog', { name: /^Consultar salida/ });
+    if (action === 'Editar salida') {
+      await view.getByRole('button', { name: 'Editar', exact: true }).click();
+      await page.getByRole('menuitem', { name: action, exact: true }).click();
+    } else {
+      await view.getByRole('button', { name: action, exact: true }).click();
+    }
     await expect(page.getByRole('dialog', { name: title, exact: true })).toBeVisible();
     expect(attempts).toBe(2);
     expect(writes).toHaveLength(0);

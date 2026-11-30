@@ -48,6 +48,14 @@ export const createIssueValidationSchema = (options: {
     const { resource, mode, getValues } = options;
     if (mode === 'view' || mode === 'return') return {};
 
+    if (mode === 'append') {
+        const rule =
+            resource === 'wastes' ? wasteIssueValidation.details : goodsIssueValidation.details;
+        return {
+            details: () => rule(mapIssueFormToRequest(getValues(), resource, mode).details) || true,
+        };
+    }
+
     if (mode === 'supply')
         return {
             details: () => {

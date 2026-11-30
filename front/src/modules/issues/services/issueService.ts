@@ -68,10 +68,18 @@ export const issueService = {
         const isCreating = target.mode === 'create';
         const documentPath = isCreating ? '' : `/${encodeURIComponent(target.document.id)}`;
         const section =
-            target.mode === 'header' ? '/header' : target.mode === 'supply' ? '/details' : '';
+            target.mode === 'header'
+                ? '/header'
+                : ['append', 'supply'].includes(target.mode)
+                  ? '/details'
+                  : '';
         const response = await apiClient.request(
             `${API_PATHS.issues[resource]}${documentPath}${section}`,
-            { method: isCreating ? 'POST' : 'PATCH', data: payload, signal },
+            {
+                method: isCreating || target.mode === 'append' ? 'POST' : 'PATCH',
+                data: payload,
+                signal,
+            },
         );
         return confirmMutation(
             response,

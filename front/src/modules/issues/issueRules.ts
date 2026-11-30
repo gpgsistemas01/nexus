@@ -13,6 +13,9 @@ const isActiveIssue = (row: IssueRow) =>
 
 export const canEditIssue = (row: IssueRow) => isActiveIssue(row) && !row.historicalDelivery;
 
+export const canAppendIssueDetails = (row: IssueRow) =>
+    canEditIssue(row) && row.fulfillmentStatus === FULFILLMENT_STATUS_NAMES.COMPLETE;
+
 export const resolveIssueEditMode = (row: IssueRow): 'view' | 'edit' | 'header' =>
     !canEditIssue(row)
         ? 'view'
@@ -49,4 +52,5 @@ export const isIssueWriteTarget = (target: IssueTarget): target is IssueWriteTar
     target.mode === 'create' ||
     target.mode === 'edit' ||
     target.mode === 'header' ||
+    target.mode === 'append' ||
     target.mode === 'supply';

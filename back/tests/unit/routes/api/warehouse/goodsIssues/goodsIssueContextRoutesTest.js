@@ -10,7 +10,7 @@ const verifyApiTokenRequired = vi.fn();
 const validate = vi.fn();
 const handlers = vi.hoisted(() => Object.fromEntries(['Material', 'Consumable'].flatMap(label => [
     `get${label}GoodsIssue`, `getAll${label}GoodsIssues`, `register${label}GoodsIssue`, `edit${label}GoodsIssue`,
-    `edit${label}GoodsIssueHeader`, `edit${label}GoodsIssueDetails`, `register${label}GoodsIssueDetailReturn`
+    `edit${label}GoodsIssueHeader`, `edit${label}GoodsIssueDetails`, `register${label}GoodsIssueDetails`, `register${label}GoodsIssueDetailReturn`
 ].map(name => [name, vi.fn()]))));
 
 vi.mock('express', () => ({ default: { Router: () => ({ get, post, patch }) } }));
@@ -30,6 +30,7 @@ describe('rutas de salida separadas por contexto', () => {
         const supply = `authorize:${PERMISSIONS.GOODS_ISSUE_DETAILS_MANAGE}`;
         expect(get).toHaveBeenCalledWith('/', verifyApiTokenRequired, manage, handlers[`getAll${label}GoodsIssues`]);
         expect(post).toHaveBeenCalledWith('/', verifyApiTokenRequired, validators.goodsIssueValidation, validate, manage, handlers[`register${label}GoodsIssue`]);
+        expect(post).toHaveBeenCalledWith('/:id/details', verifyApiTokenRequired, manage, expect.any(Function), validate, handlers[`register${label}GoodsIssueDetails`]);
         for (const [suffix, validation, permission, handler] of [
             ['', validators.goodsIssueUpdateValidation, manage, `edit${label}GoodsIssue`],
             ['/header', issueHeaderValidation, manage, `edit${label}GoodsIssueHeader`],

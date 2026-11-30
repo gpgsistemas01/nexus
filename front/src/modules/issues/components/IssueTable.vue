@@ -26,7 +26,7 @@ const headers = computed<DataTableHeader<IssueRow>[]>(() => [
     { title: 'Proyecto', key: 'projectNumber' },
     { title: 'Cliente', key: 'clientName' },
     { title: 'Estado surtido', key: 'fulfillmentStatus', sortable: false },
-    { title: 'Acciones', key: 'actions', sortable: false },
+    { title: '', key: 'actions', sortable: false, headerProps: { 'aria-label': 'Consulta' } },
 ]);
 const columns = {
     referenceNumber: 0,

@@ -5,6 +5,7 @@ import {
     editConsumableGoodsIssue,
     editConsumableGoodsIssueHeader,
     editConsumableGoodsIssueDetails,
+    registerConsumableGoodsIssueDetails,
     registerConsumableGoodsIssueDetailReturn
 } from '../../../../../controllers/api/warehouse/goodsIssues/consumables/consumableGoodsIssueController.js';
 import { goodsIssueRouteMiddleware } from '../shared/goodsIssueRouteMiddleware.js';
@@ -45,6 +46,12 @@ router.patch(
     '/:id/details',
     ...goodsIssueRouteMiddleware.editDetails,
     editConsumableGoodsIssueDetails
+);
+
+router.post(
+    '/:id/details',
+    ...goodsIssueRouteMiddleware.appendDetails,
+    registerConsumableGoodsIssueDetails
 );
 
 router.patch(

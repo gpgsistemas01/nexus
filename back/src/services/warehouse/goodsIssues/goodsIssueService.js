@@ -25,7 +25,7 @@ import {
 } from "../../document/referenceNumberService.js";
 import { findFulfillmentStatusIdByName } from "../fulfillmentStatusService.js";
 import { buildGoodsIssueContextWhere, buildGoodsIssueDetails } from "./goodsIssueHelpers.js";
-import { handleServiceError } from "../../serviceErrorHandler.js";
+import { executeServiceOperation, handleServiceError } from "../../serviceErrorHandler.js";
 import { buildDateRangeFilter } from "../../../utils/requestQueryUtils.js";
 import { assertIssueDepartmentAccess, buildIssueDepartmentWhere, resolveIssueImmediateSupply } from '../issues/issueAccessService.js';
 import { FULFILLMENT_STATUS_NAMES, GOODS_ISSUE_STATUS_NAMES } from "../../../shared/constants/fulfillmentStatuses.js";
@@ -33,7 +33,7 @@ import { MATERIAL_TYPES } from '../../../shared/constants/inventory.js';
 import { DOCUMENT_REFERENCE_TYPES } from "../../../constants/documentReferenceTypes.js";
 import { resolveIssueHeaderData } from "../issues/issueHeaderService.js";
 import { GOODS_ISSUE_DETAIL_READ_SELECT, GOODS_ISSUE_DETAIL_SELECT } from "./goodsIssueDetailSelect.js";
-import { assertIssueNotCanceled, assertIssueNotHistorical } from "../issues/issueFulfillmentRules.js";
+import { assertIssueCanAppendDetails, assertIssueNotCanceled, assertIssueNotHistorical } from "../issues/issueFulfillmentRules.js";
 
 const serviceLogger = createServiceLogger('warehouse.goodsIssues.goodsIssueService');
 
@@ -340,6 +340,37 @@ export const updateGoodsIssue = async ({ id, goodsIssueDto, type = MATERIAL_TYPE
         });
     }
 };
+
+export const appendGoodsIssueDetails = ({ id, details, type, accesses = [] }) => executeServiceOperation({
+    logger: serviceLogger,
+    operation: 'warehouse.goodsIssues.goodsIssueService.appendGoodsIssueDetails',
+    model: 'goodsIssue',
+    data: { id, details },
+    fallbackError: new GoodsIssueUpdateDatabaseError(),
+    action: () => getDb().$transaction(async tx => {
+        await lockGoodsIssue({ tx, id });
+        const issue = await tx.goodsIssue.findUnique({
+            where: { id, ...buildGoodsIssueContextWhere(type), ...buildIssueDepartmentWhere({ accesses }) },
+            select: { historicalDeliveryBatchId: true, status: true, fulfillmentStatus: true }
+        });
+        if (!issue) throw new GoodsIssueNotFound();
+        assertIssueCanAppendDetails(issue);
+
+        const initialFulfillmentStatusId = await findFulfillmentStatusIdByName({
+            tx, name: FULFILLMENT_STATUS_NAMES.PENDING
+        });
+        const rows = await buildGoodsIssueDetails({ tx, details, initialFulfillmentStatusId, type });
+
+        await tx.goodsIssue.update({
+            where: { id },
+            data: {
+                fulfillmentStatus: { connect: { name: FULFILLMENT_STATUS_NAMES.PARTIAL } },
+                details: { createMany: { data: rows } }
+            },
+            select: { id: true }
+        });
+    })
+});
 
 export const updateGoodsIssueHeader = async ({ id, goodsIssueDto, type = MATERIAL_TYPES.MATERIAL, accesses = [] }) => {
 

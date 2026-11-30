@@ -29,6 +29,10 @@ el artículo. Los efectos persistidos remiten a
 registrado y permiten editar sólo el encabezado. El alta con surtido envía la
 cantidad de proyecto capturada. [Recorridos de Salidas](../../../tests/e2e/issues.spec.ts).
 
+`CA-RF-ISS-006-2` verifica **Agregar detalles** en un documento surtido, con
+encabezado de sólo lectura y envío exclusivo de partidas nuevas. Tras el alta
+queda habilitado el surtido del pendiente. [Recorrido de Salidas](../../../tests/e2e/issues.spec.ts).
+
 `DP-VUE-ISS-002` incluye las partidas canceladas: editar no ofrece eliminarlas en
 ninguno de los tres recursos. El composable conserva partidas canceladas y ya
 surtidas incluso ante una llamada directa a quitar; retirar una pendiente

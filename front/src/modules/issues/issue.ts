@@ -7,7 +7,7 @@ export type IssueReturnCondition =
     (typeof ISSUE_RETURN_CONDITIONS)[keyof typeof ISSUE_RETURN_CONDITIONS];
 
 export type IssueResource = 'materials' | 'consumables' | 'wastes';
-export type IssueMode = 'create' | 'edit' | 'header' | 'view' | 'supply' | 'return';
+export type IssueMode = 'create' | 'edit' | 'header' | 'append' | 'view' | 'supply' | 'return';
 export interface IssueRow {
     historicalDelivery?: HistoricalDeliveryEvidence;
     id: string;
@@ -69,7 +69,7 @@ export interface IssueValues {
     details: IssueDetail[];
 }
 export type IssueField = keyof IssueValues;
-export type IssueWriteMode = 'create' | 'edit' | 'header' | 'supply';
+export type IssueWriteMode = 'create' | 'edit' | 'header' | 'append' | 'supply';
 export type IssueOpenMode = 'edit' | 'view' | 'supply' | 'return';
 export type IssueWriteTarget =
     | { mode: 'create'; document?: never }

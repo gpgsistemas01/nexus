@@ -65,6 +65,10 @@ de confirmación recupera el recibo y el folio ya emitido, si lo hubo.
 
 ## Surtimiento parcial
 
+`POST /:id/details` agrega partidas nuevas a una salida totalmente surtida.
+El documento pasa a Surtido parcial. El encabezado, folio, partidas anteriores
+y stock se conservan. La API rechaza volver a agregar en estado parcial.
+
 En `PATCH /:id/details`, envíe juntos `quantityToSupply` y `expectedSuppliedQuantity`.
 El primero es la cantidad entregada ahora; el segundo, el acumulado leído. Un acumulado
 obsoleto produce `409 RECORD_VERSION_CONFLICT`; una cantidad mayor al pendiente produce

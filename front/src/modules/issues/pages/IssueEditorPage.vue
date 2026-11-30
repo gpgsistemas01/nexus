@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue';
 import { VBtn } from 'vuetify/components/VBtn';
+import { VList, VListItem } from 'vuetify/components/VList';
+import { VMenu } from 'vuetify/components/VMenu';
 import { PERMISSIONS } from '@nexus/permissions';
 import { usePageAccess } from '../../../app/composables/usePageAccess.js';
 import { useIssueEditor } from '../composables/useIssueEditor.js';
 import { ISSUE_CONFIG } from '../issueConfig.js';
 import {
+    canAppendIssueDetails,
     resolveIssueEditMode,
     canSupplyIssue,
     canReturnIssue,
@@ -28,7 +31,7 @@ const emit = defineEmits<{
     detailSaved: [result: MutationConfirmation];
     close: [];
     reload: [];
-    changeMode: [mode: 'edit' | 'supply'];
+    changeMode: [mode: 'edit' | 'append' | 'supply'];
     createClient: [request: LookupCreation];
 }>();
 const { has, onDenied, session } = usePageAccess();
@@ -93,6 +96,7 @@ const editorActionLabels = {
     create: 'Registrar',
     edit: 'Editar',
     header: 'Editar encabezado de',
+    append: 'Agregar detalles a',
     view: 'Consultar',
     supply: 'Surtir',
     return: 'Devolver',
@@ -154,13 +158,34 @@ const openReturnDialog = (line: IssueDetail) => {
     >
         <template #actions>
             <template v-if="mode === 'view' && issueDocument">
-                <VBtn
-                    v-if="has(ISSUE_CONFIG[resource].managePermission) && editMode !== 'view'"
-                    variant="outlined"
-                    @click="emit('changeMode', 'edit')"
-                >
-                    {{ editMode === 'header' ? 'Editar encabezado' : 'Editar salida' }}
-                </VBtn>
+                <VMenu v-if="has(ISSUE_CONFIG[resource].managePermission) && editMode !== 'view'">
+                    <template #activator="{ props: menuProps }">
+                        <VBtn
+                            v-bind="menuProps"
+                            variant="outlined"
+                            append-icon="$dropdown"
+                        >
+                            Editar
+                        </VBtn>
+                    </template>
+                    <VList
+                        role="menu"
+                        aria-label="Editar salida"
+                        density="compact"
+                    >
+                        <VListItem
+                            role="menuitem"
+                            :title="editMode === 'header' ? 'Editar encabezado' : 'Editar salida'"
+                            @click="emit('changeMode', 'edit')"
+                        />
+                        <VListItem
+                            v-if="canAppendIssueDetails(issueDocument)"
+                            role="menuitem"
+                            title="Agregar detalles"
+                            @click="emit('changeMode', 'append')"
+                        />
+                    </VList>
+                </VMenu>
                 <VBtn
                     v-if="
                         has(ISSUE_CONFIG[resource].supplyPermission) &&
@@ -180,7 +205,7 @@ const openReturnDialog = (line: IssueDetail) => {
                 :resource="resource"
                 :is-disabled="editor.isSubmitting.value"
                 :can-read="canReadItems"
-                :only-in-stock="mode === 'create'"
+                :only-in-stock="mode === 'create' || mode === 'append'"
                 :is-warehouse="session.user.value?.organization?.isWarehouse === true"
                 @add="editor.addDetail"
             />

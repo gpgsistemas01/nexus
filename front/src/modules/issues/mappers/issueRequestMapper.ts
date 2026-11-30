@@ -21,20 +21,8 @@ export const mapIssueFormToRequest = (
             })),
         };
 
-    const header = {
-        clientId: values.clientId,
-        advisorId: values.advisorId,
-        departmentId: values.departmentId,
-        requesterId: values.requesterId,
-        projectNumber: values.projectNumber.trim(),
-        requestDate: zonedDateTimeToUtcIso(new Date(values.requestDate)),
-        observations: values.observations.trim(),
-    };
-    if (mode === 'header') return header;
-
-    return {
-        ...header,
-        details: values.details.map((row) => ({
+    const details = () =>
+        values.details.map((row) => ({
             ...(resource === 'wastes'
                 ? { wasteId: row.itemId }
                 : {
@@ -49,6 +37,18 @@ export const mapIssueFormToRequest = (
                 row.projectConvertedQuantity !== '' && {
                     projectConvertedQuantity: Number(row.projectConvertedQuantity),
                 }),
-        })),
+        }));
+
+    if (mode === 'append') return { details: details() };
+
+    const header = {
+        clientId: values.clientId,
+        advisorId: values.advisorId,
+        departmentId: values.departmentId,
+        requesterId: values.requesterId,
+        projectNumber: values.projectNumber.trim(),
+        requestDate: zonedDateTimeToUtcIso(new Date(values.requestDate)),
+        observations: values.observations.trim(),
     };
+    return mode === 'header' ? header : { ...header, details: details() };
 };

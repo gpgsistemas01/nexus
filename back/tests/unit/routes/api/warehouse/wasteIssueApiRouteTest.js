@@ -13,6 +13,7 @@ const wasteIssueDetailsValidation = [vi.fn()];
 const issueReturnValidation = [vi.fn()];
 const getAllWasteIssues = vi.fn();
 const registerWasteIssue = vi.fn();
+const registerWasteIssueDetails = vi.fn();
 const editWasteIssue = vi.fn();
 const editWasteIssueHeader = vi.fn();
 const editWasteIssueDetails = vi.fn();
@@ -49,6 +50,7 @@ vi.mock('../../../../../src/controllers/api/warehouse/wasteIssueController.js', 
   getAllWasteIssues,
   getWasteIssue: vi.fn(),
   registerWasteIssue,
+  registerWasteIssueDetails,
   registerWasteIssueDetailReturn
 }));
 
@@ -95,6 +97,14 @@ describe('wasteIssueApiRoute', () => {
       validate,
       `authorize:${PERMISSIONS.WASTE_ISSUES_SUPPLY}`,
       editWasteIssueDetails
+    );
+    expect(post).toHaveBeenCalledWith(
+      '/:id/details',
+      verifyApiTokenRequired,
+      `authorize:${PERMISSIONS.WASTE_ISSUES_MANAGE}`,
+      expect.any(Function),
+      validate,
+      registerWasteIssueDetails
     );
     expect(patch).toHaveBeenCalledWith(
       '/:id/details/:detailId/returns',
