@@ -17,6 +17,7 @@ import {
 import {
     canReturnIssueDetail,
     getIssueReturnableQuantity,
+    canRemoveIssueDetail,
     getIssuePendingQuantity,
     getIssueQuantityUnit,
 } from '../issueRules.js';
@@ -77,8 +78,10 @@ const totals = computed(() => {
 
 const headers = computed<DataTableHeader<IssueDetail>[]>(() => {
     const { mode, resource, canReadCosts, canReturnDetails } = props;
+    const showDeliveryInEdit =
+        mode === 'edit' && props.rows.some((row) => row.suppliedQuantity > 0);
     const showRecordedProject =
-        (mode === 'view' || mode === 'header') &&
+        (mode === 'view' || mode === 'header' || showDeliveryInEdit) &&
         props.rows.some((row) => row.suppliedQuantity > 0);
 
     return [
@@ -112,10 +115,10 @@ const headers = computed<DataTableHeader<IssueDetail>[]>(() => {
               ]
             : []),
         ...groupWasteColumns('Surtido registrado', [
-            ...(['supply', 'return', 'view', 'header'].includes(mode)
+            ...(showDeliveryInEdit || ['supply', 'return', 'view', 'header'].includes(mode)
                 ? [{ title: 'Cantidad surtida', key: 'suppliedQuantity', align: 'end' as const }]
                 : []),
-            ...(['supply', 'view', 'header'].includes(mode)
+            ...(showDeliveryInEdit || ['supply', 'view', 'header'].includes(mode)
                 ? [{ title: 'Pendiente de surtir', key: 'pendingQuantity', align: 'end' as const }]
                 : []),
         ]),
@@ -395,11 +398,13 @@ const sortValue = (item: IssueDetail, key: string): unknown => {
                     @click="emit('return', item)"
                 />
                 <TableAction
-                    v-else-if="['create', 'edit', 'append'].includes(mode) && !item.isCanceled"
+                    v-else-if="
+                        ['create', 'edit', 'append'].includes(mode) && canRemoveIssueDetail(item)
+                    "
                     label="Eliminar detalle"
                     icon="$delete"
                     color="error"
-                    :is-disabled="isDisabled || item.isOriginallySupplied"
+                    :is-disabled="isDisabled"
                     @click="emit('remove', item.id)"
                 />
             </template>
@@ -460,11 +465,13 @@ const sortValue = (item: IssueDetail, key: string): unknown => {
                     @click="emit('return', item)"
                 />
                 <TableAction
-                    v-else-if="['create', 'edit', 'append'].includes(mode) && !item.isCanceled"
+                    v-else-if="
+                        ['create', 'edit', 'append'].includes(mode) && canRemoveIssueDetail(item)
+                    "
                     label="Eliminar detalle"
                     icon="$delete"
                     color="error"
-                    :is-disabled="isDisabled || item.isOriginallySupplied"
+                    :is-disabled="isDisabled"
                     @click="emit('remove', item.id)"
                 />
             </template>

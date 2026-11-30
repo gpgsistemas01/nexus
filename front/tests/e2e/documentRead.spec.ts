@@ -108,7 +108,7 @@ for (const scenario of scenarios) {
 }
 
 for (const [action, state, title] of [
-  ['Editar salida', 'Pendiente', 'Editar salida - Folio SAL-001'],
+  ['Editar', 'Pendiente', 'Editar salida - Folio SAL-001'],
   ['Surtir salida', 'Pendiente', 'Surtir salida - Folio SAL-001'],
   ['Devolver detalle de salida', 'Surtido', 'Devolver detalle de salida'],
 ] as const) {
@@ -136,12 +136,7 @@ for (const [action, state, title] of [
     isAvailable = true;
     await error.getByRole('button', { name: 'Reintentar consulta', exact: true }).click();
     const view = page.getByRole('dialog', { name: /^Consultar salida/ });
-    if (action === 'Editar salida') {
-      await view.getByRole('button', { name: 'Editar', exact: true }).click();
-      await page.getByRole('menuitem', { name: action, exact: true }).click();
-    } else {
-      await view.getByRole('button', { name: action, exact: true }).click();
-    }
+    await view.getByRole('button', { name: action, exact: true }).click();
     await expect(page.getByRole('dialog', { name: title, exact: true })).toBeVisible();
     expect(attempts).toBe(2);
     expect(writes).toHaveLength(0);

@@ -1,6 +1,7 @@
 import { FULFILLMENT_STATUS_NAMES, GOODS_ISSUE_STATUS_NAMES } from '../../../shared/constants/fulfillmentStatuses.js';
+import { RecordVersionConflictError } from '../../../errors/concurrencyError.js';
 import { HistoricalDeliveryError } from '../../../errors/warehouse/historicalDeliveryError.js';
-import { IssueAppendDetailsConflict, IssueCanceledConflict } from '../../../errors/inventory/issueError.js';
+import { IssueAppendDetailsConflict, IssueCanceledConflict, IssueDocumentEditConflict } from '../../../errors/inventory/issueError.js';
 
 const FLOAT_EPSILON = 0.000001;
 
@@ -47,9 +48,36 @@ export const resolveIssueFulfillmentStatus = details => {
     let hasSuppliedQuantity = false;
     for (const detail of details) {
         allComplete &&= isDetailComplete(detail);
-        hasSuppliedQuantity ||= isDetailPartiallySupplied(detail);
+        hasSuppliedQuantity ||= detail.isSupplied === true || isDetailPartiallySupplied(detail);
         if (!allComplete && hasSuppliedQuantity) return FULFILLMENT_STATUS_NAMES.PARTIAL;
     }
 
     return allComplete ? FULFILLMENT_STATUS_NAMES.COMPLETE : FULFILLMENT_STATUS_NAMES.PENDING;
+};
+
+export const resolveIssueDocumentEdit = ({ issue, expectedUpdatedAt, removedDetailIds, addedDetails }) => {
+    assertIssueNotCanceled(issue);
+    if (issue.updatedAt.getTime() !== Date.parse(expectedUpdatedAt)) {
+        throw new RecordVersionConflictError();
+    }
+
+    const activeDetails = issue.details.filter(detail => detail.fulfillmentStatus?.name !== FULFILLMENT_STATUS_NAMES.CANCELED);
+    const removableIds = new Set(activeDetails
+        .filter(detail => !detail.isSupplied && Number(detail.suppliedQuantity ?? 0) === 0)
+        .map(detail => detail.id));
+    if (removedDetailIds.some(id => !removableIds.has(id))) {
+        throw new IssueDocumentEditConflict('Sólo se pueden quitar partidas sin surtir de esta salida.');
+    }
+
+    const removed = new Set(removedDetailIds);
+    const retainedDetails = issue.details.filter(detail => !removed.has(detail.id));
+    const resultingDetails = [
+        ...activeDetails.filter(detail => !removed.has(detail.id)),
+        ...addedDetails
+    ];
+    if (resultingDetails.length === 0) {
+        throw new IssueDocumentEditConflict('La salida debe conservar al menos una partida.');
+    }
+
+    return { retainedDetails, fulfillmentStatus: resolveIssueFulfillmentStatus(resultingDetails) };
 };

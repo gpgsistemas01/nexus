@@ -28,7 +28,7 @@ sequenceDiagram
         opt nowrap: respuesta válida
             Actions->>State: nowrap: abrir consulta con el documento leído
             State-->>Page: nowrap: editor
-            U->>Page: nowrap: Editar salida o Surtir salida
+            U->>Page: nowrap: Editar o Surtir salida
             Page->>Actions: nowrap: actions.changeMode(mode)
             opt nowrap: consulta abierta y permiso de la operación
                 Actions->>Rules: nowrap: resolveIssueEditMode(document) o canSupplyIssue(document)
@@ -40,7 +40,7 @@ sequenceDiagram
     end
 ```
 
-## Escritura de creación, edición y encabezado
+## Escritura de alta y edición
 
 **Identificador:** `DIA-VUE-SEQ-027`.
 
@@ -77,6 +77,10 @@ sequenceDiagram
         end
     end
 ```
+
+En la edición, el payload incluye la revisión leída, las partidas nuevas y los
+identificadores de las partidas retiradas. En el alta, la casilla de surtido
+envía la preferencia explícita cuando está disponible.
 
 ## Fuentes de los participantes
 

@@ -18,8 +18,9 @@ para su cuenta; no se elige una operación diferente en cada fila.
 
 <!-- manual:all materials:write inventory:costs-read -->
 **Alta:** capture los datos del artículo, proveedor del catálogo, **Cantidad inicial**
-y observaciones. El sistema genera los IDs nuevos; Stock actual y Conversión
-son referencias.
+y observaciones. Nexus genera los IDs, activa todas las ofertas y calcula la
+conversión por fila. **Observaciones** corresponde a cada fila. La vista previa
+y el recibo muestran la conversión a dos decimales.
 
 **Editar datos:** cambie **Stock mínimo**, **Costo máximo unitario** o **Activo**
 de cada oferta. El nombre viene de **Artículos**; los datos del proveedor se editan
@@ -54,8 +55,8 @@ el recibo.
 
 <!-- module:end -->
 
-La plantilla mantiene las columnas y el orden del reporte de consulta y añade
-IDs/versiones y campos de captura. El ajuste omite el costo. El Excel obtenido con
+La plantilla conserva el orden de las columnas aplicables del reporte de consulta
+y añade IDs/versiones y campos de captura según la operación. El ajuste omite el costo. El Excel obtenido con
 **Exportar Excel** es un reporte: para importar descargue la plantilla de la operación.
 <!-- module:any reference consumables -->
 
@@ -65,7 +66,7 @@ presentaciones, capture las medidas cuando correspondan al artículo.
 
 <!-- module:end -->
 
-En **Activo**, use **SI** o **NO**. Capture números con punto decimal y sin símbolos
+En **Editar datos**, use **SI** o **NO** en **Activo**. Capture números con punto decimal y sin símbolos
 de moneda; no cambie IDs ni versiones. Cada archivo admite hasta 500 filas. Para
 trabajar más registros, aplique filtros, descargue grupos de hasta 500 y evite
 repetir registros entre archivos.

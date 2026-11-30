@@ -11,7 +11,7 @@ Se inspeccionan 212 archivos TS/SFC y se describen 273 contratos declarados.
 | [catalogs](catalogs.md) | 15 | 64 |
 | [directory](directory.md) | 12 | 35 |
 | [identity](identity.md) | 21 | 82 |
-| [issues](issues.md) | 54 | 269 |
+| [issues](issues.md) | 54 | 270 |
 | [movements](movements.md) | 10 | 40 |
 | [purchases](purchases.md) | 36 | 170 |
 | [warehouse](warehouse.md) | 43 | 232 |

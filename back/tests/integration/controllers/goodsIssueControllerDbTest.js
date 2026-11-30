@@ -11,6 +11,7 @@ import { ROLE_KEYS } from '../../../src/constants/roles.js';
 import { PERMISSIONS } from '../../../src/shared/constants/permissions.js';
 import { resolveDatabaseUrl } from '../../../src/lib/databaseUrl.js';
 import { issueReturnValidation } from '../../../src/validators/forms/issueReturnValidations.js';
+import { goodsIssueUpdateValidation } from '../../../src/validators/forms/goodsIssueValidations.js';
 import { validate } from '../../../src/middleware/validatorMiddleware.js';
 import { validateGoodsIssueDetailsArray } from '../../../src/validators/fields/fieldsValidator.js';
 
@@ -113,7 +114,7 @@ describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles
                 router.get(`${path}/:id`, controller[`get${label}GoodsIssue`]);
                 router.get(path, controller[`getAll${label}GoodsIssues`]);
                 router.post(path, controller[`register${label}GoodsIssue`]);
-                router.patch(`${path}/:id`, controller[`edit${label}GoodsIssue`]);
+                router.patch(`${path}/:id`, goodsIssueUpdateValidation, validate, controller[`edit${label}GoodsIssue`]);
                 router.patch(`${path}/:id/header`, controller[`edit${label}GoodsIssueHeader`]);
                 router.patch(`${path}/:id/details`, controller[`edit${label}GoodsIssueDetails`]);
                 router.post(`${path}/:id/details`, validateGoodsIssueDetailsArray(), validate, controller[`register${label}GoodsIssueDetails`]);
@@ -189,7 +190,7 @@ describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles
     const stockOf = materialId => prisma.supplierMaterial.findUnique({
         where: { supplierId_materialId: { supplierId: ids.supplier, materialId } }
     });
-    const requestCuts = (materialId, heights, supplyImmediately = false) => request(app)
+    const requestCuts = (materialId, heights, supplyImmediately) => request(app)
         .post(issuePath('material'))
         .send({
             ...header(), supplyImmediately,
@@ -769,8 +770,8 @@ describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles
         try {
             await prisma.supplierMaterial.update({ where, data: { currentStock: 5 } });
             const payload = { ...header(), details: [{ ...detail(resource), projectConvertedQuantity: 1.25 }] };
-            if (resource === 'consumable') {
-                const pending = await request(app).post(issuePath(resource)).send(payload).expect(200);
+            {
+                const pending = await request(app).post(issuePath(resource)).send({ ...payload, supplyImmediately: false }).expect(200);
                 const savedPending = await prisma.goodsIssue.findUniqueOrThrow({ where: { id: pending.body.goodsIssue.id }, include: { fulfillmentStatus: true, details: true } });
                 expect(savedPending.fulfillmentStatus.name).toBe('Pendiente');
                 expect(savedPending.details[0].projectConvertedQuantity).toBeNull();
@@ -817,6 +818,79 @@ describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles
             expect(Number((await prisma.supplierMaterial.findUniqueOrThrow({ where })).currentStock)).toBe(2);
         } finally {
             await prisma.supplierMaterial.update({ where, data: { currentStock: before.currentStock } });
+            sessionAccesses = undefined;
+        }
+    });
+
+    it.each(['material', 'consumable'])('edita %s sin reescribir entregas y recalcula el surtido al quitar pendientes', async resource => {
+        const stockWhere = { supplierId_materialId: { supplierId: ids.supplier, materialId: ids[resource] } };
+        const before = await prisma.supplierMaterial.findUniqueOrThrow({ where: stockWhere });
+        sessionAccesses = [{ roleKey: ROLE_KEYS.SYSTEM_ADMIN, departmentKey: DEPARTMENT_KEYS.SYSTEMS }];
+        try {
+            await prisma.supplierMaterial.update({ where: stockWhere, data: { currentStock: 10 } });
+            const created = (await request(app).post(issuePath(resource)).send({
+                ...header(), supplyImmediately: true, details: [detail(resource)]
+            }).expect(200)).body.goodsIssue;
+            const path = `${issuePath(resource)}/${created.id}`;
+            const read = async () => (await request(app).get(path).expect(200)).body.goodsIssue;
+            const deliveredId = created.details[0].id;
+            const original = await prisma.goodsIssueDetail.findUniqueOrThrow({ where: { id: deliveredId } });
+            const payload = {
+                ...header(), observations: 'Edición con partidas nuevas', expectedUpdatedAt: created.updatedAt,
+                removedDetailIds: [], details: [detail(resource), detail(resource)]
+            };
+
+            await request(app).patch(path).send({ ...payload, expectedUpdatedAt: undefined }).expect(400);
+            await request(app).patch(path).send({ ...payload, removedDetailIds: [deliveredId] }).expect(409);
+            const edited = await request(app).patch(path).send(payload);
+            expect(edited.status, JSON.stringify(edited.body)).toBe(200);
+            const stale = await request(app).patch(path).send(payload).expect(409);
+            expect(stale.body.code).toBe('RECORD_VERSION_CONFLICT');
+
+            const expanded = await read();
+            expect(expanded).toMatchObject({ referenceNumber: created.referenceNumber,
+                observations: 'Edición con partidas nuevas', fulfillmentStatus: { name: 'Surtido parcial' } });
+            expect(expanded.details).toHaveLength(3);
+
+            const pendingDetails = expanded.details.filter(row => row.id !== deliveredId);
+            const movementCount = await prisma.inventoryMovement.count({ where: { goodsIssueId: created.id } });
+            const stock = await prisma.supplierMaterial.findUniqueOrThrow({ where: stockWhere });
+            const remove = removedDetailIds => request(app).patch(path).send({
+                ...header(), observations: 'Edición de pendientes', expectedUpdatedAt: expanded.updatedAt,
+                details: [], removedDetailIds
+            });
+            await remove([randomUUID()]).expect(409);
+            await remove(pendingDetails.map(({ id }) => id)).expect(200);
+
+            const completed = await read();
+            expect(completed.fulfillmentStatus.name).toBe('Surtido');
+            expect(completed.details.map(row => row.id)).toEqual([deliveredId]);
+            expect(await prisma.goodsIssueDetail.findUniqueOrThrow({ where: { id: deliveredId } })).toEqual(original);
+            expect(await prisma.inventoryMovement.count({ where: { goodsIssueId: created.id } })).toBe(movementCount);
+            expect(await prisma.supplierMaterial.findUniqueOrThrow({ where: stockWhere })).toEqual(stock);
+
+            await request(app).patch(path).send({
+                ...payload, expectedUpdatedAt: completed.updatedAt
+            }).expect(200);
+            const reopened = await read();
+            const [partialLine, pendingLine] = reopened.details.filter(row => row.id !== deliveredId);
+            await request(app).patch(`${path}/details`).send({ details: [{
+                id: partialLine.id, isSupplied: true, quantityToSupply: 1, expectedSuppliedQuantity: 0, projectConvertedQuantity: 1
+            }] }).expect(200);
+            const partialIssue = await read();
+            const afterSupply = removedDetailIds => request(app).patch(path).send({
+                ...header(), expectedUpdatedAt: partialIssue.updatedAt, details: [], removedDetailIds
+            });
+            await afterSupply([partialLine.id, pendingLine.id]).expect(409);
+            await afterSupply([pendingLine.id]).expect(200);
+            expect((await read()).fulfillmentStatus.name).toBe('Surtido parcial');
+
+            const unsupplied = (await createIssue(resource).expect(200)).body.goodsIssue;
+            await request(app).patch(`${issuePath(resource)}/${unsupplied.id}`).send({
+                ...header(), expectedUpdatedAt: unsupplied.updatedAt, details: [], removedDetailIds: [unsupplied.details[0].id]
+            }).expect(409);
+        } finally {
+            await prisma.supplierMaterial.update({ where: stockWhere, data: { currentStock: before.currentStock } });
             sessionAccesses = undefined;
         }
     });

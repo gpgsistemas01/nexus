@@ -79,9 +79,10 @@ Al devolver una tira, se recibe su longitud completa como una pieza de sus
 propias medidas vinculada al corte de origen.
 
 <!-- manual:any goods:issue-details-manage waste:issues-supply -->
-Almacén surte todas las partidas al guardar una nueva salida. Sistemas puede marcar
-**Surtir al guardar** o dejar la solicitud pendiente. El surtido inmediato descuenta
-existencias en la misma operación del alta. Si falta stock, el sistema revierte toda la operación.
+**Surtir al guardar** aparece marcada en Almacén y desmarcada en Sistemas con
+permiso de surtido. Desmárquela para dejar la salida pendiente. Al marcarla, el
+alta y el descuento de existencias se confirman juntos. Si falta stock, el sistema
+revierte toda la operación.
 Antes de guardar, capture **Cantidad de proyecto** por partida en su unidad de
 conversión. Si deja el campo vacío, se usa la cantidad convertida.
 <!-- manual:end -->
@@ -116,26 +117,16 @@ la solicitud, el cliente guardado permanece en el catálogo.
 
 ## Editar
 
-Abra **Consultar salida → Editar**. Elija **Editar salida** para una salida
-pendiente o **Editar encabezado** para una salida parcial o surtida. Confirme con
-**Actualizar**.
-En estos dos últimos estados, las partidas con entrega muestran **Cantidad de
-proyecto** y **Diferencia** registradas.
+Abra **Consultar salida** y pulse **Editar**. Actualice los campos permitidos del
+encabezado y pulse **Actualizar** para guardar. Puede agregar partidas o retirar
+las que aún no tienen ninguna entrega. Para corregir una cantidad pendiente,
+retire la partida y agréguela con la cantidad correcta. Las partidas con entregas
+muestran la cantidad surtida, el pendiente y la cantidad de proyecto registrada.
 
-| Situación | Campos habilitados | Datos que se conservan |
-| --- | --- | --- |
-| Pendiente, sin entregas | Cliente, Asesor, Área, Solicitante, Número de proyecto, Fecha y hora de solicitud y Observaciones; puede agregar o retirar partidas. | Folio; presentación, unidad y medidas de cada artículo. Los totales se calculan. |
-| Surtido parcial o Surtido, sin cancelación | Cliente, Asesor, Área, Solicitante, Número de proyecto, Fecha y hora de solicitud y Observaciones, con las condiciones de selección indicadas abajo. | Partidas, cantidades solicitadas, surtidas y devueltas; esta edición no entrega ni devuelve inventario. |
-| Cancelada | Ninguno: sólo consulta. | Encabezado y detalles históricos. |
-
-Para corregir una cantidad mientras la salida sigue pendiente, retire la partida
-y agréguela con la cantidad correcta. Revise las sumas si repite artículo y proveedor.
-Las partidas ya entregadas se conservan.
-
-En una salida totalmente surtida, **Editar → Agregar detalles** abre su captura.
-Al guardar, las partidas nuevas quedan pendientes en el mismo folio y la salida
-pasa a **Surtido parcial**. El inventario cambia al surtir. En mermas, cada
-merma puede aparecer una sola vez por salida.
+Si retira todas las partidas pendientes y las restantes están completas, el folio
+queda **Surtido**. Al agregar una partida a un folio surtido, queda **Surtido
+parcial**. Cada salida conserva al menos una partida. En mermas, cada artículo
+puede aparecer una sola vez por salida. Estos cambios conservan el inventario.
 
 Al editar desde un área operativa, el campo **Área** muestra el área original
 de la salida y queda bloqueado. Almacén y Sistemas pueden cambiarla según sus
@@ -328,8 +319,9 @@ Los ejemplos visuales siguientes se incluyen cuando existen documentos disponibl
 <!-- module:end -->
 <!-- manual:end -->
 
-Completa sólo lo que faltaba registrar. Conserva devoluciones y no vuelve a descontar
-stock ni genera movimientos. Consulta y Excel identifican la procedencia histórica.
+Completa lo que faltaba registrar. La **Cantidad de proyecto** de cada partida
+regularizada se llena con su conversión total y la **Diferencia** queda en cero.
+Conserva las devoluciones y las existencias. Consulta y Excel identifican la procedencia histórica.
 La salida regularizada queda disponible para consulta. Con permiso de costos, la
 consulta muestra el **Monto solicitado** a partir del costo guardado. El **Monto
 entregado neto** queda **Sin verificar**, igual que el solicitado si falta el costo de

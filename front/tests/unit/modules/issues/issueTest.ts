@@ -383,8 +383,8 @@ describe('salidas Vue: contratos y modos', () => {
   });
   it.each([
     ['Pendiente', 'edit', true, false],
-    ['Surtido parcial', 'header', true, true],
-    ['Surtido', 'header', false, true],
+    ['Surtido parcial', 'edit', true, true],
+    ['Surtido', 'edit', false, true],
     ['Cancelado', 'view', false, false],
   ] as const)('estado %s selecciona %s', (fulfillmentStatus, mode, supply, returns) => {
     const row = { ...document(), fulfillmentStatus };
@@ -594,7 +594,8 @@ describe('salidas Vue: captura y efectos', () => {
       }),
     );
     await value.open(document(), 'edit');
-    expect(value.editor.value?.mode).toBe('header');
+    expect(value.editor.value?.mode).toBe('edit');
+    expect(value.editor.value?.document?.fulfillmentStatus).toBe('Surtido');
     value.close();
     await value.open(document(), 'supply');
     expect(value.editor.value).toBeNull();

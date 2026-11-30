@@ -14,12 +14,13 @@ export const writeInventoryWorkbook = async workbook => {
     return Buffer.from(await workbook.xlsx.writeBuffer());
 };
 
-export const inventoryWorkbook = async ({ resource = 'materials', mode = 'create', rows, adjustment = {}, issuedAt, alter }) => {
+export const inventoryWorkbook = async ({ resource = 'materials', mode = 'create', rows, adjustment = {}, issuedAt, legacyLayout, alter }) => {
     const workbook = new ExcelJS.Workbook();
     const config = getImportConfig(resource, mode);
     const sheet = workbook.addWorksheet('Datos');
-    sheet.addRow(config.columns.map(([header]) => header));
-    for (const row of rows) sheet.addRow(config.columns.map(([, key]) => row[key] ?? ''));
+    const columns = legacyLayout === undefined ? config.columns : config.legacyLayouts[legacyLayout];
+    sheet.addRow(columns.map(([header]) => header));
+    for (const row of rows) sheet.addRow(columns.map(([, key]) => row[key] ?? ''));
     const instructions = workbook.addWorksheet('Instrucciones');
     instructions.getCell('B1').value = mode === 'adjust' ? INVENTORY_STOCK_COUNT_FORMAT : INVENTORY_IMPORT_FORMAT;
     instructions.getCell('B2').value = resource;

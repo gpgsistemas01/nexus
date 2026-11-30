@@ -107,7 +107,7 @@ test('detalles: salidas distingue proveedores del mismo material en tabla y fich
   await mockIssues(page);
   const otherSupplier = '99999999-9999-4999-8999-999999999998';
   await page.route('**/api/warehouse/materials?**', (route) => {
-    expect(new URL(route.request().url()).searchParams.has('onlyInStock')).toBe(false);
+    expect(new URL(route.request().url()).searchParams.get('onlyInStock')).toBe('true');
     return route.fulfill({
       json: pageOf([
         material,
@@ -121,7 +121,7 @@ test('detalles: salidas distingue proveedores del mismo material en tabla y fich
   });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/salidas/materiales');
-  await openIssueMode(page, 'Editar salida');
+  await openIssueMode(page, 'Editar');
   const dialog = page.getByRole('dialog');
   await expect(
     dialog.getByText('Proveedor Central', { exact: true }).filter({ visible: true }),

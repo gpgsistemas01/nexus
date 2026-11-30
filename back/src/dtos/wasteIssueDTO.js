@@ -1,13 +1,16 @@
-import { createIssueDetailsDto, createIssueHeaderDto, createIssueSupplyDetailsDto } from './issueDTO.js';
+import { createIssueDocumentChangesDto, createIssueDetailsDto, createIssueHeaderDto, createIssueSupplyDetailsDto } from './issueDTO.js';
 
 const buildWasteIssueDto = (body = {}) => ({
     ...createIssueHeaderDto(body),
     details: createIssueDetailsDto(body.details, { itemIdField: 'wasteId' })
 });
 
-export const createWasteIssueDtoForRegister = (body = {}) => ({ ...buildWasteIssueDto(body), ...(body.supplyImmediately === true && { supplyImmediately: true }) });
+export const createWasteIssueDtoForRegister = (body = {}) => ({ ...buildWasteIssueDto(body), ...(typeof body.supplyImmediately === 'boolean' && { supplyImmediately: body.supplyImmediately }) });
 
-export const createWasteIssueDtoForEdit = (body = {}) => buildWasteIssueDto(body);
+export const createWasteIssueDtoForEdit = (body = {}) => ({
+    ...buildWasteIssueDto(body),
+    ...createIssueDocumentChangesDto(body)
+});
 
 export const createWasteIssueHeaderDtoForEdit = (body = {}) => createIssueHeaderDto(body);
 

@@ -41,6 +41,7 @@ export const issue = {
   type: 'MATERIAL',
   referenceNumber: 'SAL-001',
   requestDate: '2026-10-22T18:30:00.000Z',
+  updatedAt: '2026-10-22T18:30:00.000Z',
   requesterId: personData.id,
   requesterName: personData.fullName,
   advisorId: personData.id,

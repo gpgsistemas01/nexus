@@ -265,8 +265,8 @@ test('la devolución de una entrega histórica exige declarar la entrada física
   await page.goto('/salidas/materiales');
   await page.getByRole('button', { name: 'Consultar salida', exact: true }).click();
   await expect(
-    page.getByRole('dialog', { name: /^Consultar salida/ }).getByRole('button', {
-      name: 'Editar',
+    page.getByRole('dialog', { name: /^Consultar salida/ }).getByRole('region', {
+      name: 'Edición',
       exact: true,
     }),
   ).toHaveCount(0);

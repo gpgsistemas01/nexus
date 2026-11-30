@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type { IssueResource } from '../../src/modules/issues/issue.js';
 import { ISSUE_RETURN_CONDITIONS } from '@nexus/issue-statuses';
 import { mockWarehouse } from './warehouseFixtures.js';
 import { issueFor, issuePermissions, departmentId } from '../fixtures/issues.js';
@@ -6,18 +7,13 @@ import { material, waste, pageOf } from '../fixtures/inventory.js';
 import { historicalPreview } from '../fixtures/historicalDelivery.js';
 import { clientData, personData } from '../fixtures/records.js';
 
-export const openIssueMode = async (
-  page: Page,
-  action: 'Editar salida' | 'Editar encabezado' | 'Agregar detalles' | 'Surtir salida',
-) => {
+type IssueFixture = ReturnType<typeof issueFor>;
+type MockIssue = Omit<IssueFixture, 'details'> & { details: IssueFixture['details'][number][] };
+
+export const openIssueMode = async (page: Page, action: 'Editar' | 'Surtir salida') => {
   await page.getByRole('button', { name: 'Consultar salida', exact: true }).first().click();
   const view = page.getByRole('dialog', { name: /^Consultar salida/ });
-  if (action === 'Surtir salida') {
-    await view.getByRole('button', { name: action, exact: true }).click();
-  } else {
-    await view.getByRole('button', { name: 'Editar', exact: true }).click();
-    await page.getByRole('menuitem', { name: action, exact: true }).click();
-  }
+  await view.getByRole('button', { name: action, exact: true }).click();
 };
 
 export const mockIssues = async (
@@ -31,7 +27,7 @@ export const mockIssues = async (
   const reads: URL[] = [];
   const reports: URL[] = [];
   const writes: { url: URL; method: string; data: Record<string, unknown> }[] = [];
-  const docs = {
+  const docs: Record<IssueResource, MockIssue> = {
     materials: issueFor('materials'),
     consumables: issueFor('consumables'),
     wastes: issueFor('wastes'),
@@ -121,9 +117,30 @@ export const mockIssues = async (
       }
       const data = req.postDataJSON() as Record<string, unknown>;
       writes.push({ url, method: req.method(), data });
-      if (url.pathname.endsWith('/details') && req.method() === 'POST') {
-        doc.fulfillmentStatus.name = 'Surtido parcial';
-        return route.fulfill({ json: { code: 'UPDATED_GOODS_ISSUE' } });
+      if (req.method() === 'PATCH' && Array.isArray(data.removedDetailIds)) {
+        const template = doc.details[0]!;
+        doc.details = doc.details.filter(
+          ({ id }) => !(data.removedDetailIds as string[]).includes(id),
+        );
+        for (const detail of data.details as { quantity: number }[]) {
+          doc.details.push({
+            ...template,
+            id: crypto.randomUUID(),
+            quantity: String(detail.quantity),
+            isSupplied: false,
+            suppliedQuantity: '0',
+            returnedQuantity: '0',
+            projectConvertedQuantity: null,
+            convertedQuantityDifference: null,
+            fulfillmentStatus: { name: 'Pendiente' },
+          });
+        }
+        doc.observations = String(data.observations);
+        doc.fulfillmentStatus.name = doc.details.every((row) => row.isSupplied)
+          ? 'Surtido'
+          : doc.details.some((row) => Number(row.suppliedQuantity) > 0)
+            ? 'Surtido parcial'
+            : 'Pendiente';
       }
       if (url.pathname.endsWith('/details')) {
         for (const change of data.details as {

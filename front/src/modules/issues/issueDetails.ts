@@ -7,11 +7,16 @@ import { getIssueReturnableQuantity } from './issueRules.js';
 import type { LookupItem } from '../../shared/lookup.js';
 import type { IssueDetail, IssueResource, IssueSupplyChanges } from './issue.js';
 
-export const addIssueDetail = (rows: IssueDetail[], line: IssueDetail) => {
+export const addIssueDetail = (
+    rows: IssueDetail[],
+    line: IssueDetail,
+    persistedIds?: ReadonlySet<string>,
+) => {
     if (line.rollGroup != null) return [...rows, line];
 
     const match = rows.find(
         (row) =>
+            !persistedIds?.has(row.id) &&
             row.rollGroup == null &&
             row.itemId === line.itemId &&
             row.supplierId === line.supplierId,

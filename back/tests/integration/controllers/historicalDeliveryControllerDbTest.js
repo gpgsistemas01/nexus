@@ -100,8 +100,8 @@ describe('entregas históricas HTTP: reconocimiento, concurrencia y ausencia de 
       expect(saved.fulfillmentStatus.name).toBe('Surtido');
       expect(Number(saved.details[0].suppliedQuantity)).toBe(5);
       expect(Number(saved.details[0].returnedQuantity)).toBe(index);
-      expect(saved.details[0].projectConvertedQuantity).toBeNull();
-      expect(saved.details[0].convertedQuantityDifference).toBeNull();
+      expect(Number(saved.details[0].projectConvertedQuantity)).toBe(30);
+      expect(Number(saved.details[0].convertedQuantityDifference)).toBe(0);
       expect(saved.details[0].maxUnitCost === null ? null : Number(saved.details[0].maxUnitCost))
         .toBe(index === 1 ? 10 : resource === 'wastes' ? null : 0);
     }
@@ -183,8 +183,8 @@ describe('entregas históricas HTTP: reconocimiento, concurrencia y ausencia de 
     for await (const row of report({ type: 'MATERIAL', accesses: [{ roleKey: ROLE_KEYS.SYSTEM_ADMIN }] })) if (row.referenceNumber === issue.referenceNumber) rows.push(row);
     expect(rows).toHaveLength(1);
     expect(rows[0].historicalDeliveryNote).toContain('sin verificar');
-    expect(rows[0].projectConvertedQuantity).toBeNull();
-    expect(rows[0].convertedQuantityDifference).toBeNull();
+    expect(Number(rows[0].projectConvertedQuantity)).toBe(30);
+    expect(Number(rows[0].convertedQuantityDifference)).toBe(0);
     if (resource === 'wastes') {
       expect(rows[0].presentationName).toBe(fixture.presentation.name);
       expect(rows[0].convertedUnitMeasureName).toBe(fixture.unit.symbol);

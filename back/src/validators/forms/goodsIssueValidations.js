@@ -2,7 +2,7 @@ import {
     validateGoodsIssueDetailsArray,
     validateIssueProjectQuantityDetailsEdition
 } from "../fields/fieldsValidator.js";
-import { issueHeaderValidation, issueImmediateSupplyValidation } from './issueValidations.js';
+import { issueDocumentChangesValidation, issueHeaderValidation, issueImmediateSupplyValidation } from './issueValidations.js';
 
 export const goodsIssueValidation = [
     issueImmediateSupplyValidation,
@@ -12,7 +12,8 @@ export const goodsIssueValidation = [
 
 export const goodsIssueUpdateValidation = [
     ...issueHeaderValidation,
-    validateGoodsIssueDetailsArray({ allowDetailId: true })
+    ...issueDocumentChangesValidation,
+    validateGoodsIssueDetailsArray({ allowDetailId: true, allowDocumentChanges: true })
 ];
 
 export const goodsIssueDetailsValidation = [

@@ -172,11 +172,16 @@ export const validateIssueDetailsArray = ({
     minimumQuantity = 0,
     requireSupplier = false,
     allowRollGroups = false,
-    allowProjectQuantity = false
+    allowProjectQuantity = false,
+    allowDocumentChanges = false
 }) => body('details')
-    .isArray({ min: 1 }).withMessage(errorMap['details'].REQUIRED)
+    .isArray().withMessage(errorMap['details'].REQUIRED)
     .bail()
-    .custom(details => {
+    .custom((details, { req }) => {
+        const changesDocument = allowDocumentChanges && req.body.removedDetailIds !== undefined;
+        if (!changesDocument && details.length === 0) {
+            throw new Error(errorMap.details.REQUIRED);
+        }
 
         const ids = new Set();
 
@@ -187,7 +192,7 @@ export const validateIssueDetailsArray = ({
             }
 
             if (detail.id) {
-                if (!allowDetailId || typeof detail.id !== 'string' || !uuidV4Regex.test(detail.id)) {
+                if (changesDocument || !allowDetailId || typeof detail.id !== 'string' || !uuidV4Regex.test(detail.id)) {
                     throw new Error(errorMap['details'].INVALID_FORMAT_ID);
                 }
 
@@ -244,7 +249,7 @@ export const validateIssueDetailsArray = ({
     })))
 ;
 
-export const validateGoodsIssueDetailsArray = ({ allowDetailId = false, allowProjectQuantity = false } = {}) =>
+export const validateGoodsIssueDetailsArray = ({ allowDetailId = false, allowProjectQuantity = false, allowDocumentChanges = false } = {}) =>
     validateIssueDetailsArray({
         allowDetailId,
         exclusiveMinimum: false,
@@ -252,7 +257,8 @@ export const validateGoodsIssueDetailsArray = ({ allowDetailId = false, allowPro
         minimumQuantity: DECIMAL_INPUT_FORMAT.minimumPositive,
         requireSupplier: true,
         allowRollGroups: true,
-        allowProjectQuantity
+        allowProjectQuantity,
+        allowDocumentChanges
     })
 ;
 

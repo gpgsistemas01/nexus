@@ -44,6 +44,7 @@ export const createIssueValidationSchema = (options: {
     mode: IssueMode;
     getValues: () => IssueValues;
     willSupplyOnCreate?: () => boolean;
+    persistedIds?: ReadonlySet<string>;
 }) => {
     const { resource, mode, getValues } = options;
     if (mode === 'view' || mode === 'return') return {};
@@ -93,6 +94,24 @@ export const createIssueValidationSchema = (options: {
             field,
             () => {
                 const values = getValues();
+
+                if (field === 'details' && mode === 'edit') {
+                    if (!values.details.some((detail) => !detail.isCanceled))
+                        return 'La salida debe conservar al menos una partida.';
+
+                    const drafts = values.details.filter(
+                        ({ id }) => !options.persistedIds?.has(id),
+                    );
+                    if (!drafts.length) return true;
+
+                    return (
+                        rule(
+                            mapIssueFormToRequest({ ...values, details: drafts }, resource, mode)
+                                .details,
+                        ) || true
+                    );
+                }
+
                 const request = mapIssueFormToRequest(values, resource, mode);
                 const error = rule(field === 'requestDate' ? values.requestDate : request[field]);
                 if (error) return error;

@@ -63,12 +63,16 @@ const read = async ({ bytes, config }) => {
             documentValues[key] = readCell('Instrucciones', `B${row}`);
         }
     }
-    const columns = config.columns.map((_, index) => spreadsheetColumn(index + 1));
-    if (!config.columns.every(([header], index) => readCell('Datos', `${columns[index]}1`) === header)) fail('FILE');
+    const layout = [config.columns, ...(config.legacyLayouts ?? [])].find(columns => columns.every(
+        ([header], index) => readCell('Datos', `${spreadsheetColumn(index + 1)}1`) === header
+    ));
+    if (!layout) fail('FILE');
+    const columns = layout.map((_, index) => spreadsheetColumn(index + 1));
+    const acceptedFields = new Set(config.columns.map(([, key]) => key));
     const rows = [];
     const maxSheetRow = limits.maxRows * 10 + 1;
-    const traversal = { limits: { maxRows: maxSheetRow + 1, maxColumns: config.columns.length + 1,
-        maxCells: (maxSheetRow + 1) * (config.columns.length + 1), maxOutputBytes: processing.maxUncompressedBytes } };
+    const traversal = { limits: { maxRows: maxSheetRow + 1, maxColumns: columns.length + 1,
+        maxCells: (maxSheetRow + 1) * (columns.length + 1), maxOutputBytes: processing.maxUncompressedBytes } };
     for (const row of workbook.getRowsIterator('Datos', traversal)) {
         if (row.row > maxSheetRow || row.cells.some(cell => !columns.includes(cell.column))) fail('LIMIT');
         if (row.row === 1) continue;
@@ -78,11 +82,10 @@ const read = async ({ bytes, config }) => {
             if (cell && !['empty', 'string', 'number', 'boolean'].includes(cell.valueType)) fail('FILE');
             return readCell('Datos', `${column}${row.row}`);
         });
-        if (values.every(value => value === '')) continue;
+        const selected = layout.flatMap(([, key], index) => acceptedFields.has(key) ? [[key, values[index]]] : []);
+        if (selected.every(([, value]) => value === '')) continue;
         if (rows.length >= limits.maxRows) fail('LIMIT');
-        rows.push({ row: row.row, values: {
-            ...Object.fromEntries(config.columns.map(([, key], index) => [key, values[index]])), ...documentValues
-        } });
+        rows.push({ row: row.row, values: { ...Object.fromEntries(selected), ...documentValues } });
     }
     if (!rows.length) fail('FILE');
     return isStockCount ? { rows, templateSeal } : rows;
@@ -142,8 +145,8 @@ const template = async ({ config, rows = [], catalogs, templateSeal }) => {
             : 'Edita los datos del catálogo. Si el artículo tiene un proveedor vinculado, sólo puedes cambiar el nombre.')
         : config.mode === 'create'
         ? `Alta crea registros nuevos. ${isWaste
-            ? 'Completa proveedor, material de referencia, mínimo, costo, activo, cantidad inicial y observaciones; captura medidas o pesos según la presentación.'
-            : 'Completa proveedor, material, presentación, unidad, mínimo, costo, activo, cantidad inicial y observaciones.'}`
+            ? 'Completa proveedor, material de referencia, mínimo, costo, cantidad inicial y observaciones; captura medidas o pesos según la presentación.'
+            : 'Completa proveedor, material, presentación, unidad, mínimo, costo, cantidad inicial y observaciones.'}`
         : config.mode === 'update'
             ? isWaste
                 ? 'Editar datos modifica nombre, mínimo, costo y activo de la merma. El saldo se conserva.'
@@ -154,13 +157,15 @@ const template = async ({ config, rows = [], catalogs, templateSeal }) => {
         : `Hasta ${limits.maxRows} filas y ${limits.maxBytes / (1024 * 1024)} MiB por archivo. La plantilla incluye registros coincidentes; si hay más, filtra por ${isArticle ? 'nombre' : 'proveedor o nombre'} y procesa grupos de hasta ${limits.maxRows}. Conserva hojas y encabezados.`;
     const referenceDescription = config.mode === 'create'
         ? (isArticle ? 'Captura los datos del artículo en las columnas blancas.'
-            : 'Las columnas grises son datos de consulta, como stock actual y conversión. No las edites; captura sólo en las columnas blancas.')
+            : 'Nexus activa todas las altas y calcula la conversión a partir de la cantidad inicial y las medidas de cada fila. Captura el saldo en Cantidad inicial.')
         : 'Las columnas grises son datos de consulta e identificadores/versiones del destino. No las edites: consérvalos para identificar el registro y sus datos actuales.';
     const captureDescription = isArticle
         ? 'Una fila por artículo. Elige Tipo, Presentación y Unidad de Catalogos. Captura Base y Altura juntas cuando correspondan, sin fórmulas.'
         : config.mode === 'adjust'
         ? 'Captura el saldo como número, sin fórmulas. Deja en blanco el Stock contado de los registros que no hayas contado.'
-        : 'Una fila por registro. Usa números sin signo de moneda. Activo: SI o NO. No uses fórmulas.';
+        : config.mode === 'create'
+            ? 'Una fila por registro. Usa números sin signo de moneda ni fórmulas.'
+            : 'Una fila por registro. Usa números sin signo de moneda. Activo: SI o NO. No uses fórmulas.';
     const catalogCaptureInstructions = [
         ...(applicableCatalogs.some(({ key }) => key === 'supplierCode')
             ? ['Proveedor: elige la opción completa con código y nombre.'] : []),

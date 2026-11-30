@@ -171,7 +171,10 @@ export const normalizeIssueDocument = (value: unknown, resource: IssueResource):
         createInvalidResponseError,
     );
 
-    return { ...normalizeIssueRow(value, resource), details };
+    const updatedAt = readText(value, 'updatedAt');
+    if (!Number.isFinite(Date.parse(updatedAt))) throw createInvalidResponseError();
+
+    return { ...normalizeIssueRow(value, resource), updatedAt, details };
 };
 
 export const mapIssueItemOption = (

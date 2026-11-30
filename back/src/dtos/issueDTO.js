@@ -53,3 +53,9 @@ export const createIssueSupplyDetailsDto = (details = [], { mapAdditionalFields 
     }),
     ...mapAdditionalFields(detail)
 }));
+
+export const createIssueDocumentChangesDto = ({ removedDetailIds, expectedUpdatedAt }) =>
+    removedDetailIds === undefined ? {} : {
+        removedDetailIds: removedDetailIds.map(id => id.toLowerCase()),
+        expectedUpdatedAt
+    };
