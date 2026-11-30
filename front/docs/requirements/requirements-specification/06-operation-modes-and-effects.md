@@ -49,10 +49,9 @@ operaciones; no se eligen libremente.
 | **Devolver**: salida aprobada con surtido parcial o completo y partida vigente con saldo entregado. | cantidad positiva no mayor que lo surtido menos devoluciones anteriores; observaciones y origen cuando se requiere | incrementa existencia y crea el movimiento inverso; conserva las cantidades solicitadas y surtidas y el cumplimiento del detalle y la salida |
 | **Ver salida cancelada**: salida cancelada. | ninguno | formulario y detalles permanecen en sólo lectura |
 
-Las tiras de rollo mantienen una partida por corte solicitado. En **Surtir** se
-asignan a unidades de origen y se aplica el descuento del rollo y el alta del
-sobrante como establece `CA-RF-ISS-002-3`. **Devolver** una tira recibe la pieza
-completa con sus medidas, conforme a `CA-RF-ISS-003-3`.
+Cada tira conserva su partida. Al surtir, se asigna a un rollo de origen y, si
+queda largo, se registra el sobrante (`CA-RF-ISS-002-3`). La devolución ingresa
+la tira completa con sus medidas (`CA-RF-ISS-003-3`).
 
 Los [estados de los documentos](../domain-model/06-document-lifecycles.md)
 describen sus transiciones. La

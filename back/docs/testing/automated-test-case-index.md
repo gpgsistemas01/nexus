@@ -379,7 +379,7 @@ importe, payload y conservación del flujo normal.
 
 | Diseño y caso | Requisito o riesgo | Técnica y escenarios | Evidencia |
 | --- | --- | --- | --- |
-| `DP-ISS-ROLL-001` / `CP-INT-ISS-ROLL-001` | `CA-RF-ISS-002-3` y `CA-RF-ISS-003-3`. Duplicar descuentos, mezclar rollos, perder el origen del sobrante o admitir una devolución parcial de tira. | HTTP/Prisma en base aislada. Fronteras de largo disponible y decisiones por grupo. Dos tiras iguales mantienen sus partidas; el sobrante existente aumenta su stock; los grupos de dos rollos de la misma identidad se aplican por separado. Un corte que agota el largo no genera sobrante. Exceso, devolución parcial y segundo surtido concurrente de una unidad disponible se rechazan. La devolución completa ingresa una pieza de las medidas de la tira. | [goodsIssueControllerDbTest.js](../../tests/integration/controllers/goodsIssueControllerDbTest.js), bloque de cortes y devoluciones. |
+| `DP-ISS-ROLL-001` / `CP-INT-ISS-ROLL-001` | `CA-RF-ISS-002-3` y `CA-RF-ISS-003-3`. Descuentos duplicados, origen incorrecto del sobrante, cortes fuera de rango y devoluciones parciales. | HTTP/Prisma en base aislada. Verifica partidas separadas, sobrante existente, grupos por rollo, agotamiento exacto, exceso, devolución completa y surtido concurrente. | [goodsIssueControllerDbTest.js](../../tests/integration/controllers/goodsIssueControllerDbTest.js), cortes y devoluciones. |
 
 ## Cantidades fraccionarias en KILOGRAMOS y METRO LINEAL
 

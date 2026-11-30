@@ -71,11 +71,9 @@ La base se toma del rollo y se captura la altura en metros lineales. Pulse **Agr
 por cada tira, incluso si varias tienen la misma altura. Con la opción desactivada,
 capture la cantidad entera de rollos completos.
 
-Al surtir, asigne el mismo número de origen a las tiras que saldrán de una sola
-unidad del artículo y proveedor. Revise cuánto se cortará y cuánto quedará.
-Tres tiras de 5, 5 y 8 m de un rollo de 2 × 50 m registran tres partidas entregadas
-y un sobrante de 2 × 32 m. La salida descuenta una unidad del origen y agrega
-una unidad al artículo del sobrante. Las tiras entregadas constan en la salida.
+Al surtir, asigne el mismo origen a las tiras que saldrán de un rollo del mismo
+artículo y proveedor. El sistema descuenta ese rollo y registra el sobrante si
+queda largo. Cada tira permanece como partida de la salida.
 
 Al devolver una tira, se recibe su longitud completa como una pieza de sus
 propias medidas vinculada al corte de origen.

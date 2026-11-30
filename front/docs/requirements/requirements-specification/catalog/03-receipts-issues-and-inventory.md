@@ -115,14 +115,12 @@ a Almacén y administración.
   máximo unitario vigente al surtir. La consulta de movimientos con permiso de
   costos lo muestra en la unidad de conversión sin IVA.
 - **CA-RF-ISS-002-3:** un material en ROLLO admite rollos completos o tiras a todo
-  el ancho. Cada tira tiene partida y altura propias. El surtido suma las alturas
-  por unidad de origen, descuenta una unidad y, si queda largo, ingresa el
-  sobrante bajo la identidad correspondiente del mismo proveedor. Los movimientos,
-  las partidas y la reutilización o creación de la identidad son atómicos.
-  La opción de corte exige un material en `ROLLO` con base y altura positivas y
-  unidad de conversión en m². La tira se entrega completa. La base se toma del
-  artículo y la superficie entregada se obtiene al multiplicarla por la altura
-  de la tira. Se rechaza un grupo que supere el largo o las unidades disponibles.
+  el ancho. Cada tira tiene una partida y altura propias. El surtido suma las
+  alturas por rollo, descuenta una unidad y registra el sobrante con el mismo
+  proveedor si queda largo. Movimientos, partidas y existencias se actualizan
+  atómicamente. El corte requiere base y altura positivas y conversión en m².
+  La tira se entrega completa. Un grupo que exceda el largo o las unidades
+  disponibles se rechaza.
 - **CA-RF-ISS-002-4:** Almacén captura directamente los kilos y metros de artículos
   registrados con esas presentaciones. Los demás perfiles habilitan su campo con
   la casilla respectiva. Todos los perfiles autorizados a solicitar rollos pueden
@@ -137,9 +135,8 @@ a Almacén y administración.
   el surtido y el servidor limita la devolución a su saldo. Los históricos sin
   costo comprobable se muestran como `Sin verificar` en Movimientos.
 - **CA-RF-ISS-003-3:** una tira se devuelve completa, con las dimensiones y costo
-  del corte registrado. Se ingresa como una pieza independiente de la misma base
-  y con la altura de la tira. Las salidas con tiras usan el surtido con movimiento
-  de inventario y se excluyen de la regularización histórica de `RF-ISS-009`.
+  del corte registrado, como pieza independiente. Las salidas con tiras requieren
+  surtido con movimiento y se excluyen de `RF-ISS-009`.
 - **CA-RF-ISS-001-2:** con `inventory:costs-read`, la salida muestra costo por unidad
   de conversión, importes por partida y totales solicitado y entregado neto, sin IVA.
   El entregado resta las devoluciones y excluye partidas canceladas. Vue deriva los
@@ -159,9 +156,8 @@ a Almacén y administración.
   Sus folios anteriores se normalizan conservando año, consecutivo e identidad.
 - **CA-RF-ISS-004-1:** al agregar otra vez el mismo material o consumible con el mismo
   proveedor a una captura de salida, el cliente debe sumar la cantidad y su conversión
-  al detalle existente en partidas directas o de rollos completos. Un proveedor
-  distinto debe conservar otro detalle. Las tiras se registran por separado,
-  incluso si coinciden el artículo, el proveedor y la altura.
+  al detalle existente para cantidades directas y rollos completos. Otro proveedor
+  crea otro detalle. Las tiras siempre conservan partidas separadas.
 - **CA-RF-ISS-006-1:** la misma agrupación debe aplicarse cuando se agregan cantidades
   a los detalles de una salida pendiente editable. Agregar no debe modificar stock
   hasta que se ejecute el surtido.

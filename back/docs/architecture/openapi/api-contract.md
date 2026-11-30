@@ -76,13 +76,11 @@ servidor; una fracción responde `409 INVENTORY_PIECE_QUANTITY_REQUIRED`.
 
 ### Tiras de rollo en salidas de materiales
 
-En alta y edición, `rollGroup` distingue una tira de una cantidad directa.
-En esa partida, `quantity` y los acumulados se expresan en metros lineales de
-altura. La API toma la base del material y calcula el área. Al surtir se puede
-asignar otro `rollGroup` y se confirma la altura completa de la tira. El número
-agrupa una unidad del mismo material y proveedor en la confirmación. Un corte
-que supera el largo devuelve `409 ISSUE_ROLL_CUT_CONFLICT`. El detalle devuelto
-incluye `rollCutId` al quedar vinculado al corte.
+En alta y edición, `rollGroup` identifica las tiras. `quantity` y sus acumulados
+son la altura en metros lineales; la API usa la base del material para calcular
+el área. Al surtir, cada grupo identifica un rollo del mismo material y proveedor.
+Se entrega la altura completa. Exceder el largo disponible devuelve
+`409 ISSUE_ROLL_CUT_CONFLICT`; el detalle incluye `rollCutId` al confirmarse.
 
 La devolución admite toda la altura aún entregada de la tira. La API registra
 la entrada de la pieza y obtiene las medidas y el costo del origen persistido.
