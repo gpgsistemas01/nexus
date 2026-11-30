@@ -29,9 +29,12 @@ for (const width of [390, 960]) {
     } else {
       const table = page.locator('.table-frame--fit-columns .v-table__wrapper').first();
       await expect(table).toBeVisible();
-      expect(await table.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(
-        await table.evaluate((element) => element.clientWidth),
+      await expect(table).toHaveCSS('overflow-x', 'auto');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
       );
+      await expect(action).toBeInViewport();
+      await expect(deleteAction).toBeInViewport();
       await action.click();
     }
     const dialog = page.getByRole('dialog', { name: 'Editar existencia de material', exact: true });

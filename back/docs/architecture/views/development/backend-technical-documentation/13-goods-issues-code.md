@@ -114,14 +114,14 @@ Los reportes y la infraestructura transversal se localizan en el
 
 La [conciliación de contadores](../../physical/02-postgresql-runtime-and-migration-roles.md#migración-de-folios-de-salidas-por-contexto) toma el último consecutivo numérico de cada prefijo y año, sin heredar el contador general retirado. Detalles y movimientos siguen vinculados por UUID; las ediciones conservan el folio del documento.
 
-La edición de encabezado conserva el bloqueo del documento y consulta su estado de
-documento y surtido antes de resolver participantes. `assertIssueNotCanceled`, de
-`issues/issueFulfillmentRules.js`, se reutiliza entre materiales, consumibles y merma;
-una salida cancelada responde `409 ISSUE_CANCELED_CONFLICT` también ante una petición
-HTTP directa, sin modificar encabezado, detalles ni existencias. Los estados pendientes,
-parciales y surtidos conservan sus posibilidades de edición de encabezado.
+La edición documental comprueba la revisión leída, el alcance de área y el estado
+bajo el bloqueo del documento. `resolveIssueDocumentEdit` valida los retiros y
+recalcula el surtido. La transacción guarda encabezado, altas y retiros sin
+reescribir partidas con entrega. Las salidas canceladas o regularizadas son de
+sólo consulta para edición.
 
-`resolveIssueImmediateSupply` aplica surtido automático a las asignaciones autorizadas
-de Almacén. Sistemas activa el surtido con `supplyImmediately: true`. El servicio
-reutiliza el `tx` del alta para confirmar documento, detalles, stock y movimiento juntos.
-Las cantidades de proyecto se toman de la conversión calculada por el servidor.
+`resolveIssueImmediateSupply` conserva la preferencia predeterminada de Almacén
+si se omite la opción. Con permiso de surtido, el valor explícito decide si el
+alta confirma también existencias y movimiento. En entregas históricas, cada
+partida que se completa registra la conversión total como cantidad de proyecto y
+diferencia cero.

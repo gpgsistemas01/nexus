@@ -2473,7 +2473,10 @@
     }
   },
   "InitialIssueProjectQuantity": {
-    "type": ["number", "string"],
+    "type": [
+      "number",
+      "string"
+    ],
     "exclusiveMinimum": 0,
     "exclusiveMaximum": 100000000,
     "multipleOf": 0.01,
@@ -2509,8 +2512,7 @@
       },
       "supplyImmediately": {
         "type": "boolean",
-        "default": false,
-        "description": "Opción de surtido para Sistemas con permiso. La API aplica surtido automático a Almacén con permiso. El alta, el stock y el movimiento se confirman en una transacción. Si falta stock, la operación se revierte completa."
+        "description": "Opción para usuarios con permiso de surtido. Si se omite, el valor depende del permiso de surtido automático de Almacén. El valor explícito false deja la salida pendiente."
       }
     },
     "additionalProperties": false,
@@ -2553,8 +2555,7 @@
       },
       "supplyImmediately": {
         "type": "boolean",
-        "default": false,
-        "description": "Opción de surtido para Sistemas con permiso. La API aplica surtido automático a Almacén con permiso. El alta, el stock y el movimiento se confirman en una transacción. Si falta stock, la operación se revierte completa."
+        "description": "Opción para usuarios con permiso de surtido. Si se omite, el valor depende del permiso de surtido automático de Almacén. El valor explícito false deja la salida pendiente."
       }
     },
     "additionalProperties": false,
@@ -2567,5 +2568,123 @@
       "requestDate",
       "details"
     ]
+  },
+  "GoodsIssueDocumentEditRequest": {
+    "type": "object",
+    "properties": {
+      "advisorId": {
+        "$ref": "./warehouse-schemas.json#/GoodsIssueRequest/properties/advisorId"
+      },
+      "clientId": {
+        "$ref": "./warehouse-schemas.json#/GoodsIssueRequest/properties/clientId"
+      },
+      "departmentId": {
+        "$ref": "./warehouse-schemas.json#/GoodsIssueRequest/properties/departmentId"
+      },
+      "requesterId": {
+        "$ref": "./warehouse-schemas.json#/GoodsIssueRequest/properties/requesterId"
+      },
+      "projectNumber": {
+        "$ref": "./warehouse-schemas.json#/GoodsIssueRequest/properties/projectNumber"
+      },
+      "requestDate": {
+        "$ref": "./warehouse-schemas.json#/GoodsIssueRequest/properties/requestDate"
+      },
+      "observations": {
+        "$ref": "./warehouse-schemas.json#/GoodsIssueRequest/properties/observations"
+      },
+      "details": {
+        "type": "array",
+        "description": "Sólo partidas nuevas. Envíe [] si no agrega partidas.",
+        "items": {
+          "$ref": "./warehouse-schemas.json#/GoodsIssueRequest/properties/details/items"
+        }
+      },
+      "removedDetailIds": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "description": "Identificadores de partidas de esta salida sin entrega. Envíe [] si no retira partidas."
+      },
+      "expectedUpdatedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "Valor updatedAt de la última lectura de la salida."
+      }
+    },
+    "required": [
+      "advisorId",
+      "clientId",
+      "departmentId",
+      "requesterId",
+      "projectNumber",
+      "requestDate",
+      "details",
+      "removedDetailIds",
+      "expectedUpdatedAt"
+    ],
+    "additionalProperties": false
+  },
+  "WasteIssueDocumentEditRequest": {
+    "type": "object",
+    "properties": {
+      "advisorId": {
+        "$ref": "./warehouse-schemas.json#/WasteIssueRequest/properties/advisorId"
+      },
+      "clientId": {
+        "$ref": "./warehouse-schemas.json#/WasteIssueRequest/properties/clientId"
+      },
+      "departmentId": {
+        "$ref": "./warehouse-schemas.json#/WasteIssueRequest/properties/departmentId"
+      },
+      "requesterId": {
+        "$ref": "./warehouse-schemas.json#/WasteIssueRequest/properties/requesterId"
+      },
+      "projectNumber": {
+        "$ref": "./warehouse-schemas.json#/WasteIssueRequest/properties/projectNumber"
+      },
+      "requestDate": {
+        "$ref": "./warehouse-schemas.json#/WasteIssueRequest/properties/requestDate"
+      },
+      "observations": {
+        "$ref": "./warehouse-schemas.json#/WasteIssueRequest/properties/observations"
+      },
+      "details": {
+        "type": "array",
+        "description": "Sólo partidas nuevas. Envíe [] si no agrega partidas.",
+        "items": {
+          "$ref": "./warehouse-schemas.json#/WasteIssueRequest/properties/details/items"
+        }
+      },
+      "removedDetailIds": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "description": "Identificadores de partidas de esta salida sin entrega. Envíe [] si no retira partidas."
+      },
+      "expectedUpdatedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "Valor updatedAt de la última lectura de la salida."
+      }
+    },
+    "required": [
+      "advisorId",
+      "clientId",
+      "departmentId",
+      "requesterId",
+      "projectNumber",
+      "requestDate",
+      "details",
+      "removedDetailIds",
+      "expectedUpdatedAt"
+    ],
+    "additionalProperties": false
   }
 }

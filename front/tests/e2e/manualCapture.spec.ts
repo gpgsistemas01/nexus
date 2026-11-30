@@ -285,8 +285,10 @@ for (const mode of ['supply', 'return'] as const) {
       ).toHaveValue('0.25');
     else
       await expect(
-        page.getByRole('dialog', { name: 'Devolver detalle de salida', exact: true }),
-      ).toContainText('Material a devolver: Detalle disponible');
+        page
+          .getByRole('dialog', { name: 'Devolver detalle de salida', exact: true })
+          .getByText('Folio SAL-22 · Detalle disponible · Proveedor Central', { exact: true }),
+      ).toBeVisible();
     expect(writes).toEqual([]);
   });
 }

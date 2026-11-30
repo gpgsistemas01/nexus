@@ -56,6 +56,7 @@ export type IssueSupplyChanges = Partial<
     Pick<IssueDetail, 'isSupplied' | 'quantityToSupply' | 'projectConvertedQuantity' | 'rollGroup'>
 >;
 export interface IssueDocument extends IssueRow {
+    updatedAt: string;
     details: IssueDetail[];
 }
 export interface IssueValues {

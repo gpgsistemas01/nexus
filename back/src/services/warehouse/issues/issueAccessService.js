@@ -34,5 +34,5 @@ export const resolveIssueImmediateSupply = ({ accesses, permission, requested })
         throw new ForbiddenError('No tiene permiso para surtir salidas al registrarlas.');
     }
 
-    return canSupply && (requested === true || hasGrantedPermission(accesses, PERMISSIONS.ISSUES_AUTO_SUPPLY));
+    return canSupply && (requested ?? hasGrantedPermission(accesses, PERMISSIONS.ISSUES_AUTO_SUPPLY));
 };

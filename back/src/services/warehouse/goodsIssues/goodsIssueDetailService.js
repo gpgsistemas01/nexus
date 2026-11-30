@@ -135,6 +135,7 @@ export const supplyGoodsIssue = async ({ id, goodsIssueDto, type, tx }) => {
         select: {
             id: true,
             type: true,
+            updatedAt: true,
             status: true,
             fulfillmentStatus: true,
             details: { select: GOODS_ISSUE_DETAIL_SELECT }

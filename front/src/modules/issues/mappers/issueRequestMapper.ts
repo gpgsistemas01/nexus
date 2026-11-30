@@ -1,12 +1,13 @@
 import { zonedDateTimeToUtcIso } from '@nexus/date-time';
 import { getIssueDetailsToSupply } from '../issueDetails.js';
-import type { IssueValues, IssueResource, IssueWriteMode } from '../issue.js';
+import type { IssueDocument, IssueValues, IssueResource, IssueWriteMode } from '../issue.js';
 
 export const mapIssueFormToRequest = (
     values: IssueValues,
     resource: IssueResource,
     mode: IssueWriteMode,
     includeInitialProject = false,
+    original?: IssueDocument,
 ): Record<string, unknown> => {
     if (mode === 'supply')
         return {
@@ -21,8 +22,8 @@ export const mapIssueFormToRequest = (
             })),
         };
 
-    const details = () =>
-        values.details.map((row) => ({
+    const details = (rows = values.details) =>
+        rows.map((row) => ({
             ...(resource === 'wastes'
                 ? { wasteId: row.itemId }
                 : {
@@ -50,5 +51,20 @@ export const mapIssueFormToRequest = (
         requestDate: zonedDateTimeToUtcIso(new Date(values.requestDate)),
         observations: values.observations.trim(),
     };
-    return mode === 'header' ? header : { ...header, details: details() };
+    if (mode === 'header') return header;
+
+    if (mode === 'edit' && original) {
+        const savedIds = new Set(original.details.map(({ id }) => id));
+        const remainingIds = new Set(values.details.map(({ id }) => id));
+        return {
+            ...header,
+            details: details(values.details.filter(({ id }) => !savedIds.has(id))),
+            removedDetailIds: original.details
+                .filter(({ id }) => !remainingIds.has(id))
+                .map(({ id }) => id),
+            expectedUpdatedAt: original.updatedAt,
+        };
+    }
+
+    return { ...header, details: details() };
 };

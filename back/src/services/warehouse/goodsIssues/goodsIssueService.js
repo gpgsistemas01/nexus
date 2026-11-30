@@ -33,7 +33,7 @@ import { MATERIAL_TYPES } from '../../../shared/constants/inventory.js';
 import { DOCUMENT_REFERENCE_TYPES } from "../../../constants/documentReferenceTypes.js";
 import { resolveIssueHeaderData } from "../issues/issueHeaderService.js";
 import { GOODS_ISSUE_DETAIL_READ_SELECT, GOODS_ISSUE_DETAIL_SELECT } from "./goodsIssueDetailSelect.js";
-import { assertIssueCanAppendDetails, assertIssueNotCanceled, assertIssueNotHistorical } from "../issues/issueFulfillmentRules.js";
+import { assertIssueCanAppendDetails, assertIssueNotCanceled, assertIssueNotHistorical, resolveIssueDocumentEdit } from "../issues/issueFulfillmentRules.js";
 
 const serviceLogger = createServiceLogger('warehouse.goodsIssues.goodsIssueService');
 
@@ -234,7 +234,7 @@ export const updateGoodsIssue = async ({ id, goodsIssueDto, type = MATERIAL_TYPE
 
     try {
 
-        const { requesterId, advisorId, departmentId, clientId, details, ...goodsIssueData } = goodsIssueDto;
+        const { requesterId, advisorId, departmentId, clientId, details, removedDetailIds, expectedUpdatedAt, ...goodsIssueData } = goodsIssueDto;
 
         const updatedGoodsIssue = await getDb().$transaction(async tx => {
             await lockGoodsIssue({ tx, id });
@@ -246,6 +246,7 @@ export const updateGoodsIssue = async ({ id, goodsIssueDto, type = MATERIAL_TYPE
                     historicalDeliveryBatchId: true,
                     status: true,
                     fulfillmentStatus: true,
+                    updatedAt: true,
                     details: {
                         select: {
                             id: true,
@@ -257,7 +258,8 @@ export const updateGoodsIssue = async ({ id, goodsIssueDto, type = MATERIAL_TYPE
                             materialSpecification: true,
                             quantity: true,
                             suppliedQuantity: true,
-                            isSupplied: true
+                            isSupplied: true,
+                            fulfillmentStatus: { select: { name: true } }
                         }
                     }
                 }
@@ -267,13 +269,17 @@ export const updateGoodsIssue = async ({ id, goodsIssueDto, type = MATERIAL_TYPE
             assertIssueDepartmentAccess({ accesses, departmentId, currentDepartmentId: goodsIssue.departmentId });
             assertIssueNotHistorical(goodsIssue);
 
-            if (goodsIssue.fulfillmentStatus?.name !== FULFILLMENT_STATUS_NAMES.PENDING) throw new GoodsIssueNotPendingConflict();
-
-            const hasSuppliedInAnyDetail = goodsIssue.details.some(
-                detail => Number(detail.suppliedQuantity ?? 0) > FLOAT_EPSILON || detail.isSupplied
-            );
-
-            if (hasSuppliedInAnyDetail) throw new GoodsIssueSuppliedConflict();
+            const changesDocument = removedDetailIds !== undefined;
+            const edit = changesDocument && resolveIssueDocumentEdit({
+                issue: goodsIssue, expectedUpdatedAt, removedDetailIds, addedDetails: details
+            });
+            if (!changesDocument) {
+                if (goodsIssue.fulfillmentStatus?.name !== FULFILLMENT_STATUS_NAMES.PENDING) throw new GoodsIssueNotPendingConflict();
+                const hasSuppliedInAnyDetail = goodsIssue.details.some(
+                    detail => Number(detail.suppliedQuantity ?? 0) > FLOAT_EPSILON || detail.isSupplied
+                );
+                if (hasSuppliedInAnyDetail) throw new GoodsIssueSuppliedConflict();
+            }
 
             const headerData = await resolveIssueHeaderData({
                 tx,
@@ -286,25 +292,24 @@ export const updateGoodsIssue = async ({ id, goodsIssueDto, type = MATERIAL_TYPE
                 statusName: GOODS_ISSUE_STATUS_NAMES.APPROVED
             });
 
-            const pendingFulfillmentStatusId = await findFulfillmentStatusIdByName({ tx, name: FULFILLMENT_STATUS_NAMES.PENDING });
-            const processedDetails = await buildGoodsIssueDetails({
+            const processedDetails = details.length ? await buildGoodsIssueDetails({
                 tx,
                 details,
-                initialFulfillmentStatusId: pendingFulfillmentStatusId,
+                initialFulfillmentStatusId: await findFulfillmentStatusIdByName({ tx, name: FULFILLMENT_STATUS_NAMES.PENDING }),
                 type,
-                previousDetails: goodsIssue.details
-            });
+                previousDetails: changesDocument ? [] : goodsIssue.details
+            }) : [];
 
-            await tx.goodsIssueDetail.deleteMany({
-                where: { goodsIssueId: id }
-            });
-
-            await tx.goodsIssueDetail.createMany({
-                data: processedDetails.map(detail => ({
-                    ...detail,
-                    goodsIssueId: id
-                }))
-            });
+            if (!changesDocument || removedDetailIds.length) {
+                await tx.goodsIssueDetail.deleteMany({
+                    where: { goodsIssueId: id, ...(changesDocument && { id: { in: removedDetailIds } }) }
+                });
+            }
+            if (processedDetails.length) {
+                await tx.goodsIssueDetail.createMany({
+                    data: processedDetails.map(detail => ({ ...detail, goodsIssueId: id }))
+                });
+            }
 
             return await tx.goodsIssue.update({
                 where: { id, ...buildGoodsIssueContextWhere(type) },
@@ -313,7 +318,7 @@ export const updateGoodsIssue = async ({ id, goodsIssueDto, type = MATERIAL_TYPE
 
                     fulfillmentStatus: {
                         connect: {
-                            name: FULFILLMENT_STATUS_NAMES.PENDING
+                            name: edit?.fulfillmentStatus ?? FULFILLMENT_STATUS_NAMES.PENDING
                         }
                     }
                 },

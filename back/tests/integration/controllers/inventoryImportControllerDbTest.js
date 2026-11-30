@@ -437,16 +437,40 @@ describe('importación XLSX: permisos, estados y persistencia atómica', () => {
         expect(await prisma.supplierMaterial.count({ where: { material: { name: fixture.row('Privado').name } } })).toBe(0);
     });
 
-    it('crea dos proveedores de un material, stock, conversiones e historia; el reintento no duplica', async () => {
-        const row = fixture.row('Compartido');
-        const batch = await preview([row, { ...row, supplierCode: fixture.suppliers[1].code, newStock: 3, minStock: 4.5 }]);
+    it.each(['materials', 'consumables', 'wastes'])('descarga Alta de %s con cantidad inicial y sus datos de captura', async resource => {
+        const { createInventoryImportTemplate } = await import('../../../src/services/warehouse/imports/inventoryImportTemplateService.js');
+        const bytes = await createInventoryImportTemplate({
+            user: fixture.user, resource, mode: 'create', query: { supplierId: fixture.suppliers[0].id }
+        });
+        const { sheet } = await readExcelReport(Buffer.from(bytes), 'Datos');
+        const headers = sheet.getRow(1).values.slice(1);
+        expect(headers).toEqual(expect.arrayContaining(['Cantidad inicial', 'Observaciones']));
+        expect(headers).not.toContain('Stock actual');
+        expect(headers).not.toContain('Conversión');
+        expect(headers).not.toContain('Activo');
+    });
+
+    it.each([0, 1])('crea dos proveedores con la plantilla anterior %i y no duplica efectos al reintentar', async legacyLayout => {
+        const row = fixture.row(`Compartido ${legacyLayout}`, { isActive: 'NO', currentStock: 999, convertedQuantity: 999 });
+        const buffer = await inventoryWorkbook({ legacyLayout, rows: [
+            row, { ...row, supplierCode: fixture.suppliers[1].code, newStock: 3, minStock: 4.5 },
+            { currentStock: 999, convertedQuantity: 999, isActive: 'NO' }
+        ] });
+        const { body: { batch } } = await request(app).post('/materials/preview?mode=create').set('Cookie', cookie)
+            .attach('file', buffer, 'plantilla-anterior.xlsx').expect(200);
         expect(batch.preview.summary).toMatchObject({ creates: 2, errors: 0 });
+        expect(batch.preview.rows.map(item => item.after)).toMatchObject([
+            { isActive: true, convertedQuantity: 12 },
+            { isActive: true, convertedQuantity: 18 }
+        ]);
         const operationId = randomUUID();
         const completed = await confirm(batch, operationId).expect(200);
         const repeated = await confirm(batch, operationId).expect(200);
         expect(repeated.body.batch).toEqual(completed.body.batch);
         const offers = await prisma.supplierMaterial.findMany({ where: { material: { name: row.name } } });
         expect(offers).toHaveLength(2);
+        expect(offers.every(item => item.isActive)).toBe(true);
+        expect(completed.body.batch.result.rows.map(item => item.after)).toEqual(batch.preview.rows.map(item => item.after));
         expect(new Set(offers.map(item => item.materialId)).size).toBe(1);
         expect(offers.map(item => Number(item.currentStock)).sort()).toEqual([2, 3]);
         expect(new Map(offers.map(item => [item.supplierId, Number(item.minStock)]))).toEqual(
@@ -550,12 +574,17 @@ describe('importación XLSX: permisos, estados y persistencia atómica', () => {
     it('crea y actualiza merma con referencia del proveedor y registra sólo las entradas positivas', async () => {
         const source = await seedOffer('Fuente de merma');
         const row = { name: fixture.row('Merma').name, supplierCode: fixture.suppliers[0].code, materialId: source.materialId,
-            base: 1, height: 2, minStock: 0, maxUnitCost: 10, isActive: 'SI', initialQuantity: 4 };
+            base: 1, height: 2, minStock: 0, maxUnitCost: 10, isActive: 'NO', convertedQuantity: 999, initialQuantity: 4 };
         const batch = await preview([row, { ...row, name: `${row.name} cero`, initialQuantity: 0 }], 'wastes');
         expect(batch.preview.summary).toMatchObject({ creates: 2, errors: 0 });
+        expect(batch.preview.rows.map(item => item.after)).toMatchObject([
+            { isActive: true, convertedQuantity: 8 },
+            { isActive: true, convertedQuantity: 0 }
+        ]);
         const response = await confirm(batch).expect(200);
         const id = response.body.batch.result.rows[0].id;
         let waste = await prisma.waste.findUnique({ where: { id } });
+        expect(waste.isActive).toBe(true);
         expect(Number(waste.currentStock)).toBe(4);
         expect(Number(waste.convertedQuantity)).toBe(8);
         expect(await prisma.wasteStockEntry.count({ where: { wasteId: id } })).toBe(1);

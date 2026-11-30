@@ -449,6 +449,9 @@ test(
     });
     await dialog.getByRole('button', { name: 'Validar archivo', exact: true }).click();
     await expect(dialog.getByText('Cantidad inicial', { exact: true })).toBeVisible();
+    await expect(dialog.getByText('Cantidad convertida', { exact: true })).toBeVisible();
+    await expect(dialog.getByText('12.00', { exact: true })).toBeVisible();
+    await expect(dialog.getByText('Activo', { exact: true })).toBeVisible();
     await expect(dialog.getByText('Proveedor Central', { exact: true })).toBeVisible();
     for (const width of [1280, 320]) {
       await page.setViewportSize({ width, height: 900 });

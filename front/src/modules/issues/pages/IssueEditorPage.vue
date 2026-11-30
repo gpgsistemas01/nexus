@@ -1,15 +1,12 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue';
 import { VBtn } from 'vuetify/components/VBtn';
-import { VList, VListItem } from 'vuetify/components/VList';
-import { VMenu } from 'vuetify/components/VMenu';
 import { PERMISSIONS } from '@nexus/permissions';
 import { usePageAccess } from '../../../app/composables/usePageAccess.js';
 import { useIssueEditor } from '../composables/useIssueEditor.js';
 import { ISSUE_CONFIG } from '../issueConfig.js';
 import {
-    canAppendIssueDetails,
-    resolveIssueEditMode,
+    canEditIssue,
     canSupplyIssue,
     canReturnIssue,
     canReturnIssueDetail,
@@ -102,7 +99,18 @@ const editorActionLabels = {
     return: 'Devolver',
 };
 const title = `${editorActionLabels[mode]} ${entityLabel}${issueDocument ? ` - Folio ${issueDocument.referenceNumber}` : ''}`;
-const editMode = computed(() => (issueDocument ? resolveIssueEditMode(issueDocument) : 'view'));
+const canEditDocument = computed(
+    () =>
+        issueDocument &&
+        has(ISSUE_CONFIG[props.resource].managePermission) &&
+        canEditIssue(issueDocument),
+);
+const canSupplyDocument = computed(
+    () =>
+        issueDocument &&
+        has(ISSUE_CONFIG[props.resource].supplyPermission) &&
+        canSupplyIssue(issueDocument),
+);
 const canReadItems = computed(() =>
     has(props.resource === 'wastes' ? PERMISSIONS.WASTES_READ : PERMISSIONS.MATERIALS_READ),
 );
@@ -137,8 +145,8 @@ const openReturnDialog = (line: IssueDetail) => {
         :selects="selects"
         :can-create-client="canCreateClient"
         :can-read-costs="has(PERMISSIONS.INVENTORY_COSTS_READ)"
-        :auto-supply-on-create="editor.autoSupplyOnCreate.value"
-        :can-choose-supply-on-create="editor.canChooseSupplyOnCreate.value"
+        :can-supply-on-create="editor.canSupplyOnCreate.value"
+        :will-supply-on-create="editor.willSupplyOnCreate.value"
         :supply-immediately="editor.supplyImmediately.value"
         @update:supply-immediately="editor.supplyImmediately.value = $event"
         @create-client="
@@ -156,48 +164,29 @@ const openReturnDialog = (line: IssueDetail) => {
         @close="emit('close')"
         @reload="emit('reload')"
     >
-        <template #actions>
-            <template v-if="mode === 'view' && issueDocument">
-                <VMenu v-if="has(ISSUE_CONFIG[resource].managePermission) && editMode !== 'view'">
-                    <template #activator="{ props: menuProps }">
-                        <VBtn
-                            v-bind="menuProps"
-                            variant="outlined"
-                            append-icon="$dropdown"
-                        >
-                            Editar
-                        </VBtn>
-                    </template>
-                    <VList
-                        role="menu"
-                        aria-label="Editar salida"
-                        density="compact"
-                    >
-                        <VListItem
-                            role="menuitem"
-                            :title="editMode === 'header' ? 'Editar encabezado' : 'Editar salida'"
-                            @click="emit('changeMode', 'edit')"
-                        />
-                        <VListItem
-                            v-if="canAppendIssueDetails(issueDocument)"
-                            role="menuitem"
-                            title="Agregar detalles"
-                            @click="emit('changeMode', 'append')"
-                        />
-                    </VList>
-                </VMenu>
+        <template #document-actions>
+            <div
+                v-if="mode === 'view' && issueDocument && (canEditDocument || canSupplyDocument)"
+                class="issue-consult-actions"
+            >
                 <VBtn
-                    v-if="
-                        has(ISSUE_CONFIG[resource].supplyPermission) &&
-                        canSupplyIssue(issueDocument)
-                    "
+                    v-if="canEditDocument"
+                    type="button"
+                    variant="outlined"
+                    @click="emit('changeMode', 'edit')"
+                >
+                    Editar
+                </VBtn>
+                <VBtn
+                    v-if="canSupplyDocument"
+                    type="button"
                     color="primary"
                     variant="flat"
                     @click="emit('changeMode', 'supply')"
                 >
                     Surtir salida
                 </VBtn>
-            </template>
+            </div>
         </template>
         <template #entry="{ columns }">
             <IssueLineEntryPage
@@ -205,7 +194,7 @@ const openReturnDialog = (line: IssueDetail) => {
                 :resource="resource"
                 :is-disabled="editor.isSubmitting.value"
                 :can-read="canReadItems"
-                :only-in-stock="mode === 'create' || mode === 'append'"
+                :only-in-stock="editor.canEditDetails"
                 :is-warehouse="session.user.value?.organization?.isWarehouse === true"
                 @add="editor.addDetail"
             />
@@ -225,3 +214,16 @@ const openReturnDialog = (line: IssueDetail) => {
         @denied="onDenied"
     />
 </template>
+
+<style scoped>
+.issue-consult-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid rgb(var(--v-theme-table-border));
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+}
+</style>

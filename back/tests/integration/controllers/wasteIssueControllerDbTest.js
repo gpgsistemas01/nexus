@@ -5,6 +5,8 @@ import request from 'supertest';
 import { ROLE_KEYS } from '../../../src/constants/roles.js';
 import { getGrantedPermissions } from '../../../src/constants/permissions.js';
 import { createControllerTestApp } from '../../helpers/controllerTestHarness.js';
+import { wasteIssueUpdateValidation } from '../../../src/validators/forms/wasteIssueValidations.js';
+import { validate } from '../../../src/middleware/validatorMiddleware.js';
 import { withPiecePresentation } from '../../helpers/withPiecePresentation.js';
 
 const suffix = Math.random().toString(36).slice(2, 8);
@@ -53,7 +55,7 @@ describe('waste issue controller database integration', () => {
         router.get('/waste-issues', controller.getAllWasteIssues);
         router.get('/waste-movements', movementController.getAllWasteMovements);
         router.post('/waste-issues', controller.registerWasteIssue);
-        router.patch('/waste-issues/:id', controller.editWasteIssue);
+        router.patch('/waste-issues/:id', wasteIssueUpdateValidation, validate, controller.editWasteIssue);
         router.patch('/waste-issues/:id/header', controller.editWasteIssueHeader);
         router.patch('/waste-issues/:id/details', controller.editWasteIssueDetails);
         router.post('/waste-issues/:id/details', controller.registerWasteIssueDetails);
@@ -548,6 +550,17 @@ describe('waste issue controller database integration', () => {
       expect(expanded.details.find(row => row.id === saved.id)).toEqual(saved);
       const pending = expanded.details.find(row => row.wasteId === ids.secondWaste);
       expect(Number(pending.suppliedQuantity)).toBe(0);
+      const { supplyImmediately: _supply, ...header } = body;
+      const edit = {
+        ...header, details: [], observations: 'Retiro de merma pendiente',
+        removedDetailIds: [pending.id], expectedUpdatedAt: expanded.updatedAt.toISOString()
+      };
+      await request(app).patch(path.replace(/\/details$/, '')).send({ ...edit, removedDetailIds: [saved.id] }).expect(409);
+      const completed = await request(app).patch(path.replace(/\/details$/, '')).send(edit).expect(200);
+      expect(completed.body.wasteIssue).toMatchObject({
+        fulfillmentStatus: { name: 'Surtido' }, observations: edit.observations
+      });
+      expect(await prisma.wasteIssueDetail.findMany({ where: { wasteIssueId: expanded.id } })).toEqual([saved]);
       expect(await prisma.waste.findUniqueOrThrow({ where: { id: ids.secondWaste } })).toEqual(available);
     } finally { await prisma.waste.update({ where: { id: ids.waste }, data: { currentStock: before.currentStock } }); }
   });

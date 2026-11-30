@@ -20,9 +20,10 @@ agrupa totales. Después se añaden los IDs/versiones y los campos necesarios.
 ![Importación de mermas: operación, plantilla y archivo Excel.](images/08a-waste-import.png)
 
 <!-- manual:all wastes:write inventory:costs-read -->
-**Alta:** capture nombre, proveedor, material de referencia, mínimo, costo, Activo,
-**Cantidad inicial** y observaciones; medidas o pesos según la presentación. El sistema
-genera el ID nuevo y obtiene presentación/unidad del material de referencia.
+**Alta:** capture nombre, proveedor, material de referencia, mínimo, costo,
+**Cantidad inicial** y observaciones. Capture medidas o pesos según la presentación.
+Nexus genera el ID, activa todas las mermas y calcula la conversión por fila.
+**Observaciones** corresponde a cada fila.
 
 **Editar datos:** cambie **Material**, **Stock mínimo**, **Costo máximo unitario** y **Activo**.
 Se conservan IDs/versiones, proveedor, material de origen, medidas, pesos y existencia.
@@ -65,7 +66,7 @@ sin folio. Use un archivo por motivo y descargue la plantilla actual si su
 archivo tiene motivo y observaciones por fila.
 <!-- manual:end -->
 
-En **Activo**, use **SI** o **NO**. Capture números con punto decimal y sin símbolos
+En **Editar datos**, use **SI** o **NO** en **Activo**. Capture números con punto decimal y sin símbolos
 de moneda; no cambie IDs ni versiones. Cada archivo admite hasta 500 filas. Para
 trabajar más registros, aplique filtros y evite repetir destinos entre archivos.
 

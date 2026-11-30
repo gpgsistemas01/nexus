@@ -16,12 +16,11 @@ export const canEditIssue = (row: IssueRow) => isActiveIssue(row) && !row.histor
 export const canAppendIssueDetails = (row: IssueRow) =>
     canEditIssue(row) && row.fulfillmentStatus === FULFILLMENT_STATUS_NAMES.COMPLETE;
 
-export const resolveIssueEditMode = (row: IssueRow): 'view' | 'edit' | 'header' =>
-    !canEditIssue(row)
-        ? 'view'
-        : row.fulfillmentStatus === FULFILLMENT_STATUS_NAMES.PENDING
-          ? 'edit'
-          : 'header';
+export const resolveIssueEditMode = (row: IssueRow): 'view' | 'edit' =>
+    canEditIssue(row) ? 'edit' : 'view';
+
+export const canRemoveIssueDetail = (row: IssueDetail) =>
+    !row.isCanceled && !row.isOriginallySupplied && row.suppliedQuantity === 0;
 
 export const canSupplyIssue = (row: IssueRow) =>
     canEditIssue(row) &&

@@ -1024,6 +1024,9 @@
         },
         "503": {
           "$ref": "../openapi.json#/components/responses/DatabaseSchemaUnavailable"
+        },
+        "409": {
+          "description": "Estado incompatible, revisión obsoleta, retiro de una partida con entrega o salida sin partidas vigentes."
         }
       },
       "requestBody": {
@@ -1031,7 +1034,14 @@
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "../openapi.json#/components/schemas/WasteIssueRequest"
+              "oneOf": [
+                {
+                  "$ref": "../openapi.json#/components/schemas/WasteIssueRequest"
+                },
+                {
+                  "$ref": "../components/warehouse-schemas.json#/WasteIssueDocumentEditRequest"
+                }
+              ]
             }
           }
         }
@@ -1051,7 +1061,8 @@
       "tags": [
         "Salidas de mermas"
       ],
-      "summary": "Editar salida de mermas"
+      "summary": "Editar salida de mermas",
+      "description": "Con removedDetailIds y expectedUpdatedAt, guarda encabezado, agrega partidas y retira partidas sin entrega en una transacción. Recalcula el surtido y conserva existencias. El formato de reemplazo sigue disponible para salidas pendientes."
     },
     "get": {
       "operationId": "getWarehouseWasteIssue",
@@ -1965,7 +1976,7 @@
           }
         },
         "409": {
-          "description": "Puede incluir ISSUE_ROLL_CUT_CONFLICT por presentación, medidas o altura inválidas.",
+          "description": "Estado incompatible, revisión obsoleta, retiro de una partida con entrega o salida sin partidas vigentes.",
           "content": {
             "application/json": {
               "schema": {
@@ -1986,7 +1997,14 @@
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "../openapi.json#/components/schemas/GoodsIssueRequest"
+              "oneOf": [
+                {
+                  "$ref": "../openapi.json#/components/schemas/GoodsIssueRequest"
+                },
+                {
+                  "$ref": "../components/warehouse-schemas.json#/GoodsIssueDocumentEditRequest"
+                }
+              ]
             }
           }
         }
@@ -2003,7 +2021,7 @@
           "description": "UUID del registro."
         }
       ],
-      "description": "Opera exclusivamente en el contexto de materiales. El servidor fija el tipo desde la ruta; no puede cambiarse mediante el cuerpo ni los parámetros de consulta. Los documentos o detalles del contexto contrario se rechazan con 404. Requiere goods:issues-manage. Edita la salida pendiente. Las tiras se envían como partidas independientes con rollGroup.",
+      "description": "Con removedDetailIds y expectedUpdatedAt, guarda encabezado, agrega partidas y retira partidas sin entrega en una transacción. Recalcula el surtido y conserva existencias. El formato de reemplazo sigue disponible para salidas pendientes.",
       "tags": [
         "Salidas de materiales"
       ],
@@ -2113,6 +2131,9 @@
         },
         "503": {
           "$ref": "../openapi.json#/components/responses/DatabaseSchemaUnavailable"
+        },
+        "409": {
+          "description": "Estado incompatible, revisión obsoleta, retiro de una partida con entrega o salida sin partidas vigentes."
         }
       },
       "requestBody": {
@@ -2120,7 +2141,14 @@
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "../openapi.json#/components/schemas/GoodsIssueRequest"
+              "oneOf": [
+                {
+                  "$ref": "../openapi.json#/components/schemas/GoodsIssueRequest"
+                },
+                {
+                  "$ref": "../components/warehouse-schemas.json#/GoodsIssueDocumentEditRequest"
+                }
+              ]
             }
           }
         }
@@ -2137,7 +2165,7 @@
           "description": "UUID del registro."
         }
       ],
-      "description": "Opera exclusivamente en el contexto de consumibles. El servidor fija el tipo desde la ruta; no puede cambiarse mediante el cuerpo ni los parámetros de consulta. Los documentos o detalles del contexto contrario se rechazan con 404.",
+      "description": "Con removedDetailIds y expectedUpdatedAt, guarda encabezado, agrega partidas y retira partidas sin entrega en una transacción. Recalcula el surtido y conserva existencias. El formato de reemplazo sigue disponible para salidas pendientes.",
       "tags": [
         "Salidas de consumibles"
       ],

@@ -38,8 +38,8 @@ const props = defineProps<{
     selects: IssueHeaderSelect[];
     canCreateClient: boolean;
     canReadCosts: boolean;
-    autoSupplyOnCreate: boolean;
-    canChooseSupplyOnCreate: boolean;
+    canSupplyOnCreate: boolean;
+    willSupplyOnCreate: boolean;
     supplyImmediately: boolean;
 }>();
 const emit = defineEmits<{
@@ -58,7 +58,7 @@ const emit = defineEmits<{
     createClient: [search: string];
 }>();
 const stripsToSupply = computed(() => {
-    if (props.mode === 'create' && (props.autoSupplyOnCreate || props.supplyImmediately))
+    if (props.willSupplyOnCreate)
         return props.values.details.filter((row) => row.rollGroup != null);
 
     if (props.mode === 'supply')
@@ -78,11 +78,6 @@ const stripsToSupply = computed(() => {
     <RecordEditorDialog
         :title="title"
         eyebrow="SALIDAS"
-        :note="
-            autoSupplyOnCreate
-                ? 'Al guardar, la salida se surte y se descuentan las existencias.'
-                : ''
-        "
         :message="message"
         :is-submitting="isSubmitting"
         :is-conflicted="isConflicted"
@@ -137,6 +132,7 @@ const stripsToSupply = computed(() => {
                 devolución sólo cuando el material entre físicamente a Almacén.
             </p>
         </VAlert>
+        <slot name="document-actions" />
         <h3>Datos de la salida</h3>
         <VRow>
             <VCol
@@ -211,7 +207,7 @@ const stripsToSupply = computed(() => {
         </VRow>
         <h3>{{ mode === 'append' ? 'Detalles nuevos' : 'Detalles de la salida' }}</h3>
         <VCheckbox
-            v-if="canChooseSupplyOnCreate"
+            v-if="canSupplyOnCreate"
             label="Surtir al guardar"
             hint="Entrega toda la cantidad solicitada y descuenta las existencias al guardar."
             persistent-hint
@@ -230,9 +226,7 @@ const stripsToSupply = computed(() => {
         <IssueDetailsTable
             :rows="values.details"
             :mode="mode"
-            :capture-initial-project="
-                mode === 'create' && (autoSupplyOnCreate || supplyImmediately)
-            "
+            :capture-initial-project="willSupplyOnCreate"
             :resource="resource"
             :can-read-costs="canReadCosts"
             :is-historical="!!historicalDelivery"
@@ -257,6 +251,5 @@ const stripsToSupply = computed(() => {
             :is-disabled="isSubmitting"
             @assign="(id, rollGroup) => emit('supply', id, { rollGroup })"
         />
-        <template #actions><slot name="actions" /></template>
     </RecordEditorDialog>
 </template>

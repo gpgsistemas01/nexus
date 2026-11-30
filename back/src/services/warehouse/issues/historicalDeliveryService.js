@@ -140,8 +140,14 @@ export const confirmHistoricalDeliveries = async ({ user, resource, command }) =
             await tx.historicalDeliveryBatch.create({ data: { id: result.id, userId: user.id, operationId, resource,
                 commandHash, cutoffDate, deliveredAt, reason, result: json(result) } });
             for (const issue of issues) {
-                const details = pendingDetails(issue).map(detail => ({ ...detail, suppliedQuantity: detail.quantity,
-                    isSupplied: true, fulfillmentStatusId: statusIds.get(FULFILLMENT_STATUS_NAMES.COMPLETE) }));
+                const details = pendingDetails(issue).map(detail => ({
+                    ...detail,
+                    suppliedQuantity: detail.quantity,
+                    projectConvertedQuantity: detail.convertedQuantity,
+                    convertedQuantityDifference: 0,
+                    isSupplied: true,
+                    fulfillmentStatusId: statusIds.get(FULFILLMENT_STATUS_NAMES.COMPLETE)
+                }));
                 const write = resource === INVENTORY_COLLECTIONS.WASTES ? updateWasteIssueDetails : updateGoodsIssueDetails;
                 if (await write({ tx, id: issue.id, details }) !== details.length) throw new RecordVersionConflictError();
                 const changed = new Map(details.map(detail => [detail.id, detail]));

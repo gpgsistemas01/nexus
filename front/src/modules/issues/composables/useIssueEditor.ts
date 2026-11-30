@@ -5,7 +5,7 @@ import { useForm } from 'vee-validate';
 import { useRecordForm } from '../../../shared/composables/useRecordForm.js';
 import { issueService } from '../services/issueService.js';
 import { createInitialIssueValues, createIssueValidationSchema } from '../issueForm.js';
-import { isIssueWriteTarget } from '../issueRules.js';
+import { canRemoveIssueDetail, isIssueWriteTarget } from '../issueRules.js';
 import { mapIssueFormToRequest } from '../mappers/issueRequestMapper.js';
 import { addIssueDetail, updateIssueDetailSupply } from '../issueDetails.js';
 import { useIssueHeaderSelection } from './useIssueHeaderSelection.js';
@@ -28,20 +28,14 @@ export const useIssueEditor = (options: {
     onDenied: (status: number) => void;
 }) => {
     const { mode, document } = options.target;
-    const supplyImmediately = ref(false);
     const canSupplyOnCreate = computed(
         () => mode === 'create' && options.has(ISSUE_CONFIG[options.resource].supplyPermission),
     );
-    const autoSupplyOnCreate = computed(
-        () => canSupplyOnCreate.value && options.has(PERMISSIONS.ISSUES_AUTO_SUPPLY),
+    const supplyImmediately = ref(
+        canSupplyOnCreate.value && options.has(PERMISSIONS.ISSUES_AUTO_SUPPLY),
     );
-    const canChooseSupplyOnCreate = computed(
-        () => canSupplyOnCreate.value && !autoSupplyOnCreate.value,
-    );
-    const willSupplyOnCreate = computed(
-        () =>
-            autoSupplyOnCreate.value || (canChooseSupplyOnCreate.value && supplyImmediately.value),
-    );
+    const willSupplyOnCreate = computed(() => canSupplyOnCreate.value && supplyImmediately.value);
+    const persistedIds = new Set(mode === 'edit' ? document.details.map(({ id }) => id) : []);
     const isReadOnly = mode === 'view' || mode === 'return';
     const canEditHeader = ['create', 'edit', 'header'].includes(mode);
     const canEditDetails = mode === 'create' || mode === 'edit' || mode === 'append';
@@ -50,6 +44,7 @@ export const useIssueEditor = (options: {
         mode,
         getValues: () => form.values,
         willSupplyOnCreate: () => willSupplyOnCreate.value,
+        persistedIds,
     });
     const form = useForm<IssueValues>({
         initialValues: {
@@ -78,16 +73,15 @@ export const useIssueEditor = (options: {
     });
 
     const addDetail = (line: IssueDetail) => {
-        if (canEditDetails) record.update('details', addIssueDetail(form.values.details, line));
+        if (canEditDetails)
+            record.update('details', addIssueDetail(form.values.details, line, persistedIds));
     };
 
     const removeDetail = (id: string) => {
         if (canEditDetails)
             record.update(
                 'details',
-                form.values.details.filter(
-                    (row) => row.id !== id || row.isOriginallySupplied || row.isCanceled,
-                ),
+                form.values.details.filter((row) => row.id !== id || !canRemoveIssueDetail(row)),
             );
     };
 
@@ -109,9 +103,11 @@ export const useIssueEditor = (options: {
                           options.resource,
                           target.mode,
                           willSupplyOnCreate.value,
+                          target.mode === 'edit' ? target.document : undefined,
                       ),
-                      ...(canChooseSupplyOnCreate.value &&
-                          supplyImmediately.value && { supplyImmediately: true }),
+                      ...(canSupplyOnCreate.value && {
+                          supplyImmediately: willSupplyOnCreate.value,
+                      }),
                   },
                   signal,
               }),
@@ -121,8 +117,8 @@ export const useIssueEditor = (options: {
     return {
         ...record,
         supplyImmediately,
-        autoSupplyOnCreate,
-        canChooseSupplyOnCreate,
+        canSupplyOnCreate,
+        willSupplyOnCreate,
         values: form.values,
         errors: form.errors,
         isReadOnly,

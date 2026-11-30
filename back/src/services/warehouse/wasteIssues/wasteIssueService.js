@@ -27,7 +27,7 @@ import { executeServiceOperation } from '../../serviceErrorHandler.js';
 import { findWasteIssueFulfillmentStatusIds } from './wasteIssueFulfillmentService.js';
 import { buildDateRangeFilter } from '../../../utils/requestQueryUtils.js';
 import { assertIssueDepartmentAccess, buildIssueDepartmentWhere, resolveIssueImmediateSupply } from '../issues/issueAccessService.js';
-import { assertIssueCanAppendDetails, assertIssueNotCanceled, assertIssueNotHistorical } from '../issues/issueFulfillmentRules.js';
+import { assertIssueCanAppendDetails, assertIssueNotCanceled, assertIssueNotHistorical, resolveIssueDocumentEdit } from '../issues/issueFulfillmentRules.js';
 
 const serviceLogger = createServiceLogger('warehouse.wasteIssues.wasteIssueService');
 
@@ -151,35 +151,47 @@ const updateWasteIssueTransaction = async ({ id, wasteIssueDto, accesses }) => g
 
     const current = await tx.wasteIssue.findUnique({
         where: { id, ...buildIssueDepartmentWhere({ accesses }) },
-        include: { details: true, status: true, fulfillmentStatus: true }
+        include: { details: { include: { fulfillmentStatus: { select: { name: true } } } }, status: true, fulfillmentStatus: true }
     });
 
     if (!current) throw new WasteIssueNotFound();
     assertIssueDepartmentAccess({ accesses, departmentId: wasteIssueDto.departmentId, currentDepartmentId: current.departmentId });
     assertIssueNotHistorical(current);
     assertIssueNotCanceled(current);
-    if (current.details.some(detail => Number(detail.suppliedQuantity) > 0)) {
+    const { details: requestedDetails, removedDetailIds, expectedUpdatedAt, ...headerDto } = wasteIssueDto;
+    const changesDocument = removedDetailIds !== undefined;
+    const edit = changesDocument && resolveIssueDocumentEdit({
+        issue: current, expectedUpdatedAt, removedDetailIds, addedDetails: requestedDetails
+    });
+    if (changesDocument) {
+        const existingWasteIds = new Set(edit.retainedDetails.map(detail => detail.wasteId));
+        if (requestedDetails.some(detail => existingWasteIds.has(detail.wasteId))) {
+            throw new WasteIssueDuplicateWasteConflict();
+        }
+    } else if (current.details.some(detail => Number(detail.suppliedQuantity) > 0)) {
         throw new WasteIssueAlreadySuppliedConflict();
     }
 
     const statusIds = await findWasteIssueFulfillmentStatusIds(tx);
-    const pendingStatusId = statusIds.get(FULFILLMENT_STATUS_NAMES.PENDING);
-    const { details: requestedDetails, ...headerDto } = wasteIssueDto;
-    const details = await buildWasteIssueDetails({
+    const details = requestedDetails.length ? await buildWasteIssueDetails({
         tx,
         details: requestedDetails,
-        previousDetails: current.details,
-        fulfillmentStatusId: pendingStatusId
-    });
+        previousDetails: changesDocument ? [] : current.details,
+        fulfillmentStatusId: statusIds.get(FULFILLMENT_STATUS_NAMES.PENDING)
+    }) : [];
     const headerData = await resolveWasteIssueHeaderData({ tx, dto: headerDto });
-    await tx.wasteIssueDetail.deleteMany({ where: { wasteIssueId: id } });
+    if (!changesDocument || removedDetailIds.length) {
+        await tx.wasteIssueDetail.deleteMany({
+            where: { wasteIssueId: id, ...(changesDocument && { id: { in: removedDetailIds } }) }
+        });
+    }
 
     const issue = await tx.wasteIssue.update({
         where: { id },
         data: {
             ...headerData,
-            fulfillmentStatus: { connect: { id: pendingStatusId } },
-            details: { create: details }
+            fulfillmentStatus: { connect: { id: statusIds.get(edit?.fulfillmentStatus ?? FULFILLMENT_STATUS_NAMES.PENDING) } },
+            ...(details.length && { details: { create: details } })
         },
         include: WASTE_ISSUE_INCLUDE
     });

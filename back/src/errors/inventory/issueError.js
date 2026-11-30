@@ -11,3 +11,9 @@ export class IssueAppendDetailsConflict extends AppError {
         super('Para agregar detalles, la salida debe estar surtida por completo.', 'ISSUE_APPEND_DETAILS_CONFLICT', 409);
     }
 }
+
+export class IssueDocumentEditConflict extends AppError {
+    constructor(message) {
+        super(message, 'ISSUE_DOCUMENT_EDIT_CONFLICT', 409);
+    }
+}

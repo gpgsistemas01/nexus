@@ -187,4 +187,8 @@ versiones, rollback y rechazo de archivos incompatibles.
 `RF-VUE-010` y `RF-ISS-009`: `historicalDeliveryTest.ts` y `historicalDelivery.spec.ts`
 comprueban declaración, selección, devolución explícita y recuperación; la integración
 `historicalDeliveryControllerDbTest.js` prueba ausencia de descuento, carreras, recibos
-y rollback. El navegador con API simulada no sustituye esas comprobaciones en PostgreSQL.
+y rollback, además de proyecto igual a conversión total y diferencia cero. El navegador con API simulada no sustituye esas comprobaciones en PostgreSQL.
+
+`RF-ISS-005/006` y `RF-WST-004/005`: `issues.spec.ts` verifica el modal **Editar**,
+la protección de partidas entregadas y el cambio de estado al quitar los
+pendientes. `CP-INT-SAL-007` verifica la persistencia en PostgreSQL.

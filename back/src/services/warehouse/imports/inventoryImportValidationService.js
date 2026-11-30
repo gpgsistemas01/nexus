@@ -1,3 +1,4 @@
+import { calculateConvertedQuantity } from '../../../shared/inventory/stockQuantity.js';
 import { applyUnitPresentationMeasurements } from '../../../shared/inventory/wasteMeasurements.js';
 import { randomUUID } from 'node:crypto';
 import { setImmediate } from 'node:timers/promises';
@@ -58,7 +59,7 @@ export const validateInventoryImportRows = async ({ db, config, rows }) => {
             body.supplierCode = importCatalogValue(body.supplierCode);
             body.supplierId ||= context.supplierCodes.get(importKey(body.supplierCode))?.id ?? '';
             if (body.minStock === '') body.minStock = 0;
-            if (body.isActive === '') body.isActive = true;
+            body.isActive = true;
             if (config.resource !== 'wastes') {
                 body.presentationId ||= context.presentationNames.get(importKey(body.presentationName))?.id ?? '';
                 body.unitMeasureId ||= context.unitLabels.get(importKey(body.unitLabel))?.id ?? '';
@@ -160,6 +161,14 @@ export const validateInventoryImportRows = async ({ db, config, rows }) => {
             if (config.mode === modes.CREATE && dto.maxUnitCost === 0) warnings.push('Alta sin costo: no podrá usarse en salidas hasta configurar un costo mayor que cero en Almacén.');
         }
         const after = dto ? config.mode === modes.UPDATE && config.type ? offerEditable(dto) : editable(dto) : null;
+        if (config.mode === modes.CREATE && after && !errors.length) {
+            const isWaste = config.resource === 'wastes';
+            const stock = isWaste ? dto.initialQuantity : dto.newStock;
+            const dimensions = isWaste ? reference : dto;
+            after.convertedQuantity = calculateConvertedQuantity({
+                currentStock: stock, base: dimensions.base, height: dimensions.height
+            });
+        }
         const details = config.mode === modes.CREATE && dto ? {
             supplier: supplier?.tradeName ?? '', supplierCode: supplier?.code ?? '',
             ...(config.resource === 'wastes' ? { materialId: dto.materialId,

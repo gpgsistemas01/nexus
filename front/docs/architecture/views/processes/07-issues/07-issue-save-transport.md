@@ -74,4 +74,4 @@ sequenceDiagram
 
 ## Secuencias relacionadas
 
-[DIA-VUE-SEQ-027](01-issue-open-save.md#escritura-de-creación-edición-y-encabezado), [DIA-VUE-SEQ-016](02-issue-supply.md#secuencia-aplicada), [DIA-VUE-SEQ-032](03-issue-return.md#ejecución-del-callback-y-resultado).
+[DIA-VUE-SEQ-027](01-issue-open-save.md#escritura-de-alta-y-edición), [DIA-VUE-SEQ-016](02-issue-supply.md#secuencia-aplicada), [DIA-VUE-SEQ-032](03-issue-return.md#ejecución-del-callback-y-resultado).

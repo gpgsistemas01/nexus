@@ -124,7 +124,9 @@ for (const profileId of ['impresion-coordinador', 'instalaciones-instalador']) {
           detail.fulfillmentStatus.name = 'Surtido';
         }
         await page.reload();
-        await expect(page.getByRole('cell', { name: 'Surtido', exact: true })).toBeVisible();
+        await expect(
+          page.getByRole('cell', { name: 'Surtido Sin devolución', exact: true }),
+        ).toBeVisible();
         await expect(page.getByRole('button', { name: /Surtir|Devolver/ })).toHaveCount(0);
         await page.getByRole('button', { name: 'Consultar salida', exact: true }).click();
         const consultation = page.getByRole('dialog');

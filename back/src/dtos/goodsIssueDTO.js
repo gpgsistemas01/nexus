@@ -1,4 +1,4 @@
-import { createIssueDetailsDto, createIssueHeaderDto, createIssueSupplyDetailsDto } from './issueDTO.js';
+import { createIssueDocumentChangesDto, createIssueDetailsDto, createIssueHeaderDto, createIssueSupplyDetailsDto } from './issueDTO.js';
 
 export const createGoodsIssueItemsDto = details =>
     createIssueDetailsDto(details, {
@@ -17,9 +17,12 @@ const buildGoodsIssueDto = (body = {}) => ({
     details: createGoodsIssueItemsDto(body.details)
 });
 
-export const createGoodsIssueDtoForRegister = (body = {}) => ({ ...buildGoodsIssueDto(body), ...(body.supplyImmediately === true && { supplyImmediately: true }) });
+export const createGoodsIssueDtoForRegister = (body = {}) => ({ ...buildGoodsIssueDto(body), ...(typeof body.supplyImmediately === 'boolean' && { supplyImmediately: body.supplyImmediately }) });
 
-export const createGoodsIssueDtoForEdit = (body = {}) => buildGoodsIssueDto(body);
+export const createGoodsIssueDtoForEdit = (body = {}) => ({
+    ...buildGoodsIssueDto(body),
+    ...createIssueDocumentChangesDto(body)
+});
 
 export const createGoodsIssueDetailsDtoForEdit = (body = {}) => ({
     details: createIssueSupplyDetailsDto(body.details, {
