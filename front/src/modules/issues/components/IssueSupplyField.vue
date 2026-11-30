@@ -25,8 +25,11 @@ const projectValue = computed(() =>
 
 <template>
     <template v-if="field === 'quantityToSupply'">
+        <span v-if="item.rollGroup != null && pendingQuantity > 0">
+            {{ numberText(pendingQuantity) }} m lineales
+        </span>
         <VTextField
-            v-if="pendingQuantity > 0"
+            v-else-if="pendingQuantity > 0"
             :aria-label="`Cantidad a surtir: ${item.name}`"
             type="number"
             :min="isPiecePresentation(item.presentation) ? 1 : 0.01"

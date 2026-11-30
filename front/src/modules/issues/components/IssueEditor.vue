@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { VRow, VCol } from 'vuetify/components/VGrid';
 import WrappingTextField from '../../../shared/components/WrappingTextField.vue';
 import DateField from '../../../shared/components/DateField.vue';
@@ -9,6 +10,7 @@ import { FORM_FIELD_LIMITS } from '@nexus/input-validation';
 import RecordEditorDialog from '../../../shared/components/RecordEditorDialog.vue';
 import RemoteSelect from '../../../shared/components/RemoteSelect.vue';
 import IssueDetailsTable from './IssueDetailsTable.vue';
+import IssueRollCutGroups from './IssueRollCutGroups.vue';
 import type { HistoricalDeliveryEvidence } from '../historicalDelivery.js';
 import type {
     IssueValues,
@@ -20,7 +22,7 @@ import type {
     IssueHeaderSelect,
 } from '../issue.js';
 
-defineProps<{
+const props = defineProps<{
     historicalDelivery?: HistoricalDeliveryEvidence;
     title: string;
     values: IssueValues;
@@ -55,6 +57,21 @@ const emit = defineEmits<{
     reload: [];
     createClient: [search: string];
 }>();
+const stripsToSupply = computed(() => {
+    if (props.mode === 'create' && (props.autoSupplyOnCreate || props.supplyImmediately))
+        return props.values.details.filter((row) => row.rollGroup != null);
+
+    if (props.mode === 'supply')
+        return props.values.details.filter(
+            (row) =>
+                row.rollGroup != null &&
+                row.isSupplied &&
+                !row.isOriginallySupplied &&
+                !row.isCanceled,
+        );
+
+    return [];
+});
 </script>
 
 <template>
@@ -226,5 +243,11 @@ const emit = defineEmits<{
                 />
             </template>
         </IssueDetailsTable>
+        <IssueRollCutGroups
+            :rows="stripsToSupply"
+            :is-disabled="isSubmitting"
+            @assign="(id, rollGroup) => emit('supply', id, { rollGroup })"
+        />
+        <template #actions><slot name="actions" /></template>
     </RecordEditorDialog>
 </template>

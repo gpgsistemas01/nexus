@@ -15,6 +15,11 @@
 
 Familia: [objetivos y realización](index.md).
 
+Al editar la solicitud pendiente, las partidas directas y rollos completos del
+mismo artículo y proveedor se agrupan. Cada tira conserva su propio renglón con
+las reglas de captura de [CU-SAL-02](cu-sal-02.md). Los cambios quedan pendientes
+de surtido.
+
 ## Diagramas de realización
 
 - [Salida: apertura, modos y escritura](../../../architecture/views/processes/07-issues/01-issue-open-save.md).

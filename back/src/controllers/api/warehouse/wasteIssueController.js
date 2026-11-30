@@ -44,7 +44,8 @@ export const getAllWasteIssues = async (req, res) => {
         columns: DATATABLE_COLUMNS
     });
 
-    const result = await findAllWasteIssues({ ...query, includeDetails: false, accesses: req.user?.accesses });
+    const result = await findAllWasteIssues({ ...query, includeDetails: false, includeReturnCondition: true,
+        accesses: req.user?.accesses });
 
     return res.status(200).json(result);
 };

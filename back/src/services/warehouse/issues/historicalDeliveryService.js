@@ -68,7 +68,8 @@ export const previewHistoricalDeliveries = async ({ user, resource, query = {} }
     const where = { ...contextWhere(resource, user),
         historicalDeliveryBatchId: null, requestDate: { lte: cutoffDate },
         status: { name: { not: GOODS_ISSUE_STATUS_NAMES.CANCELED } }, fulfillmentStatus: { name: { in: pendingStatuses } },
-        details: { some: { isSupplied: false,
+        details: { ...(resource === INVENTORY_COLLECTIONS.MATERIALS && { none: { rollGroup: { not: null } } }),
+            some: { isSupplied: false,
             fulfillmentStatus: { name: { not: FULFILLMENT_STATUS_NAMES.CANCELED } },
             ...(resource === INVENTORY_COLLECTIONS.WASTES ? remainingQuantity
                 : { OR: [remainingQuantity, { suppliedQuantity: null, quantity: { gt: 0 } }] })
@@ -125,6 +126,7 @@ export const confirmHistoricalDeliveries = async ({ user, resource, command }) =
                 if (revision(issue) !== capture.documents[index].revision) throw new RecordVersionConflictError();
                 assertIssueNotCanceled(issue);
                 if (issue.historicalDeliveryBatchId || issue.requestDate > capture.cutoffDate
+                    || issue.details.some(detail => detail.rollGroup != null)
                     || !pendingStatuses.includes(issue.fulfillmentStatus?.name) || !pendingDetails(issue).length
                     || (capture.deliveredAt && capture.deliveredAt < issue.requestDate)) {
                     throw new HistoricalDeliveryError('CONFLICT');

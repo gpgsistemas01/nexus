@@ -1,6 +1,7 @@
 import { findMaterialCatalog } from '../../../services/warehouse/materials/materialCatalogService.js';
 import { MATERIAL_TYPES } from '../../../shared/constants/inventory.js';
 import { PERMISSIONS } from '../../../shared/constants/permissions.js';
+import { toInventoryStockView } from '../../../dtos/inventoryStockDTO.js';
 import {
     createConsumable,
     deleteConsumable,
@@ -34,25 +35,26 @@ export const getAllConsumables = async (req, res) => {
         supplierId: req.query.supplierId || null,
         orderBy,
         orderDir,
+        ...(req.query.onlyInStock === 'true' && { onlyInStock: true }),
         canReadCosts: req.user.permissions.includes(PERMISSIONS.INVENTORY_COSTS_READ),
         canRemoveOffers: req.user.permissions.includes(PERMISSIONS.MATERIALS_WRITE)
     });
 
-    return res.status(200).json(result);
+    return res.status(200).json({ ...result, data: result.data.map(toInventoryStockView) });
 };
 
 export const registerConsumable = async (req, res) => {
     const consumableDto = sanitizeEmptyStrings(createMaterialDtoForRegister(req.body));
     const material = await createConsumable({ consumableDto, userId: req.user.id });
 
-    return res.status(200).json({ material, code: successCodeMessages.CREATED_MATERIAL });
+    return res.status(200).json({ material: toInventoryStockView(material), code: successCodeMessages.CREATED_MATERIAL });
 };
 
 export const editConsumable = async (req, res) => {
     const consumableDto = sanitizeEmptyStrings(createMaterialDtoForEdit(req.body));
     const material = await updateConsumable(consumableDto, req.params.id);
 
-    return res.status(200).json({ material, code: successCodeMessages.UPDATED_MATERIAL });
+    return res.status(200).json({ material: toInventoryStockView(material), code: successCodeMessages.UPDATED_MATERIAL });
 };
 
 export const editConsumableStock = async (req, res) => {
@@ -64,7 +66,7 @@ export const editConsumableStock = async (req, res) => {
     });
 
     emitInventoryUpdated({ context: 'material', source: 'stock-adjustment-created' });
-    return res.status(200).json({ material, code: successCodeMessages.UPDATED_MATERIAL });
+    return res.status(200).json({ material: toInventoryStockView(material), code: successCodeMessages.UPDATED_MATERIAL });
 };
 
 export const removeConsumable = async (req, res) => {

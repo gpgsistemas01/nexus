@@ -98,9 +98,9 @@ pulsar **Agregar** y guardar la compra. El alta auxiliar guarda sólo la identid
 
 ## Editar o corregir
 
-- **Editar compra:** cambie **Factura/Remisión**, el número de factura cuando corresponda, **Persona que recibe**, **Fecha y hora de recepción** u **Observaciones**; pulse **Actualizar**.
+- Desde **Consultar compra**, pulse **Editar compra** para modificar los datos autorizados del encabezado o agregar partidas. Guarde con **Actualizar**.
 - **Agregar detalles:** prepare las nuevas partidas y confirme; compruebe la existencia recibida.
-- **Corregir detalle:** capture **Cantidad correcta** y **Costo por presentación correcto** y confirme **Corregir detalle**.
+- **Corregir detalle:** en la partida activa, capture **Cantidad correcta** y el costo en el mismo modo de la compra. El formulario muestra **Costo por presentación correcto** o **Costo total correcto sin IVA**.
 - **Cancelar detalle:** compruebe la partida y confirme la reversión de su existencia.
 
 | Operación | Campos habilitados | Datos de consulta o conservados |
@@ -127,13 +127,19 @@ conserva la existencia; reducir la cantidad ajusta la diferencia. La cantidad
 correcta no puede superar la registrada. Tras corregir o cancelar una partida,
 la compra se muestra actualizada.
 
+Para consultar costos históricos y ajustes, use [Movimientos](13-movements.md).
+El ajuste por reducción o cancelación conserva el costo unitario que tenía la
+partida antes de ese cambio.
+
 Si la compra ya se utilizó, su reversión puede rechazarse. Cancelar la confirmación
 no modifica datos.
 <!-- manual:end -->
 
 ## Consultar una compra
 
-**Ver compra** muestra encabezado, partidas y totales. Use **Regresar** para cerrar.
+**Consultar compra** es la acción de cada fila del listado. Muestra encabezado,
+partidas y totales. Use **Regresar** para cerrar. En una compra nueva, el selector
+incluye artículos habilitados aunque estén agotados y omite el saldo actual.
 
 | Situación | Qué muestra la compra |
 | --- | --- |

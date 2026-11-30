@@ -743,3 +743,13 @@ Record<OrganizationResource, LookupState>
 ```typescript
 string | number | null | undefined
 ```
+
+## NumberDisplayOptions
+
+**Fuente:** [src/shared/utils/formatNumbers.ts](../../../../../src/shared/utils/formatNumbers.ts) · línea 4, columna 1. **Declaración:** type.
+
+**Definición completa:**
+
+```typescript
+Pick<Intl.NumberFormatOptions, 'useGrouping'>
+```

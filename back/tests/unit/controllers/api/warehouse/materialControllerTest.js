@@ -31,7 +31,7 @@ describe('materialController', () => {
     ['personal autorizado', ['inventory:costs-read'], true]
   ])('solicita los costos al consultar materiales para %s', async (_, permissions, canReadCosts) => {
     const result = {
-      data: [{ id: 'material-1', name: 'Lona', maxUnitCost: 25 }],
+      data: [{ id: 'material-1', name: 'Lona', maxUnitCost: 25, convertedQuantity: '0.0144', convertedQuantityRounded: '0.01' }],
       recordsTotal: 1,
       recordsFiltered: 1
     };
@@ -42,6 +42,8 @@ describe('materialController', () => {
     await getAllMaterials(req, res);
 
     expect(findAllMaterials).toHaveBeenCalledWith(expect.objectContaining({ canReadCosts }));
-    expect(res.json).toHaveBeenCalledWith(result);
+    expect(res.json).toHaveBeenCalledWith({
+      ...result, data: [{ id: 'material-1', name: 'Lona', maxUnitCost: 25, convertedQuantity: '0.01' }]
+    });
   });
 });

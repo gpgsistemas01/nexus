@@ -281,7 +281,7 @@ export const captureRecipe = async (
           state: 'correct',
         });
         await openAction(page, 'Corregir detalle');
-      } else await openAction(page, 'Ver compra');
+      } else await openAction(page, 'Consultar compra');
     }
   } else if (number <= 25) {
     const needsSupply = number === 24 || number === 25;
@@ -293,11 +293,9 @@ export const captureRecipe = async (
     if (
       !user.permissions.includes(materials ? P.GOODS_ISSUE_DETAILS_MANAGE : P.WASTE_ISSUES_SUPPLY)
     ) {
-      await expect(page.getByRole('button', { name: 'Surtir detalle', exact: true })).toHaveCount(
-        0,
-      );
+      await expect(page.getByRole('button', { name: 'Surtir salida', exact: true })).toHaveCount(0);
       await expect(
-        page.getByRole('button', { name: 'Devolver material surtido', exact: true }),
+        page.getByRole('button', { name: 'Devolver detalle de salida', exact: true }),
       ).toHaveCount(0);
     }
     if (number === 23) {

@@ -8,7 +8,7 @@ import {
     GoodsIssueReturnQuantityConflict,
     GoodsIssueReturnStatusConflict
 } from '../../../../errors/warehouse/goodsIssueError.js';
-import { FULFILLMENT_STATUS_NAMES, GOODS_ISSUE_STATUS_NAMES } from '../../../../shared/constants/fulfillmentStatuses.js';
+import { canReturnFromFulfillmentStatus, FULFILLMENT_STATUS_NAMES, GOODS_ISSUE_STATUS_NAMES } from '../../../../shared/constants/fulfillmentStatuses.js';
 import { INVENTORY_MOVEMENT_TYPES } from '../../../../constants/inventory.js';
 import { MATERIAL_TYPES } from '../../../../shared/constants/inventory.js';
 import { getDb } from '../../../../repository/baseRepository.js';
@@ -16,13 +16,13 @@ import { normalizeDecimal } from '../../../../shared/utils/numberUtils.js';
 import { createServiceLogger } from '../../../../utils/logger.js';
 import { handleServiceError } from '../../../serviceErrorHandler.js';
 import { applyInventoryMovement } from '../../../inventory/movementService.js';
-import { findFulfillmentStatusIdsByName } from '../../fulfillmentStatusService.js';
-import { resolveIssueFulfillmentStatus } from '../../issues/issueFulfillmentRules.js';
 import { buildGoodsIssueContextWhere } from '../goodsIssueHelpers.js';
 import { getMaterialDetailSpecification } from '../../materials/materialDocumentSnapshot.js';
 import { GOODS_ISSUE_DETAIL_SELECT } from '../goodsIssueDetailSelect.js';
-import { resolveGoodsIssueDetailFulfillmentStatusName } from '../goodsIssueFulfillmentRules.js';
 import { assertPieceQuantity } from '../../../inventory/stockHelpers.js';
+import { isRollPresentation } from '../../../../shared/inventory/wasteMeasurements.js';
+import { MATERIAL_SPECIFICATION_SELECT } from '../../materials/materialDocumentSnapshot.js';
+import { returnGoodsIssueStrip } from '../goodsIssueRollCutService.js';
 
 const FLOAT_EPSILON = 0.000001;
 const serviceLogger = createServiceLogger('warehouse.goodsIssues.goodsIssueReturnService');
@@ -33,18 +33,21 @@ export const returnGoodsIssueDetail = async ({ id, detailId, returnDto, userId, 
     try {
         return await getDb().$transaction(async tx => {
             await lockGoodsIssue({ tx, id });
-            const statusIdsByName = await findFulfillmentStatusIdsByName({
-                tx,
-                names: Object.values(FULFILLMENT_STATUS_NAMES)
-            });
             const detail = await tx.goodsIssueDetail.findFirst({
                 where: { id: detailId, goodsIssueId: id, goodsIssue: buildGoodsIssueContextWhere(type) },
-                include: { goodsIssue: { include: { fulfillmentStatus: true } }, material: { select: { presentation: { select: { name: true } } } } }
+                include: { goodsIssue: { include: { fulfillmentStatus: true, status: true } },
+                    fulfillmentStatus: true, material: { select: { presentation: { select: { name: true } } } },
+                    rollCut: { select: { sourceMovementDetail: { select: {
+                        id: true, supplierId: true, cost: true,
+                        material: { select: { name: true, ...MATERIAL_SPECIFICATION_SELECT } }
+                    } } } } }
             });
 
             if (!detail) throw new GoodsIssueDetailNotFound();
             assertHistoricalPhysicalReturn({ issue: detail.goodsIssue, returnDto });
-            if (detail.goodsIssue.fulfillmentStatus?.name !== FULFILLMENT_STATUS_NAMES.COMPLETE) {
+            if (!canReturnFromFulfillmentStatus(detail.goodsIssue.fulfillmentStatus?.name)
+                || detail.goodsIssue.status?.name !== GOODS_ISSUE_STATUS_NAMES.APPROVED
+                || detail.fulfillmentStatus?.name === FULFILLMENT_STATUS_NAMES.CANCELED) {
                 throw new GoodsIssueReturnStatusConflict();
             }
 
@@ -55,22 +58,30 @@ export const returnGoodsIssueDetail = async ({ id, detailId, returnDto, userId, 
             const requestedReturnQuantity = normalizeDecimal(requestedReturnQuantityInput);
             const newTotalReturnedQuantity = normalizeDecimal(currentTotalReturnedQuantity + requestedReturnQuantity);
             const availableReturnQuantity = normalizeDecimal(totalSuppliedQuantity - currentTotalReturnedQuantity);
+            const isStrip = detail.rollGroup != null;
+            const isWholeRoll = type === MATERIAL_TYPES.MATERIAL && !isStrip
+                && isRollPresentation(getMaterialDetailSpecification(detail).presentation?.name)
+                && Number.isInteger(Number(detail.quantity)) && Number.isInteger(availableReturnQuantity);
 
             if (
                 requestedReturnQuantity <= FLOAT_EPSILON
                 || requestedReturnQuantity > availableReturnQuantity
                 || newTotalReturnedQuantity > totalSuppliedQuantity
+                || (isStrip && requestedReturnQuantity !== availableReturnQuantity)
+                || (isWholeRoll && !Number.isInteger(requestedReturnQuantity))
             ) {
                 throw new GoodsIssueReturnQuantityConflict();
             }
 
-            const returnAllocations = resolveIssueReturnAllocations({
+            const returnAllocations = isStrip ? [] : resolveIssueReturnAllocations({
                 pricedSources: await findAvailableGoodsIssueSources({ tx, issueDetailId: detail.id }),
                 availableQuantity: availableReturnQuantity,
                 returnQuantity: requestedReturnQuantity,
                 sourceMovementDetailId: returnDto.sourceMovementDetailId
             });
-            const movement = await applyInventoryMovement({
+            const movement = isStrip ? await returnGoodsIssueStrip({
+                tx, detail, goodsIssueId: id, sourceMovementDetailId: returnDto.sourceMovementDetailId
+            }) : await applyInventoryMovement({
                 tx,
                 reference: { goodsIssueId: id },
                 details: [{
@@ -85,42 +96,12 @@ export const returnGoodsIssueDetail = async ({ id, detailId, returnDto, userId, 
             });
             const updatedDetail = await tx.goodsIssueDetail.update({
                 where: { id: detail.id },
-                data: {
-                    returnedQuantity: newTotalReturnedQuantity,
-                    fulfillmentStatusId: statusIdsByName.get(resolveGoodsIssueDetailFulfillmentStatusName({
-                        ...detail,
-                        returnedQuantity: newTotalReturnedQuantity
-                    }))
-                },
+                data: { returnedQuantity: newTotalReturnedQuantity },
                 select: GOODS_ISSUE_DETAIL_SELECT
             });
-            const refreshedDetails = await tx.goodsIssueDetail.findMany({
-                where: { goodsIssueId: id },
-                select: {
-                    isSupplied: true,
-                    suppliedQuantity: true,
-                    returnedQuantity: true,
-                    fulfillmentStatus: true
-                }
-            });
-            const allDetailsCanceled = refreshedDetails.length > 0
-                && refreshedDetails.every(current => current.fulfillmentStatus?.name === FULFILLMENT_STATUS_NAMES.CANCELED);
-            const fulfillmentName = allDetailsCanceled
-                ? FULFILLMENT_STATUS_NAMES.CANCELED
-                : resolveIssueFulfillmentStatus(refreshedDetails);
-
             await tx.goodsIssue.update({
                 where: { id, ...buildGoodsIssueContextWhere(type) },
-                data: {
-                    fulfillmentStatus: { connect: { name: fulfillmentName } },
-                    status: {
-                        connect: {
-                            name: fulfillmentName === FULFILLMENT_STATUS_NAMES.CANCELED
-                                ? GOODS_ISSUE_STATUS_NAMES.CANCELED
-                                : GOODS_ISSUE_STATUS_NAMES.APPROVED
-                        }
-                    }
-                }
+                data: { updatedAt: new Date() }
             });
 
             const goodsIssueReturn = await tx.goodsIssueReturn.create({

@@ -1,9 +1,18 @@
 import type { Page } from '@playwright/test';
+import { ISSUE_RETURN_CONDITIONS } from '@nexus/issue-statuses';
 import { mockWarehouse } from './warehouseFixtures.js';
 import { issueFor, issuePermissions, departmentId } from '../fixtures/issues.js';
 import { material, waste, pageOf } from '../fixtures/inventory.js';
 import { historicalPreview } from '../fixtures/historicalDelivery.js';
 import { clientData, personData } from '../fixtures/records.js';
+
+export const openIssueMode = async (page: Page, action: 'Editar salida' | 'Surtir salida') => {
+  await page.getByRole('button', { name: 'Consultar salida', exact: true }).first().click();
+  await page
+    .getByRole('dialog', { name: /^Consultar salida/ })
+    .getByRole('button', { name: action, exact: true })
+    .click();
+};
 
 export const mockIssues = async (
   page: Page,
@@ -88,11 +97,20 @@ export const mockIssues = async (
           : `/api/warehouse/goods-issues/${resource}`;
       if (req.method() === 'GET') {
         reads.push(url);
+        if (url.pathname === endpoint) {
+          const someReturned = doc.details.some((detail) => Number(detail.returnedQuantity) > 0);
+          const allReturned = doc.details.every(
+            (detail) => Number(detail.returnedQuantity) >= Number(detail.suppliedQuantity),
+          );
+          const returnCondition = !someReturned
+            ? ISSUE_RETURN_CONDITIONS.NONE
+            : allReturned
+              ? ISSUE_RETURN_CONDITIONS.TOTAL
+              : ISSUE_RETURN_CONDITIONS.PARTIAL;
+          return route.fulfill({ json: pageOf([{ ...doc, returnCondition }]) });
+        }
         return route.fulfill({
-          json:
-            url.pathname === endpoint
-              ? pageOf([doc])
-              : { [resource === 'wastes' ? 'wasteIssue' : 'goodsIssue']: doc },
+          json: { [resource === 'wastes' ? 'wasteIssue' : 'goodsIssue']: doc },
         });
       }
       const data = req.postDataJSON() as Record<string, unknown>;
@@ -116,12 +134,6 @@ export const mockIssues = async (
       if (url.pathname.endsWith('/returns')) {
         const line = doc.details.find((detail) => url.pathname.includes(`/details/${detail.id}/`))!;
         line.returnedQuantity = String(Number(line.returnedQuantity) + Number(data.returnQuantity));
-        if (Number(line.returnedQuantity) >= Number(line.suppliedQuantity))
-          line.fulfillmentStatus.name = 'Cancelado';
-        if (doc.details.every((detail) => detail.fulfillmentStatus.name === 'Cancelado')) {
-          doc.fulfillmentStatus.name = 'Cancelado';
-          doc.status.name = 'Cancelada';
-        }
       }
       const code =
         resource === 'wastes'

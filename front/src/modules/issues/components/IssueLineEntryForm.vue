@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { isRecord } from '../../../shared/utils/isRecord.js';
 import DetailEntryRow from '../../../shared/components/DetailEntryRow.vue';
 import { VTextField } from 'vuetify/components/VTextField';
+import { VCheckbox } from 'vuetify/components/VCheckbox';
 import { VBtn } from 'vuetify/components/VBtn';
 import { isPiecePresentation } from '@nexus/piece-quantity';
 import RemoteSelect from '../../../shared/components/RemoteSelect.vue';
@@ -19,6 +20,14 @@ const props = defineProps<{
     presentation: string;
     isDisabled: boolean;
     minimum: string;
+    isRoll: boolean;
+    isStrip: boolean;
+    directUnit: string;
+    showMode: boolean;
+    modeSelected: boolean;
+    canEnterQuantity: boolean;
+    rollBase: number;
+    rollLength: number;
 }>();
 const emit = defineEmits<{
     update: [field: 'itemId' | 'quantity', value: string];
@@ -27,7 +36,18 @@ const emit = defineEmits<{
     more: [];
     retry: [];
     add: [];
+    mode: [value: boolean];
 }>();
+const wholeQuantity = computed(
+    () => isPiecePresentation(props.presentation) || (props.isRoll && !props.isStrip),
+);
+const quantityLabel = computed(() =>
+    props.isStrip
+        ? 'Altura de la tira (m lineales)'
+        : props.directUnit
+          ? `Cantidad solicitada (${props.directUnit})`
+          : 'Cantidad',
+);
 const supplierName = computed(() => {
     const supplier = props.selected?.data.supplier;
     return isRecord(supplier) ? String(supplier.tradeName ?? '') : '';
@@ -63,11 +83,20 @@ const supplierName = computed(() => {
             </small>
         </template>
         <template #quantity>
+            <WrappingTextField
+                v-if="isStrip"
+                label="Base del rollo (m)"
+                :model-value="String(rollBase)"
+                readonly
+            />
             <VTextField
-                label="Cantidad"
+                v-if="canEnterQuantity"
+                :label="quantityLabel"
+                :suffix="isRoll && !isStrip ? 'rollos' : undefined"
                 type="number"
-                :min="isPiecePresentation(presentation) ? 1 : minimum"
-                :step="isPiecePresentation(presentation) ? 1 : 0.01"
+                :min="wholeQuantity ? 1 : minimum"
+                :step="wholeQuantity ? 1 : 0.01"
+                :max="isStrip ? rollLength : undefined"
                 :model-value="values.quantity"
                 :error-messages="errors.quantity"
                 :disabled="isDisabled"
@@ -81,13 +110,27 @@ const supplierName = computed(() => {
                 :model-value="presentation"
                 readonly
             />
+            <VCheckbox
+                v-if="showMode"
+                :label="
+                    isRoll
+                        ? 'Cortar tira'
+                        : directUnit === 'kg'
+                          ? 'Solicitar en kg'
+                          : 'Solicitar en metros lineales'
+                "
+                :model-value="modeSelected"
+                :disabled="isDisabled"
+                hide-details
+                @update:model-value="emit('mode', $event === true)"
+            />
         </template>
         <template #actions>
             <VBtn
                 block
                 prepend-icon="$plus"
                 variant="outlined"
-                :disabled="isDisabled"
+                :disabled="isDisabled || !canEnterQuantity"
                 @click="emit('add')"
             >
                 Agregar

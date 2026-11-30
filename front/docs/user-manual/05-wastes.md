@@ -34,6 +34,8 @@ Se conservan IDs/versiones, proveedor, material de origen, medidas, pesos y exis
 saldo cambia, registre una sola vez el **Motivo del ajuste** (B4) y las
 **Observaciones del ajuste** (B5) en **Instrucciones**. Conserve los IDs, versiones,
 medidas y pesos de la plantilla.
+La **Conversión** se muestra con dos decimales en la plantilla, la vista previa y
+el recibo.
 <!-- manual:end -->
 
 <!-- manual:all wastes:write inventory:costs-read -->
@@ -45,7 +47,8 @@ sistema calcula las medidas. La edición de datos conserva el stock.
 <!-- manual:any wastes:adjust-stock -->
 Suba la plantilla de ajuste dentro de las 24 horas desde que Nexus la genera.
 Conserve el sello de emisión en **Instrucciones**. Si vence, descargue otra
-plantilla y vuelva a comprobar el conteo.
+plantilla y vuelva a comprobar el conteo. El aviso aparece junto a los botones
+y permite seleccionar el archivo de reemplazo en el mismo diálogo.
 
 En ajuste capture el saldo físico final. Escriba cero si comprobó que no hay
 existencias. Deje en blanco el **Stock contado** de las filas que aún no haya contado.

@@ -6,14 +6,15 @@ import { calculateConvertedQuantity } from '../../../shared/inventory/stockQuant
 import { INVENTORY_MOVEMENT_TYPES } from '../../../constants/inventory.js';
 import { MATERIAL_SPECIFICATION_SELECT } from './materialDocumentSnapshot.js';
 
-export const findSupplierMaterialsForStockMovement = ({ tx, where, includeSpecification }) => tx.supplierMaterial.findMany({
+export const findSupplierMaterialsForStockMovement = ({ tx, where, includeSpecification, includeAvailability = false }) => tx.supplierMaterial.findMany({
     where,
     select: {
         materialId: true,
         supplierId: true,
         maxUnitCost: true,
+        ...(includeAvailability && { isActive: true }),
         material: { select: { base: true, height: true, name: true, ...(includeSpecification && MATERIAL_SPECIFICATION_SELECT) } },
-        supplier: { select: { tradeName: true } }
+        supplier: { select: { tradeName: true, ...(includeAvailability && { isActive: true }) } }
     }
 });
 

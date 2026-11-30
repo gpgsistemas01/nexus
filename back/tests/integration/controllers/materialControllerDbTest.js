@@ -228,7 +228,7 @@ describe('registro de materiales con y sin medidas', () => {
     expect(await prisma.waste.count({ where: { supplierId: ids.supplier } })).toBe(before);
   });
 
-  it('conserva búsqueda parcial por nombre, tipo, proveedor y visibilidad de costos con el índice de trigramas', async () => {
+  it('conserva búsqueda parcial y filtra ofertas con stock antes de paginar cuando se solicita', async () => {
     const { findAllSupplierMaterials } = await import('../../../src/services/warehouse/materials/supplierMaterialService.js');
     const name = `Lamina Ámbar ${suffix}`;
     const expected = new Map();
@@ -251,6 +251,21 @@ describe('registro de materiales con y sin medidas', () => {
     const absent = await findAllSupplierMaterials({ type: 'MATERIAL', supplierId: randomUUID(), search: name });
     expect(absent.recordsFiltered).toBe(0);
     expect(absent.data).toEqual([]);
+
+    for (const [type, materialId] of expected) {
+      const positive = await prisma.material.create({ data: {
+        name: `${name} con stock`, type, presentationId: ids.presentation, unitMeasureId: ids.meters,
+        ...(type === 'MATERIAL' && { base: 2, height: 3 })
+      } });
+      await prisma.supplierMaterial.create({ data: { materialId: positive.id, supplierId: ids.supplier, currentStock: 0.01 } });
+      const query = { type, supplierId: ids.supplier, search: name, orderBy: 'name', take: 1 };
+      const regular = await findAllSupplierMaterials(query);
+      expect(regular.recordsFiltered).toBe(2);
+      expect(regular.data[0].material.id).toBe(materialId);
+      const stocked = await findAllSupplierMaterials({ ...query, onlyInStock: true });
+      expect(stocked.recordsFiltered).toBe(1);
+      expect(stocked.data.map(row => row.material.id)).toEqual([positive.id]);
+    }
   });
 
 });

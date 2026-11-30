@@ -61,12 +61,28 @@ consultados para calcular el estado final, sin volver a consultar el mismo conju
 solicitadas en una consulta parametrizada; las reglas y la transacción permanecen en
 el servicio. Los descuentos de stock siguen ordenados por relación material–proveedor.
 
+Cuando hay tiras, [goodsIssueRollCutService.js](../../../../../src/services/warehouse/goodsIssues/goodsIssueRollCutService.js)
+agrupa por material, proveedor y número de rollo. Valida la suma de alturas,
+resuelve las identidades de sobrante con la búsqueda del catálogo y adquiere
+los bloqueos de existencias de origen y destino en un orden común. Aplica
+`ISSUE` al origen y `ENTRY` al sobrante si queda largo. El repositorio vincula
+cada corte a las partidas del documento y a ambos efectos en el mismo `tx`.
+El grupo representa una unidad del stock por oferta. El stock de la oferta
+no identifica la partida de compra de una unidad concreta.
+
+La devolución ordinaria asigna su cantidad a los surtidos con saldo. La
+devolución de una tira exige la altura completa y deriva el artículo receptor
+del corte guardado. El movimiento conserva el origen y su costo. El listado
+consulta por página la condición derivada de devolución mediante
+`withIssueReturnConditions`; el cumplimiento se conserva tanto en la partida
+como en el documento. La regularización histórica excluye salidas con tiras.
+
 ### Datos, resultados y efectos del módulo
 
 | Capacidad | Entrada y retorno | Reglas, errores y persistencia |
 | --- | --- | --- |
 | Salidas de materiales y consumibles: controllers específicos de `goodsIssues/materials` y `goodsIssues/consumables`, `goodsIssues/goodsIssueService.js`, helpers, select y reglas de cumplimiento | Lista, alta, edición, encabezado y detalles adaptan `id`/DTO; retornan salida actualizada. | Resuelve encabezado, cantidades y estados; el surtimiento aplica movimiento `ISSUE` y actualiza detalles/encabezado en el mismo `tx`. |
-| Devolución de material: `goodsIssueController.registerGoodsIssueDetailReturn` y `detailReturns/goodsIssueReturnService.js` | `id`, `detailId` y cantidad de devolución retornan salida/detalle actualizado. | Comprueba cantidades y estado, devuelve inventario, registra movimiento y recalcula cumplimiento atómicamente. |
+| Devolución de material o consumible: controlador contextual y `detailReturns/goodsIssueReturnService.js` | `id`, `detailId` y cantidad retornan la devolución y el detalle actualizado. | Comprueba salida aprobada con surtido parcial o completo y partida vigente con saldo. Registra devolución y movimiento en el mismo `tx`, conservando solicitado, surtido y cumplimiento. |
 
 
 | Archivo bajo `src/` | Símbolos públicos y puntos de configuración |

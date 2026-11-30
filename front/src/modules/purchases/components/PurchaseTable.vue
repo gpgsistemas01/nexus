@@ -5,7 +5,6 @@ import type { DataTableHeader } from 'vuetify';
 import ServerTable from '../../../shared/components/ServerTable.vue';
 import TableAction from '../../../shared/components/TableAction.vue';
 import { useTableQuery } from '../../../shared/composables/useTableQuery.js';
-import { canEditPurchase } from '../purchaseRules.js';
 import type { PurchaseRow, PurchaseQuery } from '../purchase.js';
 
 const props = defineProps<{
@@ -17,7 +16,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{
     query: [changes: Partial<PurchaseQuery>];
-    open: [row: PurchaseRow, action: 'view' | 'edit'];
+    open: [row: PurchaseRow];
 }>();
 const headers: DataTableHeader<PurchaseRow>[] = [
     { title: 'Folio', key: 'referenceNumber', nowrap: true },
@@ -72,18 +71,11 @@ const displayDate = (value: string) =>
         </template>
         <template #[`item.actions`]="{ item }">
             <TableAction
-                v-if="canEditPurchase(item)"
-                label="Editar compra"
-                icon="$edit"
-                :is-disabled="isReading"
-                @click="emit('open', item, 'edit')"
-            />
-            <TableAction
                 color="filter-clear"
-                label="Ver compra"
+                label="Consultar compra"
                 :icon="`svg:${mdiEyeOutline}`"
                 :is-disabled="isReading"
-                @click="emit('open', item, 'view')"
+                @click="emit('open', item)"
             />
         </template>
     </ServerTable>

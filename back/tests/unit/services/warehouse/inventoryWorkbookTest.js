@@ -88,7 +88,9 @@ describe('fronteras y contenido del libro de inventario', () => {
     it.each(['materials', 'consumables', 'wastes'].flatMap(resource => ['create', 'update', 'adjust'].map(mode => ({ resource, mode }))))(
         'genera y vuelve a leer una plantilla $resource/$mode', async ({ resource, mode }) => {
             const { workbook } = await readExcelReport(Buffer.from(await processInventoryWorkbook({
-                action: 'template', config: getImportConfig(resource, mode), catalogs: {
+                action: 'template', config: getImportConfig(resource, mode),
+                ...(mode === 'adjust' && { rows: [{ convertedQuantity: 12.345678 }] }),
+                catalogs: {
                     suppliers: [{ code: 'PRO-001', tradeName: 'Proveedor' }],
                     presentations: [{ name: 'Pieza' }, { name: 'Rollo' }], units: ['pza · Pieza'],
                     materials: ['11111111-1111-4111-8111-111111111111 | Material | 2 × 3 | Pieza'],
@@ -176,6 +178,9 @@ describe('fronteras y contenido del libro de inventario', () => {
             }
             if (mode === 'adjust') {
                 const instructions = workbook.getWorksheet('Instrucciones');
+                const conversion = columns.findIndex(([, key]) => key === 'convertedQuantity') + 1;
+                expect(data.getRow(2).getCell(conversion).numFmt).toBe('0.00');
+                expect(data.getRow(2).getCell(conversion).value).toBe(12.345678);
                 expect(data.getRow(1).values).not.toContain('Motivo');
                 expect(data.getRow(1).values).not.toContain('Observaciones');
                 expect(instructions.getCell('A4').value).toBe('Motivo del ajuste');
@@ -194,7 +199,7 @@ describe('fronteras y contenido del libro de inventario', () => {
             expect(parsed).toHaveLength(1);
             expect(parsed[0]).toMatchObject({ row: 2, values: { name: 'Captura editada' } });
             if (mode === 'adjust') expect(parsed[0].values).toMatchObject({
-                reasonId: catalogs.reasons[0], observations: 'Conteo general'
+                reasonId: catalogs.reasons[0], observations: 'Conteo general', convertedQuantity: 12.345678
             });
         }
     );

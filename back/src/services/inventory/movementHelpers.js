@@ -14,6 +14,7 @@ export const buildMovementCostRelations = ({ cost, returnAllocations = [] }) => 
 });
 
 export const buildInventoryMovementDetail = ({
+    movementDetailId,
     materialId,
     supplierId,
     quantity,
@@ -25,6 +26,7 @@ export const buildInventoryMovementDetail = ({
     cost,
     returnAllocations
 }) => ({
+    ...(movementDetailId && { id: movementDetailId }),
     materialId,
     supplierId,
     quantity,

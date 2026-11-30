@@ -1,6 +1,10 @@
 import type { LookupItem, LookupState } from '../../shared/lookup.js';
 import type { RecordQuery } from '../../shared/list.js';
 import type { HistoricalDeliveryEvidence } from './historicalDelivery.js';
+import type { ISSUE_RETURN_CONDITIONS } from '@nexus/issue-statuses';
+
+export type IssueReturnCondition =
+    (typeof ISSUE_RETURN_CONDITIONS)[keyof typeof ISSUE_RETURN_CONDITIONS];
 
 export type IssueResource = 'materials' | 'consumables' | 'wastes';
 export type IssueMode = 'create' | 'edit' | 'header' | 'view' | 'supply' | 'return';
@@ -21,6 +25,7 @@ export interface IssueRow {
     observations: string;
     status: string;
     fulfillmentStatus: string;
+    returnCondition?: IssueReturnCondition;
 }
 export interface IssueDetail {
     id: string;
@@ -33,6 +38,8 @@ export interface IssueDetail {
     presentation: string;
     unitMeasure: string;
     quantity: number;
+    rollGroup?: number;
+    rollLength?: number;
     convertedQuantity: number;
     suppliedQuantity: number;
     quantityToSupply: string;
@@ -45,7 +52,7 @@ export interface IssueDetail {
     fulfillmentStatus?: string;
 }
 export type IssueSupplyChanges = Partial<
-    Pick<IssueDetail, 'isSupplied' | 'quantityToSupply' | 'projectConvertedQuantity'>
+    Pick<IssueDetail, 'isSupplied' | 'quantityToSupply' | 'projectConvertedQuantity' | 'rollGroup'>
 >;
 export interface IssueDocument extends IssueRow {
     details: IssueDetail[];

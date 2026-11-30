@@ -12,6 +12,7 @@ import { getImportConfig } from '../../../src/services/warehouse/imports/invento
 import { PERMISSIONS } from '../../../src/shared/constants/permissions.js';
 import { ARTICLE_IMPORT_RESOURCE, INVENTORY_IMPORT_LIMITS } from '../../../src/shared/constants/inventoryImport.js';
 import { INVENTORY_STOCK_COUNT_SEAL_CELL } from '../../../src/constants/inventoryImport.js';
+import { updateSupplierMaterialStocks } from '../../../src/repository/warehouse/stockUpdateRepository.js';
 
 let prisma, app, fixture, cookie, deniedCookie, previousSecret;
 const extraUnitIds = [];
@@ -217,6 +218,36 @@ describe('importación XLSX: permisos, estados y persistencia atómica', () => {
         expect(await prisma.stockAdjustment.count({ where: { inventoryImportId: batch.id } })).toBe(0);
         expect(await prisma.movementDetail.count({ where: { materialId: offer.materialId } })).toBe(0);
         expect(await prisma.referenceNumberCounter.findMany({ where: { prefix: 'AJU' }, orderBy: { year: 'asc' } })).toEqual(counters);
+    });
+
+    it('persiste la conversión de consulta a dos decimales y descuenta la pieza sin residuo', async () => {
+        const seeded = await seedOffer('Conversión de una pieza');
+        const offer = await prisma.supplierMaterial.update({
+            where: { id: seeded.id },
+            data: { convertedQuantity: 0.0288, material: { update: { base: 0.12, height: 0.12 } } },
+            include: { material: true }
+        });
+        expect(Number(offer.convertedQuantityRounded)).toBe(0.03);
+        const batch = await preview([countRow(offer, 1)], 'materials', 'adjust');
+        expect(batch.preview.rows[0]).toMatchObject({
+            before: { convertedQuantity: 0.03 }, after: { convertedQuantity: 0.01 }
+        });
+        const completed = await confirm(batch).expect(200);
+        expect(completed.body.batch.result.rows[0].after.convertedQuantity).toBe(0.01);
+        const stored = await prisma.supplierMaterial.findUniqueOrThrow({ where: { id: offer.id } });
+        expect(Number(stored.convertedQuantity)).toBe(0.0144);
+        expect(Number(stored.convertedQuantityRounded)).toBe(0.01);
+        expect(await prisma.$queryRaw`SELECT scale("convertedQuantityRounded") AS scale
+            FROM "SupplierMaterial" WHERE "id" = ${offer.id}::uuid`).toEqual([{ scale: 2 }]);
+
+        await updateSupplierMaterialStocks({ tx: prisma, changes: [{
+            materialId: offer.materialId, supplierId: offer.supplierId,
+            quantityChange: -1, convertedQuantityChange: -0.0144
+        }] });
+        const empty = await prisma.supplierMaterial.findUniqueOrThrow({ where: { id: offer.id } });
+        expect(Number(empty.currentStock)).toBe(0);
+        expect(Number(empty.convertedQuantity)).toBe(0);
+        expect(Number(empty.convertedQuantityRounded)).toBe(0);
     });
 
     it('rechaza la confirmación de un borrador anterior con observaciones distintas por partida', async () => {

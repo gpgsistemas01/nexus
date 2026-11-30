@@ -48,6 +48,7 @@ export const findAllMaterials = async ({
     supplierId = null,
     orderBy = 'name',
     orderDir = 'asc',
+    onlyInStock = false,
     canReadCosts = false,
     canRemoveOffers = false
 }) => {
@@ -60,6 +61,7 @@ export const findAllMaterials = async ({
         type: MATERIAL_TYPES.MATERIAL,
         orderBy,
         orderDir,
+        onlyInStock,
         canReadCosts,
         canRemoveOffers
     });

@@ -55,10 +55,28 @@ seleccionada al limpiar filtros.
 
 <!-- module:end -->
 
-El nombre, las medidas, la presentación y la unidad corresponden al catálogo del artículo. El proveedor se muestra debajo del nombre en cada detalle, para distinguir las ofertas del mismo artículo. Repetir artículo y proveedor suma su cantidad; otro proveedor crea una partida distinta. En móvil se conserva esta identificación en las fichas.
+El nombre, las medidas, la presentación y la unidad corresponden al catálogo del artículo. El proveedor se muestra debajo del nombre en cada detalle, para distinguir las ofertas del mismo artículo. En las partidas por cantidad directa o rollos completos, repetir artículo y proveedor suma su cantidad. Cada tira tiene su propia partida. En móvil se conserva esta identificación en las fichas.
 Materiales y consumibles requieren al menos una unidad; merma admite cantidades positivas menores.
 Al surtir, revise **Cantidad surtida** y **Pendiente de surtir** antes de capturar la nueva entrega. Al devolver, revise **Cantidad devuelta** y **Saldo entregado**.
 Las solicitudes pendientes conservan las existencias.
+
+### Solicitar kilos, metros o tiras de un rollo
+
+Seleccione un artículo del inventario. En **KILOGRAMOS** y **METRO LINEAL**, Almacén
+captura directamente la cantidad en la unidad del artículo. Las demás áreas
+activan **Solicitar en kg** o **Solicitar en metros lineales** antes de capturar.
+
+Para un material con presentación **ROLLO**, todas las áreas pueden activar **Cortar tira**.
+La base se toma del rollo y se captura la altura en metros lineales. Pulse **Agregar**
+por cada tira, incluso si varias tienen la misma altura. Con la opción desactivada,
+capture la cantidad entera de rollos completos.
+
+Al surtir, asigne el mismo origen a las tiras que saldrán de un rollo del mismo
+artículo y proveedor. El sistema descuenta ese rollo y registra el sobrante si
+queda largo. Cada tira permanece como partida de la salida.
+
+Al devolver una tira, se recibe su longitud completa como una pieza de sus
+propias medidas vinculada al corte de origen.
 
 <!-- manual:any goods:issue-details-manage waste:issues-supply -->
 Almacén surte todas las partidas al guardar una nueva salida. Sistemas puede marcar
@@ -96,7 +114,8 @@ la solicitud, el cliente guardado permanece en el catálogo.
 
 ## Editar
 
-Pulse **Editar salida**, revise el estado y confirme los cambios con **Actualizar**.
+Abra **Consultar salida** y pulse **Editar salida**. Confirme los cambios con
+**Actualizar**.
 
 | Situación | Campos habilitados | Datos que se conservan |
 | --- | --- | --- |
@@ -119,8 +138,10 @@ si cambia un dato del encabezado.
 
 ## Consultar y distinguir estados
 
-**Consultar salida** muestra estado, cantidades surtidas y devueltas, pendiente
+**Consultar salida** es la acción de cada fila del listado. Muestra estado,
+cantidades surtidas y devueltas, pendiente
 de surtir y saldo entregado de cada partida. **Regresar** cierra sin cambios.
+Al registrar una salida nueva, el selector ofrece existencias mayores que cero.
 
 <!-- manual:any inventory:costs-read -->
 En Sistemas y Almacén, **Costo máximo unitario** aparece después de **Conversión**.
@@ -135,10 +156,12 @@ no está disponible.
 | --- | --- |
 | Pendiente | No hay entregas. |
 | Surtido parcial | Se entregó una parte de un renglón o quedan renglones pendientes. |
-| Surtido | Se completó la entrega. Una devolución parcial conserva este cumplimiento. |
-| Cancelado | Todos los detalles se devolvieron por completo; sólo admite consulta. |
+| Surtido | Se completó la entrega. |
+| Cancelado | Estado conservado de un registro histórico. Sólo admite consulta. |
 
 El estado se calcula al operar; abrir o cerrar una pantalla no lo cambia.
+La columna de estado también muestra **Sin devolución**, **Devolución parcial**
+o **Devolución total** según lo surtido y devuelto en cada partida.
 Las partidas canceladas se conservan sin botones de acción.
 
 <!-- manual:any goods:issue-details-manage waste:issues-supply -->
@@ -147,8 +170,8 @@ Las partidas canceladas se conservan sin botones de acción.
 En esta operación el encabezado y la solicitud original son de consulta. Se habilitan
 la selección de partidas, **Cantidad a surtir** y **Cantidad de proyecto**.
 
-1. Pulse **Surtir detalle** y marque las partidas que entregará.
-2. Capture **Cantidad a surtir** sin superar el saldo pendiente.
+1. Abra **Consultar salida**, pulse **Surtir salida** y marque las partidas que entregará.
+2. Capture **Cantidad a surtir** sin superar el saldo pendiente. Para tiras, el largo de cada partida se entrega completo. Asigne su origen en **Rollos de origen** y revise el sobrante.
 3. Capture **Cantidad de proyecto**, que expresa el total del detalle para el proyecto.
 4. Pulse **Surtir** y compruebe cantidades, cumplimiento y existencia descontada.
 
@@ -160,14 +183,17 @@ la selección de partidas, **Cantidad a surtir** y **Cantidad de proyecto**.
 
 El artículo debe tener costo máximo mayor que cero. Si falta, configúrelo en **Almacén**.
 La cantidad de proyecto se expresa en la unidad de conversión y sirve para comparar
-lo previsto con la cantidad convertida. El descuento de stock usa **Cantidad a surtir**. En **KILOGRAMOS** y **METRO LINEAL**, puede solicitar y surtir fracciones desde `0.01`: entregar `0.25` descuenta `0.25` del stock y de su cantidad convertida, porque sus medidas son `1 × 1`. Registrar la solicitud no descuenta existencias; cada entrega descuenta sólo lo efectivamente surtido.
+lo previsto con la cantidad convertida. En la entrega directa, el descuento usa
+**Cantidad a surtir**. En **KILOGRAMOS** y **METRO LINEAL**, entregar `0.25` descuenta
+`0.25` tanto del stock como de su cantidad convertida, porque sus medidas son
+`1 × 1`. La solicitud pendiente conserva las existencias hasta el surtido.
 
 ## Devolver una entrega
 
 Almacén y Sistemas pueden devolver partidas desde la consulta de la salida.
 
-1. En una salida **Surtida**, pulse **Devolver detalle de salida** en la partida correspondiente.
-   El listado también ofrece el acceso **Devolver material surtido** en esa salida.
+1. Abra **Consultar salida** en una salida **Surtida** o con **Surtido parcial**.
+   Pulse **Devolver detalle de salida** en una partida con saldo para devolver.
 2. Revise el folio, el artículo y el saldo disponible. Capture la cantidad recibida y las observaciones.
 3. Pulse **Devolver**. El material se reintegra al inventario y la devolución queda vinculada a la partida original.
 
@@ -182,11 +208,10 @@ Si la devolución abarca varios costos, registre una devolución por origen.
 
 <!-- module:end -->
 
-Una devolución parcial conserva el detalle surtido. La devolución total lo cancela;
-cuando todos se cancelan, se cancela la salida. No hay otra acción de cancelación.
+La devolución conserva la cantidad solicitada, el surtido acumulado y el
+cumplimiento. Se registra la cantidad devuelta y se actualiza el saldo entregado.
 Al confirmar, se cierra la devolución y vuelve a mostrarse la salida actualizada.
-Puede devolver otro renglón con saldo; si la salida queda cancelada, sólo admite consulta.
-No se devuelve mientras la salida siga en **Surtido parcial**.
+Puede devolver otro renglón con saldo disponible.
 <!-- manual:end -->
 
 Materiales, Consumibles y Mermas comparten los estados de la tabla anterior.
@@ -219,13 +244,13 @@ Los ejemplos visuales siguientes se incluyen cuando existen documentos disponibl
 
 <!-- module:any reference salidas-materiales -->
 
-![Salida de materiales cancelada por devolución total.](images/25d-issue-canceled.png)
+![Ejemplo histórico de una salida de materiales cancelada.](images/25d-issue-canceled.png)
 
 <!-- module:end -->
 
 <!-- module:any reference salidas-consumibles -->
 
-![Salida de consumibles cancelada por devolución total.](images/25e-issue-canceled.png)
+![Ejemplo histórico de una salida de consumibles cancelada.](images/25e-issue-canceled.png)
 
 <!-- module:end -->
 <!-- manual:end -->
@@ -245,7 +270,7 @@ Los ejemplos visuales siguientes se incluyen cuando existen documentos disponibl
 
 <!-- module:any reference salidas-mermas -->
 
-![Salida de merma cancelada por devolución total.](images/25f-issue-canceled.png)
+![Ejemplo histórico de una salida de merma cancelada.](images/25f-issue-canceled.png)
 
 <!-- module:end -->
 <!-- manual:end -->

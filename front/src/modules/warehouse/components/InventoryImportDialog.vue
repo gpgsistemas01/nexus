@@ -14,6 +14,7 @@ import {
 } from '@nexus/inventory-imports';
 import EditorDialog from '../../../shared/components/EditorDialog.vue';
 import RemoteSelect from '../../../shared/components/RemoteSelect.vue';
+import { quantityWithTwoDecimalsText } from '../../../shared/utils/formatNumbers.js';
 import { IMPORT_FIELD_LABELS, isInventoryImportMode } from '../inventoryImport.js';
 import type {
     ImportValue,
@@ -151,14 +152,18 @@ const actions = {
     error: 'Corregir',
 };
 
-const text = (value: ImportValue | undefined) =>
-    value === true
+const text = (value: ImportValue | undefined, key: string) => {
+    if (key === 'convertedQuantity' && typeof value === 'number')
+        return quantityWithTwoDecimalsText(value);
+
+    return value === true
         ? 'Sí'
         : value === false
           ? 'No'
           : value == null || value === ''
             ? '—'
             : String(value);
+};
 
 const details = (value: Record<string, ImportValue>) =>
     Object.entries(value).filter(
@@ -188,15 +193,6 @@ const selectMode = (value: unknown) => {
         @close="emit('close')"
         @submit="emit('prepare')"
     >
-        <VAlert
-            v-if="error || downloadError"
-            type="error"
-            variant="tonal"
-            class="mb-4"
-            role="alert"
-        >
-            {{ error || downloadError }}
-        </VAlert>
         <VAlert
             v-if="recoveryRequired"
             type="warning"
@@ -450,7 +446,7 @@ const selectMode = (value: unknown) => {
                             >
                                 <dt>{{ IMPORT_FIELD_LABELS[key] }}</dt>
                                 <dd>
-                                    {{ text(value) }}
+                                    {{ text(value, key) }}
                                 </dd>
                             </template>
                             <template
@@ -460,9 +456,9 @@ const selectMode = (value: unknown) => {
                                 <dt>{{ IMPORT_FIELD_LABELS[key] ?? key }}</dt>
                                 <dd>
                                     <template v-if="row.before && row.before[key] !== value">
-                                        {{ text(row.before[key]) }} →
+                                        {{ text(row.before[key], key) }} →
                                     </template>
-                                    {{ text(value) }}
+                                    {{ text(value, key) }}
                                 </dd>
                             </template>
                         </dl>
@@ -491,6 +487,18 @@ const selectMode = (value: unknown) => {
                 />
             </template>
         </template>
+        <template #feedback>
+            <VAlert
+                v-if="error || downloadError"
+                type="error"
+                variant="tonal"
+                density="compact"
+                class="import-error"
+                role="alert"
+            >
+                {{ error || downloadError }}
+            </VAlert>
+        </template>
         <template #actions>
             <VBtn
                 v-if="batch || recoveryRequired"
@@ -514,6 +522,11 @@ const selectMode = (value: unknown) => {
 </template>
 
 <style scoped>
+.import-error {
+    flex: 0 0 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
 .template-fields {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));

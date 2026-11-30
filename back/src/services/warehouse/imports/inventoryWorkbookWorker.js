@@ -234,7 +234,11 @@ const template = async ({ config, rows = [], catalogs, templateSeal }) => {
                 formula1: `'Catalogos'!$${list[0]}$2:$${list[0]}$${list[1] + 1}` });
         }
     }
-    const identityStyle = workbook.addStyle({ fill: { pattern: 'solid', fgColor: '#E7EDF0' } });
+    const referenceFill = { pattern: 'solid', fgColor: '#E7EDF0' };
+    const identityStyle = workbook.addStyle({ fill: referenceFill });
+    const conversionStyle = isStockCount
+        ? workbook.addStyle({ fill: referenceFill, customNumFmt: '0.00' })
+        : identityStyle;
     for (let index = 0; index < config.columns.length; index++) {
         const key = config.columns[index][1];
         const column = spreadsheetColumn(index + 1);
@@ -244,7 +248,8 @@ const template = async ({ config, rows = [], catalogs, templateSeal }) => {
         if (list?.[1]) workbook.addDataValidation('Datos', { sqref, validationType: 'list', allowBlank: false,
             formula1: `'Catalogos'!$${list[0]}$2:$${list[0]}$${list[1] + 1}` });
         if (config.readonlyFields.includes(key)) {
-            for (let row = 2; row <= limits.maxRows + 1; row++) workbook.setCellStyle('Datos', `${column}${row}`, identityStyle);
+            const style = key === 'convertedQuantity' ? conversionStyle : identityStyle;
+            for (let row = 2; row <= limits.maxRows + 1; row++) workbook.setCellStyle('Datos', `${column}${row}`, style);
         }
     }
     return new Uint8Array(await workbook.writeBuffer());

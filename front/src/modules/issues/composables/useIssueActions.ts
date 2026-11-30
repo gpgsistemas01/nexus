@@ -66,6 +66,22 @@ export const useIssueActions = (options: {
 
     const open = (row: IssueRow, mode: IssueOpenMode) => loadEditor({ row, mode });
 
+    const changeMode = (mode: 'edit' | 'supply') => {
+        const target = editorState.editor.value;
+        if (target?.mode !== 'view' || reader.isReading.value || !options.canRead()) return;
+
+        const { document } = target;
+        if (mode === 'supply' && (!options.canSupply() || !canSupplyIssue(document))) return;
+
+        if (mode === 'edit' && !options.canManage()) return;
+
+        const nextMode = mode === 'edit' ? resolveIssueEditMode(document) : 'supply';
+        if (nextMode === 'view') return;
+
+        ++editorKey.value;
+        editorState.openEditor({ mode: nextMode, document });
+    };
+
     const create = () => {
         if (!options.canManage()) return;
 
@@ -101,6 +117,7 @@ export const useIssueActions = (options: {
         editor: editorState.editor,
         editorKey,
         open,
+        changeMode,
         create,
         close,
         cancelRead: reader.close,

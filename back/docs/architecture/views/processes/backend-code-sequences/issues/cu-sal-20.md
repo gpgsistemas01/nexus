@@ -24,8 +24,6 @@ uno tiene un nodo propio, aunque no ejecute una delegación durante la petición
 | `Socket` | control | [`socketUtils.js`](../../../../../../src/utils/socketUtils.js) |
 | `DTO` | control | [`goodsIssueDTO.js`](../../../../../../src/dtos/goodsIssueDTO.js) |
 | `ErrorHandler` | control | [`errorMiddleware.js`](../../../../../../src/middleware/errorMiddleware.js) |
-| `Fulfillment` | control | [`fulfillmentStatusService.js`](../../../../../../src/services/warehouse/fulfillmentStatusService.js) |
-| `Status` | control | [`issueFulfillmentRules.js`](../../../../../../src/services/warehouse/issues/issueFulfillmentRules.js) |
 | `ValidationRules` | control | [`issueReturnValidations.js`](../../../../../../src/validators/forms/issueReturnValidations.js) |
 | `Numbers` | control | [`numberUtils.js`](../../../../../../src/shared/utils/numberUtils.js) |
 | `Formatter` | control | [`formattersUtils.js`](../../../../../../src/utils/formattersUtils.js) |
@@ -141,7 +139,7 @@ sequenceDiagram
     Note over Facade,Core: Realización detallada en la colaboración de dominio
     alt Servicio resuelto
         rect rgb(245, 245, 245)
-            Core->>Numbers: normalizeDecimal(returnDto.returnQuantity) — validar salida surtida y saldo retornable
+            Core->>Numbers: normalizeDecimal(returnDto.returnQuantity) — validar surtido parcial o completo y saldo retornable
             Numbers-->>Core: normalizeDecimal(): number
     end
         Core-->>Facade: returnGoodsIssueDetail(): Promise[{ ...goodsIssueReturn, detail: updatedDetail }]
@@ -170,8 +168,6 @@ sequenceDiagram
     participant Core@{ "type": "control" } as goodsIssueReturnService.js
     participant Prisma@{ "type": "database" } as Prisma / PostgreSQL
     participant Inventory@{ "type": "control" } as movementService.js
-    participant Fulfillment@{ "type": "control" } as fulfillmentStatusService.js
-    participant Status@{ "type": "control" } as issueFulfillmentRules.js
 
     participant Formatter@{ "type": "control" } as formattersUtils.js
 
@@ -185,15 +181,12 @@ sequenceDiagram
         Core->>Prisma: db.$transaction(async tx => ...)
         rect rgb(245, 245, 245)
             Note over Core,Prisma: getDb().$transaction(async tx => ...)
-            Core->>Fulfillment: findFulfillmentStatusIdsByName({ tx, names })
             Core->>Prisma: tx.goodsIssueDetail.findFirst({ where: { id: detailId, goodsIssueId: id, goodsIssue: contextWhere } })
-            Core->>Numbers: normalizeDecimal(returnDto.returnQuantity) — validar salida surtida y saldo retornable
+            Core->>Numbers: normalizeDecimal(returnDto.returnQuantity) — validar surtido parcial o completo y saldo retornable
             Numbers-->>Core: normalizeDecimal(): number
             Core->>Inventory: applyInventoryMovement({ tx, movementType: ENTRY, details })
-            Core->>Prisma: tx.goodsIssueDetail.update({ where: { id: detailId }, data: devolución y cumplimiento })
-            Core->>Prisma: tx.goodsIssueDetail.findMany({ where: { goodsIssueId: id } })
-            Core->>Status: resolveIssueFulfillmentStatus(refreshedDetails) si no están todos cancelados
-            Core->>Prisma: tx.goodsIssue.update({ where: { id, ...contextWhere }, data: estados derivados })
+            Core->>Prisma: tx.goodsIssueDetail.update({ where: { id: detailId }, data: returnedQuantity })
+            Core->>Prisma: tx.goodsIssue.update({ where: { id, ...contextWhere }, data: updatedAt })
             Core->>Prisma: tx.goodsIssueReturn.create({ data: { returnedById: userId, movementDetailId, ... } })
         end
         Prisma-->>Core: commit de devolución

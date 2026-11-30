@@ -1,13 +1,20 @@
 import { roundTo } from '@nexus/numbers';
+import { calculateConvertedQuantity } from '@nexus/stock-quantity';
 import { isRecord } from '../../shared/utils/isRecord.js';
+import { getLookupArticle } from '../../shared/utils/articleOptions.js';
 import { createUuid } from '../../shared/utils/createUuid.js';
 import { getIssueReturnableQuantity } from './issueRules.js';
 import type { LookupItem } from '../../shared/lookup.js';
 import type { IssueDetail, IssueResource, IssueSupplyChanges } from './issue.js';
 
 export const addIssueDetail = (rows: IssueDetail[], line: IssueDetail) => {
+    if (line.rollGroup != null) return [...rows, line];
+
     const match = rows.find(
-        (row) => row.itemId === line.itemId && row.supplierId === line.supplierId,
+        (row) =>
+            row.rollGroup == null &&
+            row.itemId === line.itemId &&
+            row.supplierId === line.supplierId,
     );
     return match
         ? rows.map((row) =>
@@ -78,6 +85,12 @@ export const updateIssueDetailSupply = (
             : {
                   ...detail,
                   ...changes,
+                  ...(changes.isSupplied === true && detail.rollGroup != null
+                      ? {
+                            quantityToSupply: String(detail.quantity),
+                            projectConvertedQuantity: String(roundTo(detail.convertedQuantity, 2)),
+                        }
+                      : {}),
                   ...(changes.isSupplied === false
                       ? { projectConvertedQuantity: '', quantityToSupply: '' }
                       : {}),
@@ -88,9 +101,10 @@ export const createIssueDetailDraft = (
     option: LookupItem,
     quantity: number,
     resource: IssueResource,
+    isStrip = false,
 ): IssueDetail => {
     const data = option.data;
-    const item = resource === 'wastes' ? data : isRecord(data.material) ? data.material : {};
+    const item = getLookupArticle(option);
     const presentation = isRecord(item.presentation) ? item.presentation : {};
     const unit = isRecord(item.unitMeasure) ? item.unitMeasure : {};
     const base = item.base == null ? null : Number(item.base);
@@ -108,11 +122,16 @@ export const createIssueDetailDraft = (
         supplierName: String((isRecord(data.supplier) ? data.supplier.tradeName : '') ?? ''),
         name: String(item.name),
         base,
-        height,
+        height: isStrip ? quantity : height,
         presentation: String(presentation.name ?? ''),
         unitMeasure: String(unit.symbol || unit.name || ''),
         quantity,
-        convertedQuantity: base && height ? roundTo(base * height * quantity) : quantity,
+        ...(isStrip && height != null && { rollGroup: 1, rollLength: height }),
+        convertedQuantity: calculateConvertedQuantity({
+            quantity,
+            base,
+            height: isStrip ? 1 : height,
+        }),
         suppliedQuantity: 0,
         quantityToSupply: '',
         returnedQuantity: 0,

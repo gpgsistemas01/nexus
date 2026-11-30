@@ -274,8 +274,11 @@ for (const account of accounts.filter(({ id }: { id: string }) => selected.inclu
       await protect(page);
       await page.goto('/salidas/materiales');
       await expect(page.getByRole('cell', { name: 'SAL-001', exact: true })).toBeVisible();
+      await page.getByRole('button', { name: 'Consultar salida', exact: true }).click();
+      const consultation = page.getByRole('dialog').last();
+      await expect(consultation).toBeVisible();
       await expect(
-        page.getByRole('button', { name: 'Devolver material surtido', exact: true }),
+        consultation.getByRole('button', { name: 'Devolver detalle de salida', exact: true }),
       ).toHaveCount(0);
       await page.close();
     }

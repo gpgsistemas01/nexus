@@ -33,7 +33,7 @@ export const useIssueReturn = (options: {
     const sources = shallowRef<IssueReturnSource[]>([]);
     const form = useForm({
         initialValues: {
-            returnQuantity: '',
+            returnQuantity: options.detail.rollGroup == null ? '' : String(availableQuantity),
             observations: '',
             physicalReturnConfirmed: false,
             sourceMovementDetailId: '',

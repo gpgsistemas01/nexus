@@ -1,5 +1,31 @@
 import { Prisma } from '../../../generated/prisma/client.ts';
 import { INVENTORY_MOVEMENT_TYPES } from '../../constants/inventory.js';
+import { ISSUE_RETURN_CONDITIONS } from '../../shared/constants/fulfillmentStatuses.js';
+
+export const withIssueReturnConditions = async ({ db, page, isWaste = false }) => {
+    if (!page.data.length) return page;
+    const table = isWaste ? Prisma.sql`"WasteIssueDetail"` : Prisma.sql`"GoodsIssueDetail"`;
+    const parent = isWaste ? Prisma.sql`"wasteIssueId"` : Prisma.sql`"goodsIssueId"`;
+    const ids = Prisma.join(page.data.map(({ id }) => Prisma.sql`${id}::uuid`));
+    const summaries = await db.$queryRaw(Prisma.sql`
+        SELECT ${parent} AS id,
+            bool_and("returnedQuantity" >= COALESCE("suppliedQuantity", 0)) AS total
+        FROM ${table} WHERE ${parent} IN (${ids})
+        GROUP BY ${parent}
+        HAVING bool_or("returnedQuantity" > 0)
+    `);
+    const byId = new Map(summaries.map(({ id, total }) => [
+        id,
+        total ? ISSUE_RETURN_CONDITIONS.TOTAL : ISSUE_RETURN_CONDITIONS.PARTIAL
+    ]));
+    return {
+        ...page,
+        data: page.data.map(row => ({
+            ...row,
+            returnCondition: byId.get(row.id) ?? ISSUE_RETURN_CONDITIONS.NONE
+        }))
+    };
+};
 
 // El índice por origen permite sumar sólo las asignaciones de los surtidos de esta partida.
 const findAvailableIssueSources = ({ tx, issueDetailId, detail, movement, cost, allocation, issueColumn }) => tx.$queryRaw(Prisma.sql`
@@ -72,6 +98,20 @@ export const updateGoodsIssueDetails = ({ tx, id, details }) => updateIssueDetai
     id,
     details
 });
+
+export const createGoodsIssueRollCut = async ({
+    tx, goodsIssueId, rollGroup, detailIds, sourceMovementDetailId, remainderMovementDetailId
+}) => {
+    const cut = await tx.goodsIssueRollCut.create({
+        data: { sourceMovementDetailId, remainderMovementDetailId },
+        select: { id: true }
+    });
+    const updated = await tx.goodsIssueDetail.updateMany({
+        where: { goodsIssueId, id: { in: detailIds }, rollCutId: null },
+        data: { rollGroup, rollCutId: cut.id }
+    });
+    return updated.count;
+};
 
 export const updateWasteIssueDetails = ({ tx, id, details }) => updateIssueDetails({
     tx,

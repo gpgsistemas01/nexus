@@ -21,7 +21,6 @@ uno tiene un nodo propio, aunque no ejecute una delegación durante la petición
 | `ReturnDto` | control | [`wasteIssueDTO.js`](../../../../../../src/dtos/wasteIssueDTO.js) |
 | `Service` | control | [`wasteIssueReturnService.js`](../../../../../../src/services/warehouse/wasteIssues/detailReturns/wasteIssueReturnService.js) |
 | `Movement` | control | [`wasteMovementService.js`](../../../../../../src/services/warehouse/wastes/wasteMovementService.js) |
-| `Status` | control | [`wasteIssueFulfillmentService.js`](../../../../../../src/services/warehouse/wasteIssues/wasteIssueFulfillmentService.js) |
 | `Socket` | control | [`socketUtils.js`](../../../../../../src/utils/socketUtils.js) |
 | `ValidationRules` | control | [`issueReturnValidations.js`](../../../../../../src/validators/forms/issueReturnValidations.js) |
 | `FileBaseRepository` | control | [`baseRepository.js`](../../../../../../src/repository/baseRepository.js) |
@@ -90,7 +89,6 @@ sequenceDiagram
     participant ReturnDto@{ "type": "control" } as DTO funcional<br/>wasteIssueDTO.js
     participant Service@{ "type": "control" } as wasteIssueReturnService.js
     participant Movement@{ "type": "control" } as wasteMovementService.js
-    participant Status@{ "type": "control" } as wasteIssueFulfillmentService.js
     participant Prisma@{ "type": "database" } as Prisma / PostgreSQL
     participant Socket@{ "type": "control" } as socketUtils.js
 
@@ -111,10 +109,8 @@ sequenceDiagram
         Service-->>Controller: rollback y error
     else Cantidad válida
         Service->>Movement: applyWasteMovement({ tx, reference: { wasteIssueId: id }, movementType: ENTRY, details })
-        Service->>Status: findWasteIssueFulfillmentStatusIds(tx)
-        Service->>Prisma: tx.wasteIssueDetail.update({ where: { id: detailId }, data: devolución y cumplimiento })
-        Service->>Prisma: tx.wasteIssueDetail.findMany({ where: { wasteIssueId: id } })
-            Service->>Prisma: tx.wasteIssue.update({ where: { id }, data })
+        Service->>Prisma: tx.wasteIssueDetail.update({ where: { id: detailId }, data: returnedQuantity })
+        Service->>Prisma: tx.wasteIssue.update({ where: { id }, data: updatedAt })
         Service->>Prisma: tx.wasteIssueReturn.create({ data })
         activate Prisma
         Prisma-->>Service: salida de merma actualizada y commit

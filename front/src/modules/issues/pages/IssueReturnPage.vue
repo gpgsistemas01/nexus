@@ -29,6 +29,7 @@ const form = useIssueReturn({
                 .join(' · ')
         "
         :presentation="detail.presentation"
+        :is-strip="detail.rollGroup != null"
         :supplied="detail.suppliedQuantity"
         :returned="detail.returnedQuantity"
         :available="form.availableQuantity"

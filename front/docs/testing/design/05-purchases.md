@@ -17,6 +17,14 @@ y que las activas conservan corrección/cancelación en Materiales y Consumibles
 La transición de cancelación en Materiales vuelve a leer el documento y retira
 los botones de la partida cancelada.
 
+La evidencia HTTP/Prisma completa la verificación del flujo visible.
+[goodsReceiptContextDbTest.js](../../../../back/tests/integration/controllers/goodsReceiptContextDbTest.js)
+comprueba el modo de costo total durante alta, lectura, corrección, reporte y
+cancelación en ambos contextos.
+[goodsReceiptCancellationTotalsDbTest.js](../../../../back/tests/integration/migrations/goodsReceiptCancellationTotalsDbTest.js)
+contrasta los totales previos a la última cancelación en `DP-REC-001`.
+Los importes de la consulta no acreditan por sí solos el costo del movimiento.
+
 ## Respuestas confirmadas y corrección de compras
 
 | ID de diseño | Requisito / riesgo | Nivel y técnica | Condición que se cubrirá | Casos asociados |

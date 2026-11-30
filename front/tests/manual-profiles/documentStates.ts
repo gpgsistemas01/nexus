@@ -164,14 +164,7 @@ export const openDocumentCapture = async (
     page.getByRole('button', { name: 'Buscar', exact: true }).click(),
   ]);
   await expect(page.locator('.v-data-table__progress .v-progress-linear')).toHaveCount(0);
-  const action =
-    capture.family === 'purchases'
-      ? 'Ver compra'
-      : capture.state === 'supply'
-        ? 'Surtir detalle'
-        : capture.state === 'return'
-          ? 'Devolver material surtido'
-          : 'Consultar salida';
+  const action = capture.family === 'purchases' ? 'Consultar compra' : 'Consultar salida';
   const row = page
     .getByRole('row')
     .filter({ has: page.getByRole('cell', { name: reference, exact: true }) });
@@ -181,6 +174,10 @@ export const openDocumentCapture = async (
   });
   const dialog = page.getByRole('dialog').last();
   await expect(dialog).toBeVisible();
+  if (capture.family !== 'purchases' && capture.state === 'supply') {
+    await dialog.getByRole('button', { name: 'Surtir salida', exact: true }).click();
+    await expect(page.getByRole('dialog', { name: /^Surtir salida/ })).toBeVisible();
+  }
   if (capture.family === 'purchases') {
     const totals = dialog.getByLabel('Totales de compra', { exact: true });
     await totals.evaluate((element) => element.scrollIntoView({ block: 'end' }));

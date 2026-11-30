@@ -179,11 +179,9 @@ onMounted(() => {
             :total="total"
             :is-loading="isLoading"
             :is-reading="isReading"
-            :can-manage="canManage"
-            :can-supply="canSupply"
             :show-department="showDepartment"
             @query="list.applyQuery"
-            @open="actions.open"
+            @open="actions.open($event, 'view')"
         />
         <VAlert
             v-else
@@ -210,6 +208,7 @@ onMounted(() => {
         :can-change-department="showDepartment"
         @saved="actions.handleSaved"
         @detail-saved="actions.handleDetailSaved"
+        @change-mode="actions.changeMode"
         @close="actions.close"
         @reload="
             actions.close();

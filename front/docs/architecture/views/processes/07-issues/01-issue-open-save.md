@@ -19,29 +19,22 @@ sequenceDiagram
     box Reglas y datos
     participant Rules as issue<br/>Rules.ts
     end
-    U->>Page: nowrap: open(row, mode)
-    Page->>Actions: nowrap: actions.open(row, mode)
-    opt nowrap: options.canRead()
-        Actions->>Actions: nowrap: lastRequestedEditor = { row, mode }
+    U->>Page: nowrap: Consultar salida
+    Page->>Actions: nowrap: actions.open(row, 'view')
+    opt nowrap: permiso de consulta
+        Actions->>Actions: nowrap: guardar destino para reintento
         Actions->>Reader: nowrap: reader.load(row.id)
         Reader-->>Actions: nowrap: document
-        opt nowrap: document
-            alt nowrap: mode === 'edit' && options.canManage()
-                Actions->>Rules: nowrap: resolveIssueEditMode(document)
-                Rules-->>Actions: nowrap: resolved
-            else nowrap: mode === 'edit'
-                Actions->>Actions: nowrap: resolved = 'view'
-            else
-                Actions->>Actions: nowrap: resolved = mode
-            end
-            alt nowrap: resolved === 'supply' && (!options.canSupply() ||<br/>!canSupplyIssue(document))
-                Actions->>Reader: nowrap: reader.readError.value = 'La salida<br/>cambió de estado. Actualiza el listado.'
-            else nowrap: resolved === 'return' && (!options.canSupply() ||<br/>!canReturnIssue(document))
-                Actions->>Reader: nowrap: reader.readError.value = 'La salida<br/>cambió de estado. Actualiza el listado.'
-            else
-                Actions->>Actions: nowrap: ++editorKey.value
-                Actions->>State: nowrap: editorState.openEditor({ mode: resolved,<br/>document })
-                State-->>Page: nowrap: editor
+        opt nowrap: respuesta válida
+            Actions->>State: nowrap: abrir consulta con el documento leído
+            State-->>Page: nowrap: editor
+            U->>Page: nowrap: Editar salida o Surtir salida
+            Page->>Actions: nowrap: actions.changeMode(mode)
+            opt nowrap: consulta abierta y permiso de la operación
+                Actions->>Rules: nowrap: resolveIssueEditMode(document) o canSupplyIssue(document)
+                opt nowrap: estado habilitado
+                    Actions->>State: nowrap: remontar en edición o surtido con el documento leído
+                end
             end
         end
     end

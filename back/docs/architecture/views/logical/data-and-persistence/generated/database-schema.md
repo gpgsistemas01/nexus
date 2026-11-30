@@ -334,6 +334,7 @@ erDiagram
         String materialId FK
         String goodsIssueId FK
         String supplierId FK
+        String rollCutId FK
         String fulfillmentStatusId FK
     }
     Material {
@@ -345,20 +346,29 @@ erDiagram
     GoodsIssue {
         String id PK
     }
+    GoodsIssueRollCut {
+        String id PK
+    }
     FulfillmentStatus {
         String id PK
     }
     Material ||..o{ GoodsIssueDetail : "materialId = Material.id"
     Supplier ||..o{ GoodsIssueDetail : "supplierId = Supplier.id"
     GoodsIssue ||..o{ GoodsIssueDetail : "goodsIssueId = GoodsIssue.id"
+    GoodsIssueRollCut o|..o{ GoodsIssueDetail : "rollCutId = GoodsIssueRollCut.id"
     FulfillmentStatus ||..o{ GoodsIssueDetail : "fulfillmentStatusId = FulfillmentStatus.id"
 ```
 
-### GoodsIssueReturn
+### GoodsIssueRollCut · GoodsIssueReturn
 
 ```mermaid
 erDiagram
     direction LR
+    GoodsIssueRollCut {
+        String id PK
+        String sourceMovementDetailId UK,FK
+        String remainderMovementDetailId UK,FK
+    }
     GoodsIssueReturn {
         String id PK
         String goodsIssueId FK
@@ -366,18 +376,20 @@ erDiagram
         String movementDetailId UK,FK
         String returnedById FK
     }
+    MovementDetail {
+        String id PK
+    }
     GoodsIssue {
         String id PK
     }
     GoodsIssueDetail {
         String id PK
     }
-    MovementDetail {
-        String id PK
-    }
     User {
         String id PK
     }
+    MovementDetail ||..o| GoodsIssueRollCut : "sourceMovementDetailId = MovementDetail.id"
+    MovementDetail o|..o| GoodsIssueRollCut : "remainderMovementDetailId = MovementDetail.id"
     GoodsIssue ||..o{ GoodsIssueReturn : "goodsIssueId = GoodsIssue.id"
     GoodsIssueDetail ||..o{ GoodsIssueReturn : "goodsIssueDetailId = GoodsIssueDetail.id"
     MovementDetail o|..o| GoodsIssueReturn : "movementDetailId = MovementDetail.id"
@@ -914,7 +926,10 @@ forma parte de la PK del dependiente; la discontinua, una relación no identific
 | `GoodsIssueDetail.materialId` | `Material.id` | 1 | 0..N |
 | `GoodsIssueDetail.supplierId` | `Supplier.id` | 1 | 0..N |
 | `GoodsIssueDetail.goodsIssueId` | `GoodsIssue.id` | 1 | 0..N |
+| `GoodsIssueDetail.rollCutId` | `GoodsIssueRollCut.id` | 0..1 | 0..N |
 | `GoodsIssueDetail.fulfillmentStatusId` | `FulfillmentStatus.id` | 1 | 0..N |
+| `GoodsIssueRollCut.sourceMovementDetailId` | `MovementDetail.id` | 1 | 0..1 |
+| `GoodsIssueRollCut.remainderMovementDetailId` | `MovementDetail.id` | 0..1 | 0..1 |
 | `GoodsIssueReturn.goodsIssueId` | `GoodsIssue.id` | 1 | 0..N |
 | `GoodsIssueReturn.goodsIssueDetailId` | `GoodsIssueDetail.id` | 1 | 0..N |
 | `GoodsIssueReturn.movementDetailId` | `MovementDetail.id` | 0..1 | 0..1 |

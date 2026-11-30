@@ -82,9 +82,11 @@ sequenceDiagram
     end
 ```
 
-El formulario recibe el documento y la partida desde la consulta o el acceso de
-devolución del listado. Al confirmar, se actualizan los saldos del mismo folio. La
-consulta sigue abierta si fue el punto de entrada o si la salida quedó cancelada.
+El formulario recibe el documento y la partida elegible desde **Consultar salida**.
+En una tira, inicializa la cantidad a devolver con la altura disponible y muestra
+ese campo en sólo lectura.
+Al confirmar, la consulta vuelve a cargar los saldos del mismo folio y el listado
+actualiza la condición de devolución.
 Si falla la lectura posterior, se cierra el documento anterior y se puede reintentar la lectura.
 Cuando el servidor pide el surtido de origen, el composable conserva la captura y
 carga los orígenes con saldo. Al seleccionarlo, el siguiente envío agrega

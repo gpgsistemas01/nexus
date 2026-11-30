@@ -6,6 +6,7 @@ import {
 } from '../../../errors/warehouse/goodsIssueError.js';
 import { getDb } from '../../../repository/baseRepository.js';
 import { GoodsIssueMissingMaxUnitCost } from '../../../errors/inventory/stockError.js';
+import { IssueRollCutConflict } from '../../../errors/warehouse/issueSupplyError.js';
 import { lockGoodsIssue } from '../../../repository/warehouse/documentLockRepository.js';
 import { updateGoodsIssueDetails as persistGoodsIssueDetails } from '../../../repository/warehouse/issueDetailRepository.js';
 import { createServiceLogger } from '../../../utils/logger.js';
@@ -21,6 +22,8 @@ import { buildGoodsIssueContextWhere } from './goodsIssueHelpers.js';
 import { GOODS_ISSUE_DETAIL_SELECT } from './goodsIssueDetailSelect.js';
 import { resolveGoodsIssueDetailFulfillmentStatusName } from './goodsIssueFulfillmentRules.js';
 import { getMaterialDetailSpecification } from '../materials/materialDocumentSnapshot.js';
+import { isRollPresentation } from '../../../shared/inventory/wasteMeasurements.js';
+import { applyGoodsIssueRollCuts } from './goodsIssueRollCutService.js';
 
 const serviceLogger = createServiceLogger('warehouse.goodsIssues.goodsIssueDetailService');
 
@@ -41,6 +44,7 @@ export const supplyGoodsIssue = async ({ id, goodsIssueDto, type, tx }) => {
                     materialName: true,
                     maxUnitCost: true,
                     quantity: true,
+                    rollGroup: true,
                     convertedQuantity: true,
                     suppliedQuantity: true,
                     returnedQuantity: true,
@@ -63,6 +67,7 @@ export const supplyGoodsIssue = async ({ id, goodsIssueDto, type, tx }) => {
     });
     const updates = [];
     const movements = [];
+    const strips = [];
 
     for (const detail of requested) {
         const current = currentById.get(detail.id);
@@ -82,13 +87,27 @@ export const supplyGoodsIssue = async ({ id, goodsIssueDto, type, tx }) => {
                 throw new GoodsIssueMissingMaxUnitCost({ materialName: current.materialName });
             }
             data.fulfillmentStatusId = statusIds.get(resolveGoodsIssueDetailFulfillmentStatusName({ ...current, ...data }));
-            movements.push({
-                materialId: current.materialId,
-                supplierId: current.supplierId,
-                goodsIssueDetailId: current.id,
-                materialSpecification: current.materialSpecification,
-                quantity: quantityToSupply
-            });
+            if (current.rollGroup != null) {
+                if (current.isSupplied || quantityToSupply !== Number(current.quantity)) throw new IssueRollCutConflict();
+                current.rollGroup = detail.rollGroup ?? current.rollGroup;
+                strips.push(current);
+            } else {
+                if (detail.rollGroup !== undefined
+                    || (type === MATERIAL_TYPES.MATERIAL
+                        && isRollPresentation(getMaterialDetailSpecification(current).presentation?.name)
+                        && Number.isInteger(Number(current.quantity))
+                        && Number.isInteger(Number(current.suppliedQuantity ?? 0))
+                        && !Number.isInteger(quantityToSupply))) {
+                    throw new IssueRollCutConflict('La cantidad de rollos completos debe ser entera.');
+                }
+                movements.push({
+                    materialId: current.materialId,
+                    supplierId: current.supplierId,
+                    goodsIssueDetailId: current.id,
+                    materialSpecification: current.materialSpecification,
+                    quantity: quantityToSupply
+                });
+            }
         }
         Object.assign(current, data);
         updates.push(current);
@@ -97,7 +116,9 @@ export const supplyGoodsIssue = async ({ id, goodsIssueDto, type, tx }) => {
     const updatedCount = await persistGoodsIssueDetails({ tx, id, details: updates });
     if (updatedCount !== updates.length) throw new GoodsIssueDetailNotFound();
 
-    if (movements.length) {
+    if (strips.length) {
+        await applyGoodsIssueRollCuts({ tx, goodsIssueId: id, strips, movements });
+    } else if (movements.length) {
         await applyInventoryMovement({
             tx,
             reference: { goodsIssueId: id },

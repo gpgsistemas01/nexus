@@ -102,7 +102,7 @@ export class WasteIssueReturnQuantityConflict extends AppError {
 
 export class WasteIssueReturnStatusConflict extends AppError {
     constructor() {
-        super('Solo se pueden devolver detalles de una salida surtida.', 'WASTE_ISSUE_RETURN_STATUS_CONFLICT', 409);
+        super('La devolución requiere una partida activa en una salida de merma aprobada con surtido parcial o completo.', 'WASTE_ISSUE_RETURN_STATUS_CONFLICT', 409);
     }
 }
 

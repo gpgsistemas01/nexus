@@ -12,7 +12,7 @@ describe('migración del peso del rollo completo en merma', () => {
     await connection.connect();
     try {
       await connection.query('CREATE TEMP TABLE "Waste" (LIKE public."Waste" INCLUDING DEFAULTS INCLUDING CONSTRAINTS)');
-      await connection.query('ALTER TABLE "Waste" DROP COLUMN "referenceRollTotalWeightKg"');
+      await connection.query('ALTER TABLE "Waste" DROP COLUMN "referenceRollTotalWeightKg", DROP COLUMN "convertedQuantityRounded"');
       const id = randomUUID();
       const supplierId = randomUUID();
       await connection.query('INSERT INTO "Waste" ("id","supplierId","presentationId","unitMeasureId","name","base","height","coneWeightKg","totalWeightKg","weightKg","sampleLengthM","sampleNetWeightKg","updatedAt") VALUES ($1,$2,$2,$2,$3,1.5,10,0.25,1.25,1,20,2,$4)', [id, supplierId, 'Histórica', new Date('2026-10-15T12:00:00Z')]);

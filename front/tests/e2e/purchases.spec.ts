@@ -38,8 +38,11 @@ test('compras: muestra el nombre completo del proveedor en alta y consulta', asy
   await expect(supplier).toHaveValue('Suministros');
   await editor.getByRole('button', { name: 'Regresar', exact: true }).click();
 
-  await page.getByRole('button', { name: 'Ver compra', exact: true }).first().click();
-  const detail = page.getByRole('dialog', { name: 'Ver compra - Folio COM-001', exact: true });
+  await page.getByRole('button', { name: 'Consultar compra', exact: true }).first().click();
+  const detail = page.getByRole('dialog', {
+    name: 'Consultar compra - Folio COM-001',
+    exact: true,
+  });
   const field = detail.getByRole('textbox', { name: 'Proveedor', exact: true });
   await expect(field).toHaveValue(name);
   await expect(field).toHaveAttribute('readonly');
@@ -70,9 +73,12 @@ test('compras: usa fichas en móvil y tabla desplazable desde 600 px', async ({ 
   await mockPurchases(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/compras/materiales');
-  await page.getByRole('button', { name: 'Ver compra', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Consultar compra', exact: true }).first().click();
 
-  const dialog = page.getByRole('dialog', { name: 'Ver compra - Folio COM-001', exact: true });
+  const dialog = page.getByRole('dialog', {
+    name: 'Consultar compra - Folio COM-001',
+    exact: true,
+  });
   const details = dialog.locator('.responsive-table-cards');
   await expect(details).toBeVisible();
   await expect(details.locator('dt', { hasText: 'Compra' })).toBeVisible();
@@ -107,8 +113,8 @@ test('compras: corregir PIEZA valida cantidad entera y límite sin cerrar la con
   const { writes, document } = await mockPurchases(page);
   document.details[0]!.material.presentation.name = 'PIEZA';
   await page.goto('/compras/materiales');
-  await page.getByRole('button', { name: 'Ver compra', exact: true }).first().click();
-  const main = page.getByRole('dialog', { name: 'Ver compra - Folio COM-001', exact: true });
+  await page.getByRole('button', { name: 'Consultar compra', exact: true }).first().click();
+  const main = page.getByRole('dialog', { name: 'Consultar compra - Folio COM-001', exact: true });
   await main.getByRole('button', { name: 'Corregir detalle', exact: true }).click();
   const detail = page.getByRole('dialog', { name: 'Corregir detalle de compra', exact: true });
   const quantity = detail.getByLabel('Cantidad correcta', { exact: true });
@@ -278,8 +284,11 @@ for (const [path, title, item] of [
   test(`compras ${path}: sólo las partidas activas muestran acciones`, async ({ page }) => {
     const { writes } = await mockPurchases(page, undefined, 'mixed');
     await page.goto(`/compras/${path}`);
-    await page.getByRole('button', { name: 'Ver compra', exact: true }).first().click();
-    const dialog = page.getByRole('dialog', { name: 'Ver compra - Folio COM-001', exact: true });
+    await page.getByRole('button', { name: 'Consultar compra', exact: true }).first().click();
+    const dialog = page.getByRole('dialog', {
+      name: 'Consultar compra - Folio COM-001',
+      exact: true,
+    });
     const canceled = dialog.getByRole('row').filter({
       has: page.getByRole('cell', { name: 'Lona Cancelado', exact: true }),
     });
@@ -312,8 +321,12 @@ test('compras: edición de encabezado conserva proveedor, observaciones y detall
         .getByRole('button')
         .evaluateAll((buttons) => buttons.map((button) => button.getAttribute('aria-label'))),
     )
-    .toEqual(['Editar compra', 'Ver compra']);
-  await page.getByRole('button', { name: 'Editar compra', exact: true }).first().click();
+    .toEqual(['Consultar compra']);
+  await page.getByRole('button', { name: 'Consultar compra', exact: true }).first().click();
+  await page
+    .getByRole('dialog', { name: /^Consultar compra/ })
+    .getByRole('button', { name: 'Editar compra', exact: true })
+    .click();
   const dialog = page.getByRole('dialog', { name: 'Editar compra - Folio COM-001', exact: true });
   await expect(
     dialog.getByRole('button', { name: 'Volver a cargar compra', exact: true }),
@@ -358,7 +371,11 @@ test('compras: rechazar una edición conserva captura y exige otro envío explí
     return route.fulfill({ status: 409, json: { code: 'GOODS_RECEIPT_INVOICE_ALREADY_EXISTS' } });
   });
   await page.goto('/compras/materiales');
-  await page.getByRole('button', { name: 'Editar compra', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Consultar compra', exact: true }).first().click();
+  await page
+    .getByRole('dialog', { name: /^Consultar compra/ })
+    .getByRole('button', { name: 'Editar compra', exact: true })
+    .click();
   const dialog = page.getByRole('dialog', { name: 'Editar compra - Folio COM-001', exact: true });
   await dialog.getByLabel('Observaciones', { exact: true }).fill('Conservar mi captura');
   await dialog.getByRole('button', { name: 'Actualizar', exact: true }).click();
@@ -383,8 +400,11 @@ test(
   async ({ page }) => {
     const { writes, reads } = await mockPurchases(page);
     await page.goto('/compras/materiales');
-    await page.getByRole('button', { name: 'Ver compra', exact: true }).first().click();
-    const dialog = page.getByRole('dialog', { name: 'Ver compra - Folio COM-001', exact: true });
+    await page.getByRole('button', { name: 'Consultar compra', exact: true }).first().click();
+    const dialog = page.getByRole('dialog', {
+      name: 'Consultar compra - Folio COM-001',
+      exact: true,
+    });
     await expect(dialog.getByRole('button', { name: 'Guardar', exact: true })).toHaveCount(0);
     await dialog.getByRole('button', { name: 'Corregir detalle', exact: true }).click();
     const correction = page.getByRole('dialog', {

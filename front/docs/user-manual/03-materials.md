@@ -4,6 +4,7 @@
 
 Abra **Almacén → Existencias de materiales**. **Tabla de Existencias de materiales** muestra material, proveedor,
 presentación, unidad y stock. Las columnas agrupadas distinguen dimensiones y conversión.
+La cantidad convertida se muestra con dos decimales.
 Busque y filtre para localizar el registro correcto.
 
 <!-- manual:all materials:read -->
@@ -31,6 +32,8 @@ en **Proveedores**. Se conservan IDs/versiones, presentación, unidad, medidas y
 saldo cambia, seleccione el **Motivo del ajuste** en **Instrucciones** (B4) y
 escriba las **Observaciones del ajuste** en esa misma hoja (B5). Los dos valores
 se aplican a todo el documento. Conserve los IDs y las versiones de la plantilla.
+La **Conversión** se muestra con dos decimales en la plantilla, la vista previa y
+el recibo.
 <!-- manual:end -->
 
 1. Abra el inventario correspondiente y pulse **Importar Excel**.
@@ -39,6 +42,8 @@ se aplican a todo el documento. Conserve los IDs y las versiones de la plantilla
 4. Guarde una copia del archivo descargado y complete únicamente las columnas de captura de esa operación.
 5. Conserve las hojas **Datos**, **Instrucciones** y **Catalogos**, sus encabezados y las columnas grises de referencia. Capture sólo en las columnas blancas.
 6. Seleccione la misma operación, elija el `.xlsx` y pulse **Validar archivo**.
+   Si Nexus rechaza el archivo, verá el aviso junto a los botones del diálogo. Puede
+   elegir otro archivo en esa misma ventana.
 7. Revise todas las páginas de la vista previa: filas nuevas, cambios, datos anteriores/finales, advertencias y errores. Validar todavía no modifica inventario.
 8. Si hay errores, use **Descargar errores**, corrija el archivo de captura, pulse **Descartar borrador** y vuelva a validarlo. El informe de errores sirve para revisar; no se vuelve a importar.
 9. Pulse **Confirmar importación** una sola vez y espere el resultado. Conserve su referencia y compruebe el inventario. **Otro archivo** inicia una operación distinta.

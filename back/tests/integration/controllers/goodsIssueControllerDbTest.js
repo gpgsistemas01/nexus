@@ -20,6 +20,7 @@ let app;
 let prisma;
 let sessionAccesses;
 const reportFinders = {};
+const rollNames = [];
 const issuePath = resource => `/goods-issues/${resource === 'consumable' ? 'consumables' : 'materials'}`;
 
 const header = () => ({
@@ -65,12 +66,15 @@ const cleanCreatedRecords = async () => {
     const issueIds = rows.map(row => row.id);
     const movements = await prisma.inventoryMovement.findMany({ where: { goodsIssueId: { in: issueIds } }, select: { id: true } });
     await prisma.goodsIssueReturn.deleteMany({ where: { goodsIssueId: { in: issueIds } } });
+    await prisma.goodsIssueDetail.updateMany({ where: { goodsIssueId: { in: issueIds }, rollCutId: { not: null } }, data: { rollCutId: null } });
+    await prisma.goodsIssueRollCut.deleteMany({ where: { sourceMovementDetail: { movementId: { in: movements.map(row => row.id) } } } });
     await prisma.movementDetail.deleteMany({ where: { movementId: { in: movements.map(row => row.id) } } });
     await prisma.inventoryMovement.deleteMany({ where: { goodsIssueId: { in: issueIds } } });
     await prisma.goodsIssueDetail.deleteMany({ where: { goodsIssueId: { in: issueIds } } });
     await prisma.goodsIssue.deleteMany({ where: { id: { in: issueIds } } });
     await prisma.supplierMaterial.deleteMany({ where: { supplierId: ids.supplier } });
     await prisma.material.deleteMany({ where: { id: { in: [ids.material, ids.consumable] } } });
+    await prisma.material.deleteMany({ where: { name: { in: rollNames } } });
     await prisma.supplier.delete({ where: { id: ids.supplier } });
     await prisma.client.delete({ where: { id: ids.client } });
     await prisma.person.deleteMany({ where: { id: { in: [ids.requester, ids.advisor] } } });
@@ -160,6 +164,40 @@ describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles
                 maxUnitCost: 10, fulfillmentStatusId: details[0].fulfillmentStatusId
             })) }
         } });
+    });
+
+    const createRoll = async ({ name, stock = 1, height = 50 }) => {
+        const presentation = await prisma.presentation.upsert({
+            where: { name: 'ROLLO' }, update: {}, create: { name: 'ROLLO' }
+        });
+        const unit = await prisma.unitMeasure.upsert({
+            where: { name_symbol: { name: 'METROS CUADRADOS', symbol: 'M2' } },
+            update: {}, create: { name: 'METROS CUADRADOS', symbol: 'M2' }
+        });
+        rollNames.push(name);
+        const material = await prisma.material.create({ data: {
+            name, base: 2, height, presentationId: presentation.id, unitMeasureId: unit.id
+        } });
+        await prisma.supplierMaterial.create({ data: {
+            materialId: material.id, supplierId: ids.supplier, maxUnitCost: 10,
+            currentStock: stock, convertedQuantity: stock * height * 2
+        } });
+        return material;
+    };
+    const stockOf = materialId => prisma.supplierMaterial.findUnique({
+        where: { supplierId_materialId: { supplierId: ids.supplier, materialId } }
+    });
+    const requestCuts = (materialId, heights, supplyImmediately = false) => request(app)
+        .post(issuePath('material'))
+        .send({
+            ...header(), supplyImmediately,
+            details: heights.map(quantity => ({ materialId, supplierId: ids.supplier, quantity, rollGroup: 1 }))
+        });
+    const supplyCuts = issue => request(app).patch(`${issuePath('material')}/${issue.id}/details`).send({
+        details: issue.details.map(line => ({
+            id: line.id, isSupplied: true, rollGroup: 1, quantityToSupply: Number(line.quantity),
+            expectedSuppliedQuantity: 0, projectConvertedQuantity: Number(line.convertedQuantity)
+        }))
     });
 
     it.each(['material', 'consumable'])('rechaza %s sin costo y no confía en el costo enviado', async resource => {
@@ -676,10 +714,36 @@ describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles
             expect(returned).not.toHaveProperty('returnQuantity');
             await returning(1).expect(200);
             const saved = await prisma.goodsIssue.findUnique({ where: { id: created.id }, include: { fulfillmentStatus: true, details: true } });
-            expect(saved.fulfillmentStatus.name).toBe('Cancelado');
+            expect(saved.fulfillmentStatus.name).toBe('Surtido');
             expect(Number(saved.details[0].returnedQuantity)).toBe(2);
             expect(Number((await prisma.supplierMaterial.findUnique({ where })).currentStock)).toBe(10);
         });
+    });
+
+    it.each(['material', 'consumable'])('devuelve una partida de %s antes de completar el surtido', async resource => {
+        const issue = (await createIssue(resource).expect(200)).body.goodsIssue;
+        const endpoint = `${issuePath(resource)}/${issue.id}/details`;
+        const detailId = issue.details[0].id;
+        const supply = expectedSuppliedQuantity => request(app).patch(endpoint).send({
+            details: [{ id: detailId, isSupplied: true, quantityToSupply: 1, expectedSuppliedQuantity,
+                projectConvertedQuantity: 2 }]
+        });
+        const listRow = async () => (await request(app).get(issuePath(resource))
+            .query({ search: issue.referenceNumber }).expect(200)).body.data.find(row => row.id === issue.id);
+        expect(await listRow()).toMatchObject({ returnCondition: 'Sin devolución' });
+        await supply(0).expect(200);
+        await request(app).patch(`${endpoint}/${detailId}/returns`).send({ returnQuantity: 1 }).expect(200);
+        expect(await listRow()).toMatchObject({
+            fulfillmentStatus: { name: 'Surtido parcial' }, returnCondition: 'Devolución total'
+        });
+        const partial = await prisma.goodsIssueDetail.findUniqueOrThrow({ where: { id: detailId } });
+        expect([Number(partial.quantity), Number(partial.suppliedQuantity), Number(partial.returnedQuantity)])
+            .toEqual([2, 1, 1]);
+        await supply(1).expect(200);
+        expect(await listRow()).toMatchObject({
+            fulfillmentStatus: { name: 'Surtido' }, returnCondition: 'Devolución parcial'
+        });
+        await request(app).patch(`${endpoint}/${detailId}/returns`).send({ returnQuantity: 1 }).expect(200);
     });
 
     it.each(['material', 'consumable'])('revierte el contador de %s cuando falla la escritura posterior del documento', async resource => {
@@ -741,6 +805,78 @@ describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles
             expect(await prisma.goodsIssue.count({ where: { departmentId: ids.department } })).toBe(count);
             expect(await prisma.supplierMaterial.findMany({ where: { supplierId: ids.supplier } })).toEqual(before);
         } finally { sessionAccesses = undefined; }
+    });
+
+    it('agrupa tiras separadas de un rollo, reutiliza el sobrante y recibe una devolución con sus propias medidas', async () => {
+        const name = `IT GI Corte ${suffix}`;
+        const origin = await createRoll({ name });
+        const existingRemainder = await createRoll({ name, height: 32 });
+        const { body: { goodsIssue } } = await requestCuts(origin.id, [5, 5, 8]).expect(200);
+        expect(goodsIssue.details.map(row => Number(row.quantity)).sort()).toEqual([5, 5, 8]);
+        expect(Number((await stockOf(origin.id)).currentStock)).toBe(1);
+
+        const { body: { goodsIssue: fulfilled } } = await supplyCuts(goodsIssue).expect(200);
+        expect(new Set(fulfilled.details.map(row => row.rollCutId)).size).toBe(1);
+        const cutId = fulfilled.details[0].rollCutId;
+        expect(cutId).toBeTruthy();
+        const cut = await prisma.goodsIssueRollCut.findUnique({
+            where: { id: cutId }, include: { sourceMovementDetail: true, remainderMovementDetail: true }
+        });
+        expect(Number(cut.sourceMovementDetail.quantity)).toBe(-1);
+        expect(cut.remainderMovementDetail.materialId).toBe(existingRemainder.id);
+        expect(Number((await stockOf(origin.id)).currentStock)).toBe(0);
+        expect(Number((await stockOf(existingRemainder.id)).convertedQuantity)).toBe(128);
+        expect(Number((await prisma.material.findUnique({ where: { id: origin.id } })).height)).toBe(50);
+
+        const strip = fulfilled.details.find(row => Number(row.quantity) === 5);
+        const returnPath = `${issuePath('material')}/${goodsIssue.id}/details/${strip.id}/returns`;
+        await request(app).patch(returnPath).send({ returnQuantity: 2 }).expect(409);
+        await request(app).patch(returnPath).send({ returnQuantity: 5 }).expect(200);
+        const returned = await prisma.material.findFirst({ where: { name, height: 5 } });
+        expect(Number((await stockOf(returned.id)).convertedQuantity)).toBe(10);
+        expect(Number((await stockOf(origin.id)).currentStock)).toBe(0);
+    });
+
+    it('revierte un corte excedido y descuenta sólo una vez ante surtidos concurrentes', async () => {
+        const origin = await createRoll({ name: `IT GI Exacto ${suffix}` });
+        sessionAccesses = [{ roleKey: ROLE_KEYS.COORDINATOR, departmentKey: DEPARTMENT_KEYS.WAREHOUSE_AND_SUPPLY }];
+        try {
+            const countBefore = await prisma.goodsIssue.count({ where: { departmentId: ids.department } });
+            await requestCuts(origin.id, [49, 2]).expect(409);
+            expect(await prisma.goodsIssue.count({ where: { departmentId: ids.department } })).toBe(countBefore);
+        } finally {
+            sessionAccesses = undefined;
+        }
+        const first = (await requestCuts(origin.id, [30, 20]).expect(200)).body.goodsIssue;
+        const second = (await requestCuts(origin.id, [50]).expect(200)).body.goodsIssue;
+        const results = await Promise.all([supplyCuts(first), supplyCuts(second)]);
+        expect(results.map(({ status }) => status).sort()).toEqual([200, 409]);
+        expect(Number((await stockOf(origin.id)).currentStock)).toBe(0);
+        expect(await prisma.goodsIssueRollCut.count({
+            where: { sourceMovementDetail: { materialId: origin.id }, remainderMovementDetailId: null }
+        })).toBe(1);
+        expect(await prisma.material.count({ where: { name: origin.name } })).toBe(1);
+    });
+
+    it('surte varios rollos de la misma identidad en grupos independientes', async () => {
+        const name = `IT GI Varios rollos ${suffix}`;
+        const origin = await createRoll({ name, stock: 2 });
+        sessionAccesses = [{ roleKey: ROLE_KEYS.COORDINATOR, departmentKey: DEPARTMENT_KEYS.WAREHOUSE_AND_SUPPLY }];
+        try {
+            const { body: { goodsIssue } } = await request(app).post(issuePath('material')).send({
+                ...header(),
+                details: [[20, 1], [10, 1], [30, 2]].map(([quantity, rollGroup]) => ({
+                    materialId: origin.id, supplierId: ids.supplier, quantity, rollGroup
+                }))
+            }).expect(200);
+            expect(new Set(goodsIssue.details.map(row => row.rollCutId)).size).toBe(2);
+            expect(await prisma.material.count({ where: { name, height: 20 } })).toBe(1);
+            const remainder = await prisma.material.findFirst({ where: { name, height: 20 } });
+            expect(Number((await stockOf(remainder.id)).currentStock)).toBe(2);
+            expect(Number((await stockOf(origin.id)).currentStock)).toBe(0);
+        } finally {
+            sessionAccesses = undefined;
+        }
     });
 
 });

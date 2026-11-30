@@ -43,6 +43,10 @@ horas del borrador empieza después de validar la carga.
 
 En `Datos` se captura
 `Stock contado` en las filas con conteo, incluido el cero explícito.
+La columna `Conversión` de la plantilla usa el saldo de consulta de
+PostgreSQL a dos decimales. La vista previa y el recibo devuelven la cantidad
+convertida a esa escala. El cálculo del saldo y el historial de movimientos
+conservan la precisión operativa.
 Las filas con esa celda en blanco aparecen en la vista previa y en el recibo
 con `action: "skipped"` y se cuentan en `summary.skipped`. Se omiten al
 validar destinos y al aplicar existencias. `Instrucciones!B4` contiene el motivo activo y
@@ -69,6 +73,19 @@ la compatibilidad con clientes que surten todo el pendiente seleccionado.
 
 La cantidad para presentación `PIEZA/PIEZAS` debe ser entera según el registro del
 servidor; una fracción responde `409 INVENTORY_PIECE_QUANTITY_REQUIRED`.
+
+### Tiras de rollo en salidas de materiales
+
+En alta y edición, `rollGroup` identifica las tiras. `quantity` y sus acumulados
+son la altura en metros lineales; la API usa la base del material para calcular
+el área. Al surtir, cada grupo identifica un rollo del mismo material y proveedor.
+Se entrega la altura completa. Exceder el largo disponible devuelve
+`409 ISSUE_ROLL_CUT_CONFLICT`; el detalle incluye `rollCutId` al confirmarse.
+
+La devolución admite toda la altura aún entregada de la tira. La API registra
+la entrada de la pieza y obtiene las medidas y el costo del origen persistido.
+El surtido y la devolución requieren `goods:issue-details-manage`.
+Las salidas con tiras quedan fuera de la regularización histórica.
 
 ## Costo de los movimientos y origen de devoluciones
 

@@ -55,6 +55,16 @@ excluyen documentos y detalles cancelados. La migración de costo de consumibles
 `SupplierMaterial.maxUnitCost` al mayor costo unitario sin IVA de partidas activas en
 compras confirmadas; no cambia existencias ni ofertas de materiales.
 
+El alta y las partidas nuevas guardan en el movimiento su propio costo unitario
+sin IVA. El máximo de la oferta se obtiene comparando el máximo vigente con los
+costos de las partidas nuevas. Una corrección de cantidad o una cancelación
+registra el ajuste con el costo unitario vigente del detalle antes del cambio.
+Al corregir sólo el costo se conserva el historial del detalle sin crear movimiento
+de inventario. Los cambios conservan actor, motivo determinado por el servidor,
+cantidades, costos e importes anteriores y resultantes. Los movimientos originales
+y el máximo de la oferta conservan sus valores tras corregir o cancelar.
+La compra cancelada muestra los totales anteriores a la última cancelación.
+
 ### Datos, resultados y efectos del módulo
 
 | Capacidad | Entrada y retorno | Reglas, errores y persistencia |

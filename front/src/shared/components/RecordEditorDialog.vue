@@ -57,6 +57,7 @@ const emit = defineEmits<{ close: []; submit: []; reload: [] }>();
             >
                 {{ reloadLabel }}
             </VBtn>
+            <slot name="actions" />
         </template>
     </EditorDialog>
 </template>

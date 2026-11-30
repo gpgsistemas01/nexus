@@ -20,19 +20,24 @@ sequenceDiagram
     box Reglas y datos
     participant Rules as purchase<br/>Rules.ts
     end
-    U->>Page: nowrap: open(row, action)
-    Page->>Actions: nowrap: actions.open(row, action)
+    U->>Page: nowrap: Consultar compra
+    Page->>Actions: nowrap: actions.open(row, 'view')
     opt nowrap: options.canManage() && !controller.signal.aborted &&<br/>!isChanging.value
         Actions->>Actions: nowrap: lastOpen = { row, action }
         Actions->>Reader: nowrap: reader.load(row.id)
         Reader-->>Actions: nowrap: document
         opt nowrap: document
             Actions->>Actions: nowrap: ++editorKey.value
-            Actions->>Rules: nowrap: canEditPurchase(document)
-            Rules-->>Actions: nowrap: row.status === 'Confirmada' || row.status<br/>=== 'Abierta'
-            Actions->>State: nowrap: editorState.openEditor({ action, document<br/>})
+            Actions->>State: nowrap: abrir consulta con el documento leído
             State-->>Page: nowrap: editor
             Page->>EditorPage: nowrap: { target: editor, resource }
+            U->>EditorPage: nowrap: Editar compra
+            EditorPage->>Page: nowrap: emit('edit')
+            Page->>Actions: nowrap: actions.edit()
+            Actions->>Rules: nowrap: canEditPurchase(document)
+            opt nowrap: compra editable y permiso vigente
+                Actions->>State: nowrap: remontar editor con el documento leído
+            end
         end
     end
 ```

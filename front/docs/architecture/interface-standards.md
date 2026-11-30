@@ -28,10 +28,11 @@ presentación cuando corresponde, presentación de consulta y **Agregar**.
 
 Los límites de factura (50), proyecto (10) y observaciones (500) proceden de
 `FORM_FIELD_LIMITS`; los controles aplican `maxlength` sin sustituir la validación.
-En la columna **Acciones**, Compras muestra **Editar compra** y **Ver compra**;
-Salidas muestra **Editar salida**, **Surtir detalle** o **Devolver material surtido**,
-y **Consultar salida**, según permisos y estado. Los detalles de compra conservan
-**Corregir detalle** antes de **Cancelar detalle**.
+La columna **Acciones** del listado de Compras y Salidas ofrece **Consultar**.
+Dentro de la consulta se habilita **Editar** y, en Salidas, **Surtir** según
+permisos y estado. El detalle de salida ofrece **Devolver** cuando hay saldo
+entregado. Los detalles de compra conservan **Corregir detalle** antes de
+**Cancelar detalle**.
 
 Las tablas de detalles agrupan **Base/Altura** en **Medidas** y **Cantidad/Unidad**
 en **Conversión**. En Salidas, **Cantidad surtida** aparece al surtir o devolver;
@@ -79,8 +80,11 @@ mantienen su distribución existente.
 
 `convertedQuantityText` presenta las cantidades en m² con dos decimales en tablas,
 resúmenes, diferencias y campos de consulta. Por ejemplo, `1.921383` se muestra como
-`1.92`. Las demás unidades conservan hasta seis decimales y los importes su formato
-monetario. En campos numéricos de consulta se omiten separadores de miles.
+`1.92`. La tabla de Inventario y el ajuste por Excel muestran el saldo
+convertido de consulta a dos decimales para todas las unidades visibles. En
+Compras y Salidas, las unidades distintas de m² conservan hasta seis decimales.
+Los importes usan formato monetario. En campos numéricos de consulta se omiten
+separadores de miles.
 
 El payload utiliza los valores originales de la captura. Los cálculos y la
 persistencia conservan la precisión del contrato de la API; el formato pertenece a

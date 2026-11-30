@@ -85,6 +85,7 @@ export const findAllWastes = async ({
     supplierId = null,
     orderBy = 'name',
     orderDir = 'asc',
+    onlyInStock = false,
     canReadCosts = false
 }) => {
 
@@ -108,6 +109,7 @@ export const findAllWastes = async ({
         supplierId
     });
 
+    if (onlyInStock) where.currentStock = { gt: 0 };
     if (where.AND.length === 0) delete where.AND;
 
     const orderMap = {
@@ -119,7 +121,7 @@ export const findAllWastes = async ({
 
     return findPage({
         model: db.waste,
-        hasFilters: Boolean(search || supplierId),
+        hasFilters: Boolean(search || supplierId || onlyInStock),
         query: {
             skip,
             take,
@@ -143,6 +145,7 @@ export const findAllWastes = async ({
                 isActive: true,
                 currentStock: true,
                 convertedQuantity: true,
+                convertedQuantityRounded: true,
                 createdAt: true,
                 updatedAt: true,
                 supplier: WASTE_INCLUDE.supplier,

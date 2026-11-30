@@ -457,6 +457,15 @@
             "type": "null"
           }
         ]
+      },
+      "returnCondition": {
+        "type": "string",
+        "enum": [
+          "Sin devolución",
+          "Devolución parcial",
+          "Devolución total"
+        ],
+        "description": "Indicador derivado en el listado. La devolución es total cuando se devolvió toda la cantidad surtida de cada partida y existe al menos una devolución."
       }
     },
     "additionalProperties": true,
@@ -577,6 +586,21 @@
         ],
         "description": "Tipo, medidas, presentación y unidad conservados antes de editar la identidad de un artículo sin proveedor. Si es nulo, la partida usa los datos relacionados de material.",
         "additionalProperties": true
+      },
+      "rollGroup": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Número de rollo de origen para una tira. En una tira, quantity y suppliedQuantity se expresan en metros lineales."
+      },
+      "rollCutId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uuid",
+        "description": "Identificador del corte confirmado que vincula el descuento y el sobrante."
       }
     },
     "additionalProperties": true,
@@ -1299,7 +1323,13 @@
               "pattern": "^\\d{1,8}(\\.\\d{1,2})?$",
               "multipleOf": 0.01,
               "exclusiveMaximum": 100000000,
-              "description": "Hasta 8 enteros y 2 decimales; se convierte a número en el validador. Si la presentación persistida es PIEZA/PIEZAS, exige un entero; una fracción responde 409 INVENTORY_PIECE_QUANTITY_REQUIRED."
+              "description": "Hasta 8 enteros y 2 decimales; se convierte a número en el validador. Si la presentación persistida es PIEZA/PIEZAS, exige un entero; una fracción responde 409 INVENTORY_PIECE_QUANTITY_REQUIRED. Para tiras de ROLLO, representa su altura en metros lineales; para rollos completos nuevos, es un entero."
+            },
+            "rollGroup": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99999999,
+              "description": "Sólo para tiras de un ROLLO de material. El mismo número agrupa tiras que salen de una unidad del mismo artículo y proveedor."
             }
           },
           "additionalProperties": false,
@@ -1444,6 +1474,12 @@
               "type": "number",
               "minimum": 0,
               "description": "Acumulado suppliedQuantity leído al abrir el surtido; null histórico se representa como 0. Debe acompañar quantityToSupply. Si cambió, responde 409 RECORD_VERSION_CONFLICT sin repetir el descuento."
+            },
+            "rollGroup": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99999999,
+              "description": "Sólo para tiras de un ROLLO de material. El mismo número agrupa tiras que salen de una unidad del mismo artículo y proveedor."
             }
           },
           "additionalProperties": false,

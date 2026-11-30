@@ -9,6 +9,7 @@ export const findAllConsumables = async ({
     supplierId = null,
     orderBy = 'name',
     orderDir = 'asc',
+    onlyInStock = false,
     canReadCosts = false,
     canRemoveOffers = false
 }) => findAllSupplierMaterials({
@@ -19,6 +20,7 @@ export const findAllConsumables = async ({
     type: MATERIAL_TYPES.CONSUMABLE,
     orderBy,
     orderDir,
+    onlyInStock,
     canReadCosts,
     canRemoveOffers
 });

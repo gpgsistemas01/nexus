@@ -84,7 +84,7 @@ export const useIssueEditor = (options: {
     };
 
     const updateDetailSupply = (id: string, changes: IssueSupplyChanges) => {
-        if (mode !== 'supply') return;
+        if (mode !== 'supply' && !(mode === 'create' && changes.rollGroup != null)) return;
 
         record.update('details', updateIssueDetailSupply(form.values.details, id, changes));
     };

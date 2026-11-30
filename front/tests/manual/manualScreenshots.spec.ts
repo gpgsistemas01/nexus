@@ -278,9 +278,9 @@ test('compras: consulta, borrador local y corrección sin confirmar', async ({ p
   await expect(creating.getByRole('cell', { name: /^Lona(?: Proveedor Central)?$/ })).toBeVisible();
   await capture(page, '19-purchase-create');
   await creating.getByRole('button', { name: 'Regresar', exact: true }).click();
-  await page.getByRole('button', { name: 'Ver compra', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Consultar compra', exact: true }).first().click();
   await expect(
-    page.getByRole('dialog', { name: 'Ver compra - Folio COM-001', exact: true }),
+    page.getByRole('dialog', { name: 'Consultar compra - Folio COM-001', exact: true }),
   ).toBeVisible();
   await capture(page, '20-purchase-view');
   await page.getByRole('button', { name: 'Corregir detalle', exact: true }).click();
@@ -313,7 +313,11 @@ test('salidas: consulta, borrador local y selección de surtido', async ({ page 
   await expect(creating.getByText('Lona', { exact: true }).filter({ visible: true })).toBeVisible();
   await capture(page, '23-issue-create');
   await creating.getByRole('button', { name: 'Regresar', exact: true }).click();
-  await page.getByRole('button', { name: 'Surtir detalle', exact: true }).click();
+  await page.getByRole('button', { name: 'Consultar salida', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: /^Consultar salida/ })
+    .getByRole('button', { name: 'Surtir salida', exact: true })
+    .click();
   await page.getByRole('checkbox', { name: 'Surtir: Lona', exact: true }).check();
   await page.getByRole('spinbutton', { name: 'Cantidad a surtir: Lona', exact: true }).fill('1');
   await page
