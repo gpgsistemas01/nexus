@@ -48,5 +48,5 @@ export const buildInitialIssueSupplyDetails = details => details.map(detail => (
     isSupplied: true,
     quantityToSupply: Number(detail.quantity),
     expectedSuppliedQuantity: 0,
-    projectConvertedQuantity: Number(detail.convertedQuantity)
+    projectConvertedQuantity: Number(detail.projectConvertedQuantity ?? detail.convertedQuantity)
 }));

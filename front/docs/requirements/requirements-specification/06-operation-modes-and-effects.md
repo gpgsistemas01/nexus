@@ -49,6 +49,10 @@ operaciones; no se eligen libremente.
 | **Devolver**: salida aprobada con surtido parcial o completo y partida vigente con saldo entregado. | cantidad positiva no mayor que lo surtido menos devoluciones anteriores; observaciones y origen cuando se requiere | incrementa existencia y crea el movimiento inverso; conserva las cantidades solicitadas y surtidas y el cumplimiento del detalle y la salida |
 | **Ver salida cancelada**: salida cancelada. | ninguno | formulario y detalles permanecen en sólo lectura |
 
+El alta con surtido inmediato admite una cantidad de proyecto por partida y usa
+su conversión como valor predeterminado. Las partidas con entregas muestran el
+valor registrado y la diferencia en consulta y en la edición del encabezado.
+
 Cada tira conserva su partida. Al surtir, se asigna a un rollo de origen y, si
 queda largo, se registra el sobrante (`CA-RF-ISS-002-3`). La devolución ingresa
 la tira completa con sus medidas (`CA-RF-ISS-003-3`).

@@ -6,6 +6,7 @@ export const mapIssueFormToRequest = (
     values: IssueValues,
     resource: IssueResource,
     mode: IssueWriteMode,
+    includeInitialProject = false,
 ): Record<string, unknown> => {
     if (mode === 'supply')
         return {
@@ -33,16 +34,21 @@ export const mapIssueFormToRequest = (
 
     return {
         ...header,
-        details: values.details.map((row) =>
-            resource === 'wastes'
-                ? { wasteId: row.itemId, quantity: row.quantity }
+        details: values.details.map((row) => ({
+            ...(resource === 'wastes'
+                ? { wasteId: row.itemId }
                 : {
                       materialId: row.itemId,
                       supplierId: row.supplierId,
-                      quantity: row.quantity,
                       ...(resource === 'materials' &&
                           row.rollGroup != null && { rollGroup: row.rollGroup }),
-                  },
-        ),
+                  }),
+            quantity: row.quantity,
+            ...(mode === 'create' &&
+                includeInitialProject &&
+                row.projectConvertedQuantity !== '' && {
+                    projectConvertedQuantity: Number(row.projectConvertedQuantity),
+                }),
+        })),
     };
 };

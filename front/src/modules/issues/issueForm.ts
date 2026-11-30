@@ -43,6 +43,7 @@ export const createIssueValidationSchema = (options: {
     resource: IssueResource;
     mode: IssueMode;
     getValues: () => IssueValues;
+    willSupplyOnCreate?: () => boolean;
 }) => {
     const { resource, mode, getValues } = options;
     if (mode === 'view' || mode === 'return') return {};
@@ -85,7 +86,23 @@ export const createIssueValidationSchema = (options: {
             () => {
                 const values = getValues();
                 const request = mapIssueFormToRequest(values, resource, mode);
-                return rule(field === 'requestDate' ? values.requestDate : request[field]) || true;
+                const error = rule(field === 'requestDate' ? values.requestDate : request[field]);
+                if (error) return error;
+
+                if (field === 'details' && mode === 'create' && options.willSupplyOnCreate?.()) {
+                    for (const detail of values.details) {
+                        if (detail.projectConvertedQuantity === '') continue;
+
+                        const projectError =
+                            issueProjectQuantityDetailsValidation.projectConvertedQuantity(
+                                detail.projectConvertedQuantity,
+                            );
+                        if (projectError)
+                            return `${detail.name}: Cantidad de proyecto: ${projectError}`;
+                    }
+                }
+
+                return true;
             },
         ]),
     );

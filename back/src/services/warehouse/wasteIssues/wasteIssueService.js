@@ -105,7 +105,8 @@ const createWasteIssueTransaction = async ({ wasteIssueDto, userId, supplyImmedi
     const details = await buildWasteIssueDetails({
         tx,
         details: requestedDetails,
-        fulfillmentStatusId: pendingStatusId
+        fulfillmentStatusId: pendingStatusId,
+        supplyImmediately
     });
     const headerData = await resolveWasteIssueHeaderData({ tx, dto: headerDto });
     const referenceNumber = await generateYearlyReferenceNumber({ type: DOCUMENT_REFERENCE_TYPES.WASTE_ISSUE, tx });

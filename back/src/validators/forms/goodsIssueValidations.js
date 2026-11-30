@@ -7,7 +7,7 @@ import { issueHeaderValidation, issueImmediateSupplyValidation } from './issueVa
 export const goodsIssueValidation = [
     issueImmediateSupplyValidation,
     ...issueHeaderValidation,
-    validateGoodsIssueDetailsArray()
+    validateGoodsIssueDetailsArray({ allowProjectQuantity: true })
 ];
 
 export const goodsIssueUpdateValidation = [

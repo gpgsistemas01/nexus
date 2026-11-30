@@ -82,6 +82,8 @@ propias medidas vinculada al corte de origen.
 Almacén surte todas las partidas al guardar una nueva salida. Sistemas puede marcar
 **Surtir al guardar** o dejar la solicitud pendiente. El surtido inmediato descuenta
 existencias en la misma operación del alta. Si falta stock, el sistema revierte toda la operación.
+Antes de guardar, capture **Cantidad de proyecto** por partida en su unidad de
+conversión. Si deja el campo vacío, se usa la cantidad convertida.
 <!-- manual:end -->
 
 Seleccione un cliente y artículos con proveedor ya registrado. Si su cuenta pertenece
@@ -114,8 +116,10 @@ la solicitud, el cliente guardado permanece en el catálogo.
 
 ## Editar
 
-Abra **Consultar salida** y pulse **Editar salida**. Confirme los cambios con
-**Actualizar**.
+Abra **Consultar salida**. Pulse **Editar salida** para una salida pendiente o
+**Editar encabezado** para una salida parcial o surtida. Confirme con **Actualizar**.
+En estos dos últimos estados, las partidas con entrega muestran **Cantidad de
+proyecto** y **Diferencia** registradas.
 
 | Situación | Campos habilitados | Datos que se conservan |
 | --- | --- | --- |

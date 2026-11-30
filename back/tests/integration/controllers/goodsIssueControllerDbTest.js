@@ -766,11 +766,12 @@ describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles
         const before = await prisma.supplierMaterial.findUniqueOrThrow({ where });
         try {
             await prisma.supplierMaterial.update({ where, data: { currentStock: 5 } });
-            const payload = { ...header(), details: [detail(resource)] };
+            const payload = { ...header(), details: [{ ...detail(resource), projectConvertedQuantity: 1.25 }] };
             if (resource === 'consumable') {
                 const pending = await request(app).post(issuePath(resource)).send(payload).expect(200);
-                const savedPending = await prisma.goodsIssue.findUniqueOrThrow({ where: { id: pending.body.goodsIssue.id }, include: { fulfillmentStatus: true } });
+                const savedPending = await prisma.goodsIssue.findUniqueOrThrow({ where: { id: pending.body.goodsIssue.id }, include: { fulfillmentStatus: true, details: true } });
                 expect(savedPending.fulfillmentStatus.name).toBe('Pendiente');
+                expect(savedPending.details[0].projectConvertedQuantity).toBeNull();
                 expect(Number((await prisma.supplierMaterial.findUniqueOrThrow({ where })).currentStock)).toBe(5);
             }
             const requestedSupply = resource === 'consumable' ? { supplyImmediately: true } : {};
@@ -779,6 +780,8 @@ describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles
             const saved = await prisma.goodsIssue.findUniqueOrThrow({ where: { id: created.body.goodsIssue.id }, include: { details: true } });
             expect(Number(saved.details[0].suppliedQuantity)).toBe(2);
             expect(saved.details[0].isSupplied).toBe(true);
+            expect(Number(saved.details[0].projectConvertedQuantity)).toBe(1.25);
+            expect(Number(saved.details[0].convertedQuantityDifference)).toBe(Number(saved.details[0].convertedQuantity) - 1.25);
             expect(Number((await prisma.supplierMaterial.findUniqueOrThrow({ where })).currentStock)).toBe(3);
             const movement = await prisma.inventoryMovement.findFirstOrThrow({ where: { goodsIssueId: saved.id }, include: { details: true } });
             expect(movement.type).toBe('ISSUE');

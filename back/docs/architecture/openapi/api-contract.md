@@ -74,6 +74,11 @@ la compatibilidad con clientes que surten todo el pendiente seleccionado.
 La cantidad para presentación `PIEZA/PIEZAS` debe ser entera según el registro del
 servidor; una fracción responde `409 INVENTORY_PIECE_QUANTITY_REQUIRED`.
 
+En un alta con surtido inmediato, cada partida puede incluir
+`projectConvertedQuantity`. Cuando se omite, el servidor usa la cantidad
+convertida. La entrega guarda la cantidad de proyecto y su diferencia sin
+modificar la cantidad surtida.
+
 ### Tiras de rollo en salidas de materiales
 
 En alta y edición, `rollGroup` identifica las tiras. `quantity` y sus acumulados

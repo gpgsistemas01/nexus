@@ -6,7 +6,7 @@ import { usePageAccess } from '../../../app/composables/usePageAccess.js';
 import { useIssueEditor } from '../composables/useIssueEditor.js';
 import { ISSUE_CONFIG } from '../issueConfig.js';
 import {
-    canEditIssue,
+    resolveIssueEditMode,
     canSupplyIssue,
     canReturnIssue,
     canReturnIssueDetail,
@@ -92,12 +92,13 @@ const entityLabel = props.resource === 'wastes' ? 'salida de merma' : 'salida';
 const editorActionLabels = {
     create: 'Registrar',
     edit: 'Editar',
-    header: 'Editar',
+    header: 'Editar encabezado de',
     view: 'Consultar',
     supply: 'Surtir',
     return: 'Devolver',
 };
 const title = `${editorActionLabels[mode]} ${entityLabel}${issueDocument ? ` - Folio ${issueDocument.referenceNumber}` : ''}`;
+const editMode = computed(() => (issueDocument ? resolveIssueEditMode(issueDocument) : 'view'));
 const canReadItems = computed(() =>
     has(props.resource === 'wastes' ? PERMISSIONS.WASTES_READ : PERMISSIONS.MATERIALS_READ),
 );
@@ -154,13 +155,11 @@ const openReturnDialog = (line: IssueDetail) => {
         <template #actions>
             <template v-if="mode === 'view' && issueDocument">
                 <VBtn
-                    v-if="
-                        has(ISSUE_CONFIG[resource].managePermission) && canEditIssue(issueDocument)
-                    "
+                    v-if="has(ISSUE_CONFIG[resource].managePermission) && editMode !== 'view'"
                     variant="outlined"
                     @click="emit('changeMode', 'edit')"
                 >
-                    Editar salida
+                    {{ editMode === 'header' ? 'Editar encabezado' : 'Editar salida' }}
                 </VBtn>
                 <VBtn
                     v-if="

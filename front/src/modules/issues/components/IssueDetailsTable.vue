@@ -32,6 +32,7 @@ const props = defineProps<{
     canReadCosts: boolean;
     isHistorical: boolean;
     canReturnDetails: boolean;
+    captureInitialProject: boolean;
 }>();
 const emit = defineEmits<{
     remove: [id: string];
@@ -76,6 +77,9 @@ const totals = computed(() => {
 
 const headers = computed<DataTableHeader<IssueDetail>[]>(() => {
     const { mode, resource, canReadCosts, canReturnDetails } = props;
+    const showRecordedProject =
+        (mode === 'view' || mode === 'header') &&
+        props.rows.some((row) => row.suppliedQuantity > 0);
 
     return [
         {
@@ -108,21 +112,45 @@ const headers = computed<DataTableHeader<IssueDetail>[]>(() => {
               ]
             : []),
         ...groupWasteColumns('Surtido registrado', [
-            ...(['supply', 'return', 'view'].includes(mode)
+            ...(['supply', 'return', 'view', 'header'].includes(mode)
                 ? [{ title: 'Cantidad surtida', key: 'suppliedQuantity', align: 'end' as const }]
                 : []),
-            ...(['supply', 'view'].includes(mode)
+            ...(['supply', 'view', 'header'].includes(mode)
                 ? [{ title: 'Pendiente de surtir', key: 'pendingQuantity', align: 'end' as const }]
                 : []),
         ]),
-        ...(['return', 'view'].includes(mode)
+        ...(['return', 'view', 'header'].includes(mode)
             ? groupWasteColumns('Devolución', [
                   { title: 'Cantidad devuelta', key: 'returnedQuantity', align: 'end' },
                   { title: 'Saldo entregado', key: 'deliveredQuantity', align: 'end' },
               ])
             : []),
-        ...(mode === 'view'
+        ...(mode === 'view' || mode === 'header'
             ? [{ title: 'Estado del detalle', key: 'fulfillmentStatus', align: 'start' as const }]
+            : []),
+        ...(showRecordedProject
+            ? [
+                  {
+                      title: 'Cantidad de proyecto',
+                      key: 'recordedProjectQuantity',
+                      align: 'end' as const,
+                  },
+                  {
+                      title: 'Diferencia',
+                      key: 'convertedQuantityDifference',
+                      align: 'end' as const,
+                  },
+              ]
+            : []),
+        ...(props.captureInitialProject
+            ? [
+                  {
+                      title: 'Cantidad de proyecto',
+                      key: 'projectConvertedQuantity',
+                      align: 'end' as const,
+                      sortable: false,
+                  },
+              ]
             : []),
         ...(mode === 'supply'
             ? [
@@ -179,6 +207,14 @@ const projectValue = (item: IssueDetail) =>
           })
         : item.projectConvertedQuantity;
 
+const recordedProjectText = (item: IssueDetail, value: number | string | undefined) => {
+    if (item.suppliedQuantity <= 0) return '—';
+
+    return value == null || value === ''
+        ? 'Sin verificar'
+        : convertedQuantityText(value, item.unitMeasure);
+};
+
 const cardValue = (item: IssueDetail, key: string) => {
     if (key === 'base' || key === 'height') return numberText(item[key]);
 
@@ -208,6 +244,12 @@ const cardValue = (item: IssueDetail, key: string) => {
 
     if (key === 'projectConvertedQuantity') return projectValue(item);
 
+    if (key === 'recordedProjectQuantity')
+        return recordedProjectText(item, item.projectConvertedQuantity);
+
+    if (key === 'convertedQuantityDifference')
+        return recordedProjectText(item, item.convertedQuantityDifference);
+
     if (key === 'isSupplied') return item.isSupplied ? 'Sí' : 'No';
 
     const value = item[key as keyof IssueDetail];
@@ -220,6 +262,9 @@ const sortValue = (item: IssueDetail, key: string): unknown => {
     if (key === 'pendingQuantity') return getIssuePendingQuantity(item);
 
     if (key === 'deliveredQuantity') return getIssueReturnableQuantity(item);
+
+    if (key === 'recordedProjectQuantity')
+        return item.projectConvertedQuantity === '' ? null : Number(item.projectConvertedQuantity);
 
     if (key === 'difference')
         return item.projectConvertedQuantity
@@ -312,8 +357,15 @@ const sortValue = (item: IssueDetail, key: string): unknown => {
                     field="projectConvertedQuantity"
                     :item="item"
                     :is-disabled="isDisabled"
+                    :is-initial="captureInitialProject"
                     @supply="emit('supply', item.id, $event)"
                 />
+            </template>
+            <template #[`item.recordedProjectQuantity`]="{ item }">
+                {{ cardValue(item, 'recordedProjectQuantity') }}
+            </template>
+            <template #[`item.convertedQuantityDifference`]="{ item }">
+                {{ cardValue(item, 'convertedQuantityDifference') }}
             </template>
             <template #[`item.difference`]="{ item }">
                 {{
@@ -386,6 +438,7 @@ const sortValue = (item: IssueDetail, key: string): unknown => {
                     field="projectConvertedQuantity"
                     :item="item"
                     :is-disabled="isDisabled"
+                    :is-initial="captureInitialProject"
                     @supply="emit('supply', item.id, $event)"
                 />
             </template>

@@ -6,7 +6,10 @@ import { material, waste, pageOf } from '../fixtures/inventory.js';
 import { historicalPreview } from '../fixtures/historicalDelivery.js';
 import { clientData, personData } from '../fixtures/records.js';
 
-export const openIssueMode = async (page: Page, action: 'Editar salida' | 'Surtir salida') => {
+export const openIssueMode = async (
+  page: Page,
+  action: 'Editar salida' | 'Editar encabezado' | 'Surtir salida',
+) => {
   await page.getByRole('button', { name: 'Consultar salida', exact: true }).first().click();
   await page
     .getByRole('dialog', { name: /^Consultar salida/ })
@@ -125,6 +128,9 @@ export const mockIssues = async (
           line.suppliedQuantity = String(Number(line.suppliedQuantity) + change.quantityToSupply);
           line.isSupplied = Number(line.suppliedQuantity) >= Number(line.quantity);
           line.projectConvertedQuantity = String(change.projectConvertedQuantity);
+          line.convertedQuantityDifference = String(
+            Number(line.convertedQuantity) - change.projectConvertedQuantity,
+          );
           line.fulfillmentStatus.name = line.isSupplied ? 'Surtido' : 'Surtido parcial';
         }
         doc.fulfillmentStatus.name = doc.details.every((row) => row.isSupplied)

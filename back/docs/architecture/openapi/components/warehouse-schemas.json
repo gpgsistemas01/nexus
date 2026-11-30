@@ -1325,6 +1325,9 @@
               "exclusiveMaximum": 100000000,
               "description": "Hasta 8 enteros y 2 decimales; se convierte a número en el validador. Si la presentación persistida es PIEZA/PIEZAS, exige un entero; una fracción responde 409 INVENTORY_PIECE_QUANTITY_REQUIRED. Para tiras de ROLLO, representa su altura en metros lineales; para rollos completos nuevos, es un entero."
             },
+            "projectConvertedQuantity": {
+              "$ref": "./warehouse-schemas.json#/InitialIssueProjectQuantity"
+            },
             "rollGroup": {
               "type": "integer",
               "minimum": 1,
@@ -1410,6 +1413,9 @@
               "multipleOf": 0.01,
               "exclusiveMaximum": 100000000,
               "description": "Hasta 8 enteros y 2 decimales; se convierte a número en el validador. Si la presentación persistida es PIEZA/PIEZAS, exige un entero; una fracción responde 409 INVENTORY_PIECE_QUANTITY_REQUIRED."
+            },
+            "projectConvertedQuantity": {
+              "$ref": "./warehouse-schemas.json#/InitialIssueProjectQuantity"
             }
           },
           "additionalProperties": false,
@@ -2465,6 +2471,14 @@
         "$ref": "./warehouse-schemas.json#/MaterialUpdateRequest/properties/minStock"
       }
     }
+  },
+  "InitialIssueProjectQuantity": {
+    "type": ["number", "string"],
+    "exclusiveMinimum": 0,
+    "exclusiveMaximum": 100000000,
+    "multipleOf": 0.01,
+    "pattern": "^\\d{1,8}(\\.\\d{1,2})?$",
+    "description": "Cantidad de proyecto por partida en la unidad de conversión. Sólo se aplica en el alta con surtido inmediato. Si se omite, se usa la conversión de la partida calculada por el servidor."
   },
   "GoodsIssueCreateRequest": {
     "type": "object",

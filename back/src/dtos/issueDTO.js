@@ -37,6 +37,9 @@ export const createIssueDetailsDto = (
 ) => details.map(detail => ({
     [itemIdField]: detail[itemIdField].trim(),
     quantity: detail.quantity,
+    ...(detail.projectConvertedQuantity !== undefined && {
+        projectConvertedQuantity: detail.projectConvertedQuantity
+    }),
     ...mapAdditionalFields(detail)
 }));
 

@@ -171,7 +171,8 @@ export const validateIssueDetailsArray = ({
     itemIdField,
     minimumQuantity = 0,
     requireSupplier = false,
-    allowRollGroups = false
+    allowRollGroups = false,
+    allowProjectQuantity = false
 }) => body('details')
     .isArray({ min: 1 }).withMessage(errorMap['details'].REQUIRED)
     .bail()
@@ -209,6 +210,11 @@ export const validateIssueDetailsArray = ({
                 throw new Error('El número de rollo de origen debe ser un entero positivo de hasta ocho dígitos.');
             }
 
+            if (allowProjectQuantity && detail.projectConvertedQuantity !== undefined
+                && !isValidIssueProjectQuantity(detail.projectConvertedQuantity)) {
+                throw new Error('Cantidad de proyecto: ' + errorMap.details.INVALID_FORMAT_QUANTITY);
+            }
+
             const quantity = typeof detail.quantity === 'number' || typeof detail.quantity === 'string'
                 ? Number(detail.quantity) : NaN;
             const hasInvalidQuantity = exclusiveMinimum
@@ -229,21 +235,33 @@ export const validateIssueDetailsArray = ({
 
         return true;
     }).bail()
-    .customSanitizer(details => details.map(detail => ({ ...detail, quantity: Number(detail.quantity) })))
+    .customSanitizer(details => details.map(detail => ({
+        ...detail,
+        quantity: Number(detail.quantity),
+        ...(allowProjectQuantity && detail.projectConvertedQuantity !== undefined && {
+            projectConvertedQuantity: Number(detail.projectConvertedQuantity)
+        })
+    })))
 ;
 
-export const validateGoodsIssueDetailsArray = ({ allowDetailId = false } = {}) =>
+export const validateGoodsIssueDetailsArray = ({ allowDetailId = false, allowProjectQuantity = false } = {}) =>
     validateIssueDetailsArray({
         allowDetailId,
         exclusiveMinimum: false,
         itemIdField: 'materialId',
         minimumQuantity: DECIMAL_INPUT_FORMAT.minimumPositive,
         requireSupplier: true,
-        allowRollGroups: true
+        allowRollGroups: true,
+        allowProjectQuantity
     })
 ;
 
 const isValidIssueRollGroup = value => Number.isInteger(value) && value > 0 && value <= 99999999;
+
+const isValidIssueProjectQuantity = value =>
+    (typeof value === 'number' || typeof value === 'string')
+    && Number(value) > 0
+    && DECIMAL_INPUT_FORMAT.pattern.test(String(value));
 
 export const validateIssueProjectQuantityDetailsEdition =
     body('details')
@@ -263,8 +281,6 @@ export const validateIssueProjectQuantityDetailsEdition =
                 }
 
                 const rawQuantity = detail?.projectConvertedQuantity;
-                const quantity = typeof rawQuantity === 'number' || typeof rawQuantity === 'string'
-                    ? Number(rawQuantity) : NaN;
                 const isSuppliedRaw = detail?.isSupplied;
                 const isSupplied = isSuppliedRaw === 'true' ? true
                     : isSuppliedRaw === 'false' ? false : isSuppliedRaw;
@@ -296,8 +312,7 @@ export const validateIssueProjectQuantityDetailsEdition =
                     if (!errors[detailId]) errors[detailId] = {};
 
                     errors[detailId].projectConvertedQuantity = errorMap['details'].REQUIRED_QUANTITY;
-                } else if (!Number.isFinite(quantity) || quantity <= 0
-                    || !DECIMAL_INPUT_FORMAT.pattern.test(String(rawQuantity))) {
+                } else if (!isValidIssueProjectQuantity(rawQuantity)) {
 
                     if (!errors[detailId]) errors[detailId] = {};
 

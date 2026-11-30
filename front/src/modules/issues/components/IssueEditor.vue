@@ -224,6 +224,9 @@ const stripsToSupply = computed(() => {
         <IssueDetailsTable
             :rows="values.details"
             :mode="mode"
+            :capture-initial-project="
+                mode === 'create' && (autoSupplyOnCreate || supplyImmediately)
+            "
             :resource="resource"
             :can-read-costs="canReadCosts"
             :is-historical="!!historicalDelivery"

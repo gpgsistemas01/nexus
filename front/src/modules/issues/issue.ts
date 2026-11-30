@@ -46,6 +46,7 @@ export interface IssueDetail {
     returnedQuantity: number;
     maxUnitCost: number | null;
     projectConvertedQuantity: string;
+    convertedQuantityDifference?: number;
     isSupplied: boolean;
     isOriginallySupplied: boolean;
     isCanceled: boolean;

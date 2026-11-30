@@ -520,13 +520,15 @@ describe('waste issue controller database integration', () => {
   });
   it('registra merma surtida y revierte el alta completa cuando no alcanza el stock', async () => {
     const before = await prisma.waste.findUniqueOrThrow({ where: { id: ids.waste } });
-    const body = { requesterId: ids.requester, advisorId: ids.advisor, clientId: ids.client, departmentId: ids.department, projectNumber: 'DIRECTO', requestDate: '2026-08-11T12:30:00.000Z', supplyImmediately: true, details: [{ wasteId: ids.waste, quantity: 0.5 }] };
+    const body = { requesterId: ids.requester, advisorId: ids.advisor, clientId: ids.client, departmentId: ids.department, projectNumber: 'DIRECTO', requestDate: '2026-08-11T12:30:00.000Z', supplyImmediately: true, details: [{ wasteId: ids.waste, quantity: 0.5, projectConvertedQuantity: 1.25 }] };
     try {
       await prisma.waste.update({ where: { id: ids.waste }, data: { currentStock: 1 } });
       const created = await request(app).post('/waste-issues').send(body).expect(201);
       expect(created.body.wasteIssue.fulfillmentStatus).toMatchObject({ name: 'Surtido' });
       const saved = await prisma.wasteIssueDetail.findFirstOrThrow({ where: { wasteIssueId: created.body.wasteIssue.id } });
       expect(Number(saved.suppliedQuantity)).toBe(0.5);
+      expect(Number(saved.projectConvertedQuantity)).toBe(1.25);
+      expect(Number(saved.convertedQuantityDifference)).toBe(Number(saved.convertedQuantity) - 1.25);
       expect(Number((await prisma.waste.findUniqueOrThrow({ where: { id: ids.waste } })).currentStock)).toBe(0.5);
       const count = await prisma.wasteIssue.count({ where: { createdById: ids.user } });
       await request(app).post('/waste-issues').send({ ...body, details: [{ wasteId: ids.waste, quantity: 1 }] }).expect(409);

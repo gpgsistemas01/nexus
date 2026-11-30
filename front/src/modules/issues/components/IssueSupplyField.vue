@@ -5,22 +5,16 @@ import { VTextField } from 'vuetify/components/VTextField';
 import { isPiecePresentation } from '@nexus/piece-quantity';
 import { getIssuePendingQuantity } from '../issueRules.js';
 import type { IssueDetail, IssueSupplyChanges } from '../issue.js';
-import { convertedQuantityText, numberText } from '../../../shared/utils/formatNumbers.js';
+import { numberText } from '../../../shared/utils/formatNumbers.js';
 
 const props = defineProps<{
     field: 'quantityToSupply' | 'projectConvertedQuantity' | 'supply';
     item: IssueDetail;
     isDisabled: boolean;
+    isInitial?: boolean;
 }>();
 const emit = defineEmits<{ supply: [changes: IssueSupplyChanges] }>();
 const pendingQuantity = computed(() => getIssuePendingQuantity(props.item));
-const projectValue = computed(() =>
-    props.item.isOriginallySupplied && props.item.projectConvertedQuantity !== ''
-        ? convertedQuantityText(props.item.projectConvertedQuantity, props.item.unitMeasure, {
-              useGrouping: false,
-          })
-        : props.item.projectConvertedQuantity,
-);
 </script>
 
 <template>
@@ -51,8 +45,15 @@ const projectValue = computed(() =>
         type="number"
         min="0.01"
         step="0.01"
-        :model-value="projectValue"
-        :disabled="isDisabled || item.isOriginallySupplied || item.isCanceled || !item.isSupplied"
+        :model-value="item.projectConvertedQuantity"
+        :placeholder="isInitial ? String(item.convertedQuantity) : undefined"
+        :suffix="item.unitMeasure"
+        :disabled="
+            isDisabled ||
+            item.isOriginallySupplied ||
+            item.isCanceled ||
+            (!isInitial && !item.isSupplied)
+        "
         hide-details
         @update:model-value="emit('supply', { projectConvertedQuantity: $event ?? '' })"
     />

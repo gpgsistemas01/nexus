@@ -13,11 +13,11 @@ const createInvalidResponseError = () =>
 const readOptionalRelation = (value: unknown): Record<string, unknown> =>
     isRecord(value) ? value : {};
 
-const readIssueDecimal = (value: unknown): number => {
+const readIssueDecimal = (value: unknown, minimum = 0): number => {
     if (
         (typeof value === 'number' || (typeof value === 'string' && value.trim() !== '')) &&
         Number.isFinite(Number(value)) &&
-        Number(value) >= 0
+        Number(value) >= minimum
     )
         return Number(value);
 
@@ -149,6 +149,12 @@ const normalizeIssueDetail = (value: unknown, resource: IssueResource): IssueDet
             value.projectConvertedQuantity == null
                 ? ''
                 : String(readIssueDecimal(value.projectConvertedQuantity)),
+        ...(value.convertedQuantityDifference != null && {
+            convertedQuantityDifference: readIssueDecimal(
+                value.convertedQuantityDifference,
+                -Infinity,
+            ),
+        }),
         isSupplied: value.isSupplied,
         isOriginallySupplied: value.isSupplied,
         fulfillmentStatus: typeof fulfillmentStatus === 'string' ? fulfillmentStatus : undefined,
