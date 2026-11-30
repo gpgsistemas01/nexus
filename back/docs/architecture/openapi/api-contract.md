@@ -65,6 +65,10 @@ de confirmación recupera el recibo y el folio ya emitido, si lo hubo.
 
 ## Surtimiento parcial
 
+`POST /:id/details` agrega partidas nuevas a una salida totalmente surtida.
+El documento pasa a Surtido parcial. El encabezado, folio, partidas anteriores
+y stock se conservan. La API rechaza volver a agregar en estado parcial.
+
 En `PATCH /:id/details`, envíe juntos `quantityToSupply` y `expectedSuppliedQuantity`.
 El primero es la cantidad entregada ahora; el segundo, el acumulado leído. Un acumulado
 obsoleto produce `409 RECORD_VERSION_CONFLICT`; una cantidad mayor al pendiente produce
@@ -73,6 +77,11 @@ la compatibilidad con clientes que surten todo el pendiente seleccionado.
 
 La cantidad para presentación `PIEZA/PIEZAS` debe ser entera según el registro del
 servidor; una fracción responde `409 INVENTORY_PIECE_QUANTITY_REQUIRED`.
+
+En un alta con surtido inmediato, cada partida puede incluir
+`projectConvertedQuantity`. Cuando se omite, el servidor usa la cantidad
+convertida. La entrega guarda la cantidad de proyecto y su diferencia sin
+modificar la cantidad surtida.
 
 ### Tiras de rollo en salidas de materiales
 

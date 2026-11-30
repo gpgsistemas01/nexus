@@ -31,6 +31,7 @@ export const issueDetail = {
   suppliedQuantity: null as string | null,
   returnedQuantity: '0',
   projectConvertedQuantity: null as string | null,
+  convertedQuantityDifference: null as string | null,
   maxUnitCost: '100',
   isSupplied: false,
   fulfillmentStatus: { name: 'Pendiente' },

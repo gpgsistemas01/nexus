@@ -82,6 +82,8 @@ propias medidas vinculada al corte de origen.
 Almacén surte todas las partidas al guardar una nueva salida. Sistemas puede marcar
 **Surtir al guardar** o dejar la solicitud pendiente. El surtido inmediato descuenta
 existencias en la misma operación del alta. Si falta stock, el sistema revierte toda la operación.
+Antes de guardar, capture **Cantidad de proyecto** por partida en su unidad de
+conversión. Si deja el campo vacío, se usa la cantidad convertida.
 <!-- manual:end -->
 
 Seleccione un cliente y artículos con proveedor ya registrado. Si su cuenta pertenece
@@ -114,8 +116,11 @@ la solicitud, el cliente guardado permanece en el catálogo.
 
 ## Editar
 
-Abra **Consultar salida** y pulse **Editar salida**. Confirme los cambios con
+Abra **Consultar salida → Editar**. Elija **Editar salida** para una salida
+pendiente o **Editar encabezado** para una salida parcial o surtida. Confirme con
 **Actualizar**.
+En estos dos últimos estados, las partidas con entrega muestran **Cantidad de
+proyecto** y **Diferencia** registradas.
 
 | Situación | Campos habilitados | Datos que se conservan |
 | --- | --- | --- |
@@ -125,7 +130,12 @@ Abra **Consultar salida** y pulse **Editar salida**. Confirme los cambios con
 
 Para corregir una cantidad mientras la salida sigue pendiente, retire la partida
 y agréguela con la cantidad correcta. Revise las sumas si repite artículo y proveedor.
-Después de una entrega no se modifican las partidas desde la edición.
+Las partidas ya entregadas se conservan.
+
+En una salida totalmente surtida, **Editar → Agregar detalles** abre su captura.
+Al guardar, las partidas nuevas quedan pendientes en el mismo folio y la salida
+pasa a **Surtido parcial**. El inventario cambia al surtir. En mermas, cada
+merma puede aparecer una sola vez por salida.
 
 Al editar desde un área operativa, el campo **Área** muestra el área original
 de la salida y queda bloqueado. Almacén y Sistemas pueden cambiarla según sus

@@ -45,9 +45,14 @@ operaciones; no se eligen libremente.
 | **Crear**: documento nuevo. | cliente, asesor, área, solicitante, número de proyecto, fecha de solicitud, observaciones y detalles solicitados | guarda la solicitud pendiente o surte junto con el alta según `RF-ISS-004` y `RF-WST-002` |
 | **Editar encabezado y detalles**: salida pendiente. | encabezado y detalles nuevos o cantidades todavía no surtidas | no reescribe cantidades ya surtidas o devueltas |
 | **Editar encabezado**: salida aprobada, con surtido parcial o completo y sin regularización histórica. | cliente, asesor, área, solicitante, número de proyecto, fecha de solicitud y observaciones | los detalles permanecen en sólo lectura y se conserva el inventario |
+| **Agregar detalles**: salida aprobada, totalmente surtida y sin regularización histórica. | partidas nuevas | conserva encabezado, folio y partidas previas. La salida queda parcialmente surtida. Las nuevas partidas quedan pendientes y conservan el inventario hasta su entrega |
 | **Surtir**: detalle con cantidad pendiente; la salida puede estar pendiente o parcialmente surtida. | selección del detalle, Cantidad a surtir y Cantidad de proyecto | descuenta sólo la entrega indicada; acumula lo surtido y completa el detalle al cubrir lo solicitado. El proyecto conserva su valor y puede producir una diferencia negativa. El encabezado permanece bloqueado y saldo, movimiento y estados se confirman juntos |
 | **Devolver**: salida aprobada con surtido parcial o completo y partida vigente con saldo entregado. | cantidad positiva no mayor que lo surtido menos devoluciones anteriores; observaciones y origen cuando se requiere | incrementa existencia y crea el movimiento inverso; conserva las cantidades solicitadas y surtidas y el cumplimiento del detalle y la salida |
 | **Ver salida cancelada**: salida cancelada. | ninguno | formulario y detalles permanecen en sólo lectura |
+
+El alta con surtido inmediato admite una cantidad de proyecto por partida y usa
+su conversión como valor predeterminado. Las partidas con entregas muestran el
+valor registrado y la diferencia en consulta y en la edición del encabezado.
 
 Cada tira conserva su partida. Al surtir, se asigna a un rollo de origen y, si
 queda largo, se registra el sobrante (`CA-RF-ISS-002-3`). La devolución ingresa

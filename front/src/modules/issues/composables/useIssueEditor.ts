@@ -38,16 +38,24 @@ export const useIssueEditor = (options: {
     const canChooseSupplyOnCreate = computed(
         () => canSupplyOnCreate.value && !autoSupplyOnCreate.value,
     );
+    const willSupplyOnCreate = computed(
+        () =>
+            autoSupplyOnCreate.value || (canChooseSupplyOnCreate.value && supplyImmediately.value),
+    );
     const isReadOnly = mode === 'view' || mode === 'return';
     const canEditHeader = ['create', 'edit', 'header'].includes(mode);
-    const canEditDetails = mode === 'create' || mode === 'edit';
+    const canEditDetails = mode === 'create' || mode === 'edit' || mode === 'append';
     const validationSchema = createIssueValidationSchema({
         resource: options.resource,
         mode,
         getValues: () => form.values,
+        willSupplyOnCreate: () => willSupplyOnCreate.value,
     });
     const form = useForm<IssueValues>({
-        initialValues: createInitialIssueValues(document),
+        initialValues: {
+            ...createInitialIssueValues(document),
+            ...(mode === 'append' && { details: [] }),
+        },
         validateOnMount: false,
         validationSchema,
     });
@@ -84,7 +92,7 @@ export const useIssueEditor = (options: {
     };
 
     const updateDetailSupply = (id: string, changes: IssueSupplyChanges) => {
-        if (mode !== 'supply' && !(mode === 'create' && changes.rollGroup != null)) return;
+        if (mode !== 'supply' && !willSupplyOnCreate.value) return;
 
         record.update('details', updateIssueDetailSupply(form.values.details, id, changes));
     };
@@ -96,7 +104,12 @@ export const useIssueEditor = (options: {
                   resource: options.resource,
                   target,
                   payload: {
-                      ...mapIssueFormToRequest(values, options.resource, target.mode),
+                      ...mapIssueFormToRequest(
+                          values,
+                          options.resource,
+                          target.mode,
+                          willSupplyOnCreate.value,
+                      ),
                       ...(canChooseSupplyOnCreate.value &&
                           supplyImmediately.value && { supplyImmediately: true }),
                   },

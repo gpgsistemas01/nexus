@@ -70,13 +70,16 @@ export const resolveWasteIssueHeaderData = async ({ tx, dto }) => {
     });
 };
 
-const createWasteIssueDetailSnapshot = ({ waste, detail, fulfillmentStatusId, previous }) => {
+const createWasteIssueDetailSnapshot = ({ waste, detail, fulfillmentStatusId, previous, supplyImmediately }) => {
     assertPieceQuantity({ quantity: detail.quantity, item: waste });
 
     return {
         materialName: previous?.materialName ?? waste.name,
         supplierName: previous?.supplierName || waste.supplier.tradeName,
         quantity: detail.quantity,
+        ...(supplyImmediately && detail.projectConvertedQuantity !== undefined && {
+            projectConvertedQuantity: detail.projectConvertedQuantity
+        }),
         maxUnitCost: previous ? (previous.maxUnitCost ?? null) : waste.maxUnitCost,
         convertedQuantity: calculateConvertedQuantity({
             quantity: detail.quantity,
@@ -92,7 +95,7 @@ const createWasteIssueDetailSnapshot = ({ waste, detail, fulfillmentStatusId, pr
     };
 };
 
-export const buildWasteIssueDetails = async ({ tx, details, fulfillmentStatusId, previousDetails = [] }) => {
+export const buildWasteIssueDetails = async ({ tx, details, fulfillmentStatusId, previousDetails = [], supplyImmediately = false }) => {
 
     const uniqueIds = new Set(details.map(detail => detail.wasteId));
 
@@ -126,6 +129,7 @@ export const buildWasteIssueDetails = async ({ tx, details, fulfillmentStatusId,
         waste: byId.get(detail.wasteId),
         detail,
         previous: previousById.get(detail.wasteId),
-        fulfillmentStatusId
+        fulfillmentStatusId,
+        supplyImmediately
     }));
 };

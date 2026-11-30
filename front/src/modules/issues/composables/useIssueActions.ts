@@ -3,7 +3,12 @@ import { useDocumentRead } from '../../../shared/composables/useDocumentRead.js'
 import { useListEditor } from '../../../shared/composables/useListEditor.js';
 import { showSuccess } from '../../../shared/ui/feedback.js';
 import { issueService } from '../services/issueService.js';
-import { canSupplyIssue, canReturnIssue, resolveIssueEditMode } from '../issueRules.js';
+import {
+    canAppendIssueDetails,
+    canSupplyIssue,
+    canReturnIssue,
+    resolveIssueEditMode,
+} from '../issueRules.js';
 import type { IssueResource, IssueOpenMode, IssueRow, IssueTarget } from '../issue.js';
 import type { MutationConfirmation } from '../../../shared/http/recordContract.js';
 
@@ -66,16 +71,18 @@ export const useIssueActions = (options: {
 
     const open = (row: IssueRow, mode: IssueOpenMode) => loadEditor({ row, mode });
 
-    const changeMode = (mode: 'edit' | 'supply') => {
+    const changeMode = (mode: 'edit' | 'append' | 'supply') => {
         const target = editorState.editor.value;
         if (target?.mode !== 'view' || reader.isReading.value || !options.canRead()) return;
 
         const { document } = target;
         if (mode === 'supply' && (!options.canSupply() || !canSupplyIssue(document))) return;
 
-        if (mode === 'edit' && !options.canManage()) return;
+        if (mode !== 'supply' && !options.canManage()) return;
 
-        const nextMode = mode === 'edit' ? resolveIssueEditMode(document) : 'supply';
+        if (mode === 'append' && !canAppendIssueDetails(document)) return;
+
+        const nextMode = mode === 'edit' ? resolveIssueEditMode(document) : mode;
         if (nextMode === 'view') return;
 
         ++editorKey.value;

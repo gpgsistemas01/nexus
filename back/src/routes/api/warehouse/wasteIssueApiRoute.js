@@ -6,6 +6,7 @@ import {
     getAllWasteIssues,
     getWasteIssue,
     registerWasteIssue,
+    registerWasteIssueDetails,
     registerWasteIssueDetailReturn
 } from '../../../controllers/api/warehouse/wasteIssueController.js';
 import { PERMISSIONS } from '../../../shared/constants/permissions.js';
@@ -18,6 +19,7 @@ import {
     wasteIssueValidation
 } from '../../../validators/forms/wasteIssueValidations.js';
 import { issueReturnValidation } from '../../../validators/forms/issueReturnValidations.js';
+import { validateIssueDetailsArray } from '../../../validators/fields/fieldsValidator.js';
 
 const router = express.Router();
 
@@ -69,6 +71,15 @@ router.patch(
     validate,
     authorizeUserApi(PERMISSIONS.WASTE_ISSUES_SUPPLY),
     editWasteIssueDetails
+);
+
+router.post(
+    '/:id/details',
+    verifyApiTokenRequired,
+    authorizeUserApi(PERMISSIONS.WASTE_ISSUES_MANAGE),
+    validateIssueDetailsArray({ itemIdField: 'wasteId' }),
+    validate,
+    registerWasteIssueDetails
 );
 
 router.patch(

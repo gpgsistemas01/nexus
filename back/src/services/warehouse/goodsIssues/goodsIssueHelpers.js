@@ -59,7 +59,7 @@ export const buildGoodsIssueDetails = async ({
         buildStockKey(detail.materialId, detail.supplierId), detail
     ]));
 
-    return details.map(({ materialId, quantity, supplierId, presentationId, rollGroup }) => {
+    return details.map(({ materialId, quantity, supplierId, presentationId, rollGroup, projectConvertedQuantity }) => {
 
         const key = buildStockKey(materialId, supplierId);
         const sp = spMap.get(key);
@@ -107,6 +107,7 @@ export const buildGoodsIssueDetails = async ({
             quantity,
             ...(rollGroup != null && { rollGroup }),
             convertedQuantity,
+            ...(supplyImmediately && projectConvertedQuantity !== undefined && { projectConvertedQuantity }),
             maxUnitCost,
             materialName: previous?.materialName ?? name,
             supplierName: previous?.supplierName || sp.supplier.tradeName,

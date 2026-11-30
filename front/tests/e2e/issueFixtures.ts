@@ -6,12 +6,18 @@ import { material, waste, pageOf } from '../fixtures/inventory.js';
 import { historicalPreview } from '../fixtures/historicalDelivery.js';
 import { clientData, personData } from '../fixtures/records.js';
 
-export const openIssueMode = async (page: Page, action: 'Editar salida' | 'Surtir salida') => {
+export const openIssueMode = async (
+  page: Page,
+  action: 'Editar salida' | 'Editar encabezado' | 'Agregar detalles' | 'Surtir salida',
+) => {
   await page.getByRole('button', { name: 'Consultar salida', exact: true }).first().click();
-  await page
-    .getByRole('dialog', { name: /^Consultar salida/ })
-    .getByRole('button', { name: action, exact: true })
-    .click();
+  const view = page.getByRole('dialog', { name: /^Consultar salida/ });
+  if (action === 'Surtir salida') {
+    await view.getByRole('button', { name: action, exact: true }).click();
+  } else {
+    await view.getByRole('button', { name: 'Editar', exact: true }).click();
+    await page.getByRole('menuitem', { name: action, exact: true }).click();
+  }
 };
 
 export const mockIssues = async (
@@ -115,6 +121,10 @@ export const mockIssues = async (
       }
       const data = req.postDataJSON() as Record<string, unknown>;
       writes.push({ url, method: req.method(), data });
+      if (url.pathname.endsWith('/details') && req.method() === 'POST') {
+        doc.fulfillmentStatus.name = 'Surtido parcial';
+        return route.fulfill({ json: { code: 'UPDATED_GOODS_ISSUE' } });
+      }
       if (url.pathname.endsWith('/details')) {
         for (const change of data.details as {
           id: string;
@@ -125,6 +135,9 @@ export const mockIssues = async (
           line.suppliedQuantity = String(Number(line.suppliedQuantity) + change.quantityToSupply);
           line.isSupplied = Number(line.suppliedQuantity) >= Number(line.quantity);
           line.projectConvertedQuantity = String(change.projectConvertedQuantity);
+          line.convertedQuantityDifference = String(
+            Number(line.convertedQuantity) - change.projectConvertedQuantity,
+          );
           line.fulfillmentStatus.name = line.isSupplied ? 'Surtido' : 'Surtido parcial';
         }
         doc.fulfillmentStatus.name = doc.details.every((row) => row.isSupplied)

@@ -3,7 +3,8 @@ import {
     createGoodsIssueDtoForEdit,
     createGoodsIssueDtoForRegister,
     createGoodsIssueDtoForReturn,
-    createGoodsIssueHeaderDtoForEdit
+    createGoodsIssueHeaderDtoForEdit,
+    createGoodsIssueItemsDto
 } from "../../../../../dtos/goodsIssueDTO.js";
 import { presentIssueDocument, presentIssueReturn } from '../../../../../dtos/issueDTO.js';
 import { successCodeMessages } from "../../../../../shared/constants/apiSuccessCodes.js";
@@ -72,6 +73,15 @@ export const buildEditHandler = updateGoodsIssue => async (req, res) => {
         goodsIssue: presentIssueDocument(goodsIssue, req.user),
         code: successCodeMessages.UPDATED_GOODS_ISSUE
     });
+};
+
+export const buildAppendHandler = appendDetails => async (req, res) => {
+    await appendDetails({
+        accesses: req.user?.accesses,
+        id: req.params.id,
+        details: createGoodsIssueItemsDto(req.body.details)
+    });
+    return res.status(200).json({ code: successCodeMessages.UPDATED_GOODS_ISSUE });
 };
 
 export const buildHeaderHandler = updateGoodsIssueHeader => async (req, res) => {

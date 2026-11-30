@@ -263,8 +263,13 @@ test('la devolución de una entrega histórica exige declarar la entrada física
     },
   });
   await page.goto('/salidas/materiales');
-  await expect(page.getByRole('button', { name: 'Editar salida', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Consultar salida', exact: true }).click();
+  await expect(
+    page.getByRole('dialog', { name: /^Consultar salida/ }).getByRole('button', {
+      name: 'Editar',
+      exact: true,
+    }),
+  ).toHaveCount(0);
   await expect(
     page
       .getByRole('dialog', { name: /^Consultar salida - Folio SAL-001$/ })
@@ -273,7 +278,9 @@ test('la devolución de una entrega histórica exige declarar la entrada física
   const totals = page.getByRole('dialog').getByLabel('Totales de salida');
   await expect(totals).toContainText('Total solicitado$20,000.00');
   await expect(totals).toContainText('Total entregado netoSin verificar');
-  await expect(page.getByRole('dialog').getByRole('cell', { name: 'Sin verificar' })).toBeVisible();
+  await expect(
+    page.getByRole('dialog').getByRole('cell', { name: 'Sin verificar', exact: true }),
+  ).toHaveCount(3);
   await page.getByRole('button', { name: 'Devolver detalle de salida', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Devolver detalle de salida', exact: true });
   await dialog.getByLabel('Cantidad a devolver', { exact: true }).fill('1');

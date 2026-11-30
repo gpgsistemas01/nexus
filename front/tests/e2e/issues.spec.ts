@@ -347,7 +347,7 @@ for (const [path, resource, title, label] of [
       'Proyecto',
       'Cliente',
       'Estado surtido',
-      'Acciones',
+      '',
     ]);
     await expect(page.getByRole('combobox', { name: 'Área', exact: true })).toHaveValue('SISTEMAS');
     await expect(page.getByRole('combobox', { name: 'Área', exact: true })).toBeDisabled();
@@ -407,6 +407,7 @@ for (const [path, resource, title, label] of [
     await dialog.getByLabel('Cantidad', { exact: true }).fill('2');
     await dialog.getByRole('button', { name: 'Agregar', exact: true }).click();
     await expect(dialog.getByLabel('Presentación', { exact: true })).toHaveValue('');
+    await dialog.getByRole('spinbutton', { name: /^Cantidad de proyecto:/ }).fill('80.5');
     await expect(dialog.getByRole('columnheader', { name: 'Salida', exact: true })).toBeVisible();
     await expect(dialog.getByRole('columnheader')).toHaveText([
       label,
@@ -416,6 +417,7 @@ for (const [path, resource, title, label] of [
       'Conversión',
       'Costo máximo unitario',
       'Importes',
+      'Cantidad de proyecto',
       'Acciones',
       'Base',
       'Altura',
@@ -431,8 +433,15 @@ for (const [path, resource, title, label] of [
     expect(writes[0]!.method).toBe('POST');
     expect(writes[0]!.data.details).toEqual(
       resource === 'wastes'
-        ? [{ wasteId: ids.waste, quantity: 2 }]
-        : [{ materialId: ids.material, supplierId: ids.supplier, quantity: 2 }],
+        ? [{ wasteId: ids.waste, quantity: 2, projectConvertedQuantity: 80.5 }]
+        : [
+            {
+              materialId: ids.material,
+              supplierId: ids.supplier,
+              quantity: 2,
+              projectConvertedQuantity: 80.5,
+            },
+          ],
     );
     expect(writes[0]!.data.supplyImmediately).toBe(autoSupply ? undefined : true);
     expect(writes[0]!.data).not.toHaveProperty('status');
@@ -585,8 +594,22 @@ for (const [path, label] of [
             expectedSuppliedQuantity: expected,
           },
         ]);
-        if (expected < 1)
+        if (expected + quantity < 2) {
           await expect(page.getByRole('cell', { name: /^Surtido parcial\b/ })).toBeVisible();
+          await page.getByRole('button', { name: 'Consultar salida', exact: true }).click();
+          const partial = page.getByRole('dialog', { name: /^Consultar salida/ });
+          await expect(partial.getByRole('cell', { name: '250.00', exact: true })).toBeVisible();
+          await expect(partial.getByRole('cell', { name: '-50.00', exact: true })).toBeVisible();
+          await expect(
+            partial.getByRole('button', { name: 'Surtir salida', exact: true }),
+          ).toBeVisible();
+          await partial.getByRole('button', { name: 'Editar', exact: true }).click();
+          await page.getByRole('menuitem', { name: 'Editar encabezado', exact: true }).click();
+          const header = page.getByRole('dialog', { name: /^Editar encabezado de salida/ });
+          await expect(header.getByLabel('Observaciones', { exact: true })).toBeEditable();
+          await expect(header.getByRole('cell', { name: '250.00', exact: true })).toBeVisible();
+          await header.getByRole('button', { name: 'Regresar', exact: true }).click();
+        }
       }
       expect(writes).toHaveLength(deliveries.length);
       await page.getByRole('button', { name: 'Consultar salida', exact: true }).click();
@@ -727,9 +750,12 @@ for (const [path, label, name] of [
           },
         ],
       });
-      await openIssueMode(page, 'Editar salida');
+      await openIssueMode(page, 'Editar encabezado');
       dialog = page.getByRole('dialog');
       await expect(dialog.getByRole('combobox', { name: label, exact: true })).toHaveCount(0);
+      await expect(
+        dialog.getByRole('columnheader', { name: 'Cantidad de proyecto', exact: true }),
+      ).toBeVisible();
       await dialog.getByLabel('Observaciones', { exact: true }).fill('Nueva nota');
       await dialog.getByRole('button', { name: 'Actualizar', exact: true }).click();
       await expect(dialog).toBeHidden();
@@ -751,6 +777,8 @@ for (const [path, label, name] of [
               'Surtido registrado',
               'Devolución',
               'Estado del detalle',
+              'Cantidad de proyecto',
+              'Diferencia',
               'Acciones',
               'Base',
               'Altura',
@@ -776,6 +804,8 @@ for (const [path, label, name] of [
               'Cantidad devuelta',
               'Saldo entregado',
               'Estado del detalle',
+              'Cantidad de proyecto',
+              'Diferencia',
               'Acciones',
               'Base',
               'Altura',
@@ -829,7 +859,7 @@ test(
       'Proyecto',
       'Cliente',
       'Estado surtido',
-      'Acciones',
+      '',
     ]);
     await expect(page.getByRole('button', { name: 'Surtir salida', exact: true })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Consultar salida', exact: true })).toBeVisible();
@@ -852,8 +882,8 @@ test(
         ]),
       });
     });
-    await openIssueMode(page, 'Editar salida');
-    const editDialog = page.getByRole('dialog', { name: /^Editar salida - Folio/ });
+    await openIssueMode(page, 'Editar encabezado');
+    const editDialog = page.getByRole('dialog', { name: /^Editar encabezado de salida - Folio/ });
     const editArea = editDialog.getByRole('combobox', { name: 'Área', exact: true });
     await expect(editArea).toHaveValue('IMPRESIÓN');
     await expect(editArea).toBeDisabled();
@@ -872,6 +902,44 @@ test(
     await expect(page).toHaveURL(/sin-permiso/);
   },
 );
+
+test('salidas: agrega detalles nuevos en una acción separada del encabezado', async ({ page }) => {
+  const { writes } = await mockIssues(page, undefined, 'Surtido');
+  await page.goto('/salidas/materiales');
+  await page.getByRole('button', { name: 'Consultar salida', exact: true }).click();
+  const consultation = page.getByRole('dialog', { name: /^Consultar salida/ });
+  await consultation.getByRole('button', { name: 'Editar', exact: true }).press('Enter');
+  const editMenu = page.getByRole('menu', { name: 'Editar salida', exact: true });
+  await expect(editMenu.getByRole('menuitem', { name: 'Editar encabezado' })).toBeVisible();
+  await editMenu.getByRole('menuitem', { name: 'Agregar detalles' }).click();
+  const dialog = page.getByRole('dialog', { name: /^Agregar detalles a salida/ });
+  await expect(dialog.getByLabel('Observaciones', { exact: true })).toBeDisabled();
+  await expect(dialog.getByRole('button', { name: 'Eliminar detalle', exact: true })).toHaveCount(
+    0,
+  );
+  await dialog.getByRole('combobox', { name: 'Material', exact: true }).click();
+  await page.getByRole('option').filter({ hasText: 'Lona' }).click();
+  await dialog.getByLabel('Cantidad', { exact: true }).fill('1');
+  await dialog.getByRole('button', { name: 'Agregar', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Guardar', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  expect(writes).toHaveLength(1);
+  expect(writes[0]!.method).toBe('POST');
+  expect(writes[0]!.url.pathname).toMatch(/\/details$/);
+  expect(writes[0]!.data).toEqual({
+    details: [{ materialId: ids.material, supplierId: ids.supplier, quantity: 1 }],
+  });
+  await page.getByRole('button', { name: 'Consultar salida', exact: true }).click();
+  const view = page.getByRole('dialog', { name: /^Consultar salida/ });
+  await expect(view.getByRole('button', { name: 'Surtir salida', exact: true })).toBeVisible();
+  await view.getByRole('button', { name: 'Editar', exact: true }).click();
+  await expect(
+    page.getByRole('menuitem', { name: 'Editar encabezado', exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Agregar detalles', exact: true })).toHaveCount(
+    0,
+  );
+});
 
 test('salidas: filtros aplicados y Excel; modal usable en móvil', async ({ page }) => {
   const { reads, reports } = await mockIssues(page);

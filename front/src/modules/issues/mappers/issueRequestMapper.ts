@@ -6,6 +6,7 @@ export const mapIssueFormToRequest = (
     values: IssueValues,
     resource: IssueResource,
     mode: IssueWriteMode,
+    includeInitialProject = false,
 ): Record<string, unknown> => {
     if (mode === 'supply')
         return {
@@ -20,6 +21,26 @@ export const mapIssueFormToRequest = (
             })),
         };
 
+    const details = () =>
+        values.details.map((row) => ({
+            ...(resource === 'wastes'
+                ? { wasteId: row.itemId }
+                : {
+                      materialId: row.itemId,
+                      supplierId: row.supplierId,
+                      ...(resource === 'materials' &&
+                          row.rollGroup != null && { rollGroup: row.rollGroup }),
+                  }),
+            quantity: row.quantity,
+            ...(mode === 'create' &&
+                includeInitialProject &&
+                row.projectConvertedQuantity !== '' && {
+                    projectConvertedQuantity: Number(row.projectConvertedQuantity),
+                }),
+        }));
+
+    if (mode === 'append') return { details: details() };
+
     const header = {
         clientId: values.clientId,
         advisorId: values.advisorId,
@@ -29,20 +50,5 @@ export const mapIssueFormToRequest = (
         requestDate: zonedDateTimeToUtcIso(new Date(values.requestDate)),
         observations: values.observations.trim(),
     };
-    if (mode === 'header') return header;
-
-    return {
-        ...header,
-        details: values.details.map((row) =>
-            resource === 'wastes'
-                ? { wasteId: row.itemId, quantity: row.quantity }
-                : {
-                      materialId: row.itemId,
-                      supplierId: row.supplierId,
-                      quantity: row.quantity,
-                      ...(resource === 'materials' &&
-                          row.rollGroup != null && { rollGroup: row.rollGroup }),
-                  },
-        ),
-    };
+    return mode === 'header' ? header : { ...header, details: details() };
 };

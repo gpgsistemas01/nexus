@@ -8,6 +8,7 @@ import { PRISMA_ERROR_CODES } from '../../../constants/prisma.js';
 import { FULFILLMENT_STATUS_NAMES } from '../../../shared/constants/fulfillmentStatuses.js';
 import {
     WasteIssueAlreadySuppliedConflict,
+    WasteIssueDuplicateWasteConflict,
     WasteIssueNotFound,
     WasteIssueCreateDatabaseError,
     WasteIssueUpdateDatabaseError,
@@ -26,7 +27,7 @@ import { executeServiceOperation } from '../../serviceErrorHandler.js';
 import { findWasteIssueFulfillmentStatusIds } from './wasteIssueFulfillmentService.js';
 import { buildDateRangeFilter } from '../../../utils/requestQueryUtils.js';
 import { assertIssueDepartmentAccess, buildIssueDepartmentWhere, resolveIssueImmediateSupply } from '../issues/issueAccessService.js';
-import { assertIssueNotCanceled, assertIssueNotHistorical } from '../issues/issueFulfillmentRules.js';
+import { assertIssueCanAppendDetails, assertIssueNotCanceled, assertIssueNotHistorical } from '../issues/issueFulfillmentRules.js';
 
 const serviceLogger = createServiceLogger('warehouse.wasteIssues.wasteIssueService');
 
@@ -105,7 +106,8 @@ const createWasteIssueTransaction = async ({ wasteIssueDto, userId, supplyImmedi
     const details = await buildWasteIssueDetails({
         tx,
         details: requestedDetails,
-        fulfillmentStatusId: pendingStatusId
+        fulfillmentStatusId: pendingStatusId,
+        supplyImmediately
     });
     const headerData = await resolveWasteIssueHeaderData({ tx, dto: headerDto });
     const referenceNumber = await generateYearlyReferenceNumber({ type: DOCUMENT_REFERENCE_TYPES.WASTE_ISSUE, tx });
@@ -192,6 +194,45 @@ export const updateWasteIssue = async ({ id, wasteIssueDto, accesses = [] }) => 
     data: { id, ...wasteIssueDto },
     fallbackError: new WasteIssueUpdateDatabaseError(),
     action: () => updateWasteIssueTransaction({ id, wasteIssueDto, accesses })
+});
+
+export const appendWasteIssueDetails = ({ id, details, accesses = [] }) => executeServiceOperation({
+    logger: serviceLogger,
+    operation: 'warehouse.wasteIssues.wasteIssueService.appendWasteIssueDetails',
+    model: 'wasteIssue',
+    data: { id, details },
+    fallbackError: new WasteIssueUpdateDatabaseError(),
+    action: () => getDb().$transaction(async tx => {
+        await lockWasteIssue({ tx, id });
+        const issue = await tx.wasteIssue.findUnique({
+            where: { id, ...buildIssueDepartmentWhere({ accesses }) },
+            select: {
+                historicalDeliveryBatchId: true,
+                status: true,
+                fulfillmentStatus: true,
+                details: { select: { wasteId: true } }
+            }
+        });
+        if (!issue) throw new WasteIssueNotFound();
+        assertIssueCanAppendDetails(issue);
+        const existingWasteIds = new Set(issue.details.map(detail => detail.wasteId));
+        if (details.some(detail => existingWasteIds.has(detail.wasteId))) {
+            throw new WasteIssueDuplicateWasteConflict();
+        }
+
+        const statusIds = await findWasteIssueFulfillmentStatusIds(tx);
+        const rows = await buildWasteIssueDetails({
+            tx, details, fulfillmentStatusId: statusIds.get(FULFILLMENT_STATUS_NAMES.PENDING)
+        });
+        await tx.wasteIssue.update({
+            where: { id },
+            data: {
+                fulfillmentStatus: { connect: { id: statusIds.get(FULFILLMENT_STATUS_NAMES.PARTIAL) } },
+                details: { create: rows }
+            },
+            select: { id: true }
+        });
+    })
 });
 
 export const updateWasteIssueHeader = async ({ id, wasteIssueDto, accesses = [] }) => {

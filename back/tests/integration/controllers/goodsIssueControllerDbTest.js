@@ -12,6 +12,7 @@ import { PERMISSIONS } from '../../../src/shared/constants/permissions.js';
 import { resolveDatabaseUrl } from '../../../src/lib/databaseUrl.js';
 import { issueReturnValidation } from '../../../src/validators/forms/issueReturnValidations.js';
 import { validate } from '../../../src/middleware/validatorMiddleware.js';
+import { validateGoodsIssueDetailsArray } from '../../../src/validators/fields/fieldsValidator.js';
 
 const suffix = Math.random().toString(36).slice(2, 8);
 const ids = {};
@@ -115,6 +116,7 @@ describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles
                 router.patch(`${path}/:id`, controller[`edit${label}GoodsIssue`]);
                 router.patch(`${path}/:id/header`, controller[`edit${label}GoodsIssueHeader`]);
                 router.patch(`${path}/:id/details`, controller[`edit${label}GoodsIssueDetails`]);
+                router.post(`${path}/:id/details`, validateGoodsIssueDetailsArray(), validate, controller[`register${label}GoodsIssueDetails`]);
                 router.patch(`${path}/:id/details/:detailId/returns`, issueReturnValidation, validate, controller[`register${label}GoodsIssueDetailReturn`]);
             }
         } });
@@ -766,11 +768,12 @@ describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles
         const before = await prisma.supplierMaterial.findUniqueOrThrow({ where });
         try {
             await prisma.supplierMaterial.update({ where, data: { currentStock: 5 } });
-            const payload = { ...header(), details: [detail(resource)] };
+            const payload = { ...header(), details: [{ ...detail(resource), projectConvertedQuantity: 1.25 }] };
             if (resource === 'consumable') {
                 const pending = await request(app).post(issuePath(resource)).send(payload).expect(200);
-                const savedPending = await prisma.goodsIssue.findUniqueOrThrow({ where: { id: pending.body.goodsIssue.id }, include: { fulfillmentStatus: true } });
+                const savedPending = await prisma.goodsIssue.findUniqueOrThrow({ where: { id: pending.body.goodsIssue.id }, include: { fulfillmentStatus: true, details: true } });
                 expect(savedPending.fulfillmentStatus.name).toBe('Pendiente');
+                expect(savedPending.details[0].projectConvertedQuantity).toBeNull();
                 expect(Number((await prisma.supplierMaterial.findUniqueOrThrow({ where })).currentStock)).toBe(5);
             }
             const requestedSupply = resource === 'consumable' ? { supplyImmediately: true } : {};
@@ -779,6 +782,8 @@ describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles
             const saved = await prisma.goodsIssue.findUniqueOrThrow({ where: { id: created.body.goodsIssue.id }, include: { details: true } });
             expect(Number(saved.details[0].suppliedQuantity)).toBe(2);
             expect(saved.details[0].isSupplied).toBe(true);
+            expect(Number(saved.details[0].projectConvertedQuantity)).toBe(1.25);
+            expect(Number(saved.details[0].convertedQuantityDifference)).toBe(Number(saved.details[0].convertedQuantity) - 1.25);
             expect(Number((await prisma.supplierMaterial.findUniqueOrThrow({ where })).currentStock)).toBe(3);
             const movement = await prisma.inventoryMovement.findFirstOrThrow({ where: { goodsIssueId: saved.id }, include: { details: true } });
             expect(movement.type).toBe('ISSUE');
@@ -789,6 +794,27 @@ describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles
             expect(await prisma.goodsIssue.count({ where: { departmentId: ids.department } })).toBe(count);
             expect(await prisma.inventoryMovement.count()).toBe(movementCount);
             expect(Number((await prisma.supplierMaterial.findUniqueOrThrow({ where })).currentStock)).toBe(3);
+            const detailsPath = `${issuePath(resource)}/${saved.id}/details`;
+            await request(app).post(detailsPath).send({ details: [{ ...detail(resource), id: saved.details[0].id }] }).expect(400);
+            const append = { details: [{ ...detail(resource), quantity: 1 }] };
+            await request(app).post(detailsPath).send(append).expect(200);
+            await request(app).post(detailsPath).send(append).expect(409);
+            const expanded = await prisma.goodsIssue.findUniqueOrThrow({
+                where: { id: saved.id }, include: { fulfillmentStatus: true, details: true }
+            });
+            expect(expanded.fulfillmentStatus.name).toBe('Surtido parcial');
+            expect(expanded.referenceNumber).toBe(saved.referenceNumber);
+            expect(expanded.details).toHaveLength(2);
+            expect(expanded.details.find(row => row.id === saved.details[0].id)).toEqual(saved.details[0]);
+            const pending = expanded.details.find(row => row.id !== saved.details[0].id);
+            expect(Number(pending.quantity)).toBe(1);
+            expect(pending.isSupplied).toBe(false);
+            expect(await prisma.inventoryMovement.count()).toBe(movementCount);
+            expect(Number((await prisma.supplierMaterial.findUniqueOrThrow({ where })).currentStock)).toBe(3);
+            await request(app).patch(detailsPath).send({
+                details: [{ id: pending.id, isSupplied: true, projectConvertedQuantity: 1 }]
+            }).expect(200);
+            expect(Number((await prisma.supplierMaterial.findUniqueOrThrow({ where })).currentStock)).toBe(2);
         } finally {
             await prisma.supplierMaterial.update({ where, data: { currentStock: before.currentStock } });
             sessionAccesses = undefined;

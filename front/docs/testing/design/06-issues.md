@@ -25,6 +25,14 @@ comprueba la cantidad convertida y la captura sucesiva sin volver a seleccionar
 el artículo. Los efectos persistidos remiten a
 [`CP-INT-ISS-ROLL-001`](../../../../back/docs/testing/automated-test-case-index.md#cortes-de-rollo-en-salidas).
 
+`DP-VUE-ISS-002` verifica que las salidas parciales y surtidas muestran el proyecto
+registrado y permiten editar sólo el encabezado. El alta con surtido envía la
+cantidad de proyecto capturada. [Recorridos de Salidas](../../../tests/e2e/issues.spec.ts).
+
+`CA-RF-ISS-006-2` verifica **Agregar detalles** en un documento surtido, con
+encabezado de sólo lectura y envío exclusivo de partidas nuevas. Tras el alta
+queda habilitado el surtido del pendiente. [Recorrido de Salidas](../../../tests/e2e/issues.spec.ts).
+
 `DP-VUE-ISS-002` incluye las partidas canceladas: editar no ofrece eliminarlas en
 ninguno de los tres recursos. El composable conserva partidas canceladas y ya
 surtidas incluso ante una llamada directa a quitar; retirar una pendiente

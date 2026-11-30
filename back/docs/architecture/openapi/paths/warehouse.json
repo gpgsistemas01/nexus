@@ -1188,6 +1188,97 @@
     }
   },
   "/api/warehouse/waste-issues/{id}/details": {
+    "post": {
+      "operationId": "postWarehouseWasteIssuesIdDetails",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "tags": [
+        "Salidas de mermas"
+      ],
+      "summary": "Agregar detalles a una salida surtida",
+      "description": "Requiere waste:issues-manage y acceso al área de la salida. Agrega partidas pendientes a un documento surtido y cambia su cumplimiento a Surtido parcial. Conserva el folio y las partidas previas. El inventario se descuenta en el surtido posterior.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "UUID del registro."
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "details"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "details": {
+                  "$ref": "../components/warehouse-schemas.json#/WasteIssueRequest/properties/details"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Partidas agregadas.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../openapi.json#/components/schemas/SuccessCode"
+              }
+            }
+          }
+        },
+        "400": {
+          "$ref": "../openapi.json#/components/responses/ValidationError"
+        },
+        "401": {
+          "$ref": "../openapi.json#/components/responses/Unauthorized"
+        },
+        "403": {
+          "$ref": "../openapi.json#/components/responses/Forbidden"
+        },
+        "404": {
+          "description": "El registro o el detalle no está disponible en el contexto solicitado. Conserva el código del dominio.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../openapi.json#/components/schemas/Error"
+              }
+            }
+          }
+        },
+        "500": {
+          "$ref": "../openapi.json#/components/responses/ServerError"
+        },
+        "503": {
+          "$ref": "../openapi.json#/components/responses/DatabaseSchemaUnavailable"
+        },
+        "409": {
+          "description": "Estado de salida incompatible, merma repetida o conflicto de inventario.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../openapi.json#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      }
+    },
     "patch": {
       "operationId": "patchWarehouseWasteIssuesIdDetails",
       "security": [
@@ -2262,6 +2353,97 @@
     }
   },
   "/api/warehouse/goods-issues/materials/{id}/details": {
+    "post": {
+      "operationId": "postWarehouseMaterialGoodsIssuesIdDetails",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "tags": [
+        "Salidas de materiales"
+      ],
+      "summary": "Agregar detalles a una salida surtida",
+      "description": "Requiere goods:issues-manage y acceso al área de la salida. Agrega partidas pendientes a un documento surtido y cambia su cumplimiento a Surtido parcial. Conserva el folio y las partidas previas. El inventario se descuenta en el surtido posterior.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "UUID del registro."
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "details"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "details": {
+                  "$ref": "../components/warehouse-schemas.json#/GoodsIssueRequest/properties/details"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Partidas agregadas.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../openapi.json#/components/schemas/SuccessCode"
+              }
+            }
+          }
+        },
+        "400": {
+          "$ref": "../openapi.json#/components/responses/ValidationError"
+        },
+        "401": {
+          "$ref": "../openapi.json#/components/responses/Unauthorized"
+        },
+        "403": {
+          "$ref": "../openapi.json#/components/responses/Forbidden"
+        },
+        "404": {
+          "description": "El registro o el detalle no está disponible en el contexto solicitado. Conserva el código del dominio.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../openapi.json#/components/schemas/Error"
+              }
+            }
+          }
+        },
+        "500": {
+          "$ref": "../openapi.json#/components/responses/ServerError"
+        },
+        "503": {
+          "$ref": "../openapi.json#/components/responses/DatabaseSchemaUnavailable"
+        },
+        "409": {
+          "description": "Estado de salida incompatible, merma repetida o conflicto de inventario.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../openapi.json#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      }
+    },
     "patch": {
       "operationId": "patchWarehouseMaterialGoodsIssuesIdDetails",
       "security": [
@@ -2346,6 +2528,97 @@
     }
   },
   "/api/warehouse/goods-issues/consumables/{id}/details": {
+    "post": {
+      "operationId": "postWarehouseConsumableGoodsIssuesIdDetails",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "tags": [
+        "Salidas de consumibles"
+      ],
+      "summary": "Agregar detalles a una salida surtida",
+      "description": "Requiere goods:issues-manage y acceso al área de la salida. Agrega partidas pendientes a un documento surtido y cambia su cumplimiento a Surtido parcial. Conserva el folio y las partidas previas. El inventario se descuenta en el surtido posterior.",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "UUID del registro."
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "details"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "details": {
+                  "$ref": "../components/warehouse-schemas.json#/GoodsIssueRequest/properties/details"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Partidas agregadas.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../openapi.json#/components/schemas/SuccessCode"
+              }
+            }
+          }
+        },
+        "400": {
+          "$ref": "../openapi.json#/components/responses/ValidationError"
+        },
+        "401": {
+          "$ref": "../openapi.json#/components/responses/Unauthorized"
+        },
+        "403": {
+          "$ref": "../openapi.json#/components/responses/Forbidden"
+        },
+        "404": {
+          "description": "El registro o el detalle no está disponible en el contexto solicitado. Conserva el código del dominio.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../openapi.json#/components/schemas/Error"
+              }
+            }
+          }
+        },
+        "500": {
+          "$ref": "../openapi.json#/components/responses/ServerError"
+        },
+        "503": {
+          "$ref": "../openapi.json#/components/responses/DatabaseSchemaUnavailable"
+        },
+        "409": {
+          "description": "Estado de salida incompatible, merma repetida o conflicto de inventario.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../openapi.json#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      }
+    },
     "patch": {
       "operationId": "patchWarehouseConsumableGoodsIssuesIdDetails",
       "security": [

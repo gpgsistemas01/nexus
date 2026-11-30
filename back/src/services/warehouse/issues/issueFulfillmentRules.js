@@ -1,6 +1,6 @@
 import { FULFILLMENT_STATUS_NAMES, GOODS_ISSUE_STATUS_NAMES } from '../../../shared/constants/fulfillmentStatuses.js';
 import { HistoricalDeliveryError } from '../../../errors/warehouse/historicalDeliveryError.js';
-import { IssueCanceledConflict } from '../../../errors/inventory/issueError.js';
+import { IssueAppendDetailsConflict, IssueCanceledConflict } from '../../../errors/inventory/issueError.js';
 
 const FLOAT_EPSILON = 0.000001;
 
@@ -14,6 +14,15 @@ export const assertIssueNotCanceled = issue => {
 export const assertIssueNotHistorical = issue => {
     if (issue.historicalDeliveryBatchId) {
         throw new HistoricalDeliveryError('CONFLICT', 'Las salidas regularizadas por entrega histórica se conservan para consulta y devolución física.');
+    }
+};
+
+export const assertIssueCanAppendDetails = issue => {
+    assertIssueNotHistorical(issue);
+    assertIssueNotCanceled(issue);
+    if (issue.status?.name !== GOODS_ISSUE_STATUS_NAMES.APPROVED
+        || issue.fulfillmentStatus?.name !== FULFILLMENT_STATUS_NAMES.COMPLETE) {
+        throw new IssueAppendDetailsConflict();
     }
 };
 
