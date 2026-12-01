@@ -350,7 +350,8 @@ Sistemas, el rechazo a áreas operativas, la asignación por área, el proveedor
 como solicitante en los tres tipos de salida y el control de versión. Rechaza
 capturas con ambos solicitantes o ninguno y verifica que no tengan efectos.
 `goodsIssueControllerDbTest.js` verifica permisos, conservación del contacto
-histórico, filtro por artículo y reclasificación con saldo e historial.
+histórico, separación de área y solicitante en el reporte, filtro por artículo
+y reclasificación con saldo e historial.
 `externalIssueProviderDepartmentsDbTest.js` comprueba la asignación histórica y
 la conservación de los contactos anteriores.
 `inventoryImportControllerDbTest.js` comprueba la observación común y el tipo

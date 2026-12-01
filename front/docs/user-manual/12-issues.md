@@ -33,6 +33,9 @@ Las cuentas operativas consultan las salidas de las áreas que tienen asignadas.
 Su tabla omite la columna **Área**. Si dispone de una sola área, permanece
 seleccionada al limpiar filtros.
 
+El proveedor externo figura en **Solicitud** en el listado y en **Solicitante**
+en Excel. La columna **Área** muestra el área responsable.
+
 <!-- module:any reference salidas-materiales -->
 
 ![Listado de salidas con búsqueda y cumplimiento.](images/22-issues-list.png)
@@ -64,7 +67,7 @@ solicitante. Si cambia el tipo o el área, vuelva a seleccionar el solicitante.
 Desde el mismo selector, **Registrar proveedor externo** guarda el proveedor
 con el área de la salida y lo selecciona al volver al formulario.
 
-Abra **Catálogos → Proveedores externos** para buscar, editar, reasignar el área
+Abra **Directorio comercial → Proveedores externos** para buscar, editar, reasignar el área
 o desactivar proveedores. Asigne un área a los registros **Sin área asignada**
 antes de usarlos en una salida.
 

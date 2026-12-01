@@ -126,27 +126,25 @@ export const APP_NAVIGATION_GROUPS: readonly NavigationGroup[] = [
                 icon: APP_ICONS.suppliers,
                 permission: PERMISSIONS.SUPPLIERS_PAGE_VIEW,
             },
+            {
+                title: 'Proveedores externos',
+                to: '/directorio/proveedores-externos',
+                icon: APP_ICONS.suppliers,
+                permission: PERMISSIONS.ISSUE_EXTERNAL_PROVIDERS_MANAGE,
+            },
         ],
     },
     {
         id: 'catalogs',
         title: 'Catálogos',
         icon: APP_ICONS.catalogs,
-        links: [
-            ...Object.entries(PUBLIC_CATALOGS)
-                .filter(([name]) => name !== 'materials')
-                .map(([name, definition]) => ({
-                    title: definition.label,
-                    to: `/catalogos/${name}`,
-                    icon: APP_ICONS[name as keyof typeof PUBLIC_CATALOGS],
-                    permission: PERMISSIONS.CATALOGS_MANAGE,
-                })),
-            {
-                title: 'Proveedores externos',
-                to: '/catalogos/proveedores-externos',
-                icon: APP_ICONS.suppliers,
-                permission: PERMISSIONS.ISSUE_EXTERNAL_PROVIDERS_MANAGE,
-            },
-        ],
+        links: Object.entries(PUBLIC_CATALOGS)
+            .filter(([name]) => name !== 'materials')
+            .map(([name, definition]) => ({
+                title: definition.label,
+                to: `/catalogos/${name}`,
+                icon: APP_ICONS[name as keyof typeof PUBLIC_CATALOGS],
+                permission: PERMISSIONS.CATALOGS_MANAGE,
+            })),
     },
 ];

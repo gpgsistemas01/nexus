@@ -186,6 +186,13 @@ export const createAppRouter = (
                         component: () => import('../../modules/directory/pages/DirectoryPage.vue'),
                         props: { resource: 'suppliers' },
                     },
+                    {
+                        path: 'proveedores-externos',
+                        name: 'external-issue-providers',
+                        meta: { permission: PERMISSIONS.ISSUE_EXTERNAL_PROVIDERS_MANAGE },
+                        component: () =>
+                            import('../../modules/issues/pages/ExternalIssueProvidersPage.vue'),
+                    },
                 ],
             },
             {
@@ -205,10 +212,7 @@ export const createAppRouter = (
                     { path: 'materials', redirect: '/almacen/articulos' },
                     {
                         path: 'proveedores-externos',
-                        name: 'external-issue-providers',
-                        meta: { permission: PERMISSIONS.ISSUE_EXTERNAL_PROVIDERS_MANAGE },
-                        component: () =>
-                            import('../../modules/issues/pages/ExternalIssueProvidersPage.vue'),
+                        redirect: { name: 'external-issue-providers' },
                     },
                     ...Object.keys(PUBLIC_CATALOGS)
                         .filter((catalog) => catalog !== 'materials')

@@ -965,6 +965,14 @@ describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles
             expect(await prisma.goodsIssue.findUniqueOrThrow({ where })).toMatchObject({
                 externalIssueContactId: contact.id, requesterName: contact.fullName
             });
+            const reportRows = await Array.fromAsync(reportFinders.material({
+                departmentId: ids.department, accesses: sessionAccesses
+            }));
+            expect(reportRows).toContainEqual(expect.objectContaining({
+                referenceNumber: goodsIssue.referenceNumber,
+                departmentName: goodsIssue.departmentName,
+                requesterName: provider.name
+            }));
             const matching = await request(app).get(issuePath('material')).query({ itemId: ids.material }).expect(200);
             expect(JSON.stringify(matching.body)).toContain(goodsIssue.id);
             const different = await request(app).get(issuePath('material')).query({ itemId: ids.consumable }).expect(200);
