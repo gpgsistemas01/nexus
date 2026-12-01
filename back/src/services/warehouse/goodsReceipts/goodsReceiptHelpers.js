@@ -1,10 +1,12 @@
+import { AppError } from '../../../errors/AppError.js';
+import { isSquareMeterUnitMeasure } from '../../../shared/inventory/wasteMeasurements.js';
 import { MaterialInactiveConflict, MaterialNotFound } from "../../../errors/warehouse/materialError.js";
 import { calculateGoodsReceiptDetailAmounts, usesAutomaticTotalCost } from '../../../shared/inventory/goodsReceiptCalculations.js';
 import { findMaterialsSnapshot } from "../materials/materialService.js";
 import { MATERIAL_TYPES } from '../../../shared/constants/inventory.js';
 import { GoodsReceiptNotFound } from "../../../errors/warehouse/goodsReceiptError.js";
 import { assertPieceQuantity } from '../../inventory/stockHelpers.js';
-import { lockMaterialIdentitiesForPurchase } from '../../../repository/warehouse/stockLockRepository.js';
+import { lockMaterialIdentities } from '../../../repository/warehouse/stockLockRepository.js';
 import { materialDocumentDetailsWhere } from '../materials/materialDocumentSnapshot.js';
 import { ensureSupplierMaterials } from '../materials/supplierMaterialService.js';
 
@@ -35,8 +37,10 @@ export const GOODS_RECEIPT_DETAIL_INCLUDE = Object.freeze({
 export const buildGoodsReceiptDetails = async (details, { tx = null, supplierId = null, type = null, requireActive = true } = {}) => {
     const materialIds = [...new Set(details.map(d => d.materialId))];
 
-    if (tx) await lockMaterialIdentitiesForPurchase({ tx, materialIds });
-    const materials = await findMaterialsSnapshot({ tx, materialIds, supplierId });
+    if (tx) await lockMaterialIdentities({ tx, materialIds });
+    const materials = await findMaterialsSnapshot({
+        tx, materialIds, supplierId, includeUnitMeasure: details.some(detail => detail.costTotalByArea)
+    });
 
     const materialMap = new Map(materials.map(p => [p.id, p]));
 
@@ -54,6 +58,10 @@ export const buildGoodsReceiptDetails = async (details, { tx = null, supplierId 
 
 export const calculateGoodsReceiptDetail = ({ material, detail, materialName = material.name }) => {
     assertPieceQuantity({ quantity: detail.quantity, item: material });
+    if (detail.costTotalByArea && (!detail.costIsTotal || !isSquareMeterUnitMeasure(material.unitMeasure ?? undefined)
+        || !(Number(material.base) > 0) || !(Number(material.height) > 0))) {
+        throw new AppError('El cálculo de costo por m² requiere un total y un artículo con medidas en m².', 'VALIDATION_ERROR', 400);
+    }
 
     return {
         materialId: material.id,

@@ -3,19 +3,19 @@
 <!-- module:any reference -->
 
 Abra **Compras → Materiales** o **Consumibles**. Busque por folio, factura,
-proveedor, persona o fecha y pulse **Buscar**.
+proveedor, persona, artículo o fecha y pulse **Buscar**.
 
 <!-- module:end -->
 
 <!-- module:any compras-materiales -->
 
-Abra **Compras → Materiales**. Busque por folio, factura, proveedor, persona o fecha y pulse **Buscar**.
+Abra **Compras → Materiales**. Busque por folio, factura, proveedor, persona, artículo o fecha y pulse **Buscar**.
 
 <!-- module:end -->
 
 <!-- module:any compras-consumibles -->
 
-Abra **Compras → Consumibles**. Busque por folio, factura, proveedor, persona o fecha y pulse **Buscar**.
+Abra **Compras → Consumibles**. Busque por folio, factura, proveedor, persona, artículo o fecha y pulse **Buscar**.
 
 <!-- module:end -->
 
@@ -187,7 +187,7 @@ El campo y la columna se llaman **Costo por presentación**; capture siempre el 
 Marque **Usar el costo por presentación como costo total** cuando el importe ingresado
 cubra toda la cantidad de esa partida, para cualquier presentación.
 Por ejemplo, cantidad 10 y costo total sin IVA $500 dan costo unitario $50,
-subtotal $500 y total con IVA $580. Las medidas no alteran este reparto del costo.
+subtotal $500 y total con IVA $580. Para partidas en m² cuyo comprobante indique el importe total, active también **Calcular costo por m²**. La compra conserva el importe capturado y Nexus lo divide entre el área total recibida para valorar el inventario.
 Sin marcar, el costo se interpreta por presentación y el subtotal es cantidad × costo.
 La tabla y el Excel identifican el alcance del costo. La corrección conserva el modo
 registrado; su campo de costo muestra si corresponde al total o por presentación.

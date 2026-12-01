@@ -11,7 +11,7 @@ import {
     findWasteIssueReportRows,
     findWasteReportRows
 } from '../../../services/warehouse/reportService.js';
-import { getDataTableOrder, getDataTableSearch, isMonthlyReportQuery } from "../../../utils/requestQueryUtils.js";
+import { getDataTableOrder, getDataTableSearch, getDocumentItemId, isMonthlyReportQuery } from "../../../utils/requestQueryUtils.js";
 import { getReportMonthDateRange } from '../../../utils/formattersUtils.js';
 import { sendExcelReport, buildMonthlyReportSheets } from "../../../utils/reportExcelUtils.js";
 import { MATERIAL_TYPES } from '../../../shared/constants/inventory.js';
@@ -46,6 +46,7 @@ const buildIssueReportQuery = (req) => {
         clientId: monthlyReport ? '' : req.query.clientId || '',
         departmentId: monthlyReport ? '' : req.query.departmentId || '',
         personId: monthlyReport ? '' : req.query.personId || '',
+        itemId: monthlyReport ? '' : getDocumentItemId(req.query),
         orderBy,
         orderDir
     };
@@ -122,6 +123,7 @@ export const exportGoodsReceiptReportExcel = async ({ req, res, materialType, fi
         endDate: monthlyReport ? monthDateRange.endDate : req.query.endDate || '',
         supplierId: monthlyReport ? '' : req.query.supplierId || '',
         personId: monthlyReport ? '' : req.query.personId || '',
+        itemId: monthlyReport ? '' : getDocumentItemId(req.query),
         orderBy,
         orderDir
     });

@@ -85,9 +85,13 @@ const cardValue = (item: PurchaseDetail, key: string) => {
         return convertedQuantityText(item.convertedQuantity, item.unitMeasure);
 
     const moneyKey = money.find((column) => column === key);
-    if (moneyKey) return currencyText(item[moneyKey]);
+    if (moneyKey) return currencyText(item[moneyKey], moneyKey === 'costPerUnitType' ? 6 : 2);
 
-    if (key === 'costScope') return item.costIsTotal ? 'Total del detalle' : 'Por presentación';
+    if (key === 'costScope') {
+        if (item.costTotalByArea) return `Total · ${currencyText(item.conversionUnitCost)} por m²`;
+
+        return item.costIsTotal ? 'Total del detalle' : 'Por presentación';
+    }
 
     if (key === 'name')
         return item.status === GOODS_RECEIPT_DETAIL_STATUSES.CANCELED
@@ -141,7 +145,7 @@ const cardValue = (item: PurchaseDetail, key: string) => {
                 :key="key"
                 #[`item.${key}`]="{ item }"
             >
-                {{ currencyText(item[key]) }}
+                {{ currencyText(item[key], key === 'costPerUnitType' ? 6 : 2) }}
             </template>
             <template #[`item.name`]="{ item }">
                 {{ item.name }}

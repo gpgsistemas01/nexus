@@ -267,7 +267,8 @@ describe('acceso operativo a salidas e inventario con sesión y políticas reale
         }
     });
 
-    it.each([ROLE_KEYS.AUXILIARY, ROLE_KEYS.COORDINATOR])('Almacén / %s consulta y surte al registrar salidas para otra área', async roleKey => {
+    it.each([[ROLE_KEYS.AUXILIARY, undefined, true], [ROLE_KEYS.COORDINATOR, undefined, true], [ROLE_KEYS.COORDINATOR, false, false]])(
+        'Almacén / %s consulta y registra para otra área con surtido solicitado %s', async (roleKey, supplyImmediately, supplied) => {
         const { cookie } = sessions[roleKey];
         const departmentId = sessions[areas[1]].departmentId;
         const [beforeStock, beforeWaste] = await stockSnapshot();
@@ -284,16 +285,19 @@ describe('acceso operativo a salidas e inventario con sesión y políticas reale
             expect(readIssue(read, resource).details[0].maxUnitCost).toBe('25');
             const created = await request(app).post(path).set('Cookie', cookie)
                 .send({ ...header(departmentId), details: [detail(resource)],
-                    ...(roleKey === ROLE_KEYS.COORDINATOR && { supplyImmediately: false })
+                    ...(supplyImmediately !== undefined && { supplyImmediately })
                 }).expect(resource === 'wastes' ? 201 : 200);
-            expect(readIssue(created, resource)).toMatchObject({
-                departmentId, fulfillmentStatus: { name: 'Surtido' },
-                details: [expect.objectContaining({ maxUnitCost: '25', suppliedQuantity: '2' })]
-            });
+            const issued = readIssue(created, resource);
+            expect(issued).toMatchObject({ departmentId, details: [expect.objectContaining({ maxUnitCost: '25' })] });
+            expect(Number(issued.details[0].suppliedQuantity ?? 0)).toBe(supplied ? 2 : 0);
+            const model = resource === 'wastes' ? prisma.wasteIssue : prisma.goodsIssue;
+            const saved = await model.findUniqueOrThrow({ where: { id: issued.id }, include: { fulfillmentStatus: true } });
+            expect(saved.fulfillmentStatus.name).toBe(supplied ? 'Surtido' : 'Pendiente');
         }
         const [afterStock, afterWaste] = await stockSnapshot();
-        expect(afterStock.map(row => Number(row.currentStock))).toEqual(beforeStock.map(row => Number(row.currentStock) - 2));
-        expect(Number(afterWaste.currentStock)).toBe(Number(beforeWaste.currentStock) - 2);
+        const change = supplied ? 2 : 0;
+        expect(afterStock.map(row => Number(row.currentStock))).toEqual(beforeStock.map(row => Number(row.currentStock) - change));
+        expect(Number(afterWaste.currentStock)).toBe(Number(beforeWaste.currentStock) - change);
     });
 
     it.each(['IMPRESIÓN', 'printingCoordinator'])('%s rechaza surtido, devoluciones, cambios de inventario y altas comerciales sin efectos persistidos', async sessionKey => {

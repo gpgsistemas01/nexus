@@ -16,7 +16,8 @@ describe('issueQueryUtils', () => {
         endDate: '2026-08-31',
         clientId: 'client-1',
         departmentId: 'department-1',
-        personId: 'person-1'
+        personId: 'person-1',
+        itemId: '11111111-1111-4111-8111-111111111111'
       },
       columns: ['referenceNumber', 'requestDate']
     })).toEqual({
@@ -30,6 +31,7 @@ describe('issueQueryUtils', () => {
       clientId: 'client-1',
       departmentId: 'department-1',
       personId: 'person-1',
+      itemId: '11111111-1111-4111-8111-111111111111',
       orderBy: 'requestDate',
       orderDir: 'asc'
     });
@@ -49,6 +51,7 @@ describe('issueQueryUtils', () => {
       clientId: '',
       departmentId: '',
       personId: '',
+      itemId: '',
       orderBy: 'referenceNumber',
       orderDir: 'desc'
     });

@@ -120,7 +120,7 @@ erDiagram
 
 ```
 
-### Client · Supplier · Material
+### Client · Supplier · IssueExternalProvider
 
 ```mermaid
 erDiagram
@@ -133,34 +133,50 @@ erDiagram
         String id PK
         String code UK
     }
+    IssueExternalProvider {
+        String id PK
+        String name UK
+    }
+    Person {
+        String id PK
+    }
+    Person o|..o{ Client : "advisorId = Person.id"
+```
+
+### IssueExternalContact · Material · UnitMeasure
+
+```mermaid
+erDiagram
+    direction LR
+    IssueExternalContact {
+        String id PK
+        String providerId FK
+    }
     Material {
         String id PK
         String sku UK
         String presentationId FK
         String unitMeasureId FK
     }
-    Presentation {
-        String id PK
-    }
     UnitMeasure {
         String id PK
     }
-    Person {
+    Presentation {
+        String id PK
+    }
+    IssueExternalProvider {
         String id PK
     }
     Presentation ||..o{ Material : "presentationId = Presentation.id"
     UnitMeasure ||..o{ Material : "unitMeasureId = UnitMeasure.id"
-    Person o|..o{ Client : "advisorId = Person.id"
+    IssueExternalProvider ||..o{ IssueExternalContact : "providerId = IssueExternalProvider.id"
 ```
 
-### UnitMeasure · Presentation · SupplierMaterial
+### Presentation · SupplierMaterial · ReferenceNumberCounter
 
 ```mermaid
 erDiagram
     direction LR
-    UnitMeasure {
-        String id PK
-    }
     Presentation {
         String id PK
         String name UK
@@ -170,6 +186,9 @@ erDiagram
         String supplierId FK
         String materialId FK
     }
+    ReferenceNumberCounter {
+        String id PK
+    }
     Supplier {
         String id PK
     }
@@ -178,18 +197,6 @@ erDiagram
     }
     Supplier ||..o{ SupplierMaterial : "supplierId = Supplier.id"
     Material ||..o{ SupplierMaterial : "materialId = Material.id"
-```
-
-### ReferenceNumberCounter
-
-```mermaid
-erDiagram
-    direction LR
-    ReferenceNumberCounter {
-        String id PK
-    }
-
-
 ```
 
 ## Compras e inventario de materiales
@@ -290,6 +297,8 @@ erDiagram
         String clientId FK
         String advisorId FK
         String fulfillmentStatusId FK
+        String externalIssueContactId FK
+        String externalIssueProviderId FK
     }
     HistoricalDeliveryBatch {
         String id PK
@@ -312,16 +321,21 @@ erDiagram
     FulfillmentStatus {
         String id PK
     }
+    IssueExternalContact {
+        String id PK
+        String providerId FK
+    }
     HistoricalDeliveryBatch o|..o{ GoodsIssue : "historicalDeliveryBatchId = HistoricalDeliveryBatch.id"
     Department ||..o{ GoodsIssue : "departmentId = Department.id"
     Person o|..o{ GoodsIssue : "approverId = Person.id"
-    Person ||..o{ GoodsIssue : "requesterId = Person.id"
+    Person o|..o{ GoodsIssue : "requesterId = Person.id"
     Person o|..o{ GoodsIssue : "warehouseStaffId = Person.id"
     Status ||..o{ GoodsIssue : "statusId = Status.id"
     Project o|..o{ GoodsIssue : "projectId = Project.id"
     Client ||..o{ GoodsIssue : "clientId = Client.id"
     Person ||..o{ GoodsIssue : "advisorId = Person.id"
     FulfillmentStatus o|..o{ GoodsIssue : "fulfillmentStatusId = FulfillmentStatus.id"
+    IssueExternalContact o|..o{ GoodsIssue : "externalIssueContactId = IssueExternalContact.id, externalIssueProviderId = IssueExternalContact.providerId"
 ```
 
 ### GoodsIssueDetail
@@ -589,6 +603,8 @@ erDiagram
         String advisorId FK
         String fulfillmentStatusId FK
         String statusId FK
+        String externalIssueContactId FK
+        String externalIssueProviderId FK
     }
     HistoricalDeliveryBatch {
         String id PK
@@ -611,14 +627,19 @@ erDiagram
     Status {
         String id PK
     }
+    IssueExternalContact {
+        String id PK
+        String providerId FK
+    }
     HistoricalDeliveryBatch o|..o{ WasteIssue : "historicalDeliveryBatchId = HistoricalDeliveryBatch.id"
     User ||..o{ WasteIssue : "createdById = User.id"
     Department ||..o{ WasteIssue : "departmentId = Department.id"
-    Person ||..o{ WasteIssue : "requesterId = Person.id"
+    Person o|..o{ WasteIssue : "requesterId = Person.id"
     Client ||..o{ WasteIssue : "clientId = Client.id"
     Person ||..o{ WasteIssue : "advisorId = Person.id"
     FulfillmentStatus ||..o{ WasteIssue : "fulfillmentStatusId = FulfillmentStatus.id"
     Status ||..o{ WasteIssue : "statusId = Status.id"
+    IssueExternalContact o|..o{ WasteIssue : "externalIssueContactId = IssueExternalContact.id, externalIssueProviderId = IssueExternalContact.providerId"
 ```
 
 ### WasteIssueDetail
@@ -894,11 +915,12 @@ forma parte de la PK del dependiente; la discontinua, una relación no identific
 | `WasteIssue.historicalDeliveryBatchId` | `HistoricalDeliveryBatch.id` | 0..1 | 0..N |
 | `WasteIssue.createdById` | `User.id` | 1 | 0..N |
 | `WasteIssue.departmentId` | `Department.id` | 1 | 0..N |
-| `WasteIssue.requesterId` | `Person.id` | 1 | 0..N |
+| `WasteIssue.requesterId` | `Person.id` | 0..1 | 0..N |
 | `WasteIssue.clientId` | `Client.id` | 1 | 0..N |
 | `WasteIssue.advisorId` | `Person.id` | 1 | 0..N |
 | `WasteIssue.fulfillmentStatusId` | `FulfillmentStatus.id` | 1 | 0..N |
 | `WasteIssue.statusId` | `Status.id` | 1 | 0..N |
+| `WasteIssue.externalIssueContactId`, `WasteIssue.externalIssueProviderId` | `IssueExternalContact.id`, `IssueExternalContact.providerId` | 0..1 | 0..N |
 | `WasteIssueDetail.wasteIssueId` | `WasteIssue.id` | 1 | 0..N |
 | `WasteIssueDetail.wasteId` | `Waste.id` | 1 | 0..N |
 | `WasteIssueDetail.fulfillmentStatusId` | `FulfillmentStatus.id` | 1 | 0..N |
@@ -916,13 +938,14 @@ forma parte de la PK del dependiente; la discontinua, una relación no identific
 | `GoodsIssue.historicalDeliveryBatchId` | `HistoricalDeliveryBatch.id` | 0..1 | 0..N |
 | `GoodsIssue.departmentId` | `Department.id` | 1 | 0..N |
 | `GoodsIssue.approverId` | `Person.id` | 0..1 | 0..N |
-| `GoodsIssue.requesterId` | `Person.id` | 1 | 0..N |
+| `GoodsIssue.requesterId` | `Person.id` | 0..1 | 0..N |
 | `GoodsIssue.warehouseStaffId` | `Person.id` | 0..1 | 0..N |
 | `GoodsIssue.statusId` | `Status.id` | 1 | 0..N |
 | `GoodsIssue.projectId` | `Project.id` | 0..1 | 0..N |
 | `GoodsIssue.clientId` | `Client.id` | 1 | 0..N |
 | `GoodsIssue.advisorId` | `Person.id` | 1 | 0..N |
 | `GoodsIssue.fulfillmentStatusId` | `FulfillmentStatus.id` | 0..1 | 0..N |
+| `GoodsIssue.externalIssueContactId`, `GoodsIssue.externalIssueProviderId` | `IssueExternalContact.id`, `IssueExternalContact.providerId` | 0..1 | 0..N |
 | `GoodsIssueDetail.materialId` | `Material.id` | 1 | 0..N |
 | `GoodsIssueDetail.supplierId` | `Supplier.id` | 1 | 0..N |
 | `GoodsIssueDetail.goodsIssueId` | `GoodsIssue.id` | 1 | 0..N |
@@ -961,6 +984,7 @@ forma parte de la PK del dependiente; la discontinua, una relación no identific
 | `GoodsReceiptDetailChange.previousMaterialId` | `Material.id` | 1 | 0..N |
 | `GoodsReceiptDetailChange.correctedMaterialId` | `Material.id` | 1 | 0..N |
 | `GoodsReceiptDetailChange.inventoryMovementId` | `InventoryMovement.id` | 0..1 | 0..1 |
+| `IssueExternalContact.providerId` | `IssueExternalProvider.id` | 1 | 0..N |
 
 Consulta el esquema Prisma para las reglas `onDelete`/`onUpdate`. Las etiquetas muestran los campos FK y su destino; las colecciones inversas no
 generan una segunda asociación. La posición de una línea no cambia la

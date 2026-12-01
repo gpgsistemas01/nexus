@@ -136,6 +136,9 @@ Generado con `npm run docs:generate`. No editar manualmente.
 | `persons` | `persons: LookupState;` |
 | `canSuppliers` | `canSuppliers: boolean;` |
 | `canPersons` | `canPersons: boolean;` |
+| `items` | `items: LookupState;` |
+| `canItems` | `canItems: boolean;` |
+| `itemLabel` | `itemLabel: string;` |
 | `isLoading` | `isLoading: boolean;` |
 | `error` | `error: string;` |
 
@@ -144,10 +147,11 @@ Generado con `npm run docs:generate`. No editar manualmente.
 | association | [PurchaseFilters](../../../../../src/modules/purchases/purchase.ts) | `values` |
 | association | [LookupState](../../../../../src/shared/lookup.ts) | `suppliers` |
 | association | [LookupState](../../../../../src/shared/lookup.ts) | `persons` |
+| association | [LookupState](../../../../../src/shared/lookup.ts) | `items` |
 
 ## PurchaseFilters.defineEmits
 
-**Fuente:** [src/modules/purchases/components/PurchaseFilters.vue](../../../../../src/modules/purchases/components/PurchaseFilters.vue) · línea 19, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/purchases/components/PurchaseFilters.vue](../../../../../src/modules/purchases/components/PurchaseFilters.vue) · línea 22, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -155,9 +159,9 @@ Generado con `npm run docs:generate`. No editar manualmente.
 | `apply` | `apply: [];` |
 | `clear` | `clear: [];` |
 | `refresh` | `refresh: [];` |
-| `searchOptions` | `searchOptions: [kind: 'suppliers' \| 'persons', value: string];` |
-| `more` | `more: [kind: 'suppliers' \| 'persons'];` |
-| `retry` | `retry: [kind: 'suppliers' \| 'persons'];` |
+| `searchOptions` | `searchOptions: [kind: 'suppliers' \| 'persons' \| 'items', value: string];` |
+| `more` | `more: [kind: 'suppliers' \| 'persons' \| 'items'];` |
+| `retry` | `retry: [kind: 'suppliers' \| 'persons' \| 'items'];` |
 
 | Relación | Destino | Origen de la referencia |
 | --- | --- | --- |
@@ -177,6 +181,8 @@ Generado con `npm run docs:generate`. No editar manualmente.
 | `selected` | `selected?: LookupItem;` |
 | `presentation` | `presentation: string;` |
 | `costIsTotal` | `costIsTotal?: boolean;` |
+| `costTotalByArea` | `costTotalByArea?: boolean;` |
+| `canCostByArea` | `canCostByArea?: boolean;` |
 | `automaticTotalCost` | `automaticTotalCost?: boolean;` |
 | `isDisabled` | `isDisabled: boolean;` |
 | `canRead` | `canRead: boolean;` |
@@ -189,7 +195,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## PurchaseLineEntryForm.defineEmits
 
-**Fuente:** [src/modules/purchases/components/PurchaseLineEntryForm.vue](../../../../../src/modules/purchases/components/PurchaseLineEntryForm.vue) · línea 27, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/purchases/components/PurchaseLineEntryForm.vue](../../../../../src/modules/purchases/components/PurchaseLineEntryForm.vue) · línea 29, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -201,6 +207,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 | `create` | `create: [search: string];` |
 | `add` | `add: [];` |
 | `update:costIsTotal` | `'update:costIsTotal': [value: boolean];` |
+| `update:costTotalByArea` | `'update:costTotalByArea': [value: boolean];` |
 
 ## PurchaseTable.defineProps
 
@@ -254,7 +261,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## Field
 
-**Fuente:** [src/modules/purchases/composables/usePurchaseLineEntry.ts](../../../../../src/modules/purchases/composables/usePurchaseLineEntry.ts) · línea 21, columna 5. **Declaración:** type.
+**Fuente:** [src/modules/purchases/composables/usePurchaseLineEntry.ts](../../../../../src/modules/purchases/composables/usePurchaseLineEntry.ts) · línea 22, columna 5. **Declaración:** type.
 
 **Definición completa:**
 
@@ -419,10 +426,11 @@ string | number
 | `endDate` | `endDate: string;` |
 | `supplierId` | `supplierId: string;` |
 | `personId` | `personId: string;` |
+| `itemId` | `itemId: string;` |
 
 ## PurchaseQuery
 
-**Fuente:** [src/modules/purchases/purchase.ts](../../../../../src/modules/purchases/purchase.ts) · línea 12, columna 1. **Declaración:** type.
+**Fuente:** [src/modules/purchases/purchase.ts](../../../../../src/modules/purchases/purchase.ts) · línea 13, columna 1. **Declaración:** type.
 
 **Definición completa:**
 
@@ -437,7 +445,7 @@ RecordQuery & PurchaseFilters
 
 ## PurchaseRow
 
-**Fuente:** [src/modules/purchases/purchase.ts](../../../../../src/modules/purchases/purchase.ts) · línea 13, columna 1. **Declaración:** interface.
+**Fuente:** [src/modules/purchases/purchase.ts](../../../../../src/modules/purchases/purchase.ts) · línea 14, columna 1. **Declaración:** interface.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -463,7 +471,7 @@ RecordQuery & PurchaseFilters
 
 ## PurchaseDetail
 
-**Fuente:** [src/modules/purchases/purchase.ts](../../../../../src/modules/purchases/purchase.ts) · línea 28, columna 1. **Declaración:** interface.
+**Fuente:** [src/modules/purchases/purchase.ts](../../../../../src/modules/purchases/purchase.ts) · línea 29, columna 1. **Declaración:** interface.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -477,6 +485,7 @@ RecordQuery & PurchaseFilters
 | `quantity` | `quantity: Decimal;` |
 | `convertedQuantity` | `convertedQuantity: Decimal;` |
 | `costIsTotal` | `costIsTotal?: boolean;` |
+| `costTotalByArea` | `costTotalByArea?: boolean;` |
 | `costPerUnitType` | `costPerUnitType: Decimal;` |
 | `conversionUnitCost` | `conversionUnitCost: Decimal;` |
 | `netPurchaseAmount` | `netPurchaseAmount: Decimal;` |
@@ -497,7 +506,7 @@ RecordQuery & PurchaseFilters
 
 ## PurchaseDocument
 
-**Fuente:** [src/modules/purchases/purchase.ts](../../../../../src/modules/purchases/purchase.ts) · línea 46, columna 1. **Declaración:** interface.
+**Fuente:** [src/modules/purchases/purchase.ts](../../../../../src/modules/purchases/purchase.ts) · línea 48, columna 1. **Declaración:** interface.
 
 **Extensión/implementación:** `extends PurchaseRow`.
 
@@ -513,7 +522,7 @@ RecordQuery & PurchaseFilters
 
 ## PurchaseValues
 
-**Fuente:** [src/modules/purchases/purchase.ts](../../../../../src/modules/purchases/purchase.ts) · línea 50, columna 1. **Declaración:** interface.
+**Fuente:** [src/modules/purchases/purchase.ts](../../../../../src/modules/purchases/purchase.ts) · línea 52, columna 1. **Declaración:** interface.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -531,7 +540,7 @@ RecordQuery & PurchaseFilters
 
 ## PurchaseField
 
-**Fuente:** [src/modules/purchases/purchase.ts](../../../../../src/modules/purchases/purchase.ts) · línea 59, columna 1. **Declaración:** type.
+**Fuente:** [src/modules/purchases/purchase.ts](../../../../../src/modules/purchases/purchase.ts) · línea 61, columna 1. **Declaración:** type.
 
 **Definición completa:**
 
@@ -545,7 +554,7 @@ keyof PurchaseValues
 
 ## PurchaseTarget
 
-**Fuente:** [src/modules/purchases/purchase.ts](../../../../../src/modules/purchases/purchase.ts) · línea 60, columna 1. **Declaración:** type.
+**Fuente:** [src/modules/purchases/purchase.ts](../../../../../src/modules/purchases/purchase.ts) · línea 62, columna 1. **Declaración:** type.
 
 **Definición completa:**
 
@@ -561,7 +570,7 @@ keyof PurchaseValues
 
 ## PurchaseWriteTarget
 
-**Fuente:** [src/modules/purchases/purchase.ts](../../../../../src/modules/purchases/purchase.ts) · línea 64, columna 1. **Declaración:** type.
+**Fuente:** [src/modules/purchases/purchase.ts](../../../../../src/modules/purchases/purchase.ts) · línea 66, columna 1. **Declaración:** type.
 
 **Definición completa:**
 
@@ -575,7 +584,7 @@ Exclude<PurchaseTarget, { action: 'view' }>
 
 ## PurchaseDetailChange
 
-**Fuente:** [src/modules/purchases/purchase.ts](../../../../../src/modules/purchases/purchase.ts) · línea 65, columna 1. **Declaración:** type.
+**Fuente:** [src/modules/purchases/purchase.ts](../../../../../src/modules/purchases/purchase.ts) · línea 67, columna 1. **Declaración:** type.
 
 **Definición completa:**
 

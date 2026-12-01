@@ -13,6 +13,9 @@ defineProps<{
     persons: LookupState;
     canSuppliers: boolean;
     canPersons: boolean;
+    items: LookupState;
+    canItems: boolean;
+    itemLabel: string;
     isLoading: boolean;
     error: string;
 }>();
@@ -21,9 +24,9 @@ const emit = defineEmits<{
     apply: [];
     clear: [];
     refresh: [];
-    searchOptions: [kind: 'suppliers' | 'persons', value: string];
-    more: [kind: 'suppliers' | 'persons'];
-    retry: [kind: 'suppliers' | 'persons'];
+    searchOptions: [kind: 'suppliers' | 'persons' | 'items', value: string];
+    more: [kind: 'suppliers' | 'persons' | 'items'];
+    retry: [kind: 'suppliers' | 'persons' | 'items'];
 }>();
 const search = defineModel<string>('search', { required: true });
 </script>
@@ -69,6 +72,21 @@ const search = defineModel<string>('search', { required: true });
                 @search="emit('searchOptions', 'persons', $event)"
                 @more="emit('more', 'persons')"
                 @retry="emit('retry', 'persons')"
+            />
+        </VCol>
+        <VCol
+            cols="12"
+            md="6"
+        >
+            <RemoteSelect
+                :label="itemLabel"
+                :model-value="values.itemId"
+                :state="items"
+                :is-disabled="!canItems"
+                @update:model-value="emit('update', 'itemId', $event)"
+                @search="emit('searchOptions', 'items', $event)"
+                @more="emit('more', 'items')"
+                @retry="emit('retry', 'items')"
             />
         </VCol>
         <VCol

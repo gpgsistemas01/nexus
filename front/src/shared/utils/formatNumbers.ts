@@ -1,5 +1,3 @@
-import { isSquareMeterUnitMeasure } from '@nexus/waste-measurements';
-
 type NumericDisplayValue = string | number | null | undefined;
 type NumberDisplayOptions = Pick<Intl.NumberFormatOptions, 'useGrouping'>;
 const QUANTITY_DECIMAL_DIGITS = 2;
@@ -10,8 +8,8 @@ const formatNumber = (value: NumericDisplayValue, options: Intl.NumberFormatOpti
 export const numberText = (value: NumericDisplayValue) =>
     formatNumber(value, { maximumFractionDigits: 6 });
 
-export const currencyText = (value: NumericDisplayValue) =>
-    formatNumber(value, { style: 'currency', currency: 'MXN' });
+export const currencyText = (value: NumericDisplayValue, maximumFractionDigits = 2) =>
+    formatNumber(value, { style: 'currency', currency: 'MXN', maximumFractionDigits });
 
 export const quantityWithTwoDecimalsText = (
     value: NumericDisplayValue,
@@ -28,9 +26,6 @@ export const quantityWithTwoDecimalsText = (
 
 export const convertedQuantityText = (
     value: NumericDisplayValue,
-    unitMeasure: string,
+    _unitMeasure: string,
     options: NumberDisplayOptions = {},
-) =>
-    isSquareMeterUnitMeasure({ name: unitMeasure, symbol: unitMeasure })
-        ? quantityWithTwoDecimalsText(value, options)
-        : formatNumber(value, { maximumFractionDigits: 6, ...options });
+) => quantityWithTwoDecimalsText(value, options);

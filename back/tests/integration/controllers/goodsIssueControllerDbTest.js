@@ -23,6 +23,7 @@ let prisma;
 let sessionAccesses;
 const reportFinders = {};
 const rollNames = [];
+const externalProviderIds = [];
 const issuePath = resource => `/goods-issues/${resource === 'consumable' ? 'consumables' : 'materials'}`;
 
 const header = () => ({
@@ -74,6 +75,8 @@ const cleanCreatedRecords = async () => {
     await prisma.inventoryMovement.deleteMany({ where: { goodsIssueId: { in: issueIds } } });
     await prisma.goodsIssueDetail.deleteMany({ where: { goodsIssueId: { in: issueIds } } });
     await prisma.goodsIssue.deleteMany({ where: { id: { in: issueIds } } });
+    await prisma.issueExternalContact.deleteMany({ where: { providerId: { in: externalProviderIds } } });
+    await prisma.issueExternalProvider.deleteMany({ where: { id: { in: externalProviderIds } } });
     await prisma.supplierMaterial.deleteMany({ where: { supplierId: ids.supplier } });
     await prisma.material.deleteMany({ where: { id: { in: [ids.material, ids.consumable] } } });
     await prisma.material.deleteMany({ where: { name: { in: rollNames } } });
@@ -893,6 +896,64 @@ describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles
             await prisma.supplierMaterial.update({ where: stockWhere, data: { currentStock: before.currentStock } });
             sessionAccesses = undefined;
         }
+    });
+
+    it('bloquea reclasificar una salida abierta y conserva su partida histórica después de surtir', async () => {
+        const name = `IT GI Reclasificación ${suffix}`;
+        rollNames.push(name);
+        const material = await prisma.material.create({ data: {
+            name, type: 'MATERIAL', presentationId: ids.presentation, unitMeasureId: ids.unit
+        } });
+        const offer = await prisma.supplierMaterial.create({ data: {
+            materialId: material.id, supplierId: ids.supplier, currentStock: 5, convertedQuantity: 5, maxUnitCost: 10
+        } });
+        const { updateMaterialCatalogEntry } = await import('../../../src/services/warehouse/materials/materialCatalogService.js');
+        const input = { name, type: 'CONSUMABLE', expectedVersion: material.version };
+        const { body: { goodsIssue } } = await request(app).post(issuePath('material')).send({
+            ...header(), details: [{ ...detail('material'), materialId: material.id }]
+        }).expect(200);
+        const detailId = goodsIssue.details[0].id;
+        await expect(updateMaterialCatalogEntry(material.id, input)).rejects.toMatchObject({
+            code: 'MATERIAL_RECLASSIFICATION_PENDING'
+        });
+        await request(app).patch(`${issuePath('material')}/${goodsIssue.id}/details`)
+            .send({ details: [{ id: detailId, isSupplied: true, projectConvertedQuantity: 2 }] }).expect(200);
+        expect(await updateMaterialCatalogEntry(material.id, input)).toMatchObject({ type: 'CONSUMABLE' });
+        const saved = await prisma.goodsIssueDetail.findUniqueOrThrow({ where: { id: detailId } });
+        expect(saved.materialType).toBe('MATERIAL');
+        expect((await prisma.supplierMaterial.findUniqueOrThrow({ where: { id: offer.id } })).currentStock.toNumber()).toBe(3);
+        await request(app).get(`${issuePath('material')}/${goodsIssue.id}`).expect(200);
+    });
+
+    it('restringe los destinos externos, conserva su encabezado y filtra por artículo', async () => {
+        const provider = await prisma.issueExternalProvider.create({ data: {
+            name: `Taller ${suffix}`, contacts: { create: { fullName: `Contacto ${suffix}` } }
+        }, include: { contacts: true } });
+        externalProviderIds.push(provider.id);
+        const unrelated = await prisma.issueExternalProvider.create({ data: { name: `Otro taller ${suffix}` } });
+        externalProviderIds.push(unrelated.id);
+        const contact = provider.contacts[0];
+        const input = { ...header(), requesterId: contact.id, externalIssueProviderId: provider.id, details: [detail('material')] };
+        sessionAccesses = [{ roleKey: ROLE_KEYS.AUXILIARY, departmentKey: DEPARTMENT_KEYS.SALES, departmentId: ids.department }];
+        try {
+            await request(app).post(issuePath('material')).send(input).expect(403);
+            sessionAccesses = [{ roleKey: ROLE_KEYS.SYSTEM_ADMIN, departmentKey: DEPARTMENT_KEYS.SYSTEMS }];
+            await request(app).post(issuePath('material')).send({ ...input, externalIssueProviderId: unrelated.id }).expect(400);
+            const { body: { goodsIssue } } = await request(app).post(issuePath('material')).send(input).expect(200);
+            const where = { id: goodsIssue.id };
+            expect(await prisma.goodsIssue.findUniqueOrThrow({ where })).toMatchObject({
+                externalIssueProviderId: provider.id, requesterId: null, requesterName: contact.fullName, departmentId: ids.department
+            });
+            const matching = await request(app).get(issuePath('material')).query({ itemId: ids.material }).expect(200);
+            expect(JSON.stringify(matching.body)).toContain(goodsIssue.id);
+            const different = await request(app).get(issuePath('material')).query({ itemId: ids.consumable }).expect(200);
+            expect(JSON.stringify(different.body)).not.toContain(goodsIssue.id);
+            await request(app).get(issuePath('material')).query({ itemId: 'inválido' }).expect(400);
+            await request(app).patch(`${issuePath('material')}/${goodsIssue.id}/header`).send(header()).expect(200);
+            expect(await prisma.goodsIssue.findUniqueOrThrow({ where })).toMatchObject({
+                externalIssueProviderId: null, requesterId: ids.requester
+            });
+        } finally { sessionAccesses = undefined; }
     });
 
     it('rechaza surtir desde un área operativa aunque manipule el alta', async () => {

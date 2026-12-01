@@ -16,7 +16,9 @@ import {
 
 const validateGoodsReceiptDetails = details => {
     details.forEach(detail => {
-        if (detail?.costIsTotal !== undefined && typeof detail.costIsTotal !== 'boolean') {
+        if ((detail?.costIsTotal !== undefined && typeof detail.costIsTotal !== 'boolean')
+            || (detail?.costTotalByArea !== undefined && typeof detail.costTotalByArea !== 'boolean')
+            || (detail?.costTotalByArea && !detail.costIsTotal)) {
             throw new Error(errorMap.details.INVALID_FORMAT_REQUIRED);
         }
         if (!detail || typeof detail !== 'object' || Array.isArray(detail)

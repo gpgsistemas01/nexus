@@ -128,6 +128,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 | `close` | `close: [];` |
 | `reload` | `reload: [];` |
 | `createClient` | `createClient: [search: string];` |
+| `createExternal` | `createExternal: [field: 'externalIssueProviderId' \| 'requesterId', search: string];` |
 
 | Relación | Destino | Origen de la referencia |
 | --- | --- | --- |
@@ -482,6 +483,8 @@ Generado con `npm run docs:generate`. No editar manualmente.
 | `requestDate` | `requestDate: string;` |
 | `requesterId` | `requesterId: string;` |
 | `requesterName` | `requesterName: string;` |
+| `externalIssueProviderId` | `externalIssueProviderId?: string;` |
+| `externalIssueProviderName` | `externalIssueProviderName?: string;` |
 | `advisorId` | `advisorId: string;` |
 | `advisorName` | `advisorName: string;` |
 | `clientId` | `clientId: string;` |
@@ -501,7 +504,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## IssueDetail
 
-**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 30, columna 1. **Declaración:** interface.
+**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 32, columna 1. **Declaración:** interface.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -531,7 +534,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## IssueSupplyChanges
 
-**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 55, columna 1. **Declaración:** type.
+**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 57, columna 1. **Declaración:** type.
 
 **Definición completa:**
 
@@ -547,7 +550,7 @@ Partial<
 
 ## IssueDocument
 
-**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 58, columna 1. **Declaración:** interface.
+**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 60, columna 1. **Declaración:** interface.
 
 **Extensión/implementación:** `extends IssueRow`.
 
@@ -563,10 +566,11 @@ Partial<
 
 ## IssueValues
 
-**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 62, columna 1. **Declaración:** interface.
+**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 64, columna 1. **Declaración:** interface.
 
 | Miembro | Firma completa |
 | --- | --- |
+| `externalIssueProviderId` | `externalIssueProviderId: string;` |
 | `clientId` | `clientId: string;` |
 | `advisorId` | `advisorId: string;` |
 | `departmentId` | `departmentId: string;` |
@@ -582,7 +586,7 @@ Partial<
 
 ## IssueField
 
-**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 72, columna 1. **Declaración:** type.
+**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 75, columna 1. **Declaración:** type.
 
 **Definición completa:**
 
@@ -596,7 +600,7 @@ keyof IssueValues
 
 ## IssueWriteMode
 
-**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 73, columna 1. **Declaración:** type.
+**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 76, columna 1. **Declaración:** type.
 
 **Definición completa:**
 
@@ -606,7 +610,7 @@ keyof IssueValues
 
 ## IssueOpenMode
 
-**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 74, columna 1. **Declaración:** type.
+**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 77, columna 1. **Declaración:** type.
 
 **Definición completa:**
 
@@ -616,7 +620,7 @@ keyof IssueValues
 
 ## IssueWriteTarget
 
-**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 75, columna 1. **Declaración:** type.
+**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 78, columna 1. **Declaración:** type.
 
 **Definición completa:**
 
@@ -632,7 +636,7 @@ keyof IssueValues
 
 ## IssueTarget
 
-**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 78, columna 1. **Declaración:** type.
+**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 81, columna 1. **Declaración:** type.
 
 **Definición completa:**
 
@@ -647,7 +651,7 @@ IssueWriteTarget | { mode: 'view' | 'return'; document: IssueDocument }
 
 ## IssueFilters
 
-**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 79, columna 1. **Declaración:** interface.
+**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 82, columna 1. **Declaración:** interface.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -656,12 +660,13 @@ IssueWriteTarget | { mode: 'view' | 'return'; document: IssueDocument }
 | `clientId` | `clientId: string;` |
 | `departmentId` | `departmentId: string;` |
 | `personId` | `personId: string;` |
+| `itemId` | `itemId: string;` |
 | `fulfillmentStatusId` | `fulfillmentStatusId: string;` |
 | `observationsSearch` | `observationsSearch: string;` |
 
 ## IssueQuery
 
-**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 88, columna 1. **Declaración:** type.
+**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 92, columna 1. **Declaración:** type.
 
 **Definición completa:**
 
@@ -676,7 +681,7 @@ RecordQuery & IssueFilters
 
 ## IssueLookup
 
-**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 89, columna 1. **Declaración:** type.
+**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 93, columna 1. **Declaración:** type.
 
 **Definición completa:**
 
@@ -686,15 +691,16 @@ RecordQuery & IssueFilters
 
 ## IssueHeaderSelect
 
-**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 90, columna 1. **Declaración:** interface.
+**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 94, columna 1. **Declaración:** interface.
 
 | Miembro | Firma completa |
 | --- | --- |
-| `field` | `field: 'clientId' \| 'advisorId' \| 'departmentId' \| 'requesterId';` |
-| `kind` | `kind: 'clients' \| 'advisors' \| 'departments' \| 'requesters';` |
+| `field` | `field: 'clientId' \| 'advisorId' \| 'departmentId' \| 'requesterId' \| 'externalIssueProviderId';` |
+| `kind` | `kind: 'clients' \| 'advisors' \| 'departments' \| 'requesters' \| 'externalProviders';` |
 | `label` | `label: string;` |
 | `state` | `state: LookupState;` |
 | `initialOption` | `initialOption?: LookupItem;` |
+| `createLabel` | `createLabel?: string;` |
 | `isDisabled` | `isDisabled: boolean;` |
 | `hint` | `hint: string;` |
 
@@ -705,12 +711,12 @@ RecordQuery & IssueFilters
 
 ## IssueFilterSelect
 
-**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 99, columna 1. **Declaración:** interface.
+**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 104, columna 1. **Declaración:** interface.
 
 | Miembro | Firma completa |
 | --- | --- |
-| `field` | `field: 'clientId' \| 'departmentId' \| 'personId' \| 'fulfillmentStatusId';` |
-| `kind` | `kind: 'clients' \| 'departments' \| 'persons' \| 'statuses';` |
+| `field` | `field: 'clientId' \| 'departmentId' \| 'personId' \| 'fulfillmentStatusId' \| 'itemId';` |
+| `kind` | `kind: 'clients' \| 'departments' \| 'persons' \| 'statuses' \| 'items';` |
 | `label` | `label: string;` |
 | `state` | `state: LookupState;` |
 | `isDisabled` | `isDisabled: boolean;` |
@@ -745,7 +751,7 @@ RecordQuery & IssueFilters
 
 ## IssueEditorPage.defineProps
 
-**Fuente:** [src/modules/issues/pages/IssueEditorPage.vue](../../../../../src/modules/issues/pages/IssueEditorPage.vue) · línea 21, columna 27. **Declaración:** SFC contract.
+**Fuente:** [src/modules/issues/pages/IssueEditorPage.vue](../../../../../src/modules/issues/pages/IssueEditorPage.vue) · línea 24, columna 27. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -760,7 +766,7 @@ RecordQuery & IssueFilters
 
 ## IssueEditorPage.defineEmits
 
-**Fuente:** [src/modules/issues/pages/IssueEditorPage.vue](../../../../../src/modules/issues/pages/IssueEditorPage.vue) · línea 26, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/issues/pages/IssueEditorPage.vue](../../../../../src/modules/issues/pages/IssueEditorPage.vue) · línea 29, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -776,6 +782,16 @@ RecordQuery & IssueFilters
 | dependency | [MutationConfirmation](../../../../../src/shared/http/recordContract.ts) | `saved` |
 | dependency | [MutationConfirmation](../../../../../src/shared/http/recordContract.ts) | `detailSaved` |
 | dependency | [LookupCreation](../../../../../src/shared/lookup.ts) | `createClient` |
+
+## ExternalField
+
+**Fuente:** [src/modules/issues/pages/IssueEditorPage.vue](../../../../../src/modules/issues/pages/IssueEditorPage.vue) · línea 46, columna 1. **Declaración:** type.
+
+**Definición completa:**
+
+```typescript
+'externalIssueProviderId' | 'requesterId'
+```
 
 ## IssueLineEntryPage.defineProps
 

@@ -42,6 +42,7 @@ export const findAllWasteIssues = async ({
     departmentId = '',
     accesses = [],
     personId = '',
+    itemId = '',
     fulfillmentStatusId = '',
     observationsSearch = '',
     includeCounts = true,
@@ -63,6 +64,7 @@ export const findAllWasteIssues = async ({
     ]);
     const where = {
         ...(id && { id }),
+        ...(itemId && { AND: [{ details: { some: { wasteId: itemId } } }] }),
         ...buildDateRangeFilter({ field: 'requestDate', startDate, endDate }),
         ...(clientId && { clientId }),
         ...buildIssueDepartmentWhere({ accesses, departmentId }),
@@ -98,7 +100,7 @@ export const findAllWasteIssues = async ({
     return includeReturnCondition ? withIssueReturnConditions({ db, page: normalized, isWaste: true }) : normalized;
 };
 
-const createWasteIssueTransaction = async ({ wasteIssueDto, userId, supplyImmediately }) => getDb().$transaction(async tx => {
+const createWasteIssueTransaction = async ({ wasteIssueDto, userId, supplyImmediately, accesses }) => getDb().$transaction(async tx => {
 
     const statusIds = await findWasteIssueFulfillmentStatusIds(tx);
     const pendingStatusId = statusIds.get(FULFILLMENT_STATUS_NAMES.PENDING);
@@ -109,7 +111,7 @@ const createWasteIssueTransaction = async ({ wasteIssueDto, userId, supplyImmedi
         fulfillmentStatusId: pendingStatusId,
         supplyImmediately
     });
-    const headerData = await resolveWasteIssueHeaderData({ tx, dto: headerDto });
+    const headerData = await resolveWasteIssueHeaderData({ tx, dto: headerDto, accesses });
     const referenceNumber = await generateYearlyReferenceNumber({ type: DOCUMENT_REFERENCE_TYPES.WASTE_ISSUE, tx });
 
     const issue = await tx.wasteIssue.create({
@@ -142,7 +144,7 @@ export const createWasteIssue = async ({ wasteIssueDto, userId, accesses = [] })
         const supplyImmediately = resolveIssueImmediateSupply({
             accesses, requested, permission: PERMISSIONS.WASTE_ISSUES_SUPPLY
         });
-        return createWasteIssueTransaction({ wasteIssueDto: issueData, userId, supplyImmediately });
+        return createWasteIssueTransaction({ wasteIssueDto: issueData, userId, supplyImmediately, accesses });
     }
 });
 
@@ -179,7 +181,7 @@ const updateWasteIssueTransaction = async ({ id, wasteIssueDto, accesses }) => g
         previousDetails: changesDocument ? [] : current.details,
         fulfillmentStatusId: statusIds.get(FULFILLMENT_STATUS_NAMES.PENDING)
     }) : [];
-    const headerData = await resolveWasteIssueHeaderData({ tx, dto: headerDto });
+    const headerData = await resolveWasteIssueHeaderData({ tx, dto: headerDto, accesses, updateTarget: { model: 'wasteIssue', id, externalIssueProviderId: current.externalIssueProviderId } });
     if (!changesDocument || removedDetailIds.length) {
         await tx.wasteIssueDetail.deleteMany({
             where: { wasteIssueId: id, ...(changesDocument && { id: { in: removedDetailIds } }) }
@@ -258,13 +260,13 @@ export const updateWasteIssueHeader = async ({ id, wasteIssueDto, accesses = [] 
             await lockWasteIssue({ tx, id });
             const current = await tx.wasteIssue.findUnique({
                 where: { id, ...buildIssueDepartmentWhere({ accesses }) },
-                select: { id: true, departmentId: true, historicalDeliveryBatchId: true, status: { select: { name: true } }, fulfillmentStatus: { select: { name: true } } }
+                select: { id: true, departmentId: true, externalIssueProviderId: true, historicalDeliveryBatchId: true, status: { select: { name: true } }, fulfillmentStatus: { select: { name: true } } }
             });
             if (!current) throw new WasteIssueNotFound();
             assertIssueDepartmentAccess({ accesses, departmentId: wasteIssueDto.departmentId, currentDepartmentId: current.departmentId });
             assertIssueNotHistorical(current);
             assertIssueNotCanceled(current);
-            const headerData = await resolveWasteIssueHeaderData({ tx, dto: wasteIssueDto });
+            const headerData = await resolveWasteIssueHeaderData({ tx, dto: wasteIssueDto, accesses, updateTarget: { model: 'wasteIssue', id, externalIssueProviderId: current.externalIssueProviderId } });
 
             try {
                 const issue = await tx.wasteIssue.update({

@@ -8,6 +8,7 @@ export const issueHeaderValidation = [
     validateUUID('clientId'),
     validateUUID('departmentId'),
     validateUUID('requesterId'),
+    body('externalIssueProviderId').optional().isUUID(4).withMessage('Seleccione un proveedor externo válido.'),
     validateProjectNumber('projectNumber'),
     validateDate('requestDate'),
     validateTextOptional({ fieldName: 'observations', maxLength: FORM_FIELD_LIMITS.OBSERVATIONS })

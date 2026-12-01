@@ -19,6 +19,7 @@ import type {
 } from './issue.js';
 
 export const createInitialIssueValues = (document?: IssueDocument): IssueValues => ({
+    externalIssueProviderId: document?.externalIssueProviderId ?? '',
     clientId: document?.clientId ?? '',
     advisorId: document?.advisorId ?? '',
     departmentId: document?.departmentId ?? '',
@@ -35,6 +36,7 @@ export const emptyIssueFilters = (): IssueFilters => ({
     clientId: '',
     departmentId: '',
     personId: '',
+    itemId: '',
     fulfillmentStatusId: '',
     observationsSearch: '',
 });

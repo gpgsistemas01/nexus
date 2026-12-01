@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import cookieParser from 'cookie-parser';
@@ -31,7 +32,7 @@ const seedIssue = async (resource, overrides = {}) => {
     requesterId: ids.person, requesterName: 'Responsable', advisorId: ids.person, advisorName: 'Responsable',
     clientId: ids.client, clientName: 'Cliente histórico', statusId: statuses[canceled ? 'Cancelada' : 'Aprobada'], fulfillmentStatusId: statuses[name] };
   const detail = { materialName: 'Entrega histórica', quantity: 5, convertedQuantity: 30, suppliedQuantity: supplied,
-    returnedQuantity: overrides.returned ?? 0, isSupplied: false, projectConvertedQuantity: null, convertedQuantityDifference: null,
+    returnedQuantity: overrides.returned ?? 0, isSupplied: false, projectConvertedQuantity: overrides.project ?? null, convertedQuantityDifference: overrides.difference ?? null,
     fulfillmentStatusId: statuses[name] };
   return isWaste ? prisma.wasteIssue.create({ data: { ...header, createdById: fixture.user.id,
     details: { create: { ...detail, wasteId: ids.waste, maxUnitCost: overrides.cost ?? null } } }, include: { details: true } })
@@ -85,7 +86,7 @@ describe('entregas históricas HTTP: reconocimiento, concurrencia y ausencia de 
   });
 
   it.each(['materials', 'consumables', 'wastes'])('reconoce pendientes y parciales de %s con stock cero; conserva devoluciones y valores desconocidos', async resource => {
-    const issues = [await seedIssue(resource), await seedIssue(resource, { supplied: 2, returned: 1, cost: 10 })];
+    const issues = [await seedIssue(resource), await seedIssue(resource, { supplied: 2, returned: 1, cost: 10, project: 0, difference: 30 })];
     const read = await preview(resource);
     const candidates = read.documents.filter(item => issues.some(issue => issue.id === item.id));
     expect(candidates.map(item => item.details[0].suppliedQuantity)).toEqual(expect.arrayContaining([0, 2]));
@@ -100,8 +101,8 @@ describe('entregas históricas HTTP: reconocimiento, concurrencia y ausencia de 
       expect(saved.fulfillmentStatus.name).toBe('Surtido');
       expect(Number(saved.details[0].suppliedQuantity)).toBe(5);
       expect(Number(saved.details[0].returnedQuantity)).toBe(index);
-      expect(Number(saved.details[0].projectConvertedQuantity)).toBe(30);
-      expect(Number(saved.details[0].convertedQuantityDifference)).toBe(0);
+      expect(Number(saved.details[0].projectConvertedQuantity)).toBe(index === 0 ? 30 : 0);
+      expect(Number(saved.details[0].convertedQuantityDifference)).toBe(index === 0 ? 0 : 30);
       expect(saved.details[0].maxUnitCost === null ? null : Number(saved.details[0].maxUnitCost))
         .toBe(index === 1 ? 10 : resource === 'wastes' ? null : 0);
     }
@@ -112,6 +113,35 @@ describe('entregas históricas HTTP: reconocimiento, concurrencia y ausencia de 
     await confirm(resource, { ...command, operationId: randomUUID() }).expect(409);
     expect(await stockSnapshot()).toEqual(before);
     expect(await prisma.historicalDeliveryBatch.count({ where: { id: response.body.receipt.id } })).toBe(1);
+  });
+
+  it.each(['materials', 'wastes'])('completa sólo cantidades de proyecto ausentes en el histórico de %s', async resource => {
+    const missing = await seedIssue(resource);
+    const preserved = await seedIssue(resource, { project: 12.5, difference: 17.5 });
+    const ordinary = await seedIssue(resource);
+    const { documents } = await preview(resource);
+    await confirm(resource, capture(documents.filter(({ id }) => id === missing.id || id === preserved.id))).expect(200);
+    const migration = readFileSync(new URL(
+      '../../../prisma/migrations/20261130160000_fill_historical_delivery_project_quantities/migration.sql',
+      import.meta.url
+    ), 'utf8');
+
+    await prisma.$transaction(async tx => {
+      const details = resource === 'wastes' ? tx.wasteIssueDetail : tx.goodsIssueDetail;
+      await details.update({ where: { id: missing.details[0].id }, data: {
+        projectConvertedQuantity: null, convertedQuantityDifference: null
+      } });
+      for (const statement of migration.split(';').filter(sql => sql.trim())) {
+        await tx.$executeRawUnsafe(statement);
+      }
+      const read = async issue => {
+        const detail = await details.findUniqueOrThrow({ where: { id: issue.details[0].id } });
+        return [detail.projectConvertedQuantity?.toNumber() ?? null, detail.convertedQuantityDifference?.toNumber() ?? null];
+      };
+      expect(await read(missing)).toEqual([30, 0]);
+      expect(await read(preserved)).toEqual([12.5, 17.5]);
+      expect(await read(ordinary)).toEqual([null, null]);
+    });
   });
 
   it('protege permisos, declaración, corte y aislamiento entre materiales y consumibles', async () => {

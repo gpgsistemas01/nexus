@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, shallowRef } from 'vue';
+import { computed, ref, shallowRef } from 'vue';
+import { VTextField } from 'vuetify/components/VTextField';
 import { VBtn } from 'vuetify/components/VBtn';
 import { PERMISSIONS } from '@nexus/permissions';
 import { usePageAccess } from '../../../app/composables/usePageAccess.js';
@@ -13,7 +14,9 @@ import {
 } from '../issueRules.js';
 import type { IssueResource, IssueTarget, IssueHeaderSelect, IssueDetail } from '../issue.js';
 import type { MutationConfirmation } from '../../../shared/http/recordContract.js';
-import type { LookupCreation } from '../../../shared/lookup.js';
+import EditorDialog from '../../../shared/components/EditorDialog.vue';
+import { issueExternalDirectoryService } from '../services/issueExternalDirectoryService.js';
+import type { LookupCreation, LookupItem } from '../../../shared/lookup.js';
 import IssueEditor from '../components/IssueEditor.vue';
 import IssueLineEntryPage from './IssueLineEntryPage.vue';
 import IssueReturnPage from './IssueReturnPage.vue';
@@ -40,6 +43,49 @@ const editor = useIssueEditor({
 });
 const returnDetail = shallowRef<IssueDetail>();
 const { headerSelection } = editor;
+type ExternalField = 'externalIssueProviderId' | 'requesterId';
+const externalEntry = ref<ExternalField>();
+const externalName = ref('');
+const externalError = ref('');
+const savingExternal = ref(false);
+const newProvider = shallowRef<LookupItem>();
+const newContact = shallowRef<LookupItem>();
+
+const editExternal = (field: ExternalField, search: string) => {
+    if (!props.canChangeDepartment || !editor.canEditHeader) return;
+
+    externalEntry.value = field;
+    externalName.value = search;
+    externalError.value = '';
+};
+
+const saveExternal = async () => {
+    const field = externalEntry.value;
+    if (!field || savingExternal.value || !externalName.value.trim()) return;
+
+    const providerId = field === 'requesterId' ? editor.values.externalIssueProviderId : undefined;
+    if (field === 'requesterId' && !providerId) return;
+
+    savingExternal.value = true;
+
+    try {
+        const entry = await issueExternalDirectoryService.create(
+            externalName.value.trim(),
+            providerId,
+        );
+        if (field === 'externalIssueProviderId') newProvider.value = entry;
+        else newContact.value = entry;
+
+        editor.update(field, entry.id);
+        externalEntry.value = undefined;
+    } catch (error) {
+        externalError.value =
+            error instanceof Error ? error.message : 'No se pudo guardar el registro.';
+    } finally {
+        savingExternal.value = false;
+    }
+};
+
 const canCreateClient = computed(
     () => editor.canEditHeader && has(PERMISSIONS.CLIENTS_CREATE) && has(PERMISSIONS.CLIENTS_READ),
 );
@@ -65,7 +111,7 @@ const selects = computed<IssueHeaderSelect[]>(() => [
     {
         field: 'departmentId',
         kind: 'departments',
-        label: 'Área',
+        label: editor.values.externalIssueProviderId ? 'Área responsable' : 'Área',
         state: headerSelection.departments.state.value,
         initialOption: headerSelection.initialOptions.value.departmentId,
         isDisabled:
@@ -76,14 +122,43 @@ const selects = computed<IssueHeaderSelect[]>(() => [
               ? 'El área de la salida está asignada.'
               : '',
     },
+    ...(props.canChangeDepartment || props.target.document?.externalIssueProviderId
+        ? [
+              {
+                  field: 'externalIssueProviderId' as const,
+                  kind: 'externalProviders' as const,
+                  label: 'Proveedor externo',
+                  state: headerSelection.externalProviders.state.value,
+                  initialOption:
+                      newProvider.value?.id === editor.values.externalIssueProviderId
+                          ? newProvider.value
+                          : headerSelection.initialOptions.value.externalIssueProviderId,
+                  isDisabled: !props.canChangeDepartment,
+                  hint: '',
+                  ...(props.canChangeDepartment &&
+                      editor.canEditHeader && { createLabel: 'Registrar proveedor externo' }),
+              },
+          ]
+        : []),
     {
         field: 'requesterId',
         kind: 'requesters',
         label: 'Solicitante',
         state: headerSelection.requesters.state.value,
-        initialOption: headerSelection.initialOptions.value.requesterId,
-        isDisabled: !headerSelection.canReadPersons.value || !editor.values.departmentId,
-        hint: !editor.values.departmentId ? 'Seleccione un área antes de buscar solicitante.' : '',
+        initialOption:
+            newContact.value?.id === editor.values.requesterId
+                ? newContact.value
+                : headerSelection.initialOptions.value.requesterId,
+        isDisabled: editor.values.externalIssueProviderId
+            ? !props.canChangeDepartment
+            : !headerSelection.canReadPersons.value || !editor.values.departmentId,
+        hint:
+            !editor.values.externalIssueProviderId && !editor.values.departmentId
+                ? 'Seleccione un área antes de buscar solicitante.'
+                : '',
+        ...(editor.values.externalIssueProviderId &&
+            props.canChangeDepartment &&
+            editor.canEditHeader && { createLabel: 'Registrar contacto' }),
     },
 ]);
 const issueDocument = props.target.document;
@@ -103,7 +178,8 @@ const canEditDocument = computed(
     () =>
         issueDocument &&
         has(ISSUE_CONFIG[props.resource].managePermission) &&
-        canEditIssue(issueDocument),
+        canEditIssue(issueDocument) &&
+        (!issueDocument.externalIssueProviderId || props.canChangeDepartment),
 );
 const canSupplyDocument = computed(
     () =>
@@ -153,6 +229,7 @@ const openReturnDialog = (line: IssueDetail) => {
             emit('createClient', { search: $event, onCreated: headerSelection.selectCreatedClient })
         "
         @update="editor.update"
+        @create-external="editExternal"
         @blur="editor.blur"
         @search="(kind, value) => headerSelection[kind].updateSearch(value)"
         @more="headerSelection[$event].loadMore()"
@@ -200,6 +277,27 @@ const openReturnDialog = (line: IssueDetail) => {
             />
         </template>
     </IssueEditor>
+    <EditorDialog
+        v-if="externalEntry"
+        :title="
+            externalEntry === 'externalIssueProviderId'
+                ? 'Registrar proveedor externo'
+                : 'Registrar contacto'
+        "
+        :max-width="500"
+        :message="externalError"
+        :is-submitting="savingExternal"
+        :is-submit-disabled="!externalName.trim()"
+        @close="externalEntry = undefined"
+        @submit="saveExternal"
+    >
+        <VTextField
+            v-model="externalName"
+            label="Nombre"
+            :maxlength="externalEntry === 'externalIssueProviderId' ? 120 : 255"
+            :disabled="savingExternal"
+        />
+    </EditorDialog>
     <IssueReturnPage
         v-if="returnDetail && issueDocument"
         :key="returnDetail.id"

@@ -38,7 +38,6 @@ export const normalizeIssueRow = (value: unknown, resource: IssueResource): Issu
 
     const fields = [
         'referenceNumber',
-        'requesterId',
         'requesterName',
         'advisorId',
         'advisorName',
@@ -62,6 +61,14 @@ export const normalizeIssueRow = (value: unknown, resource: IssueResource): Issu
 
     return {
         ...header,
+        requesterId: readText(
+            value,
+            value.externalIssueProviderId ? 'externalIssueContactId' : 'requesterId',
+        ),
+        ...(typeof value.externalIssueProviderId === 'string' && {
+            externalIssueProviderId: readText(value, 'externalIssueProviderId'),
+            externalIssueProviderName: readText(value, 'externalIssueProviderName'),
+        }),
         ...(returnCondition && { returnCondition }),
         ...(value.historicalDeliveryBatch != null && {
             historicalDelivery: readHistoricalEvidence(value.historicalDeliveryBatch),
@@ -138,7 +145,9 @@ const normalizeIssueDetail = (value: unknown, resource: IssueResource): IssueDet
         quantity,
         ...(rollGroup != null && height != null && { rollGroup, rollLength: height }),
         quantityToSupply: '',
-        convertedQuantity: readIssueDecimal(value.convertedQuantity),
+        convertedQuantity: readIssueDecimal(
+            value.convertedQuantityRounded ?? value.convertedQuantity,
+        ),
         suppliedQuantity:
             resource !== 'wastes' && value.suppliedQuantity === null
                 ? 0

@@ -19,6 +19,7 @@ const buildIssueQueryParams = (query: IssueQuery) => {
         'clientId',
         'departmentId',
         'personId',
+        'itemId',
         'fulfillmentStatusId',
         'observationsSearch',
     ] as const)

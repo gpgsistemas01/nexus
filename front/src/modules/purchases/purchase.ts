@@ -8,6 +8,7 @@ export interface PurchaseFilters {
     endDate: string;
     supplierId: string;
     personId: string;
+    itemId: string;
 }
 export type PurchaseQuery = RecordQuery & PurchaseFilters;
 export interface PurchaseRow {
@@ -36,6 +37,7 @@ export interface PurchaseDetail {
     quantity: Decimal;
     convertedQuantity: Decimal;
     costIsTotal?: boolean;
+    costTotalByArea?: boolean;
     costPerUnitType: Decimal;
     conversionUnitCost: Decimal;
     netPurchaseAmount: Decimal;

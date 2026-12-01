@@ -86,8 +86,11 @@ const normalizePurchaseDetail = (value: unknown, resource: PurchaseResource): Pu
             readOptionalText(readOptionalRelation(material.unitMeasure).symbol) ||
             readText(readOptionalRelation(material.unitMeasure), 'name'),
         quantity: readPurchaseDecimal(value.quantity),
-        convertedQuantity: readPurchaseDecimal(value.convertedQuantity),
+        convertedQuantity: readPurchaseDecimal(
+            value.convertedQuantityRounded ?? value.convertedQuantity,
+        ),
         ...(value.costIsTotal === true && { costIsTotal: true }),
+        ...(value.costTotalByArea === true && { costTotalByArea: true }),
         costPerUnitType: readPurchaseDecimal(value.costPerUnitType),
         conversionUnitCost: readPurchaseDecimal(value.conversionUnitCost),
         netPurchaseAmount: readPurchaseDecimal(value.netPurchaseAmount),

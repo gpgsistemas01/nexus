@@ -51,7 +51,7 @@ export const correctGoodsReceiptDetailLine = async ({
             const correctedDetail = calculateGoodsReceiptDetail({
                 material: { ...getMaterialDetailSpecification(currentDetail), id: currentDetail.materialId },
                 materialName: currentDetail.materialName,
-                detail: { quantity, costPerUnitType, costIsTotal: currentDetail.costIsTotal }
+                detail: { quantity, costPerUnitType, costIsTotal: currentDetail.costIsTotal, costTotalByArea: currentDetail.costTotalByArea }
             });
             const correctedQuantity = normalizeDecimal(correctedDetail.quantity);
             const currentQuantity = normalizeDecimal(currentDetail.quantity);

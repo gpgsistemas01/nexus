@@ -20,6 +20,12 @@ export class MaterialIdentityLinkedConflict extends AppError {
     }
 }
 
+export class MaterialReclassificationPendingConflict extends AppError {
+    constructor() {
+        super('El artículo tiene salidas o ajustes pendientes. Complételos o cancélelos antes de cambiar su tipo.', 'MATERIAL_RECLASSIFICATION_PENDING', 409);
+    }
+}
+
 export class MaterialSpecificationChangedConflict extends AppError {
     constructor() {
         super('Las especificaciones de la partida histórica difieren de las del artículo vigente. La operación no puede modificar esta existencia.', 'MATERIAL_SPECIFICATION_CHANGED', 409);

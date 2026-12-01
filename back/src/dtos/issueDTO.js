@@ -19,6 +19,7 @@ export const presentIssueReturn = (result, user) => !result?.detail || canReadCo
 
 export const createIssueHeaderDto = (body = {}) => ({
     requesterId: body.requesterId.trim(),
+    ...(body.externalIssueProviderId && { externalIssueProviderId: body.externalIssueProviderId.trim() }),
     advisorId: body.advisorId.trim(),
     clientId: body.clientId.trim(),
     departmentId: body.departmentId.trim(),

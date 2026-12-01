@@ -173,6 +173,27 @@ usuarios y responsables se mantiene en el
 | `tradeName` | `String` | Sí | — | — | `@db.VarChar(100)` |
 | `isActive` | `Boolean` | Sí | — | `true` | — |
 
+### `IssueExternalProvider`
+
+| Campo | Tipo Prisma | Obligatorio | Claves | Predeterminado | Reglas Prisma/BD |
+| --- | --- | --- | --- | --- | --- |
+| `id` | `String` | Sí | PK | `dbgenerated("gen_random_uuid()")` | `@db.Uuid` |
+| `name` | `String` | Sí | UK | — | `@db.VarChar(120)` |
+| `isActive` | `Boolean` | Sí | — | `true` | — |
+
+### `IssueExternalContact`
+
+| Campo | Tipo Prisma | Obligatorio | Claves | Predeterminado | Reglas Prisma/BD |
+| --- | --- | --- | --- | --- | --- |
+| `id` | `String` | Sí | PK | `dbgenerated("gen_random_uuid()")` | `@db.Uuid` |
+| `providerId` | `String` | Sí | FK | — | `@db.Uuid` |
+| `fullName` | `String` | Sí | — | — | `@db.VarChar(255)` |
+| `isActive` | `Boolean` | Sí | — | `true` | — |
+
+| Relación Prisma | Destino | Campos FK | Cardinalidad desde este modelo |
+| --- | --- | --- | --- |
+| `provider` | `IssueExternalProvider` | `providerId` | Exactamente uno |
+
 ### `Material`
 
 | Campo | Tipo Prisma | Obligatorio | Claves | Predeterminado | Reglas Prisma/BD |
@@ -282,9 +303,11 @@ usuarios y responsables se mantiene en el
 | `goodsReceiptId` | `String` | Sí | FK | — | `@db.Uuid` |
 | `quantity` | `Decimal` | Sí | — | — | `@db.Decimal(18, 6)` |
 | `costIsTotal` | `Boolean` | Sí | — | `false` | — |
+| `costTotalByArea` | `Boolean` | Sí | — | `false` | — |
 | `conversionUnitCost` | `Decimal` | Sí | — | — | `@db.Decimal(18, 6)` |
 | `costPerUnitType` | `Decimal` | Sí | — | — | `@db.Decimal(18, 6)` |
 | `convertedQuantity` | `Decimal` | Sí | — | — | `@db.Decimal(18, 6)` |
+| `convertedQuantityRounded` | `Decimal` | Sí | — | `dbgenerated("round(\"convertedQuantity\", 2)")` | `@db.Decimal(18, 2)` |
 | `netPurchaseAmount` | `Decimal` | Sí | — | — | `@db.Decimal(18, 6)` |
 | `grossPurchaseAmount` | `Decimal` | Sí | — | — | `@db.Decimal(18, 6)` |
 | `materialName` | `String` | Sí | — | — | `@db.VarChar(200)` |
@@ -358,7 +381,7 @@ usuarios y responsables se mantiene en el
 | `statusId` | `String` | Sí | FK | — | `@db.Uuid` |
 | `departmentId` | `String` | Sí | FK | — | `@db.Uuid` |
 | `approverId` | `String?` | No | FK | — | `@db.Uuid` |
-| `requesterId` | `String` | Sí | FK | — | `@db.Uuid` |
+| `requesterId` | `String?` | No | FK | — | `@db.Uuid` |
 | `warehouseStaffId` | `String?` | No | FK | — | `@db.Uuid` |
 | `projectId` | `String?` | No | FK | — | `@db.Uuid` |
 | `clientId` | `String` | Sí | FK | — | `@db.Uuid` |
@@ -366,19 +389,23 @@ usuarios y responsables se mantiene en el
 | `fulfillmentStatusId` | `String?` | No | FK | — | `@db.Uuid` |
 | `createdAt` | `DateTime` | Sí | — | `now()` | — |
 | `updatedAt` | `DateTime` | Sí | — | — | `@updatedAt` |
+| `externalIssueContactId` | `String?` | No | FK | — | `@db.Uuid` |
+| `externalIssueProviderId` | `String?` | No | FK | — | `@db.Uuid` |
+| `externalIssueProviderName` | `String?` | No | — | — | `@db.VarChar(120)` |
 
 | Relación Prisma | Destino | Campos FK | Cardinalidad desde este modelo |
 | --- | --- | --- | --- |
 | `historicalDeliveryBatch` | `HistoricalDeliveryBatch` | `historicalDeliveryBatchId` | Cero o uno |
 | `department` | `Department` | `departmentId` | Exactamente uno |
 | `approver` | `Person` | `approverId` | Cero o uno |
-| `requester` | `Person` | `requesterId` | Exactamente uno |
+| `requester` | `Person` | `requesterId` | Cero o uno |
 | `warehouseStaff` | `Person` | `warehouseStaffId` | Cero o uno |
 | `status` | `Status` | `statusId` | Exactamente uno |
 | `project` | `Project` | `projectId` | Cero o uno |
 | `client` | `Client` | `clientId` | Exactamente uno |
 | `advisor` | `Person` | `advisorId` | Exactamente uno |
 | `fulfillmentStatus` | `FulfillmentStatus` | `fulfillmentStatusId` | Cero o uno |
+| `externalRequester` | `IssueExternalContact` | `externalIssueContactId`, `externalIssueProviderId` | Cero o uno |
 
 ### `GoodsIssueDetail`
 
@@ -397,6 +424,7 @@ usuarios y responsables se mantiene en el
 | `rollGroup` | `Int?` | No | — | — | — |
 | `rollCutId` | `String?` | No | FK | — | `@db.Uuid` |
 | `convertedQuantity` | `Decimal` | Sí | — | — | `@db.Decimal(18, 6)` |
+| `convertedQuantityRounded` | `Decimal` | Sí | — | `dbgenerated("round(\"convertedQuantity\", 2)")` | `@db.Decimal(18, 2)` |
 | `maxUnitCost` | `Decimal` | Sí | — | — | `@db.Decimal(18, 6)` |
 | `projectConvertedQuantity` | `Decimal?` | No | — | — | `@db.Decimal(18, 6)` |
 | `convertedQuantityDifference` | `Decimal?` | No | — | — | `@db.Decimal(18, 6)` |
@@ -558,6 +586,7 @@ usuarios y responsables se mantiene en el
 | `materialId` | `String` | Sí | FK | — | `@db.Uuid` |
 | `supplierId` | `String` | Sí | FK | — | `@db.Uuid` |
 | `materialName` | `String` | Sí | — | — | `@db.VarChar(200)` |
+| `materialType` | `MaterialType` | Sí | — | — | — |
 | `reasonId` | `String?` | No | FK | — | `@db.Uuid` |
 | `observations` | `String?` | No | — | — | `@db.VarChar(500)` |
 | `previousStock` | `Decimal` | Sí | — | — | `@db.Decimal(18, 6)` |
@@ -640,24 +669,28 @@ usuarios y responsables se mantiene en el
 | `advisorName` | `String` | Sí | — | — | `@db.VarChar(255)` |
 | `createdById` | `String` | Sí | FK | — | `@db.Uuid` |
 | `departmentId` | `String` | Sí | FK | — | `@db.Uuid` |
-| `requesterId` | `String` | Sí | FK | — | `@db.Uuid` |
+| `requesterId` | `String?` | No | FK | — | `@db.Uuid` |
 | `clientId` | `String` | Sí | FK | — | `@db.Uuid` |
 | `advisorId` | `String` | Sí | FK | — | `@db.Uuid` |
 | `fulfillmentStatusId` | `String` | Sí | FK | — | `@db.Uuid` |
 | `statusId` | `String` | Sí | FK | — | `@db.Uuid` |
 | `createdAt` | `DateTime` | Sí | — | `now()` | — |
 | `updatedAt` | `DateTime` | Sí | — | — | `@updatedAt` |
+| `externalIssueContactId` | `String?` | No | FK | — | `@db.Uuid` |
+| `externalIssueProviderId` | `String?` | No | FK | — | `@db.Uuid` |
+| `externalIssueProviderName` | `String?` | No | — | — | `@db.VarChar(120)` |
 
 | Relación Prisma | Destino | Campos FK | Cardinalidad desde este modelo |
 | --- | --- | --- | --- |
 | `historicalDeliveryBatch` | `HistoricalDeliveryBatch` | `historicalDeliveryBatchId` | Cero o uno |
 | `createdBy` | `User` | `createdById` | Exactamente uno |
 | `department` | `Department` | `departmentId` | Exactamente uno |
-| `requester` | `Person` | `requesterId` | Exactamente uno |
+| `requester` | `Person` | `requesterId` | Cero o uno |
 | `client` | `Client` | `clientId` | Exactamente uno |
 | `advisor` | `Person` | `advisorId` | Exactamente uno |
 | `fulfillmentStatus` | `FulfillmentStatus` | `fulfillmentStatusId` | Exactamente uno |
 | `status` | `Status` | `statusId` | Exactamente uno |
+| `externalRequester` | `IssueExternalContact` | `externalIssueContactId`, `externalIssueProviderId` | Cero o uno |
 
 ### `WasteIssueDetail`
 
@@ -670,6 +703,7 @@ usuarios y responsables se mantiene en el
 | `supplierName` | `String` | Sí | — | `""` | `@db.VarChar(200)` |
 | `quantity` | `Decimal` | Sí | — | — | `@db.Decimal(18, 6)` |
 | `convertedQuantity` | `Decimal` | Sí | — | — | `@db.Decimal(18, 6)` |
+| `convertedQuantityRounded` | `Decimal` | Sí | — | `dbgenerated("round(\"convertedQuantity\", 2)")` | `@db.Decimal(18, 2)` |
 | `maxUnitCost` | `Decimal?` | No | — | — | `@db.Decimal(18, 6)` |
 | `projectConvertedQuantity` | `Decimal?` | No | — | — | `@db.Decimal(18, 6)` |
 | `convertedQuantityDifference` | `Decimal?` | No | — | — | `@db.Decimal(18, 6)` |

@@ -6,10 +6,10 @@ import { INVENTORY_IMPORT_MODES as modes, INVENTORY_IMPORT_ROW_ACTIONS as action
 import { materialCatalogValidation } from '../../../shared/validation/validators.js';
 import { applyUnitPresentationMeasurements } from '../../../shared/inventory/wasteMeasurements.js';
 import { errorMap } from '../../../messages/codeMessages.js';
-import { MaterialIdentityLinkedConflict } from '../../../errors/warehouse/materialError.js';
+import { MaterialIdentityLinkedConflict, MaterialReclassificationPendingConflict } from '../../../errors/warehouse/materialError.js';
 import { toNumber } from '../../../utils/formattersUtils.js';
 import { lockInventoryImportReferences } from '../../../repository/warehouse/inventoryImportWriteRepository.js';
-import { materialCatalogIdentityChanged, updateMaterialCatalogEntry } from '../materials/materialCatalogService.js';
+import { findMaterialsWithPendingOperations, materialCatalogIdentityChanged, materialCatalogSpecificationChanged, updateMaterialCatalogEntry } from '../materials/materialCatalogService.js';
 import { getMaterialMeasurementError } from '../materials/materialHelpers.js';
 import { importUnitLabel, inventoryImportColumnLabel } from './inventoryImportConfig.js';
 import { importKey, importText, loadMaterialImportCatalogs, materialImportIdentity } from './inventoryImportContext.js';
@@ -67,7 +67,7 @@ const readArticleRow = ({ input, config, context, targets }) => {
     }, presentation);
     const linked = (current?._count.supplierMaterials ?? 0) > 0;
     const changedIdentity = !current || materialCatalogIdentityChanged(current, material);
-    if (linked && changedIdentity) {
+    if (linked && materialCatalogSpecificationChanged(current, material)) {
         const error = new MaterialIdentityLinkedConflict();
         add('name', error.message, error.code);
     } else if (changedIdentity) {
@@ -101,6 +101,15 @@ export const validateArticleImportRows = async ({ db, config, rows }) => {
     const candidates = results.filter(row => row.reference);
     if (!candidates.length) return { rows: results, context };
 
+    const reclassified = candidates.filter(row => row.id && row.before.type !== row.after.type);
+    const pending = await findMaterialsWithPendingOperations({ tx: db, materialIds: reclassified.map(row => row.id) });
+    for (const row of reclassified) {
+        if (!pending.has(row.id)) continue;
+
+        const error = new MaterialReclassificationPendingConflict();
+        row.errors.push({ field: 'type', column: inventoryImportColumnLabel(config, 'type'), message: error.message, code: error.code });
+        row.action = actions.ERROR;
+    }
     const probes = candidates.map(({ reference: { material } }) => ({
         ...material, name: { equals: material.name, mode: 'insensitive' }
     }));

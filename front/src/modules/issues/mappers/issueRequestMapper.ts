@@ -47,6 +47,9 @@ export const mapIssueFormToRequest = (
         advisorId: values.advisorId,
         departmentId: values.departmentId,
         requesterId: values.requesterId,
+        ...(values.externalIssueProviderId && {
+            externalIssueProviderId: values.externalIssueProviderId,
+        }),
         projectNumber: values.projectNumber.trim(),
         requestDate: zonedDateTimeToUtcIso(new Date(values.requestDate)),
         observations: values.observations.trim(),

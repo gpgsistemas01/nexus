@@ -18,8 +18,8 @@ para su cuenta; no se elige una operación diferente en cada fila.
 
 <!-- manual:all materials:write inventory:costs-read -->
 **Alta:** capture los datos del artículo, proveedor del catálogo, **Cantidad inicial**
-y observaciones. Nexus genera los IDs, activa todas las ofertas y calcula la
-conversión por fila. **Observaciones** corresponde a cada fila. La vista previa
+y, si aplica, escriba una observación común en **Instrucciones** (B4). Nexus genera
+los IDs, activa las ofertas y calcula la conversión de cada fila. La vista previa
 y el recibo muestran la conversión a dos decimales.
 
 **Editar datos:** cambie **Stock mínimo**, **Costo máximo unitario** o **Activo**

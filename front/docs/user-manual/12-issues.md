@@ -9,19 +9,19 @@ fechas, área o cumplimiento y pulse **Buscar**. Su cuenta sólo muestra las ár
 
 <!-- module:any salidas-materiales -->
 
-Abra **Salidas → Materiales**. Aplique búsqueda, fechas, área o cumplimiento y pulse **Buscar**. Su cuenta sólo muestra las áreas autorizadas.
+Abra **Salidas → Materiales**. Aplique búsqueda, artículo, fechas, área o cumplimiento y pulse **Buscar**. Su cuenta sólo muestra las áreas autorizadas.
 
 <!-- module:end -->
 
 <!-- module:any salidas-consumibles -->
 
-Abra **Salidas → Consumibles**. Aplique búsqueda, fechas, área o cumplimiento y pulse **Buscar**. Su cuenta sólo muestra las áreas autorizadas.
+Abra **Salidas → Consumibles**. Aplique búsqueda, artículo, fechas, área o cumplimiento y pulse **Buscar**. Su cuenta sólo muestra las áreas autorizadas.
 
 <!-- module:end -->
 
 <!-- module:any salidas-mermas -->
 
-Abra **Salidas → Mermas**. Aplique búsqueda, fechas, área o cumplimiento y pulse
+Abra **Salidas → Mermas**. Aplique búsqueda, artículo, fechas, área o cumplimiento y pulse
 **Buscar**. Su cuenta sólo muestra las áreas autorizadas. En las partidas,
 identifique la merma por nombre y proveedor, y revise medidas, presentación,
 cantidad solicitada y conversión. Los grupos **Surtido registrado**, **Captura de
@@ -48,6 +48,10 @@ seleccionada al limpiar filtros.
 2. Capture proyecto, fecha y observaciones. Para **GPG INTERNO**, conserve el proyecto del área.
 3. En el último renglón de detalles, seleccione el artículo en su columna, capture **Cantidad** bajo **Salida** y pulse **Agregar**.
 4. Revise las partidas, pulse **Guardar** y compruebe el folio y su estado.
+
+En Materiales, Consumibles y Mermas, Almacén y Sistemas pueden elegir
+un **Proveedor externo** y su contacto en **Solicitante**. Seleccione el
+**Área responsable** interna. El catálogo es independiente de Compras.
 
 <!-- module:any reference salidas-materiales -->
 

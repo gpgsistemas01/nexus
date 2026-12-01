@@ -92,16 +92,26 @@ const modeOptions = computed(() =>
         title: INVENTORY_IMPORT_MODE_LABELS[value],
     })),
 );
+const commonCreateObservation = computed(() => {
+    if (props.mode !== modes.CREATE || props.resource === ARTICLE_IMPORT_RESOURCE) return '';
+
+    const list = preview.value?.rows ?? [];
+    const observation = list[0]?.details.observations;
+    return typeof observation === 'string' &&
+        list.every((row) => row.details.observations === observation)
+        ? observation
+        : '';
+});
 const modeLabel = computed(() => INVENTORY_IMPORT_MODE_LABELS[props.mode]);
 const isArticle = computed(() => props.resource === ARTICLE_IMPORT_RESOURCE);
 const operationHint = computed(() => {
     if (isArticle.value)
         return props.mode === modes.CREATE
             ? 'Registra materiales y consumibles en el catálogo sin crear existencias.'
-            : 'Descarga los artículos con sus IDs y versiones. Si tienen proveedor vinculado, edita sólo el nombre.';
+            : 'Descarga los artículos con sus IDs y versiones. Con proveedor vinculado, conserva presentación, unidad y medidas. Cambia el tipo sólo si no hay operaciones pendientes.';
 
     if (props.mode === modes.CREATE)
-        return 'El sistema genera los IDs de las altas. Usa los valores completos de las listas desplegables de la hoja Catalogos.';
+        return 'Captura la cantidad inicial por fila. Si necesitas una observación para el lote, escríbela en Instrucciones (B4). Usa las opciones completas de Catalogos.';
 
     if (props.mode === modes.ADJUST)
         return `Descarga la plantilla actual y súbela dentro de las ${limits.stockCountTemplateHours} horas. En Datos, captura el Stock contado de los registros que hayas contado. Las celdas en blanco se omiten. Cero es válido. Si hay cambios, captura el motivo y las observaciones una sola vez en Instrucciones. Conserva las columnas grises y evita movimientos durante el conteo.`;
@@ -172,6 +182,7 @@ const details = (value: Record<string, ImportValue>) =>
             content !== null &&
             content !== '' &&
             !(adjustmentCapture.value && ['reason', 'observations'].includes(key)) &&
+            !(commonCreateObservation.value && key === 'observations') &&
             !(adjustment.value && key === 'adjustmentReference'),
     );
 
@@ -411,6 +422,13 @@ const selectMode = (value: unknown) => {
                     <dd>{{ adjustmentCapture.reason }}</dd>
                     <dt>Observaciones del ajuste</dt>
                     <dd>{{ adjustmentCapture.observations }}</dd>
+                </dl>
+                <dl
+                    v-if="commonCreateObservation"
+                    class="preview-values mb-4"
+                >
+                    <dt>Observaciones del alta</dt>
+                    <dd>{{ commonCreateObservation }}</dd>
                 </dl>
                 <VAlert
                     v-if="mode === modes.UPDATE && !isArticle && resource !== 'wastes'"

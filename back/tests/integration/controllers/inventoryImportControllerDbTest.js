@@ -444,13 +444,14 @@ describe('importación XLSX: permisos, estados y persistencia atómica', () => {
         });
         const { sheet } = await readExcelReport(Buffer.from(bytes), 'Datos');
         const headers = sheet.getRow(1).values.slice(1);
-        expect(headers).toEqual(expect.arrayContaining(['Cantidad inicial', 'Observaciones']));
+        expect(headers).toContain('Cantidad inicial');
+        expect(headers).not.toContain('Observaciones');
         expect(headers).not.toContain('Stock actual');
         expect(headers).not.toContain('Conversión');
         expect(headers).not.toContain('Activo');
     });
 
-    it.each([0, 1])('crea dos proveedores con la plantilla anterior %i y no duplica efectos al reintentar', async legacyLayout => {
+    it.each([0, 1, 2])('crea dos proveedores con la plantilla anterior %i y no duplica efectos al reintentar', async legacyLayout => {
         const row = fixture.row(`Compartido ${legacyLayout}`, { isActive: 'NO', currentStock: 999, convertedQuantity: 999 });
         const buffer = await inventoryWorkbook({ legacyLayout, rows: [
             row, { ...row, supplierCode: fixture.suppliers[1].code, newStock: 3, minStock: 4.5 },
@@ -480,6 +481,30 @@ describe('importación XLSX: permisos, estados y persistencia atómica', () => {
         expect(await prisma.movementDetail.count({ where: { materialId: offers[0].materialId } })).toBe(2);
         expect(await prisma.inventoryImport.findUnique({ where: { id: batch.id } })).toMatchObject({ payload: null, preview: null, status: 'COMPLETED' });
         await confirm(batch).expect(409);
+    });
+
+    it('aplica una observación de Alta y conserva el tipo de los ajustes al reclasificar el artículo', async () => {
+        const rows = [fixture.row('Alta con nota uno'), fixture.row('Alta con nota dos')];
+        const observations = 'Alta de un conteo físico';
+        const buffer = await inventoryWorkbook({ rows, observations });
+        const { body: { batch } } = await request(app).post('/materials/preview?mode=create').set('Cookie', cookie)
+            .attach('file', buffer, 'alta.xlsx').expect(200);
+        expect(batch.preview.rows.map(row => row.details.observations)).toEqual([observations, observations]);
+        await confirm(batch).expect(200);
+        const offers = await Promise.all(rows.map(row => savedOffer(row.name)));
+        const adjustments = await prisma.stockAdjustmentDetail.findMany({
+            where: { materialId: { in: offers.map(offer => offer.materialId) } }
+        });
+        expect(adjustments).toHaveLength(2);
+        expect(adjustments.every(detail => detail.observations === observations && detail.materialType === 'MATERIAL')).toBe(true);
+
+        const [offer] = offers;
+        const { material } = offer;
+        const { updateMaterialCatalogEntry } = await import('../../../src/services/warehouse/materials/materialCatalogService.js');
+        await updateMaterialCatalogEntry(material.id, { name: material.name, expectedVersion: material.version, type: 'CONSUMABLE' });
+        expect((await prisma.material.findUniqueOrThrow({ where: { id: material.id } })).type).toBe('CONSUMABLE');
+        expect((await prisma.supplierMaterial.findUniqueOrThrow({ where: { id: offer.id } })).currentStock).toEqual(offer.currentStock);
+        expect((await prisma.stockAdjustmentDetail.findFirstOrThrow({ where: { materialId: material.id } })).materialType).toBe('MATERIAL');
     });
 
     it('edita ofertas de un artículo compartido sin cambiar el catálogo ni los saldos', async () => {

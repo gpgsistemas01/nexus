@@ -42,7 +42,7 @@ export const errorMessages = {
     WASTE_ISSUE_MISSING_MAX_UNIT_COST: meta => `Configure un costo unitario máximo mayor que cero en Almacén antes de usar la merma: ${ meta.materialName }.`,
     WASTE_ISSUE_FULFILLMENT_STATUS_NOT_FOUND: 'No están configurados los estados de surtido. Contacte al administrador.',
     MATERIAL_ROLL_REFERENCE_INVALID: 'La referencia sólo aplica a materiales con presentación Rollo.',
-    MATERIAL_IDENTITY_LINKED: 'El artículo ya tiene proveedores vinculados. Sólo puede editar el nombre.',
+    MATERIAL_IDENTITY_LINKED: 'El artículo tiene proveedores vinculados. Sus medidas, unidad y presentación permanecen fijas.',
     PER_PIECE_MEASURE_INVALID: 'Revise Base y Altura según la presentación y la unidad de medida del artículo.',
     MATERIAL_DELETE_HISTORY_CONFLICT: 'El vínculo tiene compras, salidas u otros registros de inventario. Puede desactivar la oferta desde Editar oferta.',
     MATERIAL_DELETE_STOCK_CONFLICT: 'La oferta aún tiene existencias. Sólo se pueden eliminar ofertas con saldo cero y sin historial.',

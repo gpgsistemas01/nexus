@@ -14,13 +14,13 @@ cada archivo individual.
 ```mermaid
 flowchart LR
     constants["constants (11 módulos)"] --> shared["shared (25 módulos)"]
-    controllers["controllers (34 módulos)"] --> dtos["dtos (13 módulos)"]
-    controllers["controllers (34 módulos)"] --> errors["errors (25 módulos)"]
-    controllers["controllers (34 módulos)"] --> messages["messages (1 módulos)"]
-    controllers["controllers (34 módulos)"] --> middleware["middleware (6 módulos)"]
-    controllers["controllers (34 módulos)"] --> services["services (90 módulos)"]
-    controllers["controllers (34 módulos)"] --> shared["shared (25 módulos)"]
-    controllers["controllers (34 módulos)"] --> utils["utils (15 módulos)"]
+    controllers["controllers (35 módulos)"] --> dtos["dtos (13 módulos)"]
+    controllers["controllers (35 módulos)"] --> errors["errors (25 módulos)"]
+    controllers["controllers (35 módulos)"] --> messages["messages (1 módulos)"]
+    controllers["controllers (35 módulos)"] --> middleware["middleware (6 módulos)"]
+    controllers["controllers (35 módulos)"] --> services["services (91 módulos)"]
+    controllers["controllers (35 módulos)"] --> shared["shared (25 módulos)"]
+    controllers["controllers (35 módulos)"] --> utils["utils (15 módulos)"]
     dtos["dtos (13 módulos)"] --> shared["shared (25 módulos)"]
     errors["errors (25 módulos)"] --> constants["constants (11 módulos)"]
     errors["errors (25 módulos)"] --> messages["messages (1 módulos)"]
@@ -28,32 +28,32 @@ flowchart LR
     messages["messages (1 módulos)"] --> shared["shared (25 módulos)"]
     middleware["middleware (6 módulos)"] --> errors["errors (25 módulos)"]
     middleware["middleware (6 módulos)"] --> messages["messages (1 módulos)"]
-    middleware["middleware (6 módulos)"] --> services["services (90 módulos)"]
+    middleware["middleware (6 módulos)"] --> services["services (91 módulos)"]
     middleware["middleware (6 módulos)"] --> shared["shared (25 módulos)"]
     middleware["middleware (6 módulos)"] --> utils["utils (15 módulos)"]
     repository["repository (12 módulos)"] --> constants["constants (11 módulos)"]
     repository["repository (12 módulos)"] --> errors["errors (25 módulos)"]
     repository["repository (12 módulos)"] --> lib["lib (3 módulos)"]
     repository["repository (12 módulos)"] --> shared["shared (25 módulos)"]
-    routes["routes (37 módulos)"] --> controllers["controllers (34 módulos)"]
-    routes["routes (37 módulos)"] --> middleware["middleware (6 módulos)"]
-    routes["routes (37 módulos)"] --> services["services (90 módulos)"]
-    routes["routes (37 módulos)"] --> shared["shared (25 módulos)"]
-    routes["routes (37 módulos)"] --> utils["utils (15 módulos)"]
-    routes["routes (37 módulos)"] --> validators["validators (18 módulos)"]
-    services["services (90 módulos)"] --> constants["constants (11 módulos)"]
-    services["services (90 módulos)"] --> dtos["dtos (13 módulos)"]
-    services["services (90 módulos)"] --> errors["errors (25 módulos)"]
-    services["services (90 módulos)"] --> lib["lib (3 módulos)"]
-    services["services (90 módulos)"] --> messages["messages (1 módulos)"]
-    services["services (90 módulos)"] --> repository["repository (12 módulos)"]
-    services["services (90 módulos)"] --> shared["shared (25 módulos)"]
-    services["services (90 módulos)"] --> utils["utils (15 módulos)"]
-    services["services (90 módulos)"] --> validators["validators (18 módulos)"]
+    routes["routes (38 módulos)"] --> controllers["controllers (35 módulos)"]
+    routes["routes (38 módulos)"] --> middleware["middleware (6 módulos)"]
+    routes["routes (38 módulos)"] --> services["services (91 módulos)"]
+    routes["routes (38 módulos)"] --> shared["shared (25 módulos)"]
+    routes["routes (38 módulos)"] --> utils["utils (15 módulos)"]
+    routes["routes (38 módulos)"] --> validators["validators (18 módulos)"]
+    services["services (91 módulos)"] --> constants["constants (11 módulos)"]
+    services["services (91 módulos)"] --> dtos["dtos (13 módulos)"]
+    services["services (91 módulos)"] --> errors["errors (25 módulos)"]
+    services["services (91 módulos)"] --> lib["lib (3 módulos)"]
+    services["services (91 módulos)"] --> messages["messages (1 módulos)"]
+    services["services (91 módulos)"] --> repository["repository (12 módulos)"]
+    services["services (91 módulos)"] --> shared["shared (25 módulos)"]
+    services["services (91 módulos)"] --> utils["utils (15 módulos)"]
+    services["services (91 módulos)"] --> validators["validators (18 módulos)"]
     utils["utils (15 módulos)"] --> constants["constants (11 módulos)"]
     utils["utils (15 módulos)"] --> errors["errors (25 módulos)"]
     utils["utils (15 módulos)"] --> messages["messages (1 módulos)"]
-    utils["utils (15 módulos)"] --> services["services (90 módulos)"]
+    utils["utils (15 módulos)"] --> services["services (91 módulos)"]
     utils["utils (15 módulos)"] --> shared["shared (25 módulos)"]
     validators["validators (18 módulos)"] --> constants["constants (11 módulos)"]
     validators["validators (18 módulos)"] --> messages["messages (1 módulos)"]
@@ -64,7 +64,7 @@ flowchart LR
 > explican en la documentación curada, porque una lista automática no describe sus
 > decisiones de diseño.
 
-## Endpoints API (104)
+## Endpoints API (108)
 
 | Método | Ruta | Definición |
 | --- | --- | --- |
@@ -76,6 +76,10 @@ flowchart LR
 | `GET` | `/api/warehouse/inventory-imports/:id/errors/excel` | [`src/routes/api/warehouse/inventoryImportApiRoute.js`](../../../../src/routes/api/warehouse/inventoryImportApiRoute.js) |
 | `GET` | `/api/warehouse/historical-deliveries/:resource/preview` | [`src/routes/api/warehouse/historicalDeliveryApiRoute.js`](../../../../src/routes/api/warehouse/historicalDeliveryApiRoute.js) |
 | `POST` | `/api/warehouse/historical-deliveries/:resource/confirm` | [`src/routes/api/warehouse/historicalDeliveryApiRoute.js`](../../../../src/routes/api/warehouse/historicalDeliveryApiRoute.js) |
+| `GET` | `/api/warehouse/issue-external-providers` | [`src/routes/api/warehouse/issueExternalDirectoryApiRoute.js`](../../../../src/routes/api/warehouse/issueExternalDirectoryApiRoute.js) |
+| `POST` | `/api/warehouse/issue-external-providers` | [`src/routes/api/warehouse/issueExternalDirectoryApiRoute.js`](../../../../src/routes/api/warehouse/issueExternalDirectoryApiRoute.js) |
+| `GET` | `/api/warehouse/issue-external-providers/:providerId/contacts` | [`src/routes/api/warehouse/issueExternalDirectoryApiRoute.js`](../../../../src/routes/api/warehouse/issueExternalDirectoryApiRoute.js) |
+| `POST` | `/api/warehouse/issue-external-providers/:providerId/contacts` | [`src/routes/api/warehouse/issueExternalDirectoryApiRoute.js`](../../../../src/routes/api/warehouse/issueExternalDirectoryApiRoute.js) |
 | `POST` | `/api/auth/login` | [`src/routes/api/authApiRoute.js`](../../../../src/routes/api/authApiRoute.js) |
 | `GET` | `/api/auth/me` | [`src/routes/api/authApiRoute.js`](../../../../src/routes/api/authApiRoute.js) |
 | `POST` | `/api/auth/refresh` | [`src/routes/api/authApiRoute.js`](../../../../src/routes/api/authApiRoute.js) |
@@ -219,6 +223,7 @@ cuando el flujo necesita una vista curada.
 | [`src/controllers/api/warehouse/goodsReceipts/shared/goodsReceiptHandlers.js`](../../../../src/controllers/api/warehouse/goodsReceipts/shared/goodsReceiptHandlers.js) | `buildCancellationHandler`, `buildCorrectionHandler`, `buildEditHandler`, `buildListHandler`, `buildReadHandler`, `buildRegisterHandler` |
 | [`src/controllers/api/warehouse/historicalDeliveryController.js`](../../../../src/controllers/api/warehouse/historicalDeliveryController.js) | `confirmHistoricalDeliveryBatch`, `previewHistoricalDeliveryBatch` |
 | [`src/controllers/api/warehouse/inventoryImportController.js`](../../../../src/controllers/api/warehouse/inventoryImportController.js) | `applyInventoryImport`, `discardInventoryImport`, `exportInventoryImportErrors`, `getInventoryImportTemplate`, `prepareInventoryImport`, `readInventoryImport` |
+| [`src/controllers/api/warehouse/issueExternalDirectoryController.js`](../../../../src/controllers/api/warehouse/issueExternalDirectoryController.js) | `listExternalIssueEntries`, `registerExternalIssueEntry` |
 | [`src/controllers/api/warehouse/materialController.js`](../../../../src/controllers/api/warehouse/materialController.js) | `editMaterial`, `editMaterialStock`, `getAllMaterials`, `registerMaterial`, `removeMaterial` |
 | [`src/controllers/api/warehouse/presentationController.js`](../../../../src/controllers/api/warehouse/presentationController.js) | `getAllPresentations` |
 | [`src/controllers/api/warehouse/reasonController.js`](../../../../src/controllers/api/warehouse/reasonController.js) | `getAllReasons` |
@@ -295,12 +300,13 @@ sólo cuando aportan información que el código no expresa por sí mismo.
 | [`src/services/warehouse/issues/historicalDeliverySelect.js`](../../../../src/services/warehouse/issues/historicalDeliverySelect.js) | `HISTORICAL_DELIVERY_SELECT` |
 | [`src/services/warehouse/issues/historicalDeliveryService.js`](../../../../src/services/warehouse/issues/historicalDeliveryService.js) | `confirmHistoricalDeliveries`, `previewHistoricalDeliveries` |
 | [`src/services/warehouse/issues/historicalReturnRules.js`](../../../../src/services/warehouse/issues/historicalReturnRules.js) | `assertHistoricalPhysicalReturn` |
-| [`src/services/warehouse/issues/issueAccessService.js`](../../../../src/services/warehouse/issues/issueAccessService.js) | `assertIssueDepartmentAccess`, `buildIssueDepartmentWhere`, `resolveIssueImmediateSupply` |
+| [`src/services/warehouse/issues/issueAccessService.js`](../../../../src/services/warehouse/issues/issueAccessService.js) | `assertIssueDepartmentAccess`, `assertIssueExternalAccess`, `buildIssueDepartmentWhere`, `resolveIssueImmediateSupply` |
+| [`src/services/warehouse/issues/issueExternalDirectoryService.js`](../../../../src/services/warehouse/issues/issueExternalDirectoryService.js) | `createIssueExternalEntry`, `listIssueExternalEntries` |
 | [`src/services/warehouse/issues/issueFulfillmentRules.js`](../../../../src/services/warehouse/issues/issueFulfillmentRules.js) | `assertIssueCanAppendDetails`, `assertIssueNotCanceled`, `assertIssueNotHistorical`, `resolveIssueDetailFulfillmentStatus`, `resolveIssueDocumentEdit`, `resolveIssueFulfillmentStatus` |
 | [`src/services/warehouse/issues/issueHeaderService.js`](../../../../src/services/warehouse/issues/issueHeaderService.js) | `resolveIssueHeaderData` |
 | [`src/services/warehouse/issues/issueReturnAllocationService.js`](../../../../src/services/warehouse/issues/issueReturnAllocationService.js) | `resolveIssueReturnAllocations` |
 | [`src/services/warehouse/issues/issueSupplyRules.js`](../../../../src/services/warehouse/issues/issueSupplyRules.js) | `buildInitialIssueSupplyDetails`, `resolveIssueSupplyChange` |
-| [`src/services/warehouse/materials/materialCatalogService.js`](../../../../src/services/warehouse/materials/materialCatalogService.js) | `createMaterialCatalogEntry`, `deleteMaterialCatalogEntry`, `findMaterialCatalog`, `findMaterialCatalogEntries`, `materialCatalogIdentityChanged`, `updateMaterialCatalogEntry` |
+| [`src/services/warehouse/materials/materialCatalogService.js`](../../../../src/services/warehouse/materials/materialCatalogService.js) | `createMaterialCatalogEntry`, `deleteMaterialCatalogEntry`, `findMaterialCatalog`, `findMaterialCatalogEntries`, `findMaterialsWithPendingOperations`, `materialCatalogIdentityChanged`, `materialCatalogSpecificationChanged`, `updateMaterialCatalogEntry` |
 | [`src/services/warehouse/materials/materialDocumentSnapshot.js`](../../../../src/services/warehouse/materials/materialDocumentSnapshot.js) | `MATERIAL_DOCUMENT_DISPLAY_SELECT`, `MATERIAL_SPECIFICATION_SELECT`, `assertMaterialDetailMatchesInventory`, `createMaterialSpecification`, `getMaterialDetailSpecification`, `materialDetailTypeWhere`, `materialDocumentDetailsWhere` |
 | [`src/services/warehouse/materials/materialHelpers.js`](../../../../src/services/warehouse/materials/materialHelpers.js) | `DEFAULT_MATERIAL_SNAPSHOT_SELECT`, `assertMaterialRollReference`, `buildMaterialData`, `findMaterialByIdentity`, `getMaterialMeasurementError`, `prepareMaterialData`, `throwMaterialWriteError`, `withRetry` |
 | [`src/services/warehouse/materials/materialService.js`](../../../../src/services/warehouse/materials/materialService.js) | `createMaterial`, `deleteMaterial`, `existsMaterial`, `findAllMaterials`, `findMaterialsSnapshot`, `updateMaterial`, `updateMaterialStock` |

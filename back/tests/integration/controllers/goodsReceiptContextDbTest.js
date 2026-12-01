@@ -395,6 +395,41 @@ describe('compras con contexto coherente en cabecera y detalles', () => {
         where: { prefix_year: { prefix, year: new Date().getFullYear() } }
     });
 
+    it('conserva el importe exacto en compras por m² y filtra el documento por artículo', async () => {
+        const unit = await prisma.unitMeasure.upsert({
+            where: { name_symbol: { name: 'METROS CUADRADOS', symbol: 'M2' } },
+            update: {}, create: { name: 'METROS CUADRADOS', symbol: 'M2' }
+        });
+        await prisma.stockAdjustmentReason.upsert({
+            where: { name: 'Corrección de detalle de compra' }, update: {}, create: { name: 'Corrección de detalle de compra' }
+        });
+        const article = await prisma.material.create({ data: {
+            name: `RC costo por área ${suffix}`, type: 'MATERIAL', unitMeasureId: unit.id,
+            presentationId: ids.presentation, base: 2.1234, height: 5
+        } });
+        (ids.catalogIds ??= []).push(article.id);
+        const { body: { goodsReceipt } } = await request(app).post(path('material')).send({
+            ...purchaseBody('material'), details: [{
+                materialId: article.id, quantity: 2, costPerUnitType: 100.123456, costIsTotal: true, costTotalByArea: true
+            }]
+        }).expect(200);
+        const detailWhere = { id: goodsReceipt.details[0].id };
+        const detail = await prisma.goodsReceiptDetail.findUniqueOrThrow({ where: detailWhere });
+        expect(detail.costTotalByArea).toBe(true);
+        expect(detail.costPerUnitType.toNumber()).toBe(100.123456);
+        expect(detail.convertedQuantity.toNumber()).toBe(21.234);
+        expect(detail.convertedQuantityRounded.toNumber()).toBe(21.23);
+        const { body } = await request(app).get(path('material')).query({ itemId: article.id }).expect(200);
+        expect(body.data.map(({ id }) => id)).toEqual([goodsReceipt.id]);
+
+        await request(app).patch(`${path('material')}/${goodsReceipt.id}/details/${detail.id}/corrections`)
+            .send({ quantity: 1, costPerUnitType: 50.123456 }).expect(200);
+        const corrected = await prisma.goodsReceiptDetail.findUniqueOrThrow({ where: detailWhere });
+        expect(corrected.costTotalByArea).toBe(true);
+        expect(corrected.costPerUnitType.toNumber()).toBe(50.123456);
+        expect(corrected.conversionUnitCost.toNumber()).toBeCloseTo(50.123456 / 10.617, 6);
+    });
+
     it.each(['material', 'consumable'])('conserva el costo total en alta, lectura, corrección, reporte y cancelación de %s', async resource => {
         for (const name of ['Corrección de detalle de compra', 'Cancelación de detalle de compra'])
             await prisma.stockAdjustmentReason.upsert({ where: { name }, update: {}, create: { name } });

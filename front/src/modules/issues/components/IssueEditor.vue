@@ -56,6 +56,7 @@ const emit = defineEmits<{
     close: [];
     reload: [];
     createClient: [search: string];
+    createExternal: [field: 'externalIssueProviderId' | 'requesterId', search: string];
 }>();
 const stripsToSupply = computed(() => {
     if (props.willSupplyOnCreate)
@@ -128,8 +129,8 @@ const stripsToSupply = computed(() => {
                 }}
             </p>
             <p class="mt-2">
-                El monto entregado y las cantidades de proyecto quedan sin verificar. Registra una
-                devolución sólo cuando el material entre físicamente a Almacén.
+                El monto entregado queda sin verificar. Registra una devolución sólo cuando el
+                material entre físicamente a Almacén.
             </p>
         </VAlert>
         <slot name="document-actions" />
@@ -152,9 +153,15 @@ const stripsToSupply = computed(() => {
                     :create-label="
                         select.field === 'clientId' && canCreateClient
                             ? 'Registrar cliente'
-                            : undefined
+                            : select.createLabel
                     "
-                    @create="select.field === 'clientId' && emit('createClient', $event)"
+                    @create="
+                        select.field === 'clientId'
+                            ? emit('createClient', $event)
+                            : (select.field === 'requesterId' ||
+                                  select.field === 'externalIssueProviderId') &&
+                              emit('createExternal', select.field, $event)
+                    "
                     @update:model-value="emit('update', select.field, $event)"
                     @blur="emit('blur', select.field)"
                     @search="emit('search', select.kind, $event)"

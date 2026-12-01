@@ -62,9 +62,13 @@ export const buildCatalogPayload = (
         ? {
               name: values.name.trim(),
               ...(target.action === 'edit' ? { expectedVersion: target.row.version } : {}),
+              ...(target.action === 'create' ||
+              !target.row.hasSuppliers ||
+              (target.row.type && values.type !== target.row.type)
+                  ? { type: values.type }
+                  : {}),
               ...(target.action === 'create' || !target.row.hasSuppliers
                   ? {
-                        type: values.type,
                         presentationId: values.presentationId,
                         unitMeasureId: values.unitMeasureId,
                         base: values.base ? Number(values.base) : null,

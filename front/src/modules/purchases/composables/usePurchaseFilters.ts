@@ -23,11 +23,19 @@ export const usePurchaseFilters = (
         canPersons,
     );
 
+    const canItems = computed(() => has(PERMISSIONS.MATERIALS_READ));
+    const items = useRemoteLookup(
+        (search, page, signal) =>
+            purchaseLookupService.list({ kind: 'items', resource, search, page }, signal),
+        canItems,
+    );
+
     const clear = () => {
         Object.assign(values, emptyPurchaseFilters());
         suppliers.updateSearch('');
         persons.updateSearch('');
+        items.updateSearch('');
     };
 
-    return { values, suppliers, persons, canSuppliers, canPersons, clear };
+    return { values, suppliers, persons, items, canSuppliers, canPersons, canItems, clear };
 };

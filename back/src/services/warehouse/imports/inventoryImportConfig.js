@@ -16,7 +16,7 @@ const configs = {
     [resources.WASTES]: { read: PERMISSIONS.WASTES_READ, write: PERMISSIONS.WASTES_WRITE, adjust: PERMISSIONS.WASTES_ADJUST_STOCK }
 };
 
-const serverManagedCreateFields = new Set(['currentStock', 'convertedQuantity', 'isActive']);
+const serverManagedCreateFields = new Set(['currentStock', 'convertedQuantity', 'isActive', 'observations']);
 
 const articleColumns = [
     ['Nombre', 'name'], ['Tipo', 'type'], ['Presentación', 'presentationName'],
@@ -49,13 +49,14 @@ export const getImportConfig = (resource, mode = modes.CREATE) => {
         : mode === modes.UPDATE ? resource === resources.WASTES
             ? ['name', 'minStock', 'maxUnitCost', 'isActive']
             : ['minStock', 'maxUnitCost', 'isActive']
-            : ['supplierCode', 'name', 'minStock', 'maxUnitCost', 'observations', 'newStock', 'initialQuantity',
+            : ['supplierCode', 'name', 'minStock', 'maxUnitCost', 'newStock', 'initialQuantity',
                 ...(resource === resources.WASTES ? ['materialId', 'base', 'height', ...weights.map(([, key]) => key)]
                     : ['presentationName', 'unitLabel', 'base', 'height'])];
     return { ...configs[resource], resource, mode, columns,
         ...(mode === modes.CREATE && { legacyLayouts: [
             fullColumns,
-            fullColumns.filter(([, key]) => key === 'currentStock' || !serverManagedCreateFields.has(key))
+            fullColumns.filter(([, key]) => !['convertedQuantity', 'isActive'].includes(key)),
+            fullColumns.filter(([, key]) => !serverManagedCreateFields.has(key) || key === 'observations')
         ] }),
         readonlyFields: columns.map(([, key]) => key).filter(key => !editable.includes(key)) };
 };

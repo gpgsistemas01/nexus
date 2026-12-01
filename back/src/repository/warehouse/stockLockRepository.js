@@ -28,12 +28,12 @@ export const lockWasteStock = ({ tx, id }) => tx.$queryRaw`
     SELECT "id" FROM "Waste" WHERE "id" = ${id}::uuid FOR UPDATE
 `;
 
-// La identidad se puede editar cuando no queda ningún proveedor vinculado.
+// Serializa cambios de identidad con operaciones que dependen de ella.
 export const lockMaterialIdentity = ({ tx, id, forEditing = false }) => forEditing
     ? tx.$queryRaw`SELECT id FROM "Material" WHERE id = ${id}::uuid FOR UPDATE`
     : tx.$queryRaw`SELECT id FROM "Material" WHERE id = ${id}::uuid FOR KEY SHARE`;
 
-export const lockMaterialIdentitiesForPurchase = ({ tx, materialIds }) => {
+export const lockMaterialIdentities = ({ tx, materialIds }) => {
     if (!materialIds.length) return [];
     return tx.$queryRaw`
         SELECT "id" FROM "Material"

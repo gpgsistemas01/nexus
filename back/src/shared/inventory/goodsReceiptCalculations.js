@@ -7,17 +7,18 @@ export const usesAutomaticTotalCost = ({ base, height, presentation } = {}) =>
 export const VAT_RATE = 0.16;
 export const VAT_MULTIPLIER = 1 + VAT_RATE;
 
-export const calculateGoodsReceiptDetailAmounts = ({ quantity, costPerUnitType, base, height, costIsTotal = false }) => {
+export const calculateGoodsReceiptDetailAmounts = ({ quantity, costPerUnitType, base, height, costIsTotal = false, costTotalByArea = false }) => {
     const numericQuantity = Number(quantity);
     const numericCost = Number(costPerUnitType);
     const convertedQuantity = Number(base) > 0 && Number(height) > 0
         ? normalizeDecimal(Number(base) * Number(height) * numericQuantity)
         : normalizeDecimal(numericQuantity);
-    const unitQuantity = costIsTotal ? numericQuantity : convertedQuantity;
+    const unitQuantity = costIsTotal && !costTotalByArea ? numericQuantity : convertedQuantity;
     const netPurchaseAmount = roundTo(costIsTotal ? numericCost : numericQuantity * numericCost);
 
     return {
         ...(costIsTotal && { costIsTotal: true }),
+        ...(costTotalByArea && { costTotalByArea: true }),
         quantity: numericQuantity,
         costPerUnitType: numericCost,
         convertedQuantity,

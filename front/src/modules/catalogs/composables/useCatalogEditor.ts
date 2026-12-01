@@ -30,7 +30,7 @@ export const useCatalogEditor = (options: {
     const rules: Record<string, (value: unknown, values: FormValues) => string | null | undefined> =
         catalog === 'materials'
             ? !canEditIdentity
-                ? materialCatalogEditValidation
+                ? { ...materialCatalogEditValidation, type: materialCatalogValidation.type }
                 : materialCatalogValidation
             : createCatalogValidation({
                   entityLabel: definition.entityLabel,
