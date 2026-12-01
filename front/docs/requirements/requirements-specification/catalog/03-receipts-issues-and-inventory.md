@@ -38,8 +38,10 @@ solicitud interna se elige una persona del área. Para una solicitud externa,
 Almacén o Sistemas elige un proveedor activo asignado al área como solicitante.
 El formulario sólo muestra el campo del tipo elegido. Cambiar el tipo o el área
 borra la selección. La API rechaza el envío de ambos identificadores o de ninguno.
+El listado y Excel muestran el proveedor como solicitante y el área responsable
+en su propia columna. La consulta conserva el contacto histórico donde exista.
 El alta rápida guarda el área de la salida y conserva la captura en curso. En
-**Catálogos → Proveedores externos**, ambos pueden consultar, crear, reasignar o
+**Directorio comercial → Proveedores externos**, ambos pueden consultar, crear, reasignar o
 desactivar proveedores.
 
 Los permisos de surtido y devolución se verifican por separado y siguen reservados

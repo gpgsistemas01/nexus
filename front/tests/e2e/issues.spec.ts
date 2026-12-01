@@ -988,6 +988,27 @@ test('salidas: un botón edita el encabezado y agrega o quita partidas sin surti
   await expect(page.getByRole('cell', { name: /^Surtido Sin devolución$/ })).toBeVisible();
 });
 
+test('salidas: el proveedor externo aparece una vez en tabla y fichas', async ({ page }) => {
+  const { docs } = await mockIssues(page, externalIssuePermissions);
+  const providerName = 'Taller solicitante';
+  Object.assign(docs.materials, {
+    requesterId: null,
+    requesterName: providerName,
+    externalIssueProviderId: '11111111-1111-4111-8111-111111111111',
+    externalIssueProviderName: providerName,
+  });
+
+  await page.goto('/salidas/materiales');
+  const row = page.getByRole('row').filter({ hasText: 'SAL-001' });
+  await expect(row.getByRole('cell', { name: /Taller solicitante/ })).toHaveCount(1);
+  await expect(row.getByRole('cell', { name: 'SISTEMAS', exact: true })).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const card = page.getByRole('article').filter({ hasText: 'SAL-001' });
+  await expect(card.getByText(providerName)).toHaveCount(1);
+  await expect(card.getByText('SISTEMAS', { exact: true })).toBeVisible();
+});
+
 test('salidas: filtra proveedores por área y usa al proveedor como solicitante', async ({
   page,
 }) => {
@@ -1108,10 +1129,10 @@ test('salidas: registra y selecciona un proveedor externo desde el catálogo vac
   expect(writes).toHaveLength(0);
 });
 
-test('salidas: el catálogo permite editar el área y el modal enfoca el primer error', async ({
+test('salidas: el directorio externo permite editar el área y enfoca el primer error', async ({
   page,
 }) => {
-  await mockIssues(page, externalIssuePermissions);
+  await mockIssues(page, [...externalIssuePermissions, PERMISSIONS.SUPPLIERS_PAGE_VIEW]);
   const providerId = '11111111-1111-4111-8111-111111111111';
   const selectedArea = { id: departmentId, name: 'SISTEMAS' };
   let provider = {
@@ -1141,9 +1162,14 @@ test('salidas: el catálogo permite editar el área y el modal enfoca el primer 
   const nav = page.getByRole('navigation', { name: 'Navegación principal', exact: true });
   const directoryLink = nav.getByRole('link', { name: 'Proveedores externos', exact: true });
   await expect(directoryLink).toHaveCount(0);
-  await nav.getByRole('button', { name: 'Catálogos', exact: true }).click();
+  await nav.getByRole('button', { name: 'Directorio comercial', exact: true }).click();
+  await expect(nav.getByRole('link', { name: 'Proveedores', exact: true })).toHaveAttribute(
+    'href',
+    '/directorio/proveedores',
+  );
+  await expect(directoryLink).toHaveAttribute('href', '/directorio/proveedores-externos');
   await directoryLink.click();
-  await expect(page).toHaveURL(/catalogos\/proveedores-externos$/);
+  await expect(page).toHaveURL(/directorio\/proveedores-externos$/);
   await page.setViewportSize({ width: 1280, height: 720 });
   await expect(page.getByRole('heading', { name: 'Proveedores externos' })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'Sin área asignada' })).toBeVisible();
@@ -1162,8 +1188,10 @@ test('salidas: el catálogo permite editar el área y el modal enfoca el primer 
     { name: 'Proveedor histórico', departmentId, isActive: true, expectedVersion: 0 },
   ]);
   await expect(page.getByRole('cell', { name: 'SISTEMAS' })).toBeVisible();
-  await page.goto('/salidas/proveedores-externos');
-  await expect(page).toHaveURL(/catalogos\/proveedores-externos$/);
+  for (const section of ['salidas', 'catalogos']) {
+    await page.goto(`/${section}/proveedores-externos`);
+    await expect(page).toHaveURL(/directorio\/proveedores-externos$/);
+  }
 });
 
 test('salidas: filtros aplicados y Excel; modal usable en móvil', async ({ page }) => {
@@ -1220,6 +1248,6 @@ test('salidas: el menú agrupa las tres rutas Vue y conserva navegación compact
     fullPage: true,
     animations: 'disabled',
   });
-  await page.goto('/catalogos/proveedores-externos');
+  await page.goto('/directorio/proveedores-externos');
   await expect(page).toHaveURL(/sin-permiso/);
 });

@@ -62,15 +62,9 @@ const dateText = (value: string) =>
         @options="emit('query', changesFromOptions($event))"
     >
         <template #[`item.requestDate`]="{ item }">
-            {{ item.requesterName }}
+            {{ item.externalIssueProviderName ?? item.requesterName }}
             <br />
             <small>{{ dateText(item.requestDate) }}</small>
-        </template>
-        <template #[`item.departmentName`]="{ item }">
-            {{ item.externalIssueProviderName ?? item.departmentName }}
-            <p v-if="item.externalIssueProviderName">
-                <small>{{ item.departmentName }}</small>
-            </p>
         </template>
         <template #[`item.fulfillmentStatus`]="{ item }">
             {{ item.fulfillmentStatus }}

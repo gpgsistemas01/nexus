@@ -57,7 +57,7 @@ const submit = editor.handleSubmit((values, signal) =>
 <template>
     <RecordEditorDialog
         :title="provider ? 'Editar proveedor externo' : 'Registrar proveedor externo'"
-        :eyebrow="fixedDepartment ? 'SALIDAS' : 'CATÁLOGOS'"
+        :eyebrow="fixedDepartment ? 'SALIDAS' : 'DIRECTORIO COMERCIAL'"
         :message="editor.message.value"
         :is-submitting="editor.isSubmitting.value"
         :is-conflicted="editor.isConflicted.value"
