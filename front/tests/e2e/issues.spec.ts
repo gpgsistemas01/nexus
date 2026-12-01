@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { mdiUnfoldMoreHorizontal } from '@mdi/js';
 import { PERMISSIONS } from '@nexus/permissions';
 import { mockIssues, openIssueMode } from './issueFixtures.js';
@@ -8,6 +8,14 @@ import { ids, material, pageOf, user } from '../fixtures/inventory.js';
 import { clientData, personData } from '../fixtures/records.js';
 
 const externalIssuePermissions = [...issuePermissions, PERMISSIONS.ISSUE_EXTERNAL_PROVIDERS_MANAGE];
+const chooseRequesterType = async (
+  page: Page,
+  dialog: Locator,
+  type: 'Persona del área' | 'Proveedor externo',
+) => {
+  await dialog.getByRole('combobox', { name: 'Tipo de solicitante', exact: true }).press('Enter');
+  await page.getByRole('option', { name: type, exact: true }).click();
+};
 
 for (const isWarehouse of [true, false]) {
   test(`salidas: captura unidades directas y tiras según el perfil ${isWarehouse ? 'Almacén' : 'operativo'}`, async ({
@@ -1004,21 +1012,36 @@ test('salidas: filtra proveedores por área y usa al proveedor como solicitante'
   await page.goto('/salidas/materiales');
   await openIssueMode(page, 'Editar');
   const dialog = page.getByRole('dialog', { name: /^Editar salida/ });
-  await chooseOption(page, 'Proveedor externo', 'Taller externo', dialog);
-  await expect(dialog.getByRole('combobox', { name: 'Área responsable' })).toHaveValue('SISTEMAS');
-  await expect(dialog.getByRole('combobox', { name: 'Solicitante', exact: true })).toHaveCount(0);
-
-  await chooseOption(page, 'Área responsable', 'ROUTER', dialog);
+  const requester = dialog.getByRole('combobox', { name: 'Solicitante', exact: true });
   const provider = dialog.getByRole('combobox', { name: 'Proveedor externo', exact: true });
+  await expect(requester).toBeVisible();
+  await expect(provider).toHaveCount(0);
+
+  await chooseRequesterType(page, dialog, 'Proveedor externo');
+  await expect(requester).toHaveCount(0);
+  await chooseOption(page, 'Proveedor externo', 'Taller externo', dialog);
+  await chooseRequesterType(page, dialog, 'Persona del área');
+  await expect(provider).toHaveCount(0);
+  await expect(requester).toHaveValue('');
+  await chooseRequesterType(page, dialog, 'Proveedor externo');
   await expect(provider).toHaveValue('');
-  await expect(dialog.getByRole('combobox', { name: 'Solicitante', exact: true })).toBeVisible();
+  await chooseOption(page, 'Proveedor externo', 'Taller externo', dialog);
+
+  await chooseOption(page, 'Área', 'ROUTER', dialog);
+  await expect(provider).toHaveValue('');
+  await expect(requester).toHaveCount(0);
   await provider.click();
   await expect(page.getByText('No hay resultados.', { exact: true })).toBeVisible();
   await provider.press('Escape');
 
   await chooseOption(page, 'Área', 'SISTEMAS', dialog);
-  await chooseOption(page, 'Proveedor externo', 'Taller externo', dialog);
   await dialog.getByLabel('Número de proyecto', { exact: true }).fill('120010');
+  await dialog.getByRole('button', { name: 'Actualizar', exact: true }).click();
+  await expect(provider).toBeFocused();
+  await expect(dialog.getByText(/El proveedor externo es un valor requerido/)).toBeVisible();
+  expect(writes).toHaveLength(0);
+
+  await chooseOption(page, 'Proveedor externo', 'Taller externo', dialog);
   await dialog.getByRole('button', { name: 'Actualizar', exact: true }).click();
   await expect(dialog).toBeHidden();
   expect(writes).toHaveLength(1);
@@ -1058,6 +1081,7 @@ test('salidas: registra y selecciona un proveedor externo desde el catálogo vac
   const issue = page.getByRole('dialog', { name: 'Registrar salida', exact: true });
   const observations = issue.getByLabel('Observaciones', { exact: true });
   await observations.fill('Entregar a taller');
+  await chooseRequesterType(page, issue, 'Proveedor externo');
   const provider = issue.getByRole('combobox', { name: 'Proveedor externo', exact: true });
   await provider.click();
   await page.getByRole('button', { name: 'Registrar proveedor externo', exact: true }).click();
@@ -1108,7 +1132,19 @@ test('salidas: el catálogo permite editar el área y el modal enfoca el primer 
     await route.fulfill({ json: { entry: provider } });
   });
 
-  await page.goto('/salidas/proveedores-externos');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/salidas/materiales');
+  await expect(
+    page.getByRole('link', { name: 'Gestionar proveedores externos', exact: true }),
+  ).toHaveCount(0);
+  await page.getByRole('button', { name: 'Menú', exact: true }).click();
+  const nav = page.getByRole('navigation', { name: 'Navegación principal', exact: true });
+  const directoryLink = nav.getByRole('link', { name: 'Proveedores externos', exact: true });
+  await expect(directoryLink).toHaveCount(0);
+  await nav.getByRole('button', { name: 'Catálogos', exact: true }).click();
+  await directoryLink.click();
+  await expect(page).toHaveURL(/catalogos\/proveedores-externos$/);
+  await page.setViewportSize({ width: 1280, height: 720 });
   await expect(page.getByRole('heading', { name: 'Proveedores externos' })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'Sin área asignada' })).toBeVisible();
   await page.getByRole('button', { name: 'Editar proveedor externo', exact: true }).click();
@@ -1126,6 +1162,8 @@ test('salidas: el catálogo permite editar el área y el modal enfoca el primer 
     { name: 'Proveedor histórico', departmentId, isActive: true, expectedVersion: 0 },
   ]);
   await expect(page.getByRole('cell', { name: 'SISTEMAS' })).toBeVisible();
+  await page.goto('/salidas/proveedores-externos');
+  await expect(page).toHaveURL(/catalogos\/proveedores-externos$/);
 });
 
 test('salidas: filtros aplicados y Excel; modal usable en móvil', async ({ page }) => {
@@ -1176,9 +1214,12 @@ test('salidas: el menú agrupa las tres rutas Vue y conserva navegación compact
   await expect(
     page.getByRole('heading', { name: 'Tabla de Salidas de consumibles', exact: true }),
   ).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Proveedores externos', exact: true })).toHaveCount(0);
   await page.screenshot({
     path: test.info().outputPath('issues-desktop.png'),
     fullPage: true,
     animations: 'disabled',
   });
+  await page.goto('/catalogos/proveedores-externos');
+  await expect(page).toHaveURL(/sin-permiso/);
 });

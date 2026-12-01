@@ -345,8 +345,10 @@ y excluyen salidas ordinarias de la migración.
 
 `RF-CAT-030/032`, `RF-IMP-001/002` y `RF-ISS-001` se verifican con particiones
 por destino interno/externo, permiso, operación pendiente/surtida y plantilla
-actual/anterior. `operationalAccessDbTest.js` comprueba la asignación por área, el
-proveedor como solicitante en los tres tipos de salida y el control de versión.
+actual/anterior. `operationalAccessDbTest.js` comprueba el acceso de Almacén y
+Sistemas, el rechazo a áreas operativas, la asignación por área, el proveedor
+como solicitante en los tres tipos de salida y el control de versión. Rechaza
+capturas con ambos solicitantes o ninguno y verifica que no tengan efectos.
 `goodsIssueControllerDbTest.js` verifica permisos, conservación del contacto
 histórico, filtro por artículo y reclasificación con saldo e historial.
 `externalIssueProviderDepartmentsDbTest.js` comprueba la asignación histórica y

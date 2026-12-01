@@ -19,6 +19,7 @@ import type {
 } from './issue.js';
 
 export const createInitialIssueValues = (document?: IssueDocument): IssueValues => ({
+    requesterType: document?.externalIssueProviderId ? 'external' : 'internal',
     externalIssueProviderId: document?.externalIssueProviderId ?? '',
     clientId: document?.clientId ?? '',
     advisorId: document?.advisorId ?? '',
@@ -96,7 +97,10 @@ export const createIssueValidationSchema = (options: {
             field,
             () => {
                 const values = getValues();
-                if (field === 'requesterId' && values.externalIssueProviderId) return true;
+                if (field === 'requesterId' && values.requesterType === 'external') return true;
+
+                if (field === 'externalIssueProviderId' && values.requesterType === 'internal')
+                    return true;
 
                 if (field === 'details' && mode === 'edit') {
                     if (!values.details.some((detail) => !detail.isCanceled))

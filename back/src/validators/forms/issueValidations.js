@@ -7,8 +7,12 @@ export const issueHeaderValidation = [
     validateUUID('advisorId'),
     validateUUID('clientId'),
     validateUUID('departmentId'),
-    validateUUID('requesterId', { condition: (_, { req }) => !req.body.externalIssueProviderId }),
-    body('externalIssueProviderId').optional().isUUID(4).withMessage('Seleccione un proveedor externo válido.'),
+    validateUUID('requesterId', { condition: (_, { req }) => req.body.externalIssueProviderId === undefined }),
+    body('externalIssueProviderId').optional()
+        .custom((_, { req }) => req.body.requesterId === undefined)
+        .withMessage('Indique un solo solicitante, ya sea una persona o un proveedor externo.').bail()
+        .custom(value => typeof value === 'string' && UUID_V4_PATTERN.test(value))
+        .withMessage('Seleccione un proveedor externo válido.'),
     validateProjectNumber('projectNumber'),
     validateDate('requestDate'),
     validateTextOptional({ fieldName: 'observations', maxLength: FORM_FIELD_LIMITS.OBSERVATIONS })

@@ -43,8 +43,8 @@ seleccionada al limpiar filtros.
 ## Registrar una solicitud
 
 1. Pulse **Nueva salida**, seleccione cliente y asesor, y elija el área antes del
-   solicitante. Si su cuenta tiene una sola área autorizada, aparecerá seleccionada
-   y bloqueada.
+   solicitante. Para una solicitud interna, elija a la persona en **Solicitante**.
+   Si su cuenta tiene una sola área autorizada, aparecerá seleccionada y bloqueada.
 2. Capture proyecto, fecha y observaciones. Para **GPG INTERNO**, conserve el proyecto del área.
 3. En el último renglón de detalles, seleccione el artículo en su columna, capture **Cantidad** bajo **Salida** y pulse **Agregar**.
 4. Revise las partidas, pulse **Guardar** y compruebe el folio y su estado.
@@ -57,14 +57,16 @@ en la tabla y en las fichas móviles.
 
 ### Salidas a proveedores externos
 
-En Materiales, Consumibles y Mermas, Almacén selecciona el **Área** y después un
-**Proveedor externo** de esa área. El proveedor figura como **Solicitante**.
+En Materiales, Consumibles y Mermas, Almacén y Sistemas pueden elegir **Proveedor
+externo** en **Tipo de solicitante** cuando el proveedor pide la salida. Después
+seleccione un proveedor activo del área elegida. El formulario pide un solo
+solicitante. Si cambia el tipo o el área, vuelva a seleccionar el solicitante.
 Desde el mismo selector, **Registrar proveedor externo** guarda el proveedor
 con el área de la salida y lo selecciona al volver al formulario.
 
-En **Salidas → Proveedores externos** puede buscar, registrar, reasignar el área
-o desactivar proveedores. Los registros **Sin área asignada** requieren que
-Almacén indique el área antes de usarlos en una salida.
+Abra **Catálogos → Proveedores externos** para buscar, editar, reasignar el área
+o desactivar proveedores. Asigne un área a los registros **Sin área asignada**
+antes de usarlos en una salida.
 
 <!-- module:any reference salidas-materiales -->
 

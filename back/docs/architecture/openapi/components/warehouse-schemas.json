@@ -1263,7 +1263,7 @@
       "requesterId": {
         "type": "string",
         "format": "uuid",
-        "description": "Solicitante interno. Cuando se informa externalIssueProviderId, Nexus registra al proveedor como solicitante."
+        "description": "Identificador del solicitante para una salida interna. Envíe requesterId o externalIssueProviderId."
       },
       "projectNumber": {
         "type": "string",
@@ -1287,7 +1287,7 @@
       "externalIssueProviderId": {
         "type": "string",
         "format": "uuid",
-        "description": "Proveedor activo asignado a departmentId. Sólo Almacén puede registrar el destino externo."
+        "description": "Proveedor activo asignado a departmentId. Sólo Almacén y Sistemas pueden registrar el destino externo."
       }
     },
     "additionalProperties": false,
@@ -1298,7 +1298,7 @@
       "projectNumber",
       "requestDate"
     ],
-    "anyOf": [
+    "oneOf": [
       {
         "required": [
           "requesterId"
@@ -1329,7 +1329,7 @@
       "requesterId": {
         "type": "string",
         "format": "uuid",
-        "description": "Solicitante interno. Cuando se informa externalIssueProviderId, Nexus registra al proveedor como solicitante."
+        "description": "Identificador del solicitante para una salida interna. Envíe requesterId o externalIssueProviderId."
       },
       "projectNumber": {
         "type": "string",
@@ -1400,7 +1400,7 @@
       "externalIssueProviderId": {
         "type": "string",
         "format": "uuid",
-        "description": "Proveedor activo asignado a departmentId. Sólo Almacén puede registrar el destino externo."
+        "description": "Proveedor activo asignado a departmentId. Sólo Almacén y Sistemas pueden registrar el destino externo."
       }
     },
     "additionalProperties": false,
@@ -1412,7 +1412,7 @@
       "requestDate",
       "details"
     ],
-    "anyOf": [
+    "oneOf": [
       {
         "required": [
           "requesterId"
@@ -1443,7 +1443,7 @@
       "requesterId": {
         "type": "string",
         "format": "uuid",
-        "description": "Solicitante interno. Cuando se informa externalIssueProviderId, Nexus registra al proveedor como solicitante."
+        "description": "Identificador del solicitante para una salida interna. Envíe requesterId o externalIssueProviderId."
       },
       "projectNumber": {
         "type": "string",
@@ -1499,7 +1499,7 @@
       "externalIssueProviderId": {
         "type": "string",
         "format": "uuid",
-        "description": "Proveedor activo asignado a departmentId. Sólo Almacén puede registrar el destino externo."
+        "description": "Proveedor activo asignado a departmentId. Sólo Almacén y Sistemas pueden registrar el destino externo."
       }
     },
     "additionalProperties": false,
@@ -1511,7 +1511,7 @@
       "requestDate",
       "details"
     ],
-    "anyOf": [
+    "oneOf": [
       {
         "required": [
           "requesterId"
@@ -2591,7 +2591,7 @@
       },
       "requesterId": {
         "$ref": "./warehouse-schemas.json#/GoodsIssueRequest/properties/requesterId",
-        "description": "Solicitante interno. Cuando se informa externalIssueProviderId, Nexus registra al proveedor como solicitante."
+        "description": "Identificador del solicitante para una salida interna. Envíe requesterId o externalIssueProviderId."
       },
       "projectNumber": {
         "$ref": "./warehouse-schemas.json#/GoodsIssueRequest/properties/projectNumber"
@@ -2612,7 +2612,7 @@
       "externalIssueProviderId": {
         "type": "string",
         "format": "uuid",
-        "description": "Proveedor activo asignado a departmentId. Sólo Almacén puede registrar el destino externo."
+        "description": "Proveedor activo asignado a departmentId. Sólo Almacén y Sistemas pueden registrar el destino externo."
       }
     },
     "additionalProperties": false,
@@ -2624,7 +2624,7 @@
       "requestDate",
       "details"
     ],
-    "anyOf": [
+    "oneOf": [
       {
         "required": [
           "requesterId"
@@ -2651,7 +2651,7 @@
       },
       "requesterId": {
         "$ref": "./warehouse-schemas.json#/WasteIssueRequest/properties/requesterId",
-        "description": "Solicitante interno. Cuando se informa externalIssueProviderId, Nexus registra al proveedor como solicitante."
+        "description": "Identificador del solicitante para una salida interna. Envíe requesterId o externalIssueProviderId."
       },
       "projectNumber": {
         "$ref": "./warehouse-schemas.json#/WasteIssueRequest/properties/projectNumber"
@@ -2672,7 +2672,7 @@
       "externalIssueProviderId": {
         "type": "string",
         "format": "uuid",
-        "description": "Proveedor activo asignado a departmentId. Sólo Almacén puede registrar el destino externo."
+        "description": "Proveedor activo asignado a departmentId. Sólo Almacén y Sistemas pueden registrar el destino externo."
       }
     },
     "additionalProperties": false,
@@ -2684,7 +2684,7 @@
       "requestDate",
       "details"
     ],
-    "anyOf": [
+    "oneOf": [
       {
         "required": [
           "requesterId"
@@ -2711,7 +2711,7 @@
       },
       "requesterId": {
         "$ref": "./warehouse-schemas.json#/GoodsIssueRequest/properties/requesterId",
-        "description": "Solicitante interno. Cuando se informa externalIssueProviderId, Nexus registra al proveedor como solicitante."
+        "description": "Identificador del solicitante para una salida interna. Envíe requesterId o externalIssueProviderId."
       },
       "projectNumber": {
         "$ref": "./warehouse-schemas.json#/GoodsIssueRequest/properties/projectNumber"
@@ -2746,7 +2746,7 @@
       "externalIssueProviderId": {
         "type": "string",
         "format": "uuid",
-        "description": "Proveedor activo asignado a departmentId. Sólo Almacén puede registrar el destino externo."
+        "description": "Proveedor activo asignado a departmentId. Sólo Almacén y Sistemas pueden registrar el destino externo."
       }
     },
     "required": [
@@ -2760,7 +2760,7 @@
       "expectedUpdatedAt"
     ],
     "additionalProperties": false,
-    "anyOf": [
+    "oneOf": [
       {
         "required": [
           "requesterId"
@@ -2787,7 +2787,7 @@
       },
       "requesterId": {
         "$ref": "./warehouse-schemas.json#/WasteIssueRequest/properties/requesterId",
-        "description": "Solicitante interno. Cuando se informa externalIssueProviderId, Nexus registra al proveedor como solicitante."
+        "description": "Identificador del solicitante para una salida interna. Envíe requesterId o externalIssueProviderId."
       },
       "projectNumber": {
         "$ref": "./warehouse-schemas.json#/WasteIssueRequest/properties/projectNumber"
@@ -2822,7 +2822,7 @@
       "externalIssueProviderId": {
         "type": "string",
         "format": "uuid",
-        "description": "Proveedor activo asignado a departmentId. Sólo Almacén puede registrar el destino externo."
+        "description": "Proveedor activo asignado a departmentId. Sólo Almacén y Sistemas pueden registrar el destino externo."
       }
     },
     "required": [
@@ -2836,7 +2836,7 @@
       "expectedUpdatedAt"
     ],
     "additionalProperties": false,
-    "anyOf": [
+    "oneOf": [
       {
         "required": [
           "requesterId"

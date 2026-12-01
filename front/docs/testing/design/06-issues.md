@@ -18,8 +18,9 @@ de salidas, devoluciones y concurrencia con base aislada.
 
 `DP-VUE-ISS-004` cubre el alta de proveedor externo con el catálogo vacío. El
 [recorrido de Chromium](../../../tests/e2e/issues.spec.ts) verifica el área heredada
-en el alta rápida, el filtro por área, el proveedor como solicitante y el foco al
-intentar guardar el catálogo sin área.
+en el alta rápida, el filtro por área, el cambio entre tipos de solicitante, la
+gestión desde Catálogos y el foco al guardar sin proveedor o sin área.
+La navegación sin permiso oculta el acceso y rechaza la ruta directa.
 
 `DP-VUE-ISS-003` verifica que la fila de captura sólo valida al pulsar
 **Agregar**. Guardar un alta o actualizar una salida envía las partidas de la tabla

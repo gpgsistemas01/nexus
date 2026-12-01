@@ -100,10 +100,7 @@ export const createAppRouter = (
                     },
                     {
                         path: 'proveedores-externos',
-                        name: 'external-issue-providers',
-                        meta: { permission: PERMISSIONS.ISSUE_EXTERNAL_PROVIDERS_MANAGE },
-                        component: () =>
-                            import('../../modules/issues/pages/ExternalIssueProvidersPage.vue'),
+                        redirect: { name: 'external-issue-providers' },
                     },
                     ...Object.entries(ISSUE_CONFIG).map(([resource, config]) => ({
                         path: config.path,
@@ -206,6 +203,13 @@ export const createAppRouter = (
                         props: { catalog: 'departments' },
                     },
                     { path: 'materials', redirect: '/almacen/articulos' },
+                    {
+                        path: 'proveedores-externos',
+                        name: 'external-issue-providers',
+                        meta: { permission: PERMISSIONS.ISSUE_EXTERNAL_PROVIDERS_MANAGE },
+                        component: () =>
+                            import('../../modules/issues/pages/ExternalIssueProvidersPage.vue'),
+                    },
                     ...Object.keys(PUBLIC_CATALOGS)
                         .filter((catalog) => catalog !== 'materials')
                         .map((catalog) => ({

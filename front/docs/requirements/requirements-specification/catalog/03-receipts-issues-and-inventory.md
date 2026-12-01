@@ -33,12 +33,14 @@ sistema debe rechazar altas o cambios a un área ajena y no debe exponer un docu
 fuera del alcance de la cuenta. Estos rechazos no deben modificar documentos,
 detalles, existencias ni movimientos. Los estados HTTP se precisan en el
 [contrato del cliente](../../../architecture/contracts/client-contracts.md).
-Sólo Almacén puede registrar salidas a proveedores externos de Materiales,
-Consumibles y Mermas. Cada proveedor nuevo tiene un área. El selector muestra
-proveedores activos del área elegida. Al seleccionar uno, figura como solicitante.
+En Materiales, Consumibles y Mermas cada salida tiene un solo solicitante. Para una
+solicitud interna se elige una persona del área. Para una solicitud externa,
+Almacén o Sistemas elige un proveedor activo asignado al área como solicitante.
+El formulario sólo muestra el campo del tipo elegido. Cambiar el tipo o el área
+borra la selección. La API rechaza el envío de ambos identificadores o de ninguno.
 El alta rápida guarda el área de la salida y conserva la captura en curso. En
-**Salidas → Proveedores externos**, Almacén puede consultar, crear, reasignar o
-desactivar proveedores. Cambiar el área reinicia el destino seleccionado.
+**Catálogos → Proveedores externos**, ambos pueden consultar, crear, reasignar o
+desactivar proveedores.
 
 Los permisos de surtido y devolución se verifican por separado y siguen reservados
 a Almacén y administración.

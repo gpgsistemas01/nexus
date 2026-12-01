@@ -72,20 +72,12 @@ export const APP_NAVIGATION_GROUPS: readonly NavigationGroup[] = [
         id: 'issues',
         title: 'Salidas',
         icon: APP_ICONS.issues,
-        links: [
-            ...Object.entries(ISSUE_CONFIG).map(([resource, config]) => ({
-                title: config.label,
-                to: `/salidas/${config.path}`,
-                icon: APP_ICONS[resource as IssueResource],
-                permission: config.pagePermission,
-            })),
-            {
-                title: 'Proveedores externos',
-                to: '/salidas/proveedores-externos',
-                icon: APP_ICONS.suppliers,
-                permission: PERMISSIONS.ISSUE_EXTERNAL_PROVIDERS_MANAGE,
-            },
-        ],
+        links: Object.entries(ISSUE_CONFIG).map(([resource, config]) => ({
+            title: config.label,
+            to: `/salidas/${config.path}`,
+            icon: APP_ICONS[resource as IssueResource],
+            permission: config.pagePermission,
+        })),
     },
     {
         id: 'movements',
@@ -140,13 +132,21 @@ export const APP_NAVIGATION_GROUPS: readonly NavigationGroup[] = [
         id: 'catalogs',
         title: 'Catálogos',
         icon: APP_ICONS.catalogs,
-        links: Object.entries(PUBLIC_CATALOGS)
-            .filter(([name]) => name !== 'materials')
-            .map(([name, definition]) => ({
-                title: definition.label,
-                to: `/catalogos/${name}`,
-                icon: APP_ICONS[name as keyof typeof PUBLIC_CATALOGS],
-                permission: PERMISSIONS.CATALOGS_MANAGE,
-            })),
+        links: [
+            ...Object.entries(PUBLIC_CATALOGS)
+                .filter(([name]) => name !== 'materials')
+                .map(([name, definition]) => ({
+                    title: definition.label,
+                    to: `/catalogos/${name}`,
+                    icon: APP_ICONS[name as keyof typeof PUBLIC_CATALOGS],
+                    permission: PERMISSIONS.CATALOGS_MANAGE,
+                })),
+            {
+                title: 'Proveedores externos',
+                to: '/catalogos/proveedores-externos',
+                icon: APP_ICONS.suppliers,
+                permission: PERMISSIONS.ISSUE_EXTERNAL_PROVIDERS_MANAGE,
+            },
+        ],
     },
 ];

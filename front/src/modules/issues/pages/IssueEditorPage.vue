@@ -43,19 +43,27 @@ const editor = useIssueEditor({
 const returnDetail = shallowRef<IssueDetail>();
 const { headerSelection } = editor;
 const canUseExternal = computed(() => has(PERMISSIONS.ISSUE_EXTERNAL_PROVIDERS_MANAGE));
+const usesExternalProvider = computed(() => editor.values.requesterType === 'external');
 const externalCreation = shallowRef<{ initialName: string; department: LookupItem }>();
 const newProvider = shallowRef<LookupItem>();
 
 const openExternalCreation = (initialName: string) => {
     const department = headerSelection.initialOptions.value.departmentId;
-    if (!canUseExternal.value || !editor.canEditHeader || !department) return;
+    if (
+        !canUseExternal.value ||
+        !usesExternalProvider.value ||
+        !editor.canEditHeader ||
+        !department
+    )
+        return;
 
     externalCreation.value = { initialName, department };
 };
 
 const selectCreatedExternal = (provider: ExternalIssueProvider) => {
     externalCreation.value = undefined;
-    if (provider.department?.id !== editor.values.departmentId) return;
+    if (!usesExternalProvider.value || provider.department?.id !== editor.values.departmentId)
+        return;
 
     newProvider.value = { id: provider.id, title: provider.name, data: {} };
     editor.update('externalIssueProviderId', provider.id);
@@ -86,7 +94,7 @@ const selects = computed<IssueHeaderSelect[]>(() => [
     {
         field: 'departmentId',
         kind: 'departments',
-        label: editor.values.externalIssueProviderId ? 'Área responsable' : 'Área',
+        label: 'Área',
         state: headerSelection.departments.state.value,
         initialOption: headerSelection.initialOptions.value.departmentId,
         isDisabled:
@@ -97,44 +105,39 @@ const selects = computed<IssueHeaderSelect[]>(() => [
               ? 'El área de la salida está asignada.'
               : '',
     },
-    ...(canUseExternal.value || props.target.document?.externalIssueProviderId
-        ? [
-              {
-                  field: 'externalIssueProviderId' as const,
-                  kind: 'externalProviders' as const,
-                  label: 'Proveedor externo',
-                  state: headerSelection.externalProviders.state.value,
-                  initialOption:
-                      newProvider.value?.id === editor.values.externalIssueProviderId
-                          ? newProvider.value
-                          : headerSelection.initialOptions.value.externalIssueProviderId,
-                  isDisabled: !canUseExternal.value || !editor.values.departmentId,
-                  hint: editor.values.departmentId
-                      ? 'El proveedor figura como solicitante.'
-                      : 'Seleccione el área antes de elegir un proveedor externo.',
-                  ...(canUseExternal.value &&
-                      editor.canEditHeader && {
-                          createLabel: 'Registrar proveedor externo',
-                      }),
-              },
-          ]
-        : []),
-    ...(!editor.values.externalIssueProviderId ||
-    (!editor.canEditHeader && !!props.target.document?.requesterId)
-        ? [
-              {
-                  field: 'requesterId' as const,
-                  kind: 'requesters' as const,
-                  label: 'Solicitante',
-                  state: headerSelection.requesters.state.value,
-                  initialOption: headerSelection.initialOptions.value.requesterId,
-                  isDisabled: !headerSelection.canReadPersons.value || !editor.values.departmentId,
-                  hint: !editor.values.departmentId
-                      ? 'Seleccione un área antes de buscar solicitante.'
-                      : '',
-              },
-          ]
-        : []),
+    usesExternalProvider.value
+        ? {
+              field: 'externalIssueProviderId',
+              kind: 'externalProviders',
+              label: 'Proveedor externo',
+              state: headerSelection.externalProviders.state.value,
+              initialOption:
+                  newProvider.value?.id === editor.values.externalIssueProviderId
+                      ? newProvider.value
+                      : headerSelection.initialOptions.value.externalIssueProviderId,
+              isDisabled: !canUseExternal.value || !editor.values.departmentId,
+              hint:
+                  !editor.canEditHeader && props.target.document?.historicalExternalContactName
+                      ? `Contacto histórico: ${props.target.document.historicalExternalContactName}`
+                      : editor.values.departmentId
+                        ? 'El proveedor figura como solicitante.'
+                        : 'Seleccione el área antes de elegir un proveedor externo.',
+              ...(canUseExternal.value &&
+                  editor.canEditHeader && {
+                      createLabel: 'Registrar proveedor externo',
+                  }),
+          }
+        : {
+              field: 'requesterId',
+              kind: 'requesters',
+              label: 'Solicitante',
+              state: headerSelection.requesters.state.value,
+              initialOption: headerSelection.initialOptions.value.requesterId,
+              isDisabled: !headerSelection.canReadPersons.value || !editor.values.departmentId,
+              hint: !editor.values.departmentId
+                  ? 'Seleccione un área antes de buscar solicitante.'
+                  : '',
+          },
 ]);
 const issueDocument = props.target.document;
 const mode = props.target.mode;
@@ -194,6 +197,7 @@ const openReturnDialog = (line: IssueDetail) => {
         :mode="mode"
         :resource="resource"
         :selects="selects"
+        :can-choose-requester-type="editor.canEditHeader && canUseExternal"
         :can-create-client="canCreateClient"
         :can-read-costs="has(PERMISSIONS.INVENTORY_COSTS_READ)"
         :can-supply-on-create="editor.canSupplyOnCreate.value"

@@ -219,6 +219,7 @@ export const issueHeaderValidation = {
     clientId: (value) => validateUUID(value, 'El cliente'),
     departmentId: (value) => validateUUID(value, 'El área'),
     requesterId: (value) => validateUUID(value, 'El solicitante'),
+    externalIssueProviderId: (value) => validateUUID(value, 'El proveedor externo'),
     observations: (value) => validateTextOptional(value, FORM_FIELD_LIMITS.OBSERVATIONS, 'Las observaciones'),
     requestDate: (value) => validateDate(value, 'La fecha de solicitud')
 };
