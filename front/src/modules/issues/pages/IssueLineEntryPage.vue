@@ -44,7 +44,6 @@ const entry = useIssueLineEntry({
         :is-disabled="isDisabled || !canRead"
         :minimum="String(DECIMAL_INPUT_FORMAT.minimumPositive)"
         @update="entry.update"
-        @blur="entry.blur"
         @search="entry.items.updateSearch"
         @more="entry.items.loadMore"
         @retry="entry.items.retry"

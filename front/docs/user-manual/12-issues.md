@@ -49,9 +49,13 @@ seleccionada al limpiar filtros.
 3. En el último renglón de detalles, seleccione el artículo en su columna, capture **Cantidad** bajo **Salida** y pulse **Agregar**.
 4. Revise las partidas, pulse **Guardar** y compruebe el folio y su estado.
 
-En Materiales, Consumibles y Mermas, Almacén y Sistemas pueden elegir
-un **Proveedor externo** y su contacto en **Solicitante**. Seleccione el
-**Área responsable** interna. El catálogo es independiente de Compras.
+La fila de captura se valida al pulsar **Agregar**. **Guardar** y
+**Actualizar** toman las partidas que ya están en la tabla.
+
+En Materiales, Consumibles y Mermas, Almacén y Sistemas pueden abrir
+**Proveedor externo** y elegir uno del catálogo o pulsar **Registrar proveedor externo**.
+Al guardar el nombre, el proveedor queda seleccionado en la salida. Elija su contacto
+en **Solicitante** y el **Área responsable** interna. El catálogo es independiente de Compras.
 
 <!-- module:any reference salidas-materiales -->
 
@@ -76,8 +80,9 @@ por cada tira, incluso si varias tienen la misma altura. Con la opción desactiv
 capture la cantidad entera de rollos completos.
 
 Al surtir, asigne el mismo origen a las tiras que saldrán de un rollo del mismo
-artículo y proveedor. El sistema descuenta ese rollo y registra el sobrante si
-queda largo. Cada tira permanece como partida de la salida.
+artículo y proveedor. El sistema descuenta ese rollo. Si queda largo, genera una
+entrada **EME** en **Mermas** con el mismo ancho y el largo restante. Cada tira
+permanece como partida de la salida.
 
 Al devolver una tira, se recibe su longitud completa como una pieza de sus
 propias medidas vinculada al corte de origen.

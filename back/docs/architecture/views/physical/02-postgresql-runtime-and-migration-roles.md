@@ -468,6 +468,10 @@ referencia un corte. El índice de `rollCutId` facilita consultar las partidas d
 corte. Las claves foráneas preservan las referencias a un movimiento de origen
 y, cuando corresponde, uno de sobrante, con unicidad por referencia.
 
+`20261201120000_record_roll_cut_waste_remainders` añade una relación uno a uno
+entre el corte y su entrada EME. Aplica a surtidos posteriores a la migración.
+Los movimientos y saldos históricos conservan sus vínculos originales.
+
 Aplique la migración con el rol de migraciones antes de iniciar la versión
 que escribe cortes. El rol de aplicación obtiene acceso a la nueva tabla
 mediante los privilegios predeterminados del esquema. Si ya se registraron

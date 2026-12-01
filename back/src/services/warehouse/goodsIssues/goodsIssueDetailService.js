@@ -27,12 +27,13 @@ import { applyGoodsIssueRollCuts } from './goodsIssueRollCutService.js';
 
 const serviceLogger = createServiceLogger('warehouse.goodsIssues.goodsIssueDetailService');
 
-export const supplyGoodsIssue = async ({ id, goodsIssueDto, type, tx }) => {
+export const supplyGoodsIssue = async ({ id, goodsIssueDto, type, tx, userId }) => {
     await lockGoodsIssue({ tx, id });
     const issue = await tx.goodsIssue.findUnique({
         where: { id, ...buildGoodsIssueContextWhere(type) },
         select: {
             id: true,
+            referenceNumber: true,
             fulfillmentStatus: { select: { name: true } },
             details: {
                 select: {
@@ -116,8 +117,9 @@ export const supplyGoodsIssue = async ({ id, goodsIssueDto, type, tx }) => {
     const updatedCount = await persistGoodsIssueDetails({ tx, id, details: updates });
     if (updatedCount !== updates.length) throw new GoodsIssueDetailNotFound();
 
+    let wasteStockUpdated = false;
     if (strips.length) {
-        await applyGoodsIssueRollCuts({ tx, goodsIssueId: id, strips, movements });
+        wasteStockUpdated = await applyGoodsIssueRollCuts({ tx, issue, strips, movements, userId });
     } else if (movements.length) {
         await applyInventoryMovement({
             tx,
@@ -126,7 +128,7 @@ export const supplyGoodsIssue = async ({ id, goodsIssueDto, type, tx }) => {
             movementType: INVENTORY_MOVEMENT_TYPES.ISSUE
         });
     }
-    return tx.goodsIssue.update({
+    const updatedIssue = await tx.goodsIssue.update({
         where: { id },
         data: {
             fulfillmentStatus: { connect: { name: resolveIssueFulfillmentStatus(issue.details) } },
@@ -141,13 +143,14 @@ export const supplyGoodsIssue = async ({ id, goodsIssueDto, type, tx }) => {
             details: { select: GOODS_ISSUE_DETAIL_SELECT }
         }
     });
+    return { ...updatedIssue, wasteStockUpdated };
 };
 
-export const updateGoodsIssueDetails = ({ id, goodsIssueDto, type = MATERIAL_TYPES.MATERIAL }) => executeServiceOperation({
+export const updateGoodsIssueDetails = ({ id, goodsIssueDto, type = MATERIAL_TYPES.MATERIAL, userId }) => executeServiceOperation({
     logger: serviceLogger,
     operation: 'warehouse.goodsIssues.goodsIssueDetailService.updateGoodsIssueDetails',
     model: 'goodsIssue',
     data: { id, ...goodsIssueDto },
     fallbackError: new GoodsIssueUpdateDatabaseError(),
-    action: () => getDb().$transaction(tx => supplyGoodsIssue({ id, goodsIssueDto, type, tx }))
+    action: () => getDb().$transaction(tx => supplyGoodsIssue({ id, goodsIssueDto, type, tx, userId }))
 });

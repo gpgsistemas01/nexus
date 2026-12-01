@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { DOCUMENT_REFERENCE_TYPES } from '../../../constants/documentReferenceTypes.js';
 import { INVENTORY_MOVEMENT_TYPES } from '../../../constants/inventory.js';
 import { IssueRollCutConflict } from '../../../errors/warehouse/issueSupplyError.js';
 import { GoodsIssueDetailNotFound } from '../../../errors/warehouse/goodsIssueError.js';
@@ -6,13 +7,16 @@ import { MaterialInactiveConflict } from '../../../errors/warehouse/materialErro
 import { SupplierInactiveConflict } from '../../../errors/warehouse/supplierError.js';
 import { lockSupplierMaterialsForIssue } from '../../../repository/warehouse/stockLockRepository.js';
 import { createGoodsIssueRollCut } from '../../../repository/warehouse/issueDetailRepository.js';
+import { FORM_FIELD_LIMITS } from '../../../shared/constants/inputValidation.js';
 import { normalizeDecimal } from '../../../shared/utils/numberUtils.js';
 import { buildStockKey, parseStockKey } from '../../../utils/formattersUtils.js';
+import { generateYearlyReferenceNumber } from '../../document/referenceNumberService.js';
 import { applyInventoryMovement } from '../../inventory/movementService.js';
 import { findMaterialByIdentity } from '../materials/materialHelpers.js';
 import { ensureSupplierMaterials } from '../materials/supplierMaterialService.js';
 import { findSupplierMaterialsForStockMovement } from '../materials/supplierMaterialStockService.js';
 import { assertMaterialDetailMatchesInventory } from '../materials/materialDocumentSnapshot.js';
+import { registerWasteStockEntry } from '../wastes/wasteStockEntryService.js';
 
 const keyFor = item => buildStockKey(item.materialId, item.supplierId);
 const stockPair = ({ materialId, supplierId }) => ({ materialId, supplierId });
@@ -76,15 +80,45 @@ const applyPieceEntries = ({ tx, goodsIssueId, pieces, offers }) => {
     });
 };
 
-export const applyGoodsIssueRollCuts = async ({ tx, goodsIssueId, strips, movements }) => {
-    const groups = groupStrips(strips);
-    const sources = await loadOffers({ tx, pairs: uniquePairs(groups) });
-    const sourcesByKey = new Map(sources.map(source => [keyFor(source), source]));
+const registerWasteRemainder = async ({ tx, issue, group, userId }) => {
+    const { material, materialId, supplierId, remaining, unitCost } = group;
+    const referenceNumber = await generateYearlyReferenceNumber({
+        type: DOCUMENT_REFERENCE_TYPES.WASTE_STOCK_ENTRY, tx
+    });
+    const suffix = ` · ${referenceNumber}`;
+    const name = [...material.name].slice(0, FORM_FIELD_LIMITS.MATERIAL_NAME - suffix.length).join('').trimEnd();
+    const waste = await tx.waste.create({
+        data: {
+            name: name + suffix,
+            sourceMaterialId: materialId,
+            supplierId,
+            presentationId: material.presentation.id,
+            unitMeasureId: material.unitMeasure.id,
+            base: material.base,
+            height: remaining,
+            maxUnitCost: unitCost
+        }
+    });
+    return registerWasteStockEntry({
+        tx, waste, userId, referenceNumber, quantity: 1, cost: { unitCost },
+        observations: `Sobrante de corte en ${issue.referenceNumber}, rollo ${group.rollGroup}.`
+    });
+};
 
-    for (const group of groups) {
-        const source = sourcesByKey.get(keyFor(group));
+export const applyGoodsIssueRollCuts = async ({ tx, issue, strips, movements, userId }) => {
+    const groups = groupStrips(strips);
+    const pairs = uniquePairs([...movements, ...groups]);
+    await lockSupplierMaterialsForIssue({ tx, pairs, supplyImmediately: true });
+    const lockedOffers = await loadOffers({ tx, pairs });
+    const lockedByKey = new Map(lockedOffers.map(offer => [keyFor(offer), offer]));
+
+    const sourceDetails = groups.map(group => {
+        const source = lockedByKey.get(keyFor(group));
         if (!source) throw new IssueRollCutConflict();
+        if (!source.isActive) throw new MaterialInactiveConflict();
+        if (!source.supplier.isActive) throw new SupplierInactiveConflict();
         group.material = source.material;
+        group.unitCost = source.maxUnitCost;
         for (const strip of group.strips) {
             assertMaterialDetailMatchesInventory(strip, source.material);
         }
@@ -92,76 +126,36 @@ export const applyGoodsIssueRollCuts = async ({ tx, goodsIssueId, strips, moveme
         if (group.remaining < 0) {
             throw new IssueRollCutConflict('Las tiras asignadas al mismo rollo superan su largo disponible.');
         }
-    }
-
-    const remainders = groups.filter(group => group.remaining > 0);
-    // Las altas nuevas adquieren el índice único de identidad en un orden estable.
-    const identityKey = ({ material, remaining }) => JSON.stringify([
-        material.name, material.presentation.id, material.unitMeasure.id, String(material.base), remaining, material.type
-    ]);
-    const remainderMaterialIds = new Map();
-    const orderedRemainders = remainders.map(group => {
-        const key = identityKey(group);
-        return { group, key, lockOrder: key.toLowerCase() };
-    }).sort((a, b) => a.lockOrder.localeCompare(b.lockOrder));
-    for (const { group, key } of orderedRemainders) {
-        if (!remainderMaterialIds.has(key)) {
-            const materialId = await resolveStockPieceMaterialId({ tx, material: group.material, height: group.remaining });
-            remainderMaterialIds.set(key, materialId);
-        }
-        group.remainder = { materialId: remainderMaterialIds.get(key), supplierId: group.supplierId };
-        group.remainderMovementDetailId = randomUUID();
-    }
-    await ensureOffers({ tx, pieces: remainders.map(group => group.remainder) });
-
-    // Bloquea también destinos para ordenar cortes mixtos y compras concurrentes.
-    const allPairs = uniquePairs([...movements, ...groups, ...remainders.map(group => group.remainder)]);
-    await lockSupplierMaterialsForIssue({ tx, pairs: allPairs, supplyImmediately: true });
-    const lockedOffers = await loadOffers({ tx, pairs: allPairs });
-    const lockedByKey = new Map(lockedOffers.map(offer => [keyFor(offer), offer]));
-    const sourceDetails = groups.map(group => {
-        const offer = lockedByKey.get(keyFor(group));
-        if (!offer) throw new IssueRollCutConflict();
-        if (!offer.isActive) throw new MaterialInactiveConflict();
-        if (!offer.supplier.isActive) throw new SupplierInactiveConflict();
         return {
             movementDetailId: group.sourceMovementDetailId,
             ...stockPair(group),
             quantity: 1,
-            cost: { unitCost: offer.maxUnitCost }
+            cost: { unitCost: group.unitCost }
         };
     });
     await applyInventoryMovement({
         tx,
-        reference: { goodsIssueId },
+        reference: { goodsIssueId: issue.id },
         details: [...movements, ...sourceDetails],
         movementType: INVENTORY_MOVEMENT_TYPES.ISSUE,
         supplierMaterials: lockedOffers
     });
 
-    if (remainders.length) {
-        await applyPieceEntries({
-            tx, goodsIssueId, offers: lockedOffers,
-            pieces: remainders.map(group => ({
-                movementDetailId: group.remainderMovementDetailId,
-                ...group.remainder,
-                quantity: 1,
-                cost: { unitCost: lockedByKey.get(keyFor(group)).maxUnitCost }
-            }))
-        });
-    }
-
     for (const group of groups) {
+        const remainder = group.remaining > 0
+            ? await registerWasteRemainder({ tx, issue, group, userId })
+            : null;
         const count = await createGoodsIssueRollCut({
             tx,
-            goodsIssueId,
+            goodsIssueId: issue.id,
             rollGroup: group.rollGroup,
             detailIds: group.strips.map(({ id }) => id),
             sourceMovementDetailId: group.sourceMovementDetailId,
-            remainderMovementDetailId: group.remainderMovementDetailId
+            wasteStockEntryId: remainder?.id
         });
         if (count !== group.strips.length) throw new GoodsIssueDetailNotFound();
     }
+    return groups.some(group => group.remaining > 0);
 };
 
 export const returnGoodsIssueStrip = async ({ tx, detail, goodsIssueId, sourceMovementDetailId }) => {

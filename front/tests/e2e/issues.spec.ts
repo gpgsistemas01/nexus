@@ -86,6 +86,9 @@ for (const isWarehouse of [true, false]) {
     await expect(dialog.getByRole('cell', { name: '5.25 m lineales', exact: true })).toHaveCount(2);
     if (isWarehouse) {
       const origins = dialog.getByRole('region', { name: 'Rollos de origen' });
+      await expect(
+        origins.getByText('Al surtir, el sobrante de cada rollo ingresa al inventario de Mermas.'),
+      ).toBeVisible();
       await expect(origins.getByText('Sobrante: 2 × 39.5 m.')).toBeVisible();
       await origins.getByRole('combobox', { name: /Rollo de origen para tira 2/ }).press('Enter');
       await page.getByRole('option', { name: '2', exact: true }).click();
@@ -434,6 +437,11 @@ for (const [path, resource, title, label] of [
         0,
       );
     }
+    const draft = dialog.getByRole('row', { name: 'Agregar detalle', exact: true });
+    const draftQuantity = draft.getByRole('spinbutton', { name: 'Cantidad', exact: true });
+    await draftQuantity.fill('0');
+    await draftQuantity.press('Tab');
+    await expect(draft.getByText(/^La cantidad debe/)).toHaveCount(0);
     await dialog.getByRole('button', { name: 'Guardar', exact: true }).click();
     await expect(dialog).toBeHidden();
     expect(writes).toHaveLength(1);
@@ -940,6 +948,11 @@ test('salidas: un botón edita el encabezado y agrega o quita partidas sin surti
   await dialog.getByLabel('Cantidad', { exact: true }).fill('1');
   await dialog.getByRole('button', { name: 'Agregar', exact: true }).click();
   await expect(remove).toHaveCount(1);
+  const draft = dialog.getByRole('row', { name: 'Agregar detalle', exact: true });
+  await draft.getByRole('spinbutton', { name: 'Cantidad', exact: true }).fill('0');
+  await draft.getByRole('button', { name: 'Agregar', exact: true }).click();
+  await expect(draft.getByText(/^La cantidad debe/)).toBeVisible();
+  expect(writes).toHaveLength(0);
   await dialog.getByRole('button', { name: 'Actualizar', exact: true }).click();
   await expect(dialog).toBeHidden();
   expect(writes).toHaveLength(1);
@@ -987,6 +1000,49 @@ test('salidas: conserva el área al seleccionar un proveedor y su contacto', asy
     requesterId: contactId,
     departmentId,
   });
+});
+
+test('salidas: registra y selecciona un proveedor externo desde el catálogo vacío', async ({
+  page,
+}) => {
+  const { writes } = await mockIssues(page);
+  const providerId = '11111111-1111-4111-8111-111111111111';
+  const providers: Record<string, unknown>[] = [];
+  await page.route('**/api/warehouse/issue-external-providers?**', (route) =>
+    route.fulfill({ json: pageOf([]) }),
+  );
+  await page.route('**/api/warehouse/issue-external-providers', async (route) => {
+    expect(route.request().method()).toBe('POST');
+    const entry = route.request().postDataJSON() as { name: string };
+    providers.push(entry);
+    await route.fulfill({ status: 201, json: { entry: { id: providerId, ...entry } } });
+  });
+
+  await page.goto('/salidas/materiales');
+  await page.getByRole('button', { name: 'Nueva salida', exact: true }).click();
+  const issue = page.getByRole('dialog', { name: 'Registrar salida', exact: true });
+  const observations = issue.getByLabel('Observaciones', { exact: true });
+  await observations.fill('Entregar a taller');
+  const provider = issue.getByRole('combobox', { name: 'Proveedor externo', exact: true });
+  await provider.click();
+  await page.getByRole('button', { name: 'Registrar proveedor externo', exact: true }).click();
+
+  const registration = page.getByRole('dialog', {
+    name: 'Registrar proveedor externo',
+    exact: true,
+  });
+  const name = registration.getByRole('textbox', { name: 'Nombre', exact: true });
+  await expect(name).toHaveValue('');
+  const save = registration.getByRole('button', { name: 'Guardar', exact: true });
+  await expect(save).toBeDisabled();
+  await name.fill('Taller externo nuevo');
+  await save.click();
+
+  await expect(registration).toBeHidden();
+  await expect(provider).toHaveValue('Taller externo nuevo');
+  await expect(observations).toHaveValue('Entregar a taller');
+  expect(providers).toEqual([{ name: 'Taller externo nuevo' }]);
+  expect(writes).toHaveLength(0);
 });
 
 test('salidas: filtros aplicados y Excel; modal usable en móvil', async ({ page }) => {

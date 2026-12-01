@@ -145,7 +145,7 @@ export const findAllGoodsIssues = async ({
     return includeReturnCondition ? withIssueReturnConditions({ db, page }) : page;
 };
 
-export const createGoodsIssue = async ({ goodsIssueDto, type = MATERIAL_TYPES.MATERIAL, accesses = [] }) => {
+export const createGoodsIssue = async ({ goodsIssueDto, type = MATERIAL_TYPES.MATERIAL, accesses = [], userId }) => {
 
     let referenceNumber = null;
 
@@ -210,7 +210,7 @@ export const createGoodsIssue = async ({ goodsIssueDto, type = MATERIAL_TYPES.MA
 
             if (supplyImmediately) {
                 const supplied = await supplyGoodsIssue({
-                    id: goodsIssue.id, type, tx,
+                    id: goodsIssue.id, type, tx, userId,
                     goodsIssueDto: { details: buildInitialIssueSupplyDetails(goodsIssue.details) }
                 });
                 return { goodsIssue: { ...goodsIssue, ...supplied } };

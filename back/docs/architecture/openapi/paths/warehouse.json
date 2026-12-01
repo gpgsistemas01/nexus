@@ -1809,7 +1809,7 @@
           }
         }
       },
-      "description": "Opera exclusivamente en el contexto de materiales. El servidor fija el tipo desde la ruta; no puede cambiarse mediante el cuerpo ni los parámetros de consulta. Los documentos o detalles del contexto contrario se rechazan con 404. Requiere goods:issues-manage. El surtido al guardar requiere también goods:issue-details-manage y depende del rol. En una tira, quantity indica la altura en metros lineales y rollGroup agrupa las tiras de la misma unidad.",
+      "description": "Opera exclusivamente en el contexto de materiales. El servidor fija el tipo desde la ruta; no puede cambiarse mediante el cuerpo ni los parámetros de consulta. Los documentos o detalles del contexto contrario se rechazan con 404. Requiere goods:issues-manage. El surtido al guardar requiere también goods:issue-details-manage y depende del rol. En una tira, quantity indica la altura en metros lineales y rollGroup agrupa las tiras de la misma unidad. Al surtir tiras, cada sobrante positivo registra una entrada EME en Mermas vinculada al corte, en la misma transacción.",
       "tags": [
         "Salidas de materiales"
       ],
@@ -2575,7 +2575,7 @@
           "description": "UUID del registro."
         }
       ],
-      "description": "Opera exclusivamente en el contexto de materiales. El servidor fija el tipo desde la ruta; no puede cambiarse mediante el cuerpo ni los parámetros de consulta. Los documentos o detalles del contexto contrario se rechazan con 404. Requiere goods:issue-details-manage. La entrega de una tira debe cubrir su altura completa. Si se omite rollGroup se usa el guardado. El grupo se interpreta por material y proveedor para esta confirmación. Se descuenta una unidad de origen y se ingresa una unidad del sobrante cuando queda largo.",
+      "description": "Opera exclusivamente en el contexto de materiales. El servidor fija el tipo desde la ruta; no puede cambiarse mediante el cuerpo ni los parámetros de consulta. Los documentos o detalles del contexto contrario se rechazan con 404. Requiere goods:issue-details-manage. La entrega de una tira debe cubrir su altura completa. Si se omite rollGroup se usa el guardado. El grupo se interpreta por material y proveedor para esta confirmación. Se descuenta una unidad de origen y se ingresa una unidad del sobrante cuando queda largo. Al surtir tiras, cada sobrante positivo registra una entrada EME en Mermas vinculada al corte, en la misma transacción.",
       "tags": [
         "Salidas de materiales"
       ],

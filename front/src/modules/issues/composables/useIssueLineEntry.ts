@@ -88,7 +88,7 @@ export const useIssueLineEntry = (options: {
         () => setPresentation(false),
         { flush: 'sync' },
     );
-    const interaction = useFormInteraction(form, {
+    const { update } = useFormInteraction(form, {
         isDisabled: () => !isEnabled.value,
         onChange: () => {},
     });
@@ -118,7 +118,7 @@ export const useIssueLineEntry = (options: {
     };
 
     return {
-        ...interaction,
+        update,
         values: form.values,
         errors: form.errors,
         selected,

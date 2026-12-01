@@ -112,7 +112,7 @@ y no confirma cambios.
 | --- | --- | --- |
 | Registrar salida pendiente o editar datos generales | Sin cambio | Ninguno. Si se surte al crear, se aplica el efecto de Surtir en la misma operación. |
 | Registrar compra o detalle | Incorporar recepción | + cantidad recibida. |
-| Surtir | Descontar entrega | − cantidad entregada en unidades directas o rollos completos. En tiras, − una unidad de origen por grupo y + una del sobrante cuando queda largo. |
+| Surtir | Descontar entrega | − cantidad entregada en unidades directas o rollos completos. En tiras, − una unidad de origen por grupo y + una en Mermas cuando queda largo. |
 | Devolver | Reponer devolución | + cantidad devuelta en unidades directas o rollos completos. Una tira completa ingresa como una pieza de sus medidas. |
 | Corregir cantidad recibida | Aplicar diferencia | + (cantidad corregida − cantidad anterior). |
 | Corregir sólo costo de compra | Sin cambio de cantidad | Ninguno; conserva el cambio de costo e importes. |

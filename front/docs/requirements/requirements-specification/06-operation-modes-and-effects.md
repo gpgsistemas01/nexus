@@ -53,7 +53,7 @@ su conversión como valor predeterminado. Las partidas con entregas muestran el
 valor registrado y la diferencia en consulta y en la edición del encabezado.
 
 Cada tira conserva su partida. Al surtir, se asigna a un rollo de origen y, si
-queda largo, se registra el sobrante (`CA-RF-ISS-002-3`). La devolución ingresa
+queda largo, se registra el sobrante en Mermas (`CA-RF-ISS-002-3`). La devolución ingresa
 la tira completa con sus medidas (`CA-RF-ISS-003-3`).
 
 Los [estados de los documentos](../domain-model/06-document-lifecycles.md)

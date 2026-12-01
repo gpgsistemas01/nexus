@@ -31,7 +31,6 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{
     update: [field: 'itemId' | 'quantity', value: string];
-    blur: [field: 'itemId' | 'quantity'];
     search: [value: string];
     more: [];
     retry: [];
@@ -70,7 +69,6 @@ const supplierName = computed(() => {
                 :error="errors.itemId"
                 :is-disabled="isDisabled"
                 @update:model-value="emit('update', 'itemId', $event)"
-                @blur="emit('blur', 'itemId')"
                 @search="emit('search', $event)"
                 @more="emit('more')"
                 @retry="emit('retry')"
@@ -101,7 +99,6 @@ const supplierName = computed(() => {
                 :error-messages="errors.quantity"
                 :disabled="isDisabled"
                 @update:model-value="emit('update', 'quantity', $event ?? '')"
-                @blur="emit('blur', 'quantity')"
             />
         </template>
         <template #presentation>
@@ -127,6 +124,7 @@ const supplierName = computed(() => {
         </template>
         <template #actions>
             <VBtn
+                type="button"
                 block
                 prepend-icon="$plus"
                 variant="outlined"

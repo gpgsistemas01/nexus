@@ -33,7 +33,7 @@ sistema debe rechazar altas o cambios a un área ajena y no debe exponer un docu
 fuera del alcance de la cuenta. Estos rechazos no deben modificar documentos,
 detalles, existencias ni movimientos. Los estados HTTP se precisan en el
 [contrato del cliente](../../../architecture/contracts/client-contracts.md).
-Almacén y Sistemas pueden registrar destinos externos de Materiales, Consumibles y Mermas. El contacto debe pertenecer al proveedor externo seleccionado. El área interna responsable mantiene el alcance de acceso.
+Almacén y Sistemas pueden registrar destinos externos de Materiales, Consumibles y Mermas. El selector permite dar de alta un proveedor aunque el catálogo esté vacío. Al guardar el proveedor, Vue lo selecciona y conserva la captura de la salida. El contacto debe pertenecer al proveedor externo seleccionado. El área interna responsable mantiene el alcance de acceso.
 
 Los permisos de surtido y devolución se verifican por separado y siguen reservados
 a Almacén y administración.
@@ -118,9 +118,11 @@ a Almacén y administración.
   costos lo muestra en la unidad de conversión sin IVA.
 - **CA-RF-ISS-002-3:** un material en ROLLO admite rollos completos o tiras a todo
   el ancho. Cada tira tiene una partida y altura propias. El surtido suma las
-  alturas por rollo, descuenta una unidad y registra el sobrante con el mismo
-  proveedor si queda largo. Movimientos, partidas y existencias se actualizan
-  atómicamente. El corte requiere base y altura positivas y conversión en m².
+  alturas por rollo, descuenta una unidad y, si queda largo, genera una entrada
+  EME en Mermas con el ancho original, el largo restante y el costo por m² y
+  proveedor del rollo. El folio EME vincula el sobrante al corte sin capturar pesos.
+  Movimientos, partidas y existencias se actualizan atómicamente.
+  El corte requiere base y altura positivas y conversión en m².
   La tira se entrega completa. Un grupo que exceda el largo o las unidades
   disponibles se rechaza.
 - **CA-RF-ISS-002-4:** Almacén captura directamente los kilos y metros de artículos
