@@ -962,6 +962,33 @@ test('salidas: un botón edita el encabezado y agrega o quita partidas sin surti
   await expect(page.getByRole('cell', { name: /^Surtido Sin devolución$/ })).toBeVisible();
 });
 
+test('salidas: conserva el área al seleccionar un proveedor y su contacto', async ({ page }) => {
+  const { writes } = await mockIssues(page);
+  const providerId = '11111111-1111-4111-8111-111111111111';
+  const contactId = '22222222-2222-4222-8222-222222222222';
+  await page.route('**/api/warehouse/issue-external-providers?**', (route) =>
+    route.fulfill({ json: pageOf([{ id: providerId, name: 'Taller externo' }]) }),
+  );
+  await page.route(`**/api/warehouse/issue-external-providers/${providerId}/contacts?**`, (route) =>
+    route.fulfill({ json: pageOf([{ id: contactId, fullName: 'Contacto del taller' }]) }),
+  );
+
+  await page.goto('/salidas/materiales');
+  await openIssueMode(page, 'Editar');
+  const dialog = page.getByRole('dialog', { name: /^Editar salida/ });
+  await chooseOption(page, 'Proveedor externo', 'Taller externo', dialog);
+  await expect(dialog.getByRole('combobox', { name: 'Área responsable' })).toHaveValue('SISTEMAS');
+  await chooseOption(page, 'Solicitante', 'Contacto del taller', dialog);
+  await dialog.getByRole('button', { name: 'Actualizar', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  expect(writes).toHaveLength(1);
+  expect(writes[0]!.data).toMatchObject({
+    externalIssueProviderId: providerId,
+    requesterId: contactId,
+    departmentId,
+  });
+});
+
 test('salidas: filtros aplicados y Excel; modal usable en móvil', async ({ page }) => {
   const { reads, reports } = await mockIssues(page);
   await page.goto('/salidas/mermas');

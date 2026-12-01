@@ -66,6 +66,12 @@ const dateText = (value: string) =>
             <br />
             <small>{{ dateText(item.requestDate) }}</small>
         </template>
+        <template #[`item.departmentName`]="{ item }">
+            {{ item.externalIssueProviderName ?? item.departmentName }}
+            <p v-if="item.externalIssueProviderName">
+                <small>{{ item.departmentName }}</small>
+            </p>
+        </template>
         <template #[`item.fulfillmentStatus`]="{ item }">
             {{ item.fulfillmentStatus }}
             <p v-if="item.returnCondition">

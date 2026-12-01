@@ -11,7 +11,7 @@ import { calculateConvertedQuantity } from '../../shared/inventory/stockQuantity
 import { assertPieceQuantity, assertSufficientStock } from "../inventory/stockHelpers.js";
 import { findSupplierMaterialByIds } from "./materials/supplierMaterialService.js";
 import { adjustSupplierMaterialStock } from "./materials/supplierMaterialStockService.js";
-import { lockSupplierMaterialStock } from "../../repository/warehouse/stockLockRepository.js";
+import { lockMaterialIdentity, lockSupplierMaterialStock } from "../../repository/warehouse/stockLockRepository.js";
 import {
     INVENTORY_MOVEMENT_TYPES,
     STOCK_ADJUSTMENT_STATUS_NAMES,
@@ -132,7 +132,10 @@ export const createStockAdjustment = async ({
 
     const execute = async (transaction) => {
 
-        if (!protectedSupplierMaterial) await lockSupplierMaterialStock({ tx: transaction, materialId, supplierId });
+        if (!protectedSupplierMaterial) {
+            await lockMaterialIdentity({ tx: transaction, id: materialId });
+            await lockSupplierMaterialStock({ tx: transaction, materialId, supplierId });
+        }
         const supplierMaterial = protectedSupplierMaterial ?? await findSupplierMaterialByIds({
             tx: transaction, materialId, supplierId
         });
@@ -185,6 +188,7 @@ export const createStockAdjustment = async ({
                         materialId,
                         supplierId,
                         materialName,
+                        materialType: supplierMaterial.material.type,
                         reasonId,
                         observations,
 
@@ -258,7 +262,7 @@ export const createMaterialStockAdjustmentDocuments = async ({ tx, documents, us
                 previousStock: values.previousStock, newStock: values.newStock }) });
             changes.push({ materialId, supplierId, quantityChange: values.difference, convertedQuantityChange: values.convertedDifference });
             return { id: detailId, stockAdjustmentId: adjustmentId, materialId, supplierId,
-                materialName: supplierMaterial.material.name, reasonId, observations, ...values };
+                materialName: supplierMaterial.material.name, materialType: supplierMaterial.material.type, reasonId, observations, ...values };
         });
         adjustments.push({ id: adjustmentId, referenceNumber: references[index], inventoryImportId,
             ...buildAppliedAdjustmentHeader({ details: documentDetails, userId, appliedAt: now }) });

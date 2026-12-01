@@ -74,6 +74,7 @@ describe('wasteIssueController', () => {
       clientId: 'client-1',
       departmentId: 'department-1',
       personId: 'person-1',
+      itemId: '',
       fulfillmentStatusId: 'status-1',
       observationsSearch: 'taller',
       orderBy: 'referenceNumber',

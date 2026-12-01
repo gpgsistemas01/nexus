@@ -254,6 +254,12 @@
     },
     "/api/warehouse/historical-deliveries/{resource}/confirm": {
       "$ref": "./paths/historical-deliveries.json#/~1api~1warehouse~1historical-deliveries~1{resource}~1confirm"
+    },
+    "/api/warehouse/issue-external-providers": {
+      "$ref": "./paths/warehouse.json#/~1api~1warehouse~1issue-external-providers"
+    },
+    "/api/warehouse/issue-external-providers/{providerId}/contacts": {
+      "$ref": "./paths/warehouse.json#/~1api~1warehouse~1issue-external-providers~1{providerId}~1contacts"
     }
   },
   "components": {

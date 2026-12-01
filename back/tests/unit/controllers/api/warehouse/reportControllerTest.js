@@ -58,6 +58,7 @@ vi.mock('../../../../../src/services/warehouse/goodsIssues/consumables/consumabl
 vi.mock('../../../../../src/utils/requestQueryUtils.js', () => ({
   getDataTableOrder: () => ({ orderBy: 'name', orderDir: 'asc' }),
   getDataTableSearch: () => '',
+  getDocumentItemId: () => '',
   isMonthlyReportQuery: query => query?.monthlyReport === true || query?.monthlyReport === 'true'
 }));
 

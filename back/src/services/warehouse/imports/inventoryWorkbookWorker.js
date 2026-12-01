@@ -4,7 +4,7 @@ import unzipper from 'unzipper';
 import { createSpreadsheet, spreadsheetColumn } from '../../../utils/spreadsheetUtils.js';
 import { InventoryImportError } from '../../../errors/warehouse/inventoryImportError.js';
 import { errorMap } from '../../../messages/codeMessages.js';
-import { INVENTORY_IMPORT_FORMAT, INVENTORY_STOCK_COUNT_FORMAT, INVENTORY_STOCK_COUNT_FIELDS,
+import { INVENTORY_CREATE_OBSERVATIONS, INVENTORY_IMPORT_FORMAT, INVENTORY_STOCK_COUNT_FORMAT, INVENTORY_STOCK_COUNT_FIELDS,
     INVENTORY_STOCK_COUNT_SEAL_CELL, INVENTORY_IMPORT_PROCESSING_LIMITS as processing } from '../../../constants/inventoryImport.js';
 import { ARTICLE_IMPORT_RESOURCE, INVENTORY_IMPORT_LIMITS as limits,
     INVENTORY_IMPORT_MODE_LABELS } from '../../../shared/constants/inventoryImport.js';
@@ -63,12 +63,22 @@ const read = async ({ bytes, config }) => {
             documentValues[key] = readCell('Instrucciones', `B${row}`);
         }
     }
-    const layout = [config.columns, ...(config.legacyLayouts ?? [])].find(columns => columns.every(
-        ([header], index) => readCell('Datos', `${spreadsheetColumn(index + 1)}1`) === header
-    ));
+    const layout = [config.columns, ...(config.legacyLayouts ?? [])].find(columns =>
+        readCell('Datos', `${spreadsheetColumn(columns.length + 1)}1`) === ''
+        && columns.every(([header], index) => readCell('Datos', `${spreadsheetColumn(index + 1)}1`) === header)
+    );
     if (!layout) fail('FILE');
     const columns = layout.map((_, index) => spreadsheetColumn(index + 1));
     const acceptedFields = new Set(config.columns.map(([, key]) => key));
+    if (config.mode === 'create' && config.resource !== ARTICLE_IMPORT_RESOURCE) {
+        const { key, label, row } = INVENTORY_CREATE_OBSERVATIONS;
+        if (layout === config.columns) {
+            if (readCell('Instrucciones', `A${row}`) !== label) fail('FILE');
+            documentValues[key] = readCell('Instrucciones', `B${row}`);
+        } else {
+            acceptedFields.add(key);
+        }
+    }
     const rows = [];
     const maxSheetRow = limits.maxRows * 10 + 1;
     const traversal = { limits: { maxRows: maxSheetRow + 1, maxColumns: columns.length + 1,
@@ -142,11 +152,11 @@ const template = async ({ config, rows = [], catalogs, templateSeal }) => {
     const operationDescription = isArticle
         ? (config.mode === 'create'
             ? 'Registra artículos en el catálogo sin vincular proveedores ni crear existencias.'
-            : 'Edita los datos del catálogo. Si el artículo tiene un proveedor vinculado, sólo puedes cambiar el nombre.')
+            : 'Edita los datos del catálogo. Si el artículo tiene un proveedor vinculado, conserva presentación, unidad y medidas. Cambia el tipo sólo si no tiene operaciones pendientes.')
         : config.mode === 'create'
         ? `Alta crea registros nuevos. ${isWaste
-            ? 'Completa proveedor, material de referencia, mínimo, costo, cantidad inicial y observaciones; captura medidas o pesos según la presentación.'
-            : 'Completa proveedor, material, presentación, unidad, mínimo, costo, cantidad inicial y observaciones.'}`
+            ? 'Completa proveedor, material de referencia, mínimo, costo y cantidad inicial; captura medidas o pesos según la presentación.'
+            : 'Completa proveedor, material, presentación, unidad, mínimo, costo y cantidad inicial.'}`
         : config.mode === 'update'
             ? isWaste
                 ? 'Editar datos modifica nombre, mínimo, costo y activo de la merma. El saldo se conserva.'
@@ -176,13 +186,16 @@ const template = async ({ config, rows = [], catalogs, templateSeal }) => {
         ...(applicableCatalogs.some(({ key }) => key === 'reasonId')
             ? ['Motivo: usa el valor completo con formato UUID | nombre.'] : [])
     ];
+    const createObservations = config.mode === 'create' && !isArticle;
     const instructions = [
         ['Formato', isStockCount ? INVENTORY_STOCK_COUNT_FORMAT : INVENTORY_IMPORT_FORMAT],
         ['Recurso', config.resource], ['Operacion', config.mode],
+        ...(createObservations ? [[INVENTORY_CREATE_OBSERVATIONS.label, '']] : []),
         ...(isStockCount ? INVENTORY_STOCK_COUNT_FIELDS.map(({ label }) => [label, '']) : []),
         ...(isStockCount ? [['Sello de emisión', templateSeal]] : []),
         ['Operación del archivo', `${INVENTORY_IMPORT_MODE_LABELS[config.mode]}. Selecciona la misma operación al importar. Para otra operación descarga otra plantilla.`],
         ['Qué hacer', operationDescription],
+        ...(createObservations ? [['Observaciones', 'Escribe en B4 una nota opcional para todo el archivo.']] : []),
         ['Límites', limitDescription],
         ['Columnas editables', `Para esta operación captura sólo: ${config.columns.filter(([, key]) => !config.readonlyFields.includes(key)).map(([header]) => header).join(', ')}.`],
         ['Columnas grises', `${referenceDescription} Las columnas blancas son las de captura indicadas para esta operación.`],

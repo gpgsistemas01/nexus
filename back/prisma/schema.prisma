@@ -495,14 +495,14 @@ model WasteIssue {
   advisorName         String             @db.VarChar(255)
   createdById         String             @db.Uuid
   departmentId        String             @db.Uuid
-  requesterId         String             @db.Uuid
+  requesterId         String?             @db.Uuid
   clientId            String             @db.Uuid
   advisorId           String             @db.Uuid
   fulfillmentStatusId String             @db.Uuid
   statusId            String             @db.Uuid
   createdBy           User               @relation(fields: [createdById], references: [id])
   department          Department         @relation(fields: [departmentId], references: [id])
-  requester           Person             @relation("RequesterWasteIssueRelation", fields: [requesterId], references: [id])
+  requester           Person?             @relation("RequesterWasteIssueRelation", fields: [requesterId], references: [id])
   client              Client             @relation(fields: [clientId], references: [id])
   advisor             Person             @relation("AdvisorWasteIssueRelation", fields: [advisorId], references: [id])
   fulfillmentStatus   FulfillmentStatus  @relation(fields: [fulfillmentStatusId], references: [id], onDelete: Restrict)
@@ -512,10 +512,15 @@ model WasteIssue {
   returns             WasteIssueReturn[]
   createdAt           DateTime           @default(now())
   updatedAt           DateTime           @updatedAt
+  externalIssueContactId String? @db.Uuid
+  externalIssueProviderId String? @db.Uuid
+  externalIssueProviderName String? @db.VarChar(120)
+  externalRequester IssueExternalContact? @relation(fields: [externalIssueContactId, externalIssueProviderId], references: [id, providerId], onDelete: Restrict, map: "WasteIssue_externalRequester_fkey")
 
   @@index([createdById])
   @@index([departmentId])
   @@index([requesterId])
+  @@index([externalIssueContactId, externalIssueProviderId])
   @@index([clientId])
   @@index([advisorId])
   @@index([fulfillmentStatusId])
@@ -532,6 +537,7 @@ model WasteIssueDetail {
   supplierName                String                @default("") @db.VarChar(200)
   quantity                    Decimal               @db.Decimal(18, 6)
   convertedQuantity           Decimal               @db.Decimal(18, 6)
+  convertedQuantityRounded Decimal @default(dbgenerated("round(\"convertedQuantity\", 2)")) @db.Decimal(18, 2)
   maxUnitCost                 Decimal?              @db.Decimal(18, 6)
   projectConvertedQuantity    Decimal?              @db.Decimal(18, 6)
   convertedQuantityDifference Decimal?              @db.Decimal(18, 6)
@@ -651,9 +657,11 @@ model GoodsReceiptDetail {
   quantity                Decimal                       @db.Decimal(18, 6)
   /// El costo capturado es el total sin IVA del detalle, no el precio por presentación.
   costIsTotal             Boolean                       @default(false)
+  costTotalByArea         Boolean                       @default(false)
   conversionUnitCost      Decimal                       @db.Decimal(18, 6)
   costPerUnitType         Decimal                       @db.Decimal(18, 6)
   convertedQuantity       Decimal                       @db.Decimal(18, 6)
+  convertedQuantityRounded Decimal @default(dbgenerated("round(\"convertedQuantity\", 2)")) @db.Decimal(18, 2)
   netPurchaseAmount       Decimal                       @db.Decimal(18, 6)
   grossPurchaseAmount     Decimal                       @db.Decimal(18, 6)
   materialName            String                        @db.VarChar(200)
@@ -697,7 +705,7 @@ model GoodsIssue {
   statusId            String  @db.Uuid
   departmentId        String  @db.Uuid
   approverId          String? @db.Uuid
-  requesterId         String  @db.Uuid
+  requesterId         String?  @db.Uuid
   warehouseStaffId    String? @db.Uuid
   projectId           String? @db.Uuid
   clientId            String  @db.Uuid
@@ -706,7 +714,7 @@ model GoodsIssue {
 
   department        Department         @relation(fields: [departmentId], references: [id])
   approver          Person?            @relation("ApproverGoodsIssueRelation", fields: [approverId], references: [id])
-  requester         Person             @relation("RequesterGoodsIssueRelation", fields: [requesterId], references: [id])
+  requester         Person?             @relation("RequesterGoodsIssueRelation", fields: [requesterId], references: [id])
   warehouseStaff    Person?            @relation("WarehouseStaffGoodsIssueRelation", fields: [warehouseStaffId], references: [id])
   status            Status             @relation(fields: [statusId], references: [id])
   project           Project?           @relation(fields: [projectId], references: [id])
@@ -720,11 +728,16 @@ model GoodsIssue {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  externalIssueContactId String? @db.Uuid
+  externalIssueProviderId String? @db.Uuid
+  externalIssueProviderName String? @db.VarChar(120)
+  externalRequester IssueExternalContact? @relation(fields: [externalIssueContactId, externalIssueProviderId], references: [id, providerId], onDelete: Restrict, map: "GoodsIssue_externalRequester_fkey")
 
   @@index([type, requestDate, id])
   @@index([historicalDeliveryBatchId])
   @@index([departmentId])
   @@index([requesterId])
+  @@index([externalIssueContactId, externalIssueProviderId])
   @@index([clientId])
   @@index([fulfillmentStatusId])
 }
@@ -744,6 +757,7 @@ model GoodsIssueDetail {
   rollGroup                   Int?
   rollCutId                   String?  @db.Uuid
   convertedQuantity           Decimal  @db.Decimal(18, 6)
+  convertedQuantityRounded Decimal @default(dbgenerated("round(\"convertedQuantity\", 2)")) @db.Decimal(18, 2)
   maxUnitCost                 Decimal  @db.Decimal(18, 6)
   projectConvertedQuantity    Decimal? @db.Decimal(18, 6)
   convertedQuantityDifference Decimal? @db.Decimal(18, 6)
@@ -951,6 +965,7 @@ model StockAdjustmentDetail {
   materialId   String  @db.Uuid
   supplierId   String  @db.Uuid
   materialName String  @db.VarChar(200)
+  materialType MaterialType
   reasonId     String? @db.Uuid
   observations String? @db.VarChar(500)
 
@@ -1053,4 +1068,25 @@ model StockAdjustmentReason {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+
+model IssueExternalProvider {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name String @unique @db.VarChar(120)
+  isActive Boolean @default(true)
+  contacts IssueExternalContact[]
+}
+
+model IssueExternalContact {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  providerId String @db.Uuid
+  fullName String @db.VarChar(255)
+  isActive Boolean @default(true)
+  provider IssueExternalProvider @relation(fields: [providerId], references: [id], onDelete: Restrict)
+  goodsIssues GoodsIssue[]
+  wasteIssues WasteIssue[]
+
+  @@unique([id, providerId])
+  @@unique([providerId, fullName])
 }

@@ -928,6 +928,15 @@
         },
         {
           "$ref": "../openapi.json#/components/parameters/PersonId"
+        },
+        {
+          "name": "itemId",
+          "in": "query",
+          "description": "Identidad exacta de un artículo (merma en Salidas de mermas). Filtra documentos antes de paginar o exportar.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
         }
       ]
     },
@@ -1734,6 +1743,15 @@
         },
         {
           "$ref": "../openapi.json#/components/parameters/PersonId"
+        },
+        {
+          "name": "itemId",
+          "in": "query",
+          "description": "Identidad exacta de un artículo (merma en Salidas de mermas). Filtra documentos antes de paginar o exportar.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
         }
       ]
     },
@@ -1883,6 +1901,15 @@
         },
         {
           "$ref": "../openapi.json#/components/parameters/PersonId"
+        },
+        {
+          "name": "itemId",
+          "in": "query",
+          "description": "Identidad exacta de un artículo (merma en Salidas de mermas). Filtra documentos antes de paginar o exportar.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
         }
       ]
     },
@@ -3061,6 +3088,15 @@
         },
         {
           "$ref": "../openapi.json#/components/parameters/ReportMonth"
+        },
+        {
+          "name": "itemId",
+          "in": "query",
+          "description": "Identidad exacta de un artículo (merma en Salidas de mermas). Filtra documentos antes de paginar o exportar.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
         }
       ]
     }
@@ -3151,6 +3187,15 @@
         },
         {
           "$ref": "../openapi.json#/components/parameters/ReportMonth"
+        },
+        {
+          "name": "itemId",
+          "in": "query",
+          "description": "Identidad exacta de un artículo (merma en Salidas de mermas). Filtra documentos antes de paginar o exportar.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
         }
       ]
     }
@@ -3240,6 +3285,15 @@
         },
         {
           "$ref": "../openapi.json#/components/parameters/ReportMonth"
+        },
+        {
+          "name": "itemId",
+          "in": "query",
+          "description": "Identidad exacta de un artículo (merma en Salidas de mermas). Filtra documentos antes de paginar o exportar.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
         }
       ]
     }
@@ -3986,6 +4040,15 @@
         },
         {
           "$ref": "../openapi.json#/components/parameters/PersonId"
+        },
+        {
+          "name": "itemId",
+          "in": "query",
+          "description": "Identidad exacta de un artículo (merma en Salidas de mermas). Filtra documentos antes de paginar o exportar.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
         }
       ]
     },
@@ -4115,6 +4178,15 @@
         },
         {
           "$ref": "../openapi.json#/components/parameters/PersonId"
+        },
+        {
+          "name": "itemId",
+          "in": "query",
+          "description": "Identidad exacta de un artículo (merma en Salidas de mermas). Filtra documentos antes de paginar o exportar.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
         }
       ]
     },
@@ -4824,6 +4896,15 @@
         },
         {
           "$ref": "../openapi.json#/components/parameters/ReportMonth"
+        },
+        {
+          "name": "itemId",
+          "in": "query",
+          "description": "Identidad exacta de un artículo (merma en Salidas de mermas). Filtra documentos antes de paginar o exportar.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
         }
       ]
     }
@@ -4903,8 +4984,351 @@
         },
         {
           "$ref": "../openapi.json#/components/parameters/ReportMonth"
+        },
+        {
+          "name": "itemId",
+          "in": "query",
+          "description": "Identidad exacta de un artículo (merma en Salidas de mermas). Filtra documentos antes de paginar o exportar.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
         }
       ]
+    }
+  },
+  "/api/warehouse/issue-external-providers": {
+    "get": {
+      "tags": [
+        "Salidas de materiales",
+        "Salidas de consumibles",
+        "Salidas de mermas"
+      ],
+      "description": "Disponible para Almacén y Sistemas con permiso de gestionar salidas. El directorio es independiente de los proveedores de compras.",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "operationId": "listExternalIssueProviders",
+      "summary": "Consultar proveedores externos",
+      "parameters": [
+        {
+          "$ref": "../openapi.json#/components/parameters/Start"
+        },
+        {
+          "$ref": "../openapi.json#/components/parameters/Length"
+        },
+        {
+          "name": "search[value]",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Registros activos paginados",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "recordsTotal": {
+                    "type": "integer"
+                  },
+                  "recordsFiltered": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "$ref": "../openapi.json#/components/responses/ValidationError"
+        },
+        "401": {
+          "$ref": "../openapi.json#/components/responses/Unauthorized"
+        },
+        "403": {
+          "$ref": "../openapi.json#/components/responses/Forbidden"
+        }
+      }
+    },
+    "post": {
+      "tags": [
+        "Salidas de materiales",
+        "Salidas de consumibles",
+        "Salidas de mermas"
+      ],
+      "description": "Disponible para Almacén y Sistemas con permiso de gestionar salidas. El directorio es independiente de los proveedores de compras.",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "operationId": "registerExternalIssueProviders",
+      "summary": "Registrar proveedores externos",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "name"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Registro creado",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "entry"
+                ],
+                "properties": {
+                  "entry": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "name"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "$ref": "../openapi.json#/components/responses/ValidationError"
+        },
+        "401": {
+          "$ref": "../openapi.json#/components/responses/Unauthorized"
+        },
+        "403": {
+          "$ref": "../openapi.json#/components/responses/Forbidden"
+        }
+      }
+    }
+  },
+  "/api/warehouse/issue-external-providers/{providerId}/contacts": {
+    "get": {
+      "tags": [
+        "Salidas de materiales",
+        "Salidas de consumibles",
+        "Salidas de mermas"
+      ],
+      "description": "Disponible para Almacén y Sistemas con permiso de gestionar salidas. El directorio es independiente de los proveedores de compras.",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "operationId": "listExternalIssueContacts",
+      "summary": "Consultar contactos del proveedor externo",
+      "parameters": [
+        {
+          "name": "providerId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "$ref": "../openapi.json#/components/parameters/Start"
+        },
+        {
+          "$ref": "../openapi.json#/components/parameters/Length"
+        },
+        {
+          "name": "search[value]",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Registros activos paginados",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "fullName"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "fullName": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "recordsTotal": {
+                    "type": "integer"
+                  },
+                  "recordsFiltered": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "$ref": "../openapi.json#/components/responses/ValidationError"
+        },
+        "401": {
+          "$ref": "../openapi.json#/components/responses/Unauthorized"
+        },
+        "403": {
+          "$ref": "../openapi.json#/components/responses/Forbidden"
+        }
+      }
+    },
+    "post": {
+      "tags": [
+        "Salidas de materiales",
+        "Salidas de consumibles",
+        "Salidas de mermas"
+      ],
+      "description": "Disponible para Almacén y Sistemas con permiso de gestionar salidas. El directorio es independiente de los proveedores de compras.",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "operationId": "registerExternalIssueContacts",
+      "summary": "Registrar contactos del proveedor externo",
+      "parameters": [
+        {
+          "name": "providerId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "name"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Registro creado",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "entry"
+                ],
+                "properties": {
+                  "entry": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "fullName"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "fullName": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "$ref": "../openapi.json#/components/responses/ValidationError"
+        },
+        "401": {
+          "$ref": "../openapi.json#/components/responses/Unauthorized"
+        },
+        "403": {
+          "$ref": "../openapi.json#/components/responses/Forbidden"
+        }
+      }
     }
   }
 }

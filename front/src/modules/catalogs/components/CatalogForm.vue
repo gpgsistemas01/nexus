@@ -57,7 +57,7 @@ const emit = defineEmits<{
         :note="
             isMaterial
                 ? isEditing && !canEditIdentity
-                    ? 'Puede editar el nombre. Los documentos registrados conservan el nombre que tenían al guardarse.'
+                    ? 'Puede cambiar el nombre o el tipo si el artículo no tiene operaciones pendientes.'
                     : 'Puede editar todos los campos mientras el artículo no tenga proveedores vinculados.'
                 : 'Desactiva un registro para conservar su historial.'
         "
@@ -86,7 +86,7 @@ const emit = defineEmits<{
                 :items="ARTICLE_TYPE_OPTIONS"
                 :model-value="values.type"
                 :error-messages="errors.type"
-                :disabled="!canEditIdentity || isTypeFixed || isSubmitting || isConflicted"
+                :disabled="isTypeFixed || isSubmitting || isConflicted"
                 @update:model-value="emit('update', 'type', $event)"
             />
             <RemoteSelect

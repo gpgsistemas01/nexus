@@ -36,3 +36,14 @@ export const resolveIssueImmediateSupply = ({ accesses, permission, requested })
 
     return canSupply && (requested ?? hasGrantedPermission(accesses, PERMISSIONS.ISSUES_AUTO_SUPPLY));
 };
+
+export const assertIssueExternalAccess = (accesses = []) => {
+    const allowed = accesses.some(access => {
+        const { isWarehouse, isSystem } = getOrganizationContext([access]);
+        return (isWarehouse || isSystem) && (
+            hasGrantedPermission([access], PERMISSIONS.GOODS_ISSUES_MANAGE)
+            || hasGrantedPermission([access], PERMISSIONS.WASTE_ISSUES_MANAGE)
+        );
+    });
+    if (!allowed) throw new ForbiddenError('Sólo Almacén y Sistemas pueden registrar destinos externos.');
+};

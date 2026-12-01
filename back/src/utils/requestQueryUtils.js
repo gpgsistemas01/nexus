@@ -1,3 +1,5 @@
+import { AppError } from '../errors/AppError.js';
+import { UUID_V4_PATTERN } from '../shared/constants/inputValidation.js';
 import { DATA_TABLE_PAGING } from '../constants/pagination.js';
 
 const ORDER_DIRECTIONS = new Set(['asc', 'desc']);
@@ -100,4 +102,13 @@ export const buildDateRangeFilter = ({
             })())
         }
     };
+};
+
+export const getDocumentItemId = query => {
+    const { itemId } = query;
+    if (itemId == null || itemId === '') return '';
+    if (typeof itemId !== 'string' || !UUID_V4_PATTERN.test(itemId)) {
+        throw new AppError('Seleccione un artículo válido.', 'VALIDATION_ERROR', 400);
+    }
+    return itemId;
 };

@@ -19,6 +19,8 @@ defineProps<{
     selected?: LookupItem;
     presentation: string;
     costIsTotal?: boolean;
+    costTotalByArea?: boolean;
+    canCostByArea?: boolean;
     automaticTotalCost?: boolean;
     isDisabled: boolean;
     canRead: boolean;
@@ -33,6 +35,7 @@ const emit = defineEmits<{
     create: [search: string];
     add: [];
     'update:costIsTotal': [value: boolean];
+    'update:costTotalByArea': [value: boolean];
 }>();
 </script>
 
@@ -113,6 +116,14 @@ const emit = defineEmits<{
                 :model-value="costIsTotal ?? false"
                 :disabled="isDisabled || automaticTotalCost"
                 @update:model-value="emit('update:costIsTotal', $event === true)"
+            />
+            <VCheckbox
+                v-if="costIsTotal && canCostByArea"
+                label="Calcular costo por m²"
+                hint="Divide el importe total sin IVA entre los m² recibidos y conserva el importe del comprobante."
+                :model-value="costTotalByArea"
+                :disabled="isDisabled"
+                @update:model-value="emit('update:costTotalByArea', $event === true)"
             />
         </template>
         <template #actions>

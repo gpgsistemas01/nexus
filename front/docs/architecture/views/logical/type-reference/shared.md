@@ -559,7 +559,7 @@ Pick<RecordQuery, 'direction'> & { orderColumn?: number }
 
 ## InventoryCatalogPath
 
-**Fuente:** [src/shared/http/apiPaths.ts](../../../../../src/shared/http/apiPaths.ts) · línea 82, columna 1. **Declaración:** type.
+**Fuente:** [src/shared/http/apiPaths.ts](../../../../../src/shared/http/apiPaths.ts) · línea 83, columna 1. **Declaración:** type.
 
 **Definición completa:**
 
@@ -736,7 +736,7 @@ Record<OrganizationResource, LookupState>
 
 ## NumericDisplayValue
 
-**Fuente:** [src/shared/utils/formatNumbers.ts](../../../../../src/shared/utils/formatNumbers.ts) · línea 3, columna 1. **Declaración:** type.
+**Fuente:** [src/shared/utils/formatNumbers.ts](../../../../../src/shared/utils/formatNumbers.ts) · línea 1, columna 1. **Declaración:** type.
 
 **Definición completa:**
 
@@ -746,7 +746,7 @@ string | number | null | undefined
 
 ## NumberDisplayOptions
 
-**Fuente:** [src/shared/utils/formatNumbers.ts](../../../../../src/shared/utils/formatNumbers.ts) · línea 4, columna 1. **Declaración:** type.
+**Fuente:** [src/shared/utils/formatNumbers.ts](../../../../../src/shared/utils/formatNumbers.ts) · línea 2, columna 1. **Declaración:** type.
 
 **Definición completa:**
 

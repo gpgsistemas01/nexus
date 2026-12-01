@@ -58,6 +58,7 @@ export const findAllGoodsIssues = async ({
     clientId = '',
     departmentId = '',
     personId = '',
+    itemId = '',
     orderBy = 'referenceNumber',
     orderDir = 'desc',
     type = MATERIAL_TYPES.MATERIAL,
@@ -71,6 +72,7 @@ export const findAllGoodsIssues = async ({
     const db = getDb();
     const where = {
         ...(id && { id }),
+        ...(itemId && { AND: [{ details: { some: { materialId: itemId } } }] }),
         ...buildGoodsIssueContextWhere(type),
         ...buildDateRangeFilter({ field: 'requestDate', startDate, endDate }),
         ...(clientId && { clientId }),
@@ -154,22 +156,24 @@ export const createGoodsIssue = async ({ goodsIssueDto, type = MATERIAL_TYPES.MA
 
         const supplyImmediately = resolveIssueImmediateSupply({ accesses, requested, permission: PERMISSIONS.GOODS_ISSUE_DETAILS_MANAGE });
 
-        const headerData = await resolveIssueHeaderData({
-            requesterId,
-            advisorId,
-            departmentId,
-            clientId,
-            issueData: goodsIssueData,
-            errorTypes: GOODS_ISSUE_HEADER_ERROR_TYPES,
-            statusName: GOODS_ISSUE_STATUS_NAMES.APPROVED
-        });
-
-        const pendingFulfillmentStatusId = await findFulfillmentStatusIdByName({ name: FULFILLMENT_STATUS_NAMES.PENDING });
         const referenceType = type === MATERIAL_TYPES.CONSUMABLE
             ? DOCUMENT_REFERENCE_TYPES.CONSUMABLE_GOODS_ISSUE
             : DOCUMENT_REFERENCE_TYPES.GOODS_ISSUE;
 
         const result = await getDb().$transaction(async (tx) => {
+            const headerData = await resolveIssueHeaderData({
+                tx,
+                requesterId,
+                advisorId,
+                departmentId,
+                clientId,
+                issueData: goodsIssueData,
+                errorTypes: GOODS_ISSUE_HEADER_ERROR_TYPES,
+                accesses,
+                statusName: GOODS_ISSUE_STATUS_NAMES.APPROVED
+            });
+
+            const pendingFulfillmentStatusId = await findFulfillmentStatusIdByName({ tx, name: FULFILLMENT_STATUS_NAMES.PENDING });
 
             const processedDetails = await buildGoodsIssueDetails({
                 tx,
@@ -244,6 +248,7 @@ export const updateGoodsIssue = async ({ id, goodsIssueDto, type = MATERIAL_TYPE
                     id: true,
                     departmentId: true,
                     historicalDeliveryBatchId: true,
+                    externalIssueProviderId: true,
                     status: true,
                     fulfillmentStatus: true,
                     updatedAt: true,
@@ -289,6 +294,7 @@ export const updateGoodsIssue = async ({ id, goodsIssueDto, type = MATERIAL_TYPE
                 clientId,
                 issueData: goodsIssueData,
                 errorTypes: GOODS_ISSUE_HEADER_ERROR_TYPES,
+                accesses, updateTarget: { model: 'goodsIssue', id, externalIssueProviderId: goodsIssue.externalIssueProviderId },
                 statusName: GOODS_ISSUE_STATUS_NAMES.APPROVED
             });
 
@@ -387,7 +393,7 @@ export const updateGoodsIssueHeader = async ({ id, goodsIssueDto, type = MATERIA
             await lockGoodsIssue({ tx, id });
             const goodsIssue = await tx.goodsIssue.findUnique({
                 where: { id, ...buildGoodsIssueContextWhere(type), ...buildIssueDepartmentWhere({ accesses }) },
-                select: { id: true, departmentId: true, historicalDeliveryBatchId: true, status: { select: { name: true } }, fulfillmentStatus: { select: { name: true } } }
+                select: { id: true, departmentId: true, externalIssueProviderId: true, historicalDeliveryBatchId: true, status: { select: { name: true } }, fulfillmentStatus: { select: { name: true } } }
             });
 
             if (!goodsIssue) throw new GoodsIssueNotFound();
@@ -404,6 +410,7 @@ export const updateGoodsIssueHeader = async ({ id, goodsIssueDto, type = MATERIA
                 clientId,
                 issueData: goodsIssueData,
                 errorTypes: GOODS_ISSUE_HEADER_ERROR_TYPES,
+                accesses, updateTarget: { model: 'goodsIssue', id, externalIssueProviderId: goodsIssue.externalIssueProviderId },
                 statusName: GOODS_ISSUE_STATUS_NAMES.APPROVED
             });
 

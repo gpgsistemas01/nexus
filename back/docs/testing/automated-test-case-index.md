@@ -339,7 +339,17 @@ ni un recorrido completo de navegador; la integración HTTP/Prisma conserva su s
 | --- | --- | --- | --- | --- |
 | `CP-INT-ISS-009` | Tres inventarios con stock cero; solicitudes de 5, pendientes o parciales con 2 registradas/1 devuelta y costos/proyecto desconocidos. | Reconocer por HTTP; repetir clave; alterar rol/costo/saldo enviados; cancelar tras leer; competir con surtido; fallar una actualización tardía. Reconocer 100 y rechazar 101. Devolver sin/con declaración física. | Reconoce 5/3, conserva devolución 1 y desconocidos. Stock, versiones y movimientos idénticos al reconocer. Mismo recibo y ninguna repetición. 401/403/404/409/400 según condición, sin efectos parciales; fallo revierte documentos/recibo. Sólo una devolución física confirmada aumenta stock. | Retirar trigger en finally y eliminar sólo documentos, recibos y catálogos de la fixture privada. |
 
-La regularización de partidas pendientes y parciales verifica también el proyecto igual a la conversión total y la diferencia en cero.
+La regularización y su migración completan la cantidad de proyecto con la conversión
+total sólo cuando falta. Las pruebas conservan valores capturados, incluido cero,
+y excluyen salidas ordinarias de la migración.
+
+`RF-CAT-030/032`, `RF-IMP-001/002` y `RF-ISS-001` se verifican con particiones
+por destino interno/externo, permiso, operación pendiente/surtida y plantilla
+actual/anterior. `goodsIssueControllerDbTest.js` comprueba permisos, contacto
+del proveedor, filtro por artículo y reclasificación con saldo e historial.
+`inventoryImportControllerDbTest.js` comprueba la observación común y el tipo
+conservado en los ajustes. `goodsReceiptCalculationsTest.js` verifica la separación
+entre importe original y costo por m².
 
 Fuentes: `tests/integration/controllers/historicalDeliveryControllerDbTest.js`,
 `tests/unit/constants/permissionsTest.js`, `tests/unit/services/warehouse/inventoryStockCountTest.js`

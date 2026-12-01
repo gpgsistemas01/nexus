@@ -1,6 +1,6 @@
 import { createGoodsReceiptDtoForCorrection, createGoodsReceiptDtoForEdit, createGoodsReceiptDtoForRegister } from '../../../../../dtos/goodsReceiptDTO.js';
 import { successCodeMessages } from '../../../../../shared/constants/apiSuccessCodes.js';
-import { getDataTableOrder, getDataTablePaging, getDataTableSearch } from '../../../../../utils/requestQueryUtils.js';
+import { getDataTableOrder, getDataTablePaging, getDataTableSearch, getDocumentItemId } from '../../../../../utils/requestQueryUtils.js';
 import { emitInventoryUpdated } from '../../../../../utils/socketUtils.js';
 import { sanitizeEmptyStrings } from '../../../../../utils/formattersUtils.js';
 
@@ -25,6 +25,7 @@ export const buildListHandler = findGoodsReceipts => async (req, res) => {
         endDate: req.query.endDate || '',
         supplierId: req.query.supplierId || '',
         personId: req.query.personId || '',
+        itemId: getDocumentItemId(req.query),
         orderBy,
         orderDir
     });

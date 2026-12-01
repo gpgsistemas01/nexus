@@ -36,6 +36,7 @@ export const calculatePurchaseCorrectionTotals = (
         quantity,
         costPerUnitType,
         costIsTotal: detail.costIsTotal,
+        costTotalByArea: detail.costTotalByArea,
         base: detail.base,
         height: detail.height,
     });

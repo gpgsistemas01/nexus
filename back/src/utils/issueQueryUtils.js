@@ -1,5 +1,6 @@
 import {
     getDataTableOrder,
+    getDocumentItemId,
     getDataTablePaging,
     getDataTableSearch
 } from './requestQueryUtils.js';
@@ -22,6 +23,7 @@ export const getIssueDataTableQuery = ({ query = {}, columns }) => {
         clientId: query.clientId || '',
         departmentId: query.departmentId || '',
         personId: query.personId || '',
+        itemId: getDocumentItemId(query),
         orderBy,
         orderDir
     };

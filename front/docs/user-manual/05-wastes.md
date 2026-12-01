@@ -21,9 +21,9 @@ agrupa totales. Después se añaden los IDs/versiones y los campos necesarios.
 
 <!-- manual:all wastes:write inventory:costs-read -->
 **Alta:** capture nombre, proveedor, material de referencia, mínimo, costo,
-**Cantidad inicial** y observaciones. Capture medidas o pesos según la presentación.
-Nexus genera el ID, activa todas las mermas y calcula la conversión por fila.
-**Observaciones** corresponde a cada fila.
+**Cantidad inicial** y, según la presentación, medidas o peso. Escriba una
+observación común opcional en **Instrucciones** (B4). Nexus genera el ID,
+activa las mermas y calcula la conversión de cada fila.
 
 **Editar datos:** cambie **Material**, **Stock mínimo**, **Costo máximo unitario** y **Activo**.
 Se conservan IDs/versiones, proveedor, material de origen, medidas, pesos y existencia.

@@ -20,6 +20,7 @@ export const mapPurchaseFormToRequest = (
                       quantity: Number(row.quantity),
                       costPerUnitType: Number(row.costPerUnitType),
                       ...(row.costIsTotal && { costIsTotal: true }),
+                      ...(row.costTotalByArea && { costTotalByArea: true }),
                   })),
               }
             : {}),

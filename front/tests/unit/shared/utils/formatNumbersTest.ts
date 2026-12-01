@@ -23,9 +23,10 @@ it.each([
   expect(convertedQuantityText(value, 'm²')).toBe(expected);
 });
 
-it('mantiene la precisión de otras unidades y produce un valor válido para el input numérico', () => {
-  expect(convertedQuantityText('1.234567', 'pza')).toBe('1.234567');
+it('muestra todas las unidades convertidas con dos decimales y mantiene la precisión de captura', () => {
+  expect(convertedQuantityText('1.234567', 'pza')).toBe('1.23');
   expect(convertedQuantityText('1234.567891', 'm²', { useGrouping: false })).toBe('1234.57');
   expect(numberText('1.234567')).toBe('1.234567');
   expect(currencyText('1234.567891')).toBe('$1,234.57');
+  expect(currencyText('1234.567891', 6)).toBe('$1,234.567891');
 });

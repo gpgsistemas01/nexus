@@ -386,7 +386,8 @@
       },
       "requesterId": {
         "type": "string",
-        "format": "uuid"
+        "format": "uuid",
+        "nullable": true
       },
       "advisorId": {
         "type": "string",
@@ -466,6 +467,21 @@
           "Devolución total"
         ],
         "description": "Indicador derivado en el listado. La devolución es total cuando se devolvió toda la cantidad surtida de cada partida y existe al menos una devolución."
+      },
+      "externalIssueProviderId": {
+        "type": "string",
+        "format": "uuid",
+        "nullable": true
+      },
+      "externalIssueContactId": {
+        "type": "string",
+        "format": "uuid",
+        "nullable": true
+      },
+      "externalIssueProviderName": {
+        "type": "string",
+        "nullable": true,
+        "description": "Nombre histórico del destino externo."
       }
     },
     "additionalProperties": true,
@@ -518,7 +534,7 @@
           "number",
           "string"
         ],
-        "description": "Decimal persistido; puede recibirse como texto JSON."
+        "description": "Cantidad convertida original, con precisión de cálculo."
       },
       "returnedQuantity": {
         "type": [
@@ -601,6 +617,13 @@
         ],
         "format": "uuid",
         "description": "Identificador del corte confirmado que vincula el descuento y el sobrante."
+      },
+      "convertedQuantityRounded": {
+        "type": [
+          "number",
+          "string"
+        ],
+        "description": "Cantidad convertida para consulta, redondeada a dos decimales."
       }
     },
     "additionalProperties": true,
@@ -740,7 +763,7 @@
           "number",
           "string"
         ],
-        "description": "Decimal persistido; puede recibirse como texto JSON."
+        "description": "Cantidad convertida original, con precisión de cálculo."
       },
       "conversionUnitCost": {
         "type": [
@@ -780,6 +803,17 @@
         ],
         "description": "Tipo, medidas, presentación y unidad conservados antes de editar la identidad de un artículo sin proveedor. Si es nulo, la partida usa los datos relacionados de material.",
         "additionalProperties": true
+      },
+      "costTotalByArea": {
+        "type": "boolean",
+        "description": "Requiere costIsTotal y un artículo con medidas en m². Divide el importe exacto de la partida entre el área total recibida."
+      },
+      "convertedQuantityRounded": {
+        "type": [
+          "number",
+          "string"
+        ],
+        "description": "Cantidad convertida para consulta, redondeada a dos decimales."
       }
     },
     "additionalProperties": true,
@@ -1227,7 +1261,8 @@
       },
       "requesterId": {
         "type": "string",
-        "format": "uuid"
+        "format": "uuid",
+        "description": "Identidad de la persona solicitante. Con externalIssueProviderId identifica el contacto activo del proveedor."
       },
       "projectNumber": {
         "type": "string",
@@ -1247,6 +1282,11 @@
           "null"
         ],
         "maxLength": 500
+      },
+      "externalIssueProviderId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Proveedor externo de destino. departmentId conserva el área interna responsable."
       }
     },
     "additionalProperties": false,
@@ -1276,7 +1316,8 @@
       },
       "requesterId": {
         "type": "string",
-        "format": "uuid"
+        "format": "uuid",
+        "description": "Identidad de la persona solicitante. Con externalIssueProviderId identifica el contacto activo del proveedor."
       },
       "projectNumber": {
         "type": "string",
@@ -1343,6 +1384,11 @@
           ]
         },
         "minItems": 1
+      },
+      "externalIssueProviderId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Proveedor externo de destino. departmentId conserva el área interna responsable."
       }
     },
     "additionalProperties": false,
@@ -1373,7 +1419,8 @@
       },
       "requesterId": {
         "type": "string",
-        "format": "uuid"
+        "format": "uuid",
+        "description": "Identidad de la persona solicitante. Con externalIssueProviderId identifica el contacto activo del proveedor."
       },
       "projectNumber": {
         "type": "string",
@@ -1425,6 +1472,11 @@
           ]
         },
         "minItems": 1
+      },
+      "externalIssueProviderId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Proveedor externo de destino. departmentId conserva el área interna responsable."
       }
     },
     "additionalProperties": false,
@@ -1617,6 +1669,10 @@
               "type": "boolean",
               "default": false,
               "description": "Si es true, costPerUnitType es el total sin IVA del detalle; el costo unitario se divide entre quantity. En nuevas partidas de KILOGRAMOS/METRO LINEAL con medidas persistidas 1 × 1, el servidor activa el modo automáticamente, incluso si se envía false. Para otras presentaciones es manual. Se conserva en las correcciones."
+            },
+            "costTotalByArea": {
+              "type": "boolean",
+              "description": "Requiere costIsTotal y un artículo con medidas en m². Divide el importe exacto de la partida entre el área total recibida."
             }
           },
           "additionalProperties": false,
@@ -2133,6 +2189,10 @@
               "type": "boolean",
               "default": false,
               "description": "Si es true, costPerUnitType es el total sin IVA del detalle; el costo unitario se divide entre quantity. En nuevas partidas de KILOGRAMOS/METRO LINEAL con medidas persistidas 1 × 1, el servidor activa el modo automáticamente, incluso si se envía false. Para otras presentaciones es manual. Se conserva en las correcciones."
+            },
+            "costTotalByArea": {
+              "type": "boolean",
+              "description": "Requiere costIsTotal y un artículo con medidas en m². Divide el importe exacto de la partida entre el área total recibida."
             }
           },
           "additionalProperties": false,
@@ -2496,7 +2556,8 @@
         "$ref": "./warehouse-schemas.json#/GoodsIssueRequest/properties/departmentId"
       },
       "requesterId": {
-        "$ref": "./warehouse-schemas.json#/GoodsIssueRequest/properties/requesterId"
+        "$ref": "./warehouse-schemas.json#/GoodsIssueRequest/properties/requesterId",
+        "description": "Identidad de la persona solicitante. Con externalIssueProviderId identifica el contacto activo del proveedor."
       },
       "projectNumber": {
         "$ref": "./warehouse-schemas.json#/GoodsIssueRequest/properties/projectNumber"
@@ -2513,6 +2574,11 @@
       "supplyImmediately": {
         "type": "boolean",
         "description": "Opción para usuarios con permiso de surtido. Si se omite, el valor depende del permiso de surtido automático de Almacén. El valor explícito false deja la salida pendiente."
+      },
+      "externalIssueProviderId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Proveedor externo de destino. departmentId conserva el área interna responsable."
       }
     },
     "additionalProperties": false,
@@ -2539,7 +2605,8 @@
         "$ref": "./warehouse-schemas.json#/WasteIssueRequest/properties/departmentId"
       },
       "requesterId": {
-        "$ref": "./warehouse-schemas.json#/WasteIssueRequest/properties/requesterId"
+        "$ref": "./warehouse-schemas.json#/WasteIssueRequest/properties/requesterId",
+        "description": "Identidad de la persona solicitante. Con externalIssueProviderId identifica el contacto activo del proveedor."
       },
       "projectNumber": {
         "$ref": "./warehouse-schemas.json#/WasteIssueRequest/properties/projectNumber"
@@ -2556,6 +2623,11 @@
       "supplyImmediately": {
         "type": "boolean",
         "description": "Opción para usuarios con permiso de surtido. Si se omite, el valor depende del permiso de surtido automático de Almacén. El valor explícito false deja la salida pendiente."
+      },
+      "externalIssueProviderId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Proveedor externo de destino. departmentId conserva el área interna responsable."
       }
     },
     "additionalProperties": false,
@@ -2582,7 +2654,8 @@
         "$ref": "./warehouse-schemas.json#/GoodsIssueRequest/properties/departmentId"
       },
       "requesterId": {
-        "$ref": "./warehouse-schemas.json#/GoodsIssueRequest/properties/requesterId"
+        "$ref": "./warehouse-schemas.json#/GoodsIssueRequest/properties/requesterId",
+        "description": "Identidad de la persona solicitante. Con externalIssueProviderId identifica el contacto activo del proveedor."
       },
       "projectNumber": {
         "$ref": "./warehouse-schemas.json#/GoodsIssueRequest/properties/projectNumber"
@@ -2613,6 +2686,11 @@
         "type": "string",
         "format": "date-time",
         "description": "Valor updatedAt de la última lectura de la salida."
+      },
+      "externalIssueProviderId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Proveedor externo de destino. departmentId conserva el área interna responsable."
       }
     },
     "required": [
@@ -2641,7 +2719,8 @@
         "$ref": "./warehouse-schemas.json#/WasteIssueRequest/properties/departmentId"
       },
       "requesterId": {
-        "$ref": "./warehouse-schemas.json#/WasteIssueRequest/properties/requesterId"
+        "$ref": "./warehouse-schemas.json#/WasteIssueRequest/properties/requesterId",
+        "description": "Identidad de la persona solicitante. Con externalIssueProviderId identifica el contacto activo del proveedor."
       },
       "projectNumber": {
         "$ref": "./warehouse-schemas.json#/WasteIssueRequest/properties/projectNumber"
@@ -2672,6 +2751,11 @@
         "type": "string",
         "format": "date-time",
         "description": "Valor updatedAt de la última lectura de la salida."
+      },
+      "externalIssueProviderId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Proveedor externo de destino. departmentId conserva el área interna responsable."
       }
     },
     "required": [

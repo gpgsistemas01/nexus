@@ -13,3 +13,4 @@ export const INVENTORY_STOCK_COUNT_FIELDS = Object.freeze([
     { key: 'reasonId', label: 'Motivo del ajuste', row: 4 },
     { key: 'observations', label: 'Observaciones del ajuste', row: 5 }
 ]);
+export const INVENTORY_CREATE_OBSERVATIONS = Object.freeze({ key: 'observations', label: 'Observaciones del alta', row: 4 });

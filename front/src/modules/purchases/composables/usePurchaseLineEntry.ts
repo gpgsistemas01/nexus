@@ -1,6 +1,7 @@
 import { computed, onBeforeUnmount, ref } from 'vue';
 import { useForm } from 'vee-validate';
 import { addGoodsReceiptMaterialValidation } from '@nexus/form-validation';
+import { isSquareMeterUnitMeasure } from '@nexus/waste-measurements';
 import { usesAutomaticTotalCost } from '@nexus/purchase-calculations';
 import { getPieceQuantityError } from '@nexus/piece-quantity';
 import { getLookupArticle, getLookupPresentation } from '../../../shared/utils/articleOptions.js';
@@ -20,6 +21,7 @@ export const usePurchaseLineEntry = (options: {
 }) => {
     type Field = 'materialId' | 'quantity' | 'costPerUnitType';
     const manualCostIsTotal = ref(false);
+    const costTotalByArea = ref(false);
     let isDisposed = false;
     onBeforeUnmount(() => {
         isDisposed = true;
@@ -56,6 +58,14 @@ export const usePurchaseLineEntry = (options: {
         computed(() => options.canRead),
     );
     const item = useSelectedOption(items.items, () => form.values.materialId);
+    const canCostByArea = computed(() => {
+        const article = getLookupArticle(item.value);
+        const unit = (article.unitMeasure ?? undefined) as
+            { name?: string; symbol?: string } | undefined;
+        return (
+            isSquareMeterUnitMeasure(unit) && Number(article.base) > 0 && Number(article.height) > 0
+        );
+    });
     const automaticTotalCost = computed(() => usesAutomaticTotalCost(getLookupArticle(item.value)));
     const costIsTotal = computed({
         get: () => automaticTotalCost.value || manualCostIsTotal.value,
@@ -95,10 +105,12 @@ export const usePurchaseLineEntry = (options: {
                 Number(values.quantity),
                 Number(values.costPerUnitType),
                 costIsTotal.value,
+                costIsTotal.value && canCostByArea.value && costTotalByArea.value,
             ),
         );
         form.resetForm();
         costIsTotal.value = false;
+        costTotalByArea.value = false;
         items.updateSearch('');
     });
 
@@ -115,6 +127,8 @@ export const usePurchaseLineEntry = (options: {
         item,
         selectCreatedItem,
         costIsTotal,
+        costTotalByArea,
+        canCostByArea,
         automaticTotalCost,
         add,
     };

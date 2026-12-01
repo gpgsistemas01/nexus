@@ -14,7 +14,8 @@ export const createGoodsReceiptDtoForRegister = (body = {}) => {
             materialId: d.materialId.trim(),
             quantity: d.quantity,
             costPerUnitType: d.costPerUnitType,
-            ...(d.costIsTotal === true && { costIsTotal: true })
+            ...(d.costIsTotal === true && { costIsTotal: true }),
+            ...(d.costTotalByArea === true && { costTotalByArea: true })
         }))
     }
 };
@@ -35,7 +36,8 @@ export const createGoodsReceiptDtoForEdit = (body = {}) => {
             materialId: d.materialId.trim(),
             quantity: d.quantity,
             costPerUnitType: d.costPerUnitType,
-            ...(d.costIsTotal === true && { costIsTotal: true })
+            ...(d.costIsTotal === true && { costIsTotal: true }),
+            ...(d.costTotalByArea === true && { costTotalByArea: true })
         }))
     };
 };

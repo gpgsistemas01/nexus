@@ -143,8 +143,11 @@ export const confirmHistoricalDeliveries = async ({ user, resource, command }) =
                 const details = pendingDetails(issue).map(detail => ({
                     ...detail,
                     suppliedQuantity: detail.quantity,
-                    projectConvertedQuantity: detail.convertedQuantity,
-                    convertedQuantityDifference: 0,
+                    projectConvertedQuantity: detail.projectConvertedQuantity ?? detail.convertedQuantity,
+                    convertedQuantityDifference: detail.projectConvertedQuantity == null ? 0
+                        : detail.convertedQuantityDifference ?? normalizeDecimal(
+                            Number(detail.convertedQuantity) - Number(detail.projectConvertedQuantity)
+                        ),
                     isSupplied: true,
                     fulfillmentStatusId: statusIds.get(FULFILLMENT_STATUS_NAMES.COMPLETE)
                 }));

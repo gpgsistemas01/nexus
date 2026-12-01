@@ -70,7 +70,8 @@ export const findAllMaterials = async ({
 export const findMaterialsSnapshot = async ({
     tx = null,
     materialIds,
-    supplierId = null
+    supplierId = null,
+    includeUnitMeasure = false
 }) => {
 
     const db = getDb(tx);
@@ -83,6 +84,7 @@ export const findMaterialsSnapshot = async ({
         },
         select: {
             ...DEFAULT_MATERIAL_SNAPSHOT_SELECT,
+            ...(includeUnitMeasure && { unitMeasure: { select: { name: true, symbol: true } } }),
             ...(supplierId && {
                 supplierMaterials: {
                     where: { supplierId },

@@ -54,7 +54,7 @@ const WASTE_ISSUE_HEADER_ERROR_TYPES = {
     ProjectNumberConflict: WasteIssueProjectNumberConflict
 };
 
-export const resolveWasteIssueHeaderData = async ({ tx, dto }) => {
+export const resolveWasteIssueHeaderData = async ({ tx, dto, accesses, updateTarget }) => {
 
     const { requesterId, advisorId, departmentId, clientId, ...issueData } = dto;
 
@@ -64,7 +64,7 @@ export const resolveWasteIssueHeaderData = async ({ tx, dto }) => {
         advisorId,
         departmentId,
         clientId,
-        issueData,
+        issueData, accesses, updateTarget,
         statusName: GOODS_ISSUE_STATUS_NAMES.APPROVED,
         errorTypes: WASTE_ISSUE_HEADER_ERROR_TYPES
     });

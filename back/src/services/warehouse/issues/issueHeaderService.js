@@ -3,6 +3,8 @@ import { isValidInternalClientAdvisor } from '../../admin/person/personRules.js'
 import { findDepartmentById } from '../../admin/departmentService.js';
 import { findClientById } from '../../sales/clientService.js';
 import { internalClientName, projectNumberByDepartment } from '../../../shared/inventory/issueHeaderRules.js';
+import { AppError } from '../../../errors/AppError.js';
+import { assertIssueExternalAccess } from './issueAccessService.js';
 import { normalizeText } from '../../../utils/formattersUtils.js';
 
 const isInternalClient = client => (
@@ -26,12 +28,26 @@ export const resolveIssueHeaderData = async ({
     clientId,
     issueData,
     errorTypes,
+    accesses,
+    updateTarget,
     statusName = null
 }) => {
 
-    const requester = await findPersonById({ tx, id: requesterId });
+    const { externalIssueProviderId, ...header } = issueData;
+    const usesExternalDestination = externalIssueProviderId || updateTarget?.externalIssueProviderId;
+    if (usesExternalDestination) assertIssueExternalAccess(accesses);
 
-    if (!requester) throw new errorTypes.RequesterNotFound();
+    let requester;
+    if (externalIssueProviderId) {
+        requester = await tx.issueExternalContact.findFirst({
+            where: { id: requesterId, providerId: externalIssueProviderId, isActive: true, provider: { isActive: true } },
+            select: { fullName: true, provider: { select: { name: true } } }
+        });
+        if (!requester) throw new AppError('Seleccione un contacto activo del proveedor externo.', 'VALIDATION_ERROR', 400);
+    } else {
+        requester = await findPersonById({ tx, id: requesterId });
+        if (!requester) throw new errorTypes.RequesterNotFound();
+    }
 
     const advisor = await findPersonById({ tx, id: advisorId, includeAccesses: true });
 
@@ -49,8 +65,24 @@ export const resolveIssueHeaderData = async ({
         });
     }
 
+    const switchingRequester = updateTarget && usesExternalDestination;
+    if (switchingRequester) {
+        // Ambas referencias cambian en la misma sentencia para respetar la restricción.
+        await tx[updateTarget.model].update({
+            where: { id: updateTarget.id },
+            data: {
+                requesterId: externalIssueProviderId ? null : requesterId,
+                externalIssueContactId: externalIssueProviderId ? requesterId : null,
+                externalIssueProviderId: externalIssueProviderId ?? null,
+                externalIssueProviderName: requester.provider?.name ?? null
+            },
+            select: { id: true }
+        });
+    }
+
     return {
-        ...issueData,
+        ...header,
+        ...(!switchingRequester && externalIssueProviderId && { externalIssueProviderName: requester.provider.name }),
         departmentName: department.name,
         requesterName: requester.fullName,
         advisorName: advisor.fullName,
@@ -58,9 +90,11 @@ export const resolveIssueHeaderData = async ({
         department: {
             connect: { id: departmentId }
         },
-        requester: {
-            connect: { id: requesterId }
-        },
+        ...(!switchingRequester && (externalIssueProviderId ? {
+            externalRequester: { connect: { id_providerId: { id: requesterId, providerId: externalIssueProviderId } } }
+        } : {
+            requester: { connect: { id: requesterId } }
+        })),
         advisor: {
             connect: { id: advisorId }
         },

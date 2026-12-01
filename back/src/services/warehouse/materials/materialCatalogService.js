@@ -7,6 +7,7 @@ import {
     MaterialCatalogDeleteConflict,
     MaterialCreateDatabaseError,
     MaterialIdentityLinkedConflict,
+    MaterialReclassificationPendingConflict,
     MaterialNotFound,
     MaterialUpdateDatabaseError
 } from '../../../errors/warehouse/materialError.js';
@@ -16,6 +17,7 @@ import { getDb } from '../../../repository/baseRepository.js';
 import { assertRecordVersion, updateVersionedRecord } from '../../../repository/versionRepository.js';
 import { preserveMaterialSpecifications } from '../../../repository/warehouse/materialDocumentRepository.js';
 import { lockMaterialIdentity } from '../../../repository/warehouse/stockLockRepository.js';
+import { FULFILLMENT_STATUS_NAMES, GOODS_ISSUE_STATUS_NAMES } from '../../../shared/constants/fulfillmentStatuses.js';
 import { MATERIAL_TYPES } from '../../../shared/constants/inventory.js';
 import { materialCatalogValidation } from '../../../shared/validation/validators.js';
 import { createMaterialSpecification, MATERIAL_SPECIFICATION_SELECT } from './materialDocumentSnapshot.js';
@@ -93,9 +95,33 @@ export const createMaterialCatalogEntry = async data => {
     } catch (err) { throwMaterialWriteError({ err, fallbackError: new MaterialCreateDatabaseError() }); }
 };
 
-export const materialCatalogIdentityChanged = (current, input) =>
-    ['type', 'presentationId', 'unitMeasureId', 'base', 'height'].some(field =>
+export const materialCatalogSpecificationChanged = (current, input) =>
+    ['presentationId', 'unitMeasureId', 'base', 'height'].some(field =>
         input[field] !== undefined && String(input[field] ?? '') !== String(current[field] ?? ''));
+
+export const materialCatalogIdentityChanged = (current, input) =>
+    (input.type !== undefined && input.type !== current.type)
+    || materialCatalogSpecificationChanged(current, input);
+
+export const findMaterialsWithPendingOperations = async ({ tx, materialIds }) => {
+    if (!materialIds.length) return new Set();
+
+    const [issues, adjustments] = await Promise.all([
+        tx.goodsIssueDetail.groupBy({
+            by: ['materialId'],
+            where: {
+                materialId: { in: materialIds }, isSupplied: false,
+                fulfillmentStatus: { name: { in: [FULFILLMENT_STATUS_NAMES.PENDING, FULFILLMENT_STATUS_NAMES.PARTIAL] } },
+                goodsIssue: { status: { name: GOODS_ISSUE_STATUS_NAMES.APPROVED } }
+            }
+        }),
+        tx.stockAdjustmentDetail.groupBy({
+            by: ['materialId'],
+            where: { materialId: { in: materialIds }, stockAdjustment: { status: 'PENDING' } }
+        })
+    ]);
+    return new Set([...issues, ...adjustments].map(row => row.materialId));
+};
 
 export const updateMaterialCatalogEntry = async (id, input, { tx, context } = {}) => {
     try {
@@ -112,8 +138,12 @@ export const updateMaterialCatalogEntry = async (id, input, { tx, context } = {}
             let data = { name: input.name };
             let identity = { rest: { ...current, name: input.name }, relations: current };
             if (identityChanged) {
-                if (current._count.supplierMaterials > 0) {
+                if (current._count.supplierMaterials > 0 && materialCatalogSpecificationChanged(current, input)) {
                     throw new MaterialIdentityLinkedConflict();
+                }
+                if (input.type !== undefined && input.type !== current.type) {
+                    const pending = await findMaterialsWithPendingOperations({ tx: db, materialIds: [id] });
+                    if (pending.has(id)) throw new MaterialReclassificationPendingConflict();
                 }
                 const capture = { ...current, base: toNumber(current.base),
                     height: toNumber(current.height), ...input };

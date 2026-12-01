@@ -1,4 +1,4 @@
-// Se ejecuta antes de cambiar una ficha sin oferta. SQL mantiene las fechas de los documentos.
+// Conserva los datos previos de las partidas legadas al cambiar la identidad del artículo.
 export const preserveMaterialSpecifications = ({ tx, materialId, type, specification }) => {
     const snapshot = JSON.stringify(specification);
     return tx.$executeRaw`

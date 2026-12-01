@@ -20,6 +20,7 @@ export const emptyPurchaseFilters = (): PurchaseFilters => ({
     endDate: '',
     supplierId: '',
     personId: '',
+    itemId: '',
 });
 
 export const createPurchaseValidationSchema = (

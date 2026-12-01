@@ -77,6 +77,7 @@ export const findAllGoodsReceipts = async ({
     endDate = '',
     supplierId = '',
     personId = '',
+    itemId = '',
     type = null,
     excludeCanceled = false,
     activeDetailsOnly = false,
@@ -90,6 +91,7 @@ export const findAllGoodsReceipts = async ({
     const contextWhere = buildGoodsReceiptContextWhere(type);
     const where = {
         ...(id && { id }),
+        ...(itemId && { AND: [{ details: { some: { materialId: itemId } } }] }),
         ...(supplierId && { supplierId }),
         ...(personId && { receivedById: personId }),
         ...contextWhere,

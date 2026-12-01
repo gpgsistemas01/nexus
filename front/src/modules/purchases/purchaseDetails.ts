@@ -14,6 +14,7 @@ export const createPurchaseDetailDraft = (
     quantity: number,
     costPerUnitType: number,
     costIsTotal = false,
+    costTotalByArea = false,
 ): PurchaseDetail => {
     const material = getLookupArticle(item);
     const presentation = isRecord(material.presentation) ? material.presentation : {};
@@ -30,6 +31,7 @@ export const createPurchaseDetailDraft = (
             quantity,
             costPerUnitType,
             costIsTotal: usesAutomaticTotalCost(material) || costIsTotal,
+            costTotalByArea,
             base: material.base,
             height: material.height,
         }),

@@ -21,7 +21,7 @@ import type {
 
 const buildPurchaseQueryParams = (query: PurchaseQuery) => {
     const params = recordParams(query);
-    for (const key of ['supplierId', 'personId', 'startDate', 'endDate'] as const)
+    for (const key of ['supplierId', 'personId', 'itemId', 'startDate', 'endDate'] as const)
         params.set(key, query[key]);
     return params;
 };

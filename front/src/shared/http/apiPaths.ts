@@ -22,6 +22,7 @@ export const API_PATHS = {
     identity: { persons: `${admin}/persons`, users: `${admin}/users` },
     organization: { departments: `${admin}/departments`, roles: `${admin}/roles` },
     directory,
+    issueExternalProviders: `${warehouse}/issue-external-providers`,
     inventory,
     inventoryCatalogs: {
         suppliers: directory.suppliers,

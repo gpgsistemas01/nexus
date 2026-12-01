@@ -75,7 +75,7 @@ const mapIssueDetailRow = ({ issue, detail, material, requestDate }) => ({
     referenceNumber: issue.referenceNumber,
     requestDate,
     reportMonth: getReportMonthKey(issue.requestDate),
-    departmentName: issue.departmentName,
+    departmentName: issue.externalIssueProviderName ?? issue.departmentName,
     requesterName: issue.requesterName,
     clientName: issue.clientName,
     projectNumber: issue.projectNumber,
@@ -87,7 +87,7 @@ const mapIssueDetailRow = ({ issue, detail, material, requestDate }) => ({
     requestedQuantity: toNumber(detail.quantity),
     suppliedQuantity: toNumber(detail.suppliedQuantity),
     presentationName: detail.rollGroup == null ? material?.presentation?.name : 'METRO LINEAL (TIRA)',
-    convertedQuantity: toNumber(detail.convertedQuantity),
+    convertedQuantity: toNumber(detail.convertedQuantityRounded ?? detail.convertedQuantity),
     convertedUnitMeasureName: material?.unitMeasure?.symbol || material?.unitMeasure?.name,
     projectConvertedQuantity: issue.historicalDeliveryBatch && detail.projectConvertedQuantity == null ? null : toNumber(detail.projectConvertedQuantity),
     convertedQuantityDifference: issue.historicalDeliveryBatch && detail.convertedQuantityDifference == null ? null : toNumber(detail.convertedQuantityDifference),
@@ -169,6 +169,7 @@ export const findGoodsIssueReportRows = async function* ({
     clientId = '',
     departmentId = '',
     personId = '',
+    itemId = '',
     accesses = [],
     orderBy = 'referenceNumber',
     orderDir = 'desc'
@@ -186,6 +187,7 @@ export const findGoodsIssueReportRows = async function* ({
             clientId,
             departmentId,
             personId,
+            itemId,
             orderBy,
             orderDir,
             accesses
@@ -202,6 +204,7 @@ export const findWasteIssueReportRows = async function* ({
     clientId = '',
     departmentId = '',
     personId = '',
+    itemId = '',
     accesses = [],
     orderBy = 'referenceNumber',
     orderDir = 'desc'
@@ -218,6 +221,7 @@ export const findWasteIssueReportRows = async function* ({
             clientId,
             departmentId,
             personId,
+            itemId,
             accesses,
             orderBy,
             orderDir

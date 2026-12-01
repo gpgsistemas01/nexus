@@ -7,6 +7,7 @@ import {
 } from '@nexus/issue-header-rules';
 import { useRemoteLookup } from '../../../shared/composables/useRemoteLookup.js';
 import { useSelectedOption } from '../../../shared/composables/useSelectedOption.js';
+import { issueExternalDirectoryService } from '../services/issueExternalDirectoryService.js';
 import { issueLookupService } from '../services/issueLookupService.js';
 import { useIssueDepartments } from './useIssueDepartments.js';
 import type { IssueResource, IssueValues, IssueDocument } from '../issue.js';
@@ -35,6 +36,12 @@ export const useIssueHeaderSelection = (options: {
                 signal,
             ),
         computed(() => options.isEnabled() && canReadClients.value),
+    );
+    const externalProviderId = computed(() => options.values.externalIssueProviderId);
+    const externalProviders = useRemoteLookup(
+        (search, page, signal) => issueExternalDirectoryService.list({ search, page }, signal),
+        computed(() => options.canChangeDepartment === true && options.isEnabled()),
+        { preload: false },
     );
     const isDocumentDepartmentLocked = options.canChangeDepartment === false && !!options.document;
     const departments = useIssueDepartments({
@@ -79,6 +86,13 @@ export const useIssueHeaderSelection = (options: {
         advisorId: issueDocument
             ? createInitialOption(issueDocument.advisorId, issueDocument.advisorName)
             : undefined,
+        externalIssueProviderId:
+            issueDocument?.externalIssueProviderId && issueDocument.externalIssueProviderName
+                ? createInitialOption(
+                      issueDocument.externalIssueProviderId,
+                      issueDocument.externalIssueProviderName,
+                  )
+                : undefined,
         requesterId: issueDocument
             ? createInitialOption(issueDocument.requesterId, issueDocument.requesterName)
             : undefined,
@@ -109,21 +123,33 @@ export const useIssueHeaderSelection = (options: {
     );
     const requesters = useRemoteLookup(
         (search, page, signal) =>
-            issueLookupService.list(
-                {
-                    kind: 'persons',
-                    resource: options.resource,
-                    search,
-                    page,
-                    filters: {
-                        department: departmentName.value,
-                        strictDepartmentFilter: 'true',
-                    },
-                },
-                signal,
-            ),
-        computed(() => options.isEnabled() && canReadPersons.value && !!departmentName.value),
-        { dependency: departmentName },
+            externalProviderId.value
+                ? issueExternalDirectoryService.list(
+                      { search, page },
+                      signal,
+                      externalProviderId.value,
+                  )
+                : issueLookupService.list(
+                      {
+                          kind: 'persons',
+                          resource: options.resource,
+                          search,
+                          page,
+                          filters: {
+                              department: departmentName.value,
+                              strictDepartmentFilter: 'true',
+                          },
+                      },
+                      signal,
+                  ),
+        computed(
+            () =>
+                options.isEnabled() &&
+                (externalProviderId.value
+                    ? options.canChangeDepartment === true
+                    : canReadPersons.value && !!departmentName.value),
+        ),
+        { dependency: computed(() => externalProviderId.value || departmentName.value) },
     );
 
     const updateSuggestedProjectNumber = () =>
@@ -146,11 +172,14 @@ export const useIssueHeaderSelection = (options: {
     watch(
         () => options.values.departmentId,
         () => {
-            options.setHeaderField('requesterId', '');
+            if (!externalProviderId.value) options.setHeaderField('requesterId', '');
+
             options.setHeaderField('projectNumber', '');
         },
         { flush: 'sync' },
     );
+
+    watch(externalProviderId, () => options.setHeaderField('requesterId', ''), { flush: 'sync' });
 
     watch([clientName, departmentName], () => {
         if (options.isEnabled()) updateSuggestedProjectNumber();
@@ -177,6 +206,7 @@ export const useIssueHeaderSelection = (options: {
         isDepartmentLocked,
         advisors,
         requesters,
+        externalProviders,
         initialOptions,
         canReadClients,
         canReadDepartments,

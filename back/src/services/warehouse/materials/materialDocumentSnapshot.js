@@ -45,8 +45,7 @@ export const getMaterialDetailSpecification = detail => detail.materialSpecifica
 export const assertMaterialDetailMatchesInventory = (detail, material) => {
     const stored = detail.materialSpecification;
     if (!stored) return;
-    if (stored.type !== material.type ||
-        stored.base !== measurement(material.base) || stored.height !== measurement(material.height) ||
+    if (stored.base !== measurement(material.base) || stored.height !== measurement(material.height) ||
         stored.presentation.id !== material.presentation.id || stored.presentation.name !== material.presentation.name ||
         stored.unitMeasure.id !== material.unitMeasure.id || stored.unitMeasure.name !== material.unitMeasure.name ||
         stored.unitMeasure.symbol !== material.unitMeasure.symbol) {

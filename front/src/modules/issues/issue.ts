@@ -15,6 +15,8 @@ export interface IssueRow {
     requestDate: string;
     requesterId: string;
     requesterName: string;
+    externalIssueProviderId?: string;
+    externalIssueProviderName?: string;
     advisorId: string;
     advisorName: string;
     clientId: string;
@@ -60,6 +62,7 @@ export interface IssueDocument extends IssueRow {
     details: IssueDetail[];
 }
 export interface IssueValues {
+    externalIssueProviderId: string;
     clientId: string;
     advisorId: string;
     departmentId: string;
@@ -82,23 +85,25 @@ export interface IssueFilters {
     clientId: string;
     departmentId: string;
     personId: string;
+    itemId: string;
     fulfillmentStatusId: string;
     observationsSearch: string;
 }
 export type IssueQuery = RecordQuery & IssueFilters;
 export type IssueLookup = 'clients' | 'departments' | 'persons' | 'statuses' | 'items';
 export interface IssueHeaderSelect {
-    field: 'clientId' | 'advisorId' | 'departmentId' | 'requesterId';
-    kind: 'clients' | 'advisors' | 'departments' | 'requesters';
+    field: 'clientId' | 'advisorId' | 'departmentId' | 'requesterId' | 'externalIssueProviderId';
+    kind: 'clients' | 'advisors' | 'departments' | 'requesters' | 'externalProviders';
     label: string;
     state: LookupState;
     initialOption?: LookupItem;
+    createLabel?: string;
     isDisabled: boolean;
     hint: string;
 }
 export interface IssueFilterSelect {
-    field: 'clientId' | 'departmentId' | 'personId' | 'fulfillmentStatusId';
-    kind: 'clients' | 'departments' | 'persons' | 'statuses';
+    field: 'clientId' | 'departmentId' | 'personId' | 'fulfillmentStatusId' | 'itemId';
+    kind: 'clients' | 'departments' | 'persons' | 'statuses' | 'items';
     label: string;
     state: LookupState;
     isDisabled: boolean;

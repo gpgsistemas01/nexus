@@ -7,6 +7,7 @@ vi.mock('../../../../../src/services/warehouse/materials/supplierMaterialService
 }));
 
 vi.mock('../../../../../src/repository/warehouse/stockLockRepository.js', () => ({
+    lockMaterialIdentities: vi.fn(),
     lockSupplierMaterialsForIssue: vi.fn(({ pairs }) => pairs)
 }));
 

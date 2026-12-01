@@ -32,10 +32,11 @@ describe('fronteras y contenido del libro de inventario', () => {
         await expect(read(bytes)).rejects.toMatchObject({ code: 'INVENTORY_IMPORT_FILE' });
     });
     it('admite 500 filas, ignora vacías y conserva tipos de las celdas', async () => {
-        const rows = Array.from({ length: 500 }, (_, index) => ({ name: `Material ${index}`, maxUnitCost: 12.123456, isActive: true }));
+        const rows = Array.from({ length: 500 }, (_, index) => ({ name: `Material ${index}`, maxUnitCost: 12.123456 }));
         const parsed = await read(await inventoryWorkbook({ rows: [{}, ...rows] }));
         expect(parsed).toHaveLength(500);
-        expect(parsed[0]).toMatchObject({ row: 3, values: { name: 'Material 0', maxUnitCost: 12.123456, isActive: true } });
+        expect(parsed[0]).toMatchObject({ row: 3, values: { name: 'Material 0', maxUnitCost: 12.123456 } });
+        expect(parsed[0].values).not.toHaveProperty('isActive');
     });
     it('rechaza 501 filas antes de validar catálogos', async () => {
         await expect(read(await inventoryWorkbook({ rows: Array.from({ length: 501 }, () => ({ name: 'Material' })) })))
@@ -108,7 +109,7 @@ describe('fronteras y contenido del libro de inventario', () => {
                 .map(row => row.values.slice(1));
             const instruction = label => instructionRows.find(([key]) => key === label)?.[1];
             expect(instruction('Límites')).toContain('500 filas');
-            expect(instruction('Columnas grises')).toContain('grises');
+            if (mode !== 'create') expect(instruction('Columnas grises')).toContain('grises');
             const config = getImportConfig(resource, mode);
             const columns = config.columns;
             const catalogHeaders = workbook.getWorksheet('Catalogos').getRow(1).values.slice(1).filter(Boolean);
@@ -144,11 +145,17 @@ describe('fronteras y contenido del libro de inventario', () => {
                 expect(instruction('Catálogos')).toContain('UUID | nombre');
             }
             const common = ['Proveedor', 'Material', 'Base', 'Altura', 'Stock actual', 'Stock mínimo', 'Presentación', 'Conversión', 'Unidad', 'Costo unitario']
-                .filter(header => mode !== 'adjust' || header !== 'Costo unitario');
+                .filter(header => mode !== 'adjust' || header !== 'Costo unitario')
+                .filter(header => mode !== 'create' || !['Stock actual', 'Conversión'].includes(header));
             expect(data.getRow(1).values.slice(1, common.length + 1)).toEqual(common);
             expect(columns.some(([, key]) => key === 'operation')).toBe(false);
             const active = columns.findIndex(([, key]) => key === 'isActive') + 1;
-            if (mode !== 'adjust') {
+            if (mode === 'create') {
+                expect(active).toBe(0);
+                expect(data.getRow(1).values).not.toContain('Observaciones');
+                expect(workbook.getWorksheet('Instrucciones').getCell('A4').value).toBe('Observaciones del alta');
+            }
+            if (mode === 'update') {
                 expect(data.getRow(2).getCell(active).dataValidation).toMatchObject({ type: 'list', formulae: ['"SI,NO"'] });
                 expect(data.getRow(501).getCell(active).dataValidation).toMatchObject({ type: 'list', formulae: ['"SI,NO"'] });
             }

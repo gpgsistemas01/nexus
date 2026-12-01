@@ -9,7 +9,7 @@ import { calculateConvertedQuantity } from '../../../shared/inventory/stockQuant
 import { isRollPresentation, isSquareMeterUnitMeasure } from '../../../shared/inventory/wasteMeasurements.js';
 import { assertPieceQuantity } from "../../inventory/stockHelpers.js";
 import { findSupplierMaterialsSnapshot } from "../materials/supplierMaterialService.js";
-import { lockSupplierMaterialsForIssue } from '../../../repository/warehouse/stockLockRepository.js';
+import { lockMaterialIdentities, lockSupplierMaterialsForIssue } from '../../../repository/warehouse/stockLockRepository.js';
 import { assertMaterialDetailMatchesInventory, createMaterialSpecification, materialDocumentDetailsWhere } from '../materials/materialDocumentSnapshot.js';
 
 export const buildGoodsIssueContextWhere = (type = MATERIAL_TYPES.MATERIAL) => {
@@ -41,6 +41,8 @@ export const buildGoodsIssueDetails = async ({
             ])
         ).values()
     ];
+
+    await lockMaterialIdentities({ tx, materialIds: [...new Set(pairs.map(pair => pair.materialId))] });
 
     // El surtido de cortes adquiere juntos los bloqueos de origen y destino.
     if (!supplyImmediately || !details.some(detail => detail.rollGroup != null)) {
