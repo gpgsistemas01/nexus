@@ -64,8 +64,8 @@ mantienen la proyección de saldos.
 Las entradas y ajustes de Compras aplican las
 [reglas de costo de la recepción y sus cambios](12-goods-receipts-code.md#contratos-de-implementación).
 El surtido guarda el máximo vigente de la oferta, incluido
-el movimiento de origen de un corte. La entrada del sobrante usa el costo de
-ese corte. La devolución de una tira conserva la misma referencia de costo,
+el movimiento de origen de un corte. La entrada EME del sobrante guarda el costo
+por m² del corte. La devolución de una tira conserva la misma referencia de costo,
 mediante su asignación al movimiento de origen.
 
 En el listado ordenado por fecha con sólo el rango como filtro, el repositorio

@@ -100,10 +100,13 @@ export const updateGoodsIssueDetails = ({ tx, id, details }) => updateIssueDetai
 });
 
 export const createGoodsIssueRollCut = async ({
-    tx, goodsIssueId, rollGroup, detailIds, sourceMovementDetailId, remainderMovementDetailId
+    tx, goodsIssueId, rollGroup, detailIds, sourceMovementDetailId, wasteStockEntryId
 }) => {
     const cut = await tx.goodsIssueRollCut.create({
-        data: { sourceMovementDetailId, remainderMovementDetailId },
+        data: {
+            sourceMovementDetailId,
+            ...(wasteStockEntryId && { wasteRemainder: { create: { wasteStockEntryId } } })
+        },
         select: { id: true }
     });
     const updated = await tx.goodsIssueDetail.updateMany({

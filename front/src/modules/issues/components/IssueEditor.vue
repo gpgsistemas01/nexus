@@ -150,6 +150,7 @@ const stripsToSupply = computed(() => {
                     :initial-option="select.initialOption"
                     :is-disabled="!canEditHeader || isSubmitting || select.isDisabled"
                     :hint="select.hint"
+                    :allow-create-without-search="select.field === 'externalIssueProviderId'"
                     :create-label="
                         select.field === 'clientId' && canCreateClient
                             ? 'Registrar cliente'

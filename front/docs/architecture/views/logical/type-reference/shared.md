@@ -265,6 +265,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 | `hint` | `hint?: string;` |
 | `initialOption` | `initialOption?: LookupItem;` |
 | `createLabel` | `createLabel?: string;` |
+| `allowCreateWithoutSearch` | `allowCreateWithoutSearch?: boolean;` |
 | `selectedTitle` | `selectedTitle?: string;` |
 
 | Relación | Destino | Origen de la referencia |
@@ -274,7 +275,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## RemoteSelect.defineEmits
 
-**Fuente:** [src/shared/components/RemoteSelect.vue](../../../../../src/shared/components/RemoteSelect.vue) · línea 31, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/shared/components/RemoteSelect.vue](../../../../../src/shared/components/RemoteSelect.vue) · línea 32, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |

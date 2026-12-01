@@ -50,6 +50,7 @@ const rollOptions = computed(() => {
     >
         <h4>Rollos de origen</h4>
         <p>Asigne el mismo número a las tiras que se cortarán de un rollo.</p>
+        <p>Al surtir, el sobrante de cada rollo ingresa al inventario de Mermas.</p>
         <VSelect
             v-for="(row, index) in rows"
             :key="row.id"

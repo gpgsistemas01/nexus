@@ -373,7 +373,7 @@ erDiagram
     FulfillmentStatus ||..o{ GoodsIssueDetail : "fulfillmentStatusId = FulfillmentStatus.id"
 ```
 
-### GoodsIssueRollCut · GoodsIssueReturn
+### GoodsIssueRollCut · GoodsIssueRollCutWaste
 
 ```mermaid
 erDiagram
@@ -383,6 +383,27 @@ erDiagram
         String sourceMovementDetailId UK,FK
         String remainderMovementDetailId UK,FK
     }
+    GoodsIssueRollCutWaste {
+        String rollCutId PK,FK
+        String wasteStockEntryId UK,FK
+    }
+    MovementDetail {
+        String id PK
+    }
+    WasteStockEntry {
+        String id PK
+    }
+    MovementDetail ||..o| GoodsIssueRollCut : "sourceMovementDetailId = MovementDetail.id"
+    MovementDetail o|..o| GoodsIssueRollCut : "remainderMovementDetailId = MovementDetail.id"
+    GoodsIssueRollCut ||--o| GoodsIssueRollCutWaste : "rollCutId = GoodsIssueRollCut.id"
+    WasteStockEntry ||..o| GoodsIssueRollCutWaste : "wasteStockEntryId = WasteStockEntry.id"
+```
+
+### GoodsIssueReturn
+
+```mermaid
+erDiagram
+    direction LR
     GoodsIssueReturn {
         String id PK
         String goodsIssueId FK
@@ -390,20 +411,18 @@ erDiagram
         String movementDetailId UK,FK
         String returnedById FK
     }
-    MovementDetail {
-        String id PK
-    }
     GoodsIssue {
         String id PK
     }
     GoodsIssueDetail {
         String id PK
     }
+    MovementDetail {
+        String id PK
+    }
     User {
         String id PK
     }
-    MovementDetail ||..o| GoodsIssueRollCut : "sourceMovementDetailId = MovementDetail.id"
-    MovementDetail o|..o| GoodsIssueRollCut : "remainderMovementDetailId = MovementDetail.id"
     GoodsIssue ||..o{ GoodsIssueReturn : "goodsIssueId = GoodsIssue.id"
     GoodsIssueDetail ||..o{ GoodsIssueReturn : "goodsIssueDetailId = GoodsIssueDetail.id"
     MovementDetail o|..o| GoodsIssueReturn : "movementDetailId = MovementDetail.id"
@@ -953,6 +972,8 @@ forma parte de la PK del dependiente; la discontinua, una relación no identific
 | `GoodsIssueDetail.fulfillmentStatusId` | `FulfillmentStatus.id` | 1 | 0..N |
 | `GoodsIssueRollCut.sourceMovementDetailId` | `MovementDetail.id` | 1 | 0..1 |
 | `GoodsIssueRollCut.remainderMovementDetailId` | `MovementDetail.id` | 0..1 | 0..1 |
+| `GoodsIssueRollCutWaste.rollCutId` | `GoodsIssueRollCut.id` | 1 | 0..1 |
+| `GoodsIssueRollCutWaste.wasteStockEntryId` | `WasteStockEntry.id` | 1 | 0..1 |
 | `GoodsIssueReturn.goodsIssueId` | `GoodsIssue.id` | 1 | 0..N |
 | `GoodsIssueReturn.goodsIssueDetailId` | `GoodsIssueDetail.id` | 1 | 0..N |
 | `GoodsIssueReturn.movementDetailId` | `MovementDetail.id` | 0..1 | 0..1 |

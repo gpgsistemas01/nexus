@@ -456,6 +456,18 @@ usuarios y responsables se mantiene en el
 | `sourceMovementDetail` | `MovementDetail` | `sourceMovementDetailId` | Exactamente uno |
 | `remainderMovementDetail` | `MovementDetail` | `remainderMovementDetailId` | Cero o uno |
 
+### `GoodsIssueRollCutWaste`
+
+| Campo | Tipo Prisma | Obligatorio | Claves | Predeterminado | Reglas Prisma/BD |
+| --- | --- | --- | --- | --- | --- |
+| `rollCutId` | `String` | Sí | PK,FK | — | `@db.Uuid` |
+| `wasteStockEntryId` | `String` | Sí | UK,FK | — | `@db.Uuid` |
+
+| Relación Prisma | Destino | Campos FK | Cardinalidad desde este modelo |
+| --- | --- | --- | --- |
+| `rollCut` | `GoodsIssueRollCut` | `rollCutId` | Exactamente uno |
+| `wasteStockEntry` | `WasteStockEntry` | `wasteStockEntryId` | Exactamente uno |
+
 ### `GoodsIssueReturn`
 
 | Campo | Tipo Prisma | Obligatorio | Claves | Predeterminado | Reglas Prisma/BD |

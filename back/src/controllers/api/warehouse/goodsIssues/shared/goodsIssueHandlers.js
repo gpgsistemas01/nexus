@@ -43,14 +43,16 @@ export const buildRegisterHandler = (createGoodsIssue, inventoryContext) => asyn
     const goodsIssueDto = createGoodsIssueDtoForRegister(req.body);
     const sanitizedGoodsIssueDto = sanitizeEmptyStrings(goodsIssueDto);
 
-    const goodsIssue = await createGoodsIssue({
+    const { wasteStockUpdated, ...goodsIssue } = await createGoodsIssue({
         accesses: req.user?.accesses,
+        userId: req.user?.id,
         goodsIssueDto: sanitizedGoodsIssueDto
     });
 
     if (goodsIssue.fulfillmentStatus?.name === FULFILLMENT_STATUS_NAMES.COMPLETE) {
         emitInventoryUpdated({ context: inventoryContext, source: 'goods-issue-supplied' });
     }
+    if (wasteStockUpdated) emitInventoryUpdated({ context: 'waste', source: 'goods-issue-supplied' });
 
     return res.status(200).json({
         goodsIssue: presentIssueDocument(goodsIssue, req.user),
@@ -106,12 +108,14 @@ export const buildDetailsHandler = ({ updateGoodsIssueDetails, inventoryContext 
     const goodsIssueDto = createGoodsIssueDetailsDtoForEdit(req.body);
     const sanitizedGoodsIssueDto = sanitizeEmptyStrings(goodsIssueDto);
 
-    const goodsIssue = await updateGoodsIssueDetails({
+    const { wasteStockUpdated, ...goodsIssue } = await updateGoodsIssueDetails({
+        userId: req.user?.id,
         goodsIssueDto: sanitizedGoodsIssueDto,
         id: req.params.id
     });
 
     emitInventoryUpdated({ context: inventoryContext, source: 'goods-issue-supplied' });
+    if (wasteStockUpdated) emitInventoryUpdated({ context: 'waste', source: 'goods-issue-supplied' });
 
     return res.status(200).json({
         goodsIssue: presentIssueDocument(goodsIssue, req.user),

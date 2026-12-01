@@ -17,6 +17,7 @@ const props = withDefaults(
         hint?: string;
         initialOption?: LookupItem;
         createLabel?: string;
+        allowCreateWithoutSearch?: boolean;
         selectedTitle?: string;
     }>(),
     {
@@ -38,7 +39,6 @@ const emit = defineEmits<{
 }>();
 const isMenuOpen = ref(false);
 const search = ref('');
-const searchTerm = computed(() => search.value.trim());
 const createButton = ref<{ $el: HTMLElement }>();
 let pendingCreateSearch: string | undefined;
 const currentItem = useSelectedOption(
@@ -51,8 +51,14 @@ const visibleItems = computed(() =>
         ? [currentItem.value, ...props.state.items]
         : props.state.items,
 );
+const searchTerm = computed(() =>
+    search.value === currentItem.value?.title ? '' : search.value.trim(),
+);
 const canRequestCreation = computed(
-    () => !!props.createLabel && !!searchTerm.value && !props.isDisabled,
+    () =>
+        !!props.createLabel &&
+        (!!searchTerm.value || props.allowCreateWithoutSearch) &&
+        !props.isDisabled,
 );
 const canCreate = computed(() => {
     if (!canRequestCreation.value || props.state.isLoading || props.state.error) return false;
@@ -65,9 +71,12 @@ const canCreate = computed(() => {
 const inputHint = computed(() => {
     if (props.hint) return props.hint;
 
-    if (canCreate.value && isMenuOpen.value) return 'Presiona Enter para abrir el registro.';
+    if (canCreate.value && isMenuOpen.value && searchTerm.value)
+        return 'Presiona Enter para abrir el registro.';
 
-    return props.createLabel ? 'Escribe el nombre para buscar o registrar.' : undefined;
+    return props.createLabel && !props.allowCreateWithoutSearch
+        ? 'Escribe el nombre para buscar o registrar.'
+        : undefined;
 });
 
 const createRecord = () => {
@@ -82,11 +91,11 @@ const onInputKeydown = (event: KeyboardEvent) => {
     if (!(event.target instanceof HTMLInputElement) || !isMenuOpen.value || event.isComposing)
         return;
 
-    if (event.key === 'Enter' && (canCreate.value || props.state.isLoading)) {
+    if (event.key === 'Enter' && ((canCreate.value && searchTerm.value) || props.state.isLoading)) {
         event.preventDefault();
         event.stopPropagation();
         if (canCreate.value) createRecord();
-        else if (canRequestCreation.value) pendingCreateSearch = search.value;
+        else if (canRequestCreation.value && searchTerm.value) pendingCreateSearch = search.value;
     } else if (
         event.key === 'ArrowDown' &&
         canCreate.value &&
@@ -210,7 +219,7 @@ const loadWhenVisible = (isVisible: boolean) => {
                 @click.stop="createRecord"
                 @keydown.enter.stop
             >
-                {{ createLabel }} «{{ searchTerm }}»
+                {{ searchTerm ? `${createLabel} «${searchTerm}»` : createLabel }}
             </VBtn>
             <div
                 v-if="state.error && state.canRetry !== false"

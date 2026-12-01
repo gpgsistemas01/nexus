@@ -215,7 +215,6 @@ Generado con `npm run docs:generate`. No editar manualmente.
 | Miembro | Firma completa |
 | --- | --- |
 | `update` | `update: [field: 'itemId' \| 'quantity', value: string];` |
-| `blur` | `blur: [field: 'itemId' \| 'quantity'];` |
 | `search` | `search: [value: string];` |
 | `more` | `more: [];` |
 | `retry` | `retry: [];` |

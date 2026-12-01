@@ -62,11 +62,10 @@ solicitadas en una consulta parametrizada; las reglas y la transacción permanec
 el servicio. Los descuentos de stock siguen ordenados por relación material–proveedor.
 
 Cuando hay tiras, [goodsIssueRollCutService.js](../../../../../src/services/warehouse/goodsIssues/goodsIssueRollCutService.js)
-agrupa por material, proveedor y número de rollo. Valida la suma de alturas,
-resuelve las identidades de sobrante con la búsqueda del catálogo y adquiere
-los bloqueos de existencias de origen y destino en un orden común. Aplica
-`ISSUE` al origen y `ENTRY` al sobrante si queda largo. El repositorio vincula
-cada corte a las partidas del documento y a ambos efectos en el mismo `tx`.
+agrupa por material, proveedor y número de rollo. Valida la suma de alturas
+bajo los bloqueos de existencias del origen. Aplica `ISSUE` al rollo y registra
+una entrada EME en Mermas por cada sobrante positivo. El repositorio vincula
+cada corte a las partidas, al movimiento de origen y a la entrada EME en el mismo `tx`.
 El grupo representa una unidad del stock por oferta. El stock de la oferta
 no identifica la partida de compra de una unidad concreta.
 

@@ -16,13 +16,13 @@ export const registerWasteStockEntry = async ({
     waste,
     quantity,
     observations,
-    userId
+    userId,
+    cost,
+    referenceNumber = null
 }) => {
-    let referenceNumber = null;
-
     try {
         assertPieceQuantity({ quantity, item: waste });
-        referenceNumber = await generateYearlyReferenceNumber({
+        referenceNumber ??= await generateYearlyReferenceNumber({
             type: DOCUMENT_REFERENCE_TYPES.WASTE_STOCK_ENTRY,
             tx
         });
@@ -32,6 +32,7 @@ export const registerWasteStockEntry = async ({
             details: [{
                 wasteId: waste.id,
                 quantity,
+                cost,
                 convertedQuantity: calculateConvertedQuantity({
                     currentStock: quantity,
                     base: waste.base,

@@ -21,6 +21,7 @@ const issues = {};
 let app;
 let prisma;
 let sessionAccesses;
+let sessionUserId;
 const reportFinders = {};
 const rollNames = [];
 const externalProviderIds = [];
@@ -70,6 +71,15 @@ const cleanCreatedRecords = async () => {
     const movements = await prisma.inventoryMovement.findMany({ where: { goodsIssueId: { in: issueIds } }, select: { id: true } });
     await prisma.goodsIssueReturn.deleteMany({ where: { goodsIssueId: { in: issueIds } } });
     await prisma.goodsIssueDetail.updateMany({ where: { goodsIssueId: { in: issueIds }, rollCutId: { not: null } }, data: { rollCutId: null } });
+    await prisma.goodsIssueRollCutWaste.deleteMany({ where: { wasteStockEntry: { createdById: ids.user } } });
+    const wasteEntries = await prisma.wasteStockEntry.findMany({
+        where: { createdById: ids.user }, select: { id: true, wasteMovementId: true }
+    });
+    const wasteMovementIds = wasteEntries.map(entry => entry.wasteMovementId);
+    await prisma.wasteStockEntry.deleteMany({ where: { id: { in: wasteEntries.map(entry => entry.id) } } });
+    await prisma.wasteMovementDetail.deleteMany({ where: { movementId: { in: wasteMovementIds } } });
+    await prisma.wasteMovement.deleteMany({ where: { id: { in: wasteMovementIds } } });
+    await prisma.waste.deleteMany({ where: { supplierId: ids.supplier } });
     await prisma.goodsIssueRollCut.deleteMany({ where: { sourceMovementDetail: { movementId: { in: movements.map(row => row.id) } } } });
     await prisma.movementDetail.deleteMany({ where: { movementId: { in: movements.map(row => row.id) } } });
     await prisma.inventoryMovement.deleteMany({ where: { goodsIssueId: { in: issueIds } } });
@@ -86,11 +96,13 @@ const cleanCreatedRecords = async () => {
     await prisma.department.delete({ where: { id: ids.department } });
     await prisma.presentation.delete({ where: { id: ids.presentation } });
     await prisma.unitMeasure.delete({ where: { id: ids.unit } });
+    await prisma.user.delete({ where: { id: ids.user } });
 };
 
 describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles', () => {
     beforeAll(async () => {
         prisma = (await import('../../../src/lib/prisma.js')).prisma;
+        ids.user = (await prisma.user.create({ data: { name: `IT Roll cut ${suffix}`, password: 'integration-only' } })).id;
         const controllers = {
             material: await import('../../../src/controllers/api/warehouse/goodsIssues/materials/materialGoodsIssueController.js'),
             consumable: await import('../../../src/controllers/api/warehouse/goodsIssues/consumables/consumableGoodsIssueController.js')
@@ -102,6 +114,7 @@ describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles
         app = createControllerTestApp({ registerRoutes: router => {
             router.use((req, _res, next) => {
                 req.user = {
+                    id: sessionUserId ?? ids.user,
                     accesses: sessionAccesses ?? [{ roleKey: ROLE_KEYS.SYSTEM_ADMIN }],
                     permissions: [PERMISSIONS.MATERIALS_WRITE]
                 };
@@ -968,26 +981,41 @@ describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles
         } finally { sessionAccesses = undefined; }
     });
 
-    it('agrupa tiras separadas de un rollo, reutiliza el sobrante y recibe una devolución con sus propias medidas', async () => {
+    it('ingresa a Mermas un sobrante medido y recibe una tira devuelta con sus propias medidas', async () => {
         const name = `IT GI Corte ${suffix}`;
         const origin = await createRoll({ name });
         const existingRemainder = await createRoll({ name, height: 32 });
         const { body: { goodsIssue } } = await requestCuts(origin.id, [5, 5, 8]).expect(200);
         expect(goodsIssue.details.map(row => Number(row.quantity)).sort()).toEqual([5, 5, 8]);
         expect(Number((await stockOf(origin.id)).currentStock)).toBe(1);
+        expect(await prisma.waste.count({ where: { sourceMaterialId: origin.id } })).toBe(0);
 
         const { body: { goodsIssue: fulfilled } } = await supplyCuts(goodsIssue).expect(200);
         expect(new Set(fulfilled.details.map(row => row.rollCutId)).size).toBe(1);
         const cutId = fulfilled.details[0].rollCutId;
         expect(cutId).toBeTruthy();
         const cut = await prisma.goodsIssueRollCut.findUnique({
-            where: { id: cutId }, include: { sourceMovementDetail: true, remainderMovementDetail: true }
+            where: { id: cutId }, include: { sourceMovementDetail: true, wasteRemainder: { include: {
+                wasteStockEntry: { include: { waste: true, movement: { include: { details: { include: { cost: true } } } } } }
+            } } }
         });
         expect(Number(cut.sourceMovementDetail.quantity)).toBe(-1);
-        expect(cut.remainderMovementDetail.materialId).toBe(existingRemainder.id);
+        expect(cut.remainderMovementDetailId).toBeNull();
+        const { wasteStockEntry: entry } = cut.wasteRemainder;
+        expect(entry).toMatchObject({
+            createdById: ids.user, referenceNumber: expect.stringMatching(/^EME-/),
+            observations: expect.stringContaining(goodsIssue.referenceNumber),
+            waste: { sourceMaterialId: origin.id, supplierId: ids.supplier, weightKg: null }
+        });
+        expect(['base', 'height', 'currentStock', 'convertedQuantity', 'maxUnitCost']
+            .map(field => Number(entry.waste[field]))).toEqual([2, 32, 1, 64, 10]);
+        expect(entry.movement.type).toBe('ENTRY');
+        expect(Number(entry.movement.details[0].cost.unitCost)).toBe(10);
         expect(Number((await stockOf(origin.id)).currentStock)).toBe(0);
-        expect(Number((await stockOf(existingRemainder.id)).convertedQuantity)).toBe(128);
+        expect(Number((await stockOf(existingRemainder.id)).convertedQuantity)).toBe(64);
         expect(Number((await prisma.material.findUnique({ where: { id: origin.id } })).height)).toBe(50);
+        await supplyCuts(goodsIssue).expect(409);
+        expect(await prisma.waste.count({ where: { sourceMaterialId: origin.id } })).toBe(1);
 
         const strip = fulfilled.details.find(row => Number(row.quantity) === 5);
         const returnPath = `${issuePath('material')}/${goodsIssue.id}/details/${strip.id}/returns`;
@@ -1017,6 +1045,7 @@ describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles
             where: { sourceMovementDetail: { materialId: origin.id }, remainderMovementDetailId: null }
         })).toBe(1);
         expect(await prisma.material.count({ where: { name: origin.name } })).toBe(1);
+        expect(await prisma.waste.count({ where: { sourceMaterialId: origin.id } })).toBe(0);
     });
 
     it('surte varios rollos de la misma identidad en grupos independientes', async () => {
@@ -1031,13 +1060,37 @@ describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles
                 }))
             }).expect(200);
             expect(new Set(goodsIssue.details.map(row => row.rollCutId)).size).toBe(2);
-            expect(await prisma.material.count({ where: { name, height: 20 } })).toBe(1);
-            const remainder = await prisma.material.findFirst({ where: { name, height: 20 } });
-            expect(Number((await stockOf(remainder.id)).currentStock)).toBe(2);
+            expect(await prisma.material.count({ where: { name, height: 20 } })).toBe(0);
+            const remainders = await prisma.waste.findMany({
+                where: { sourceMaterialId: origin.id, height: 20 }, include: { stockEntries: true }
+            });
+            expect(remainders).toHaveLength(2);
+            expect(remainders.map(waste => Number(waste.currentStock))).toEqual([1, 1]);
+            expect(new Set(remainders.map(waste => waste.stockEntries[0].referenceNumber)).size).toBe(2);
             expect(Number((await stockOf(origin.id)).currentStock)).toBe(0);
         } finally {
             sessionAccesses = undefined;
         }
+    });
+
+    it('revierte el descuento y el folio cuando falla la entrada de merma', async () => {
+        const origin = await createRoll({ name: `IT GI Merma rollback ${suffix}` });
+        const { body: { goodsIssue } } = await requestCuts(origin.id, [15]).expect(200);
+        const beforeCounter = await getIssueCounter('EME');
+        sessionUserId = randomUUID();
+        try {
+            await supplyCuts(goodsIssue).expect(500);
+        } finally {
+            sessionUserId = undefined;
+        }
+        expect(Number((await stockOf(origin.id)).currentStock)).toBe(1);
+        expect(await prisma.waste.count({ where: { sourceMaterialId: origin.id } })).toBe(0);
+        expect(await prisma.inventoryMovement.count({ where: { goodsIssueId: goodsIssue.id } })).toBe(0);
+        expect(await prisma.goodsIssueDetail.findUnique({ where: { id: goodsIssue.details[0].id } }))
+            .toMatchObject({ rollCutId: null, isSupplied: false });
+        expect(await getIssueCounter('EME')).toEqual(beforeCounter);
+        await supplyCuts(goodsIssue).expect(200);
+        expect(await prisma.waste.count({ where: { sourceMaterialId: origin.id } })).toBe(1);
     });
 
 });

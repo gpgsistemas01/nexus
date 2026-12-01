@@ -428,6 +428,7 @@ model WasteStockEntry {
   waste     Waste         @relation(fields: [wasteId], references: [id])
   createdBy User          @relation(fields: [createdById], references: [id], onDelete: Restrict)
   movement  WasteMovement @relation(fields: [wasteMovementId], references: [id], onDelete: Restrict)
+  rollCutRemainder GoodsIssueRollCutWaste?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -789,7 +790,17 @@ model GoodsIssueRollCut {
   remainderMovementDetailId String?          @unique @db.Uuid
   sourceMovementDetail      MovementDetail    @relation("RollCutSource", fields: [sourceMovementDetailId], references: [id], onDelete: Restrict, map: "GoodsIssueRollCut_source_fkey")
   remainderMovementDetail   MovementDetail?   @relation("RollCutRemainder", fields: [remainderMovementDetailId], references: [id], onDelete: Restrict, map: "GoodsIssueRollCut_remainder_fkey")
+  wasteRemainder            GoodsIssueRollCutWaste?
   strips                    GoodsIssueDetail[]
+}
+
+/// Entrada de merma para un sobrante medido al surtir tiras.
+model GoodsIssueRollCutWaste {
+  rollCutId         String @id @db.Uuid
+  wasteStockEntryId String @unique @db.Uuid
+
+  rollCut         GoodsIssueRollCut @relation(fields: [rollCutId], references: [id], onDelete: Restrict)
+  wasteStockEntry WasteStockEntry   @relation(fields: [wasteStockEntryId], references: [id], onDelete: Restrict)
 }
 
 model GoodsIssueReturn {

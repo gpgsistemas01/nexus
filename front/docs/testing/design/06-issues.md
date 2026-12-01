@@ -16,11 +16,19 @@ La cobertura de cliente vive en `tests/unit/modules/issues/issueTest.ts` y
 los dobles HTTP no demuestran persistencia. El backend mantiene las integraciones
 de salidas, devoluciones y concurrencia con base aislada.
 
+`DP-VUE-ISS-004` cubre el alta de proveedor externo con el catálogo vacío. El
+[recorrido de Chromium](../../../tests/e2e/issues.spec.ts) verifica que el formulario
+selecciona el proveedor recién guardado y conserva las observaciones de la salida.
+
+`DP-VUE-ISS-003` verifica que la fila de captura sólo valida al pulsar
+**Agregar**. Guardar un alta o actualizar una salida envía las partidas de la tabla
+aunque la fila de captura esté incompleta.
+
 `DP-VUE-ISS-003` cubre también `CA-RF-ISS-002-4` y la excepción a la
 agrupación de `CA-RF-ISS-004-1`. El [recorrido de ambos perfiles](../../../tests/e2e/issues.spec.ts)
 comprueba las casillas de kilos y metros lineales, la base del rollo de sólo
 lectura, dos tiras iguales en renglones separados y el recálculo del sobrante
-al reasignar una tira. La [prueba unitaria](../../../tests/unit/modules/issues/issueTest.ts)
+al reasignar una tira y el aviso de ingreso a Mermas. La [prueba unitaria](../../../tests/unit/modules/issues/issueTest.ts)
 comprueba la cantidad convertida y la captura sucesiva sin volver a seleccionar
 el artículo. Los efectos persistidos remiten a
 [`CP-INT-ISS-ROLL-001`](../../../../back/docs/testing/automated-test-case-index.md#cortes-de-rollo-en-salidas).
