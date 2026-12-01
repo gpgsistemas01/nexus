@@ -72,12 +72,20 @@ export const APP_NAVIGATION_GROUPS: readonly NavigationGroup[] = [
         id: 'issues',
         title: 'Salidas',
         icon: APP_ICONS.issues,
-        links: Object.entries(ISSUE_CONFIG).map(([resource, config]) => ({
-            title: config.label,
-            to: `/salidas/${config.path}`,
-            icon: APP_ICONS[resource as IssueResource],
-            permission: config.pagePermission,
-        })),
+        links: [
+            ...Object.entries(ISSUE_CONFIG).map(([resource, config]) => ({
+                title: config.label,
+                to: `/salidas/${config.path}`,
+                icon: APP_ICONS[resource as IssueResource],
+                permission: config.pagePermission,
+            })),
+            {
+                title: 'Proveedores externos',
+                to: '/salidas/proveedores-externos',
+                icon: APP_ICONS.suppliers,
+                permission: PERMISSIONS.ISSUE_EXTERNAL_PROVIDERS_MANAGE,
+            },
+        ],
     },
     {
         id: 'movements',

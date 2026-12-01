@@ -17,12 +17,13 @@ los dobles HTTP no demuestran persistencia. El backend mantiene las integracione
 de salidas, devoluciones y concurrencia con base aislada.
 
 `DP-VUE-ISS-004` cubre el alta de proveedor externo con el catálogo vacío. El
-[recorrido de Chromium](../../../tests/e2e/issues.spec.ts) verifica que el formulario
-selecciona el proveedor recién guardado y conserva las observaciones de la salida.
+[recorrido de Chromium](../../../tests/e2e/issues.spec.ts) verifica el área heredada
+en el alta rápida, el filtro por área, el proveedor como solicitante y el foco al
+intentar guardar el catálogo sin área.
 
 `DP-VUE-ISS-003` verifica que la fila de captura sólo valida al pulsar
 **Agregar**. Guardar un alta o actualizar una salida envía las partidas de la tabla
-aunque la fila de captura esté incompleta.
+aunque la fila de captura esté incompleta. Al agregar una partida, el foco vuelve al selector. La edición muestra la marca de las partidas surtidas.
 
 `DP-VUE-ISS-003` cubre también `CA-RF-ISS-002-4` y la excepción a la
 agrupación de `CA-RF-ISS-004-1`. El [recorrido de ambos perfiles](../../../tests/e2e/issues.spec.ts)

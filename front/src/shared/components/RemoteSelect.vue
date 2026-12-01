@@ -3,7 +3,7 @@ import { VAutocomplete } from 'vuetify/components/VAutocomplete';
 import { VBtn } from 'vuetify/components/VBtn';
 import { VProgressCircular } from 'vuetify/components/VProgressCircular';
 import { Intersect as vIntersect } from 'vuetify/directives/intersect';
-import { computed, ref, toRef, watch } from 'vue';
+import { computed, ref, toRef, useTemplateRef, watch } from 'vue';
 import { useSelectedOption } from '../composables/useSelectedOption.js';
 import type { LookupItem, LookupState } from '../lookup.js';
 
@@ -38,6 +38,8 @@ const emit = defineEmits<{
     create: [search: string];
 }>();
 const isMenuOpen = ref(false);
+const autocomplete = useTemplateRef<{ focus: () => void }>('autocomplete');
+defineExpose({ focus: () => autocomplete.value?.focus() });
 const search = ref('');
 const createButton = ref<{ $el: HTMLElement }>();
 let pendingCreateSearch: string | undefined;
@@ -153,6 +155,7 @@ const loadWhenVisible = (isVisible: boolean) => {
 
 <template>
     <VAutocomplete
+        ref="autocomplete"
         class="remote-select"
         :class="{ 'remote-select--selected': currentItem && search === currentItem.title }"
         :menu="isMenuOpen"

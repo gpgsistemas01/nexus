@@ -7,7 +7,7 @@ export const issueHeaderValidation = [
     validateUUID('advisorId'),
     validateUUID('clientId'),
     validateUUID('departmentId'),
-    validateUUID('requesterId'),
+    validateUUID('requesterId', { condition: (_, { req }) => !req.body.externalIssueProviderId }),
     body('externalIssueProviderId').optional().isUUID(4).withMessage('Seleccione un proveedor externo válido.'),
     validateProjectNumber('projectNumber'),
     validateDate('requestDate'),

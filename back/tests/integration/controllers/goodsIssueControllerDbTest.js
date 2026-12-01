@@ -938,24 +938,34 @@ describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles
         await request(app).get(`${issuePath('material')}/${goodsIssue.id}`).expect(200);
     });
 
-    it('restringe los destinos externos, conserva su encabezado y filtra por artículo', async () => {
+    it('usa el proveedor como solicitante, conserva el contacto histórico y filtra por artículo', async () => {
         const provider = await prisma.issueExternalProvider.create({ data: {
-            name: `Taller ${suffix}`, contacts: { create: { fullName: `Contacto ${suffix}` } }
+            name: `Taller ${suffix}`, departmentId: ids.department, contacts: { create: { fullName: `Contacto ${suffix}` } }
         }, include: { contacts: true } });
         externalProviderIds.push(provider.id);
         const unrelated = await prisma.issueExternalProvider.create({ data: { name: `Otro taller ${suffix}` } });
         externalProviderIds.push(unrelated.id);
         const contact = provider.contacts[0];
-        const input = { ...header(), requesterId: contact.id, externalIssueProviderId: provider.id, details: [detail('material')] };
-        sessionAccesses = [{ roleKey: ROLE_KEYS.AUXILIARY, departmentKey: DEPARTMENT_KEYS.SALES, departmentId: ids.department }];
+        const { requesterId: _requester, ...issueHeader } = header();
+        const input = { ...issueHeader, externalIssueProviderId: provider.id, details: [detail('material')], supplyImmediately: false };
+        sessionAccesses = [{ roleKey: ROLE_KEYS.SYSTEM_ADMIN, departmentKey: DEPARTMENT_KEYS.SYSTEMS }];
         try {
             await request(app).post(issuePath('material')).send(input).expect(403);
-            sessionAccesses = [{ roleKey: ROLE_KEYS.SYSTEM_ADMIN, departmentKey: DEPARTMENT_KEYS.SYSTEMS }];
+            sessionAccesses = [{ roleKey: ROLE_KEYS.COORDINATOR, departmentKey: DEPARTMENT_KEYS.WAREHOUSE_AND_SUPPLY }];
             await request(app).post(issuePath('material')).send({ ...input, externalIssueProviderId: unrelated.id }).expect(400);
             const { body: { goodsIssue } } = await request(app).post(issuePath('material')).send(input).expect(200);
             const where = { id: goodsIssue.id };
             expect(await prisma.goodsIssue.findUniqueOrThrow({ where })).toMatchObject({
-                externalIssueProviderId: provider.id, requesterId: null, requesterName: contact.fullName, departmentId: ids.department
+                externalIssueProviderId: provider.id, externalIssueContactId: null, requesterId: null,
+                requesterName: provider.name, departmentId: ids.department
+            });
+            // Un documento anterior a la migración conserva el nombre de su contacto.
+            await prisma.goodsIssue.update({ where, data: { externalIssueContactId: contact.id, requesterName: contact.fullName } });
+            await request(app).patch(`${issuePath('material')}/${goodsIssue.id}/header`).send({
+                ...issueHeader, externalIssueProviderId: provider.id, observations: 'Conserva el solicitante histórico'
+            }).expect(200);
+            expect(await prisma.goodsIssue.findUniqueOrThrow({ where })).toMatchObject({
+                externalIssueContactId: contact.id, requesterName: contact.fullName
             });
             const matching = await request(app).get(issuePath('material')).query({ itemId: ids.material }).expect(200);
             expect(JSON.stringify(matching.body)).toContain(goodsIssue.id);

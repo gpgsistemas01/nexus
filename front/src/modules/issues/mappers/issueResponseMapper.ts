@@ -61,10 +61,11 @@ export const normalizeIssueRow = (value: unknown, resource: IssueResource): Issu
 
     return {
         ...header,
-        requesterId: readText(
-            value,
-            value.externalIssueProviderId ? 'externalIssueContactId' : 'requesterId',
-        ),
+        requesterId: value.externalIssueProviderId
+            ? value.externalIssueContactId == null
+                ? ''
+                : readText(value, 'externalIssueContactId')
+            : readText(value, 'requesterId'),
         ...(typeof value.externalIssueProviderId === 'string' && {
             externalIssueProviderId: readText(value, 'externalIssueProviderId'),
             externalIssueProviderName: readText(value, 'externalIssueProviderName'),

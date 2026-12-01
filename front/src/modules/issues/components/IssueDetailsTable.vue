@@ -195,6 +195,21 @@ const headers = computed<DataTableHeader<IssueDetail>[]>(() => {
 const numeric = ['base', 'height', 'quantity', 'suppliedQuantity', 'returnedQuantity'] as const;
 const sortBy = ref<DataTableSortItem[]>([]);
 
+const deliveryState = (item: IssueDetail) => {
+    if (item.isCanceled || item.suppliedQuantity <= 0) return '';
+
+    return item.isOriginallySupplied || getIssuePendingQuantity(item) <= 0
+        ? 'Surtido'
+        : 'Surtido parcial';
+};
+
+const deliveryClass = (item: IssueDetail) => {
+    const state = deliveryState(item);
+    if (!state) return '';
+
+    return state === 'Surtido' ? 'issue-detail--supplied' : 'issue-detail--partial';
+};
+
 const quantityText = (item: IssueDetail, value: number | null) => {
     const formatted = numberText(value);
     if (value == null || props.resource === 'wastes') return formatted;
@@ -289,6 +304,7 @@ const sortValue = (item: IssueDetail, key: string): unknown => {
             v-model:sort-by="sortBy"
             :headers="headers"
             :items="rows"
+            :row-props="({ item }) => ({ class: deliveryClass(item) })"
             :hide-no-data="!!$slots.entry"
             item-value="id"
             :items-per-page="10"
@@ -323,6 +339,12 @@ const sortValue = (item: IssueDetail, key: string): unknown => {
                     class="detail-supplier"
                 >
                     {{ item.supplierName }}
+                </small>
+                <small
+                    v-if="mode !== 'view' && mode !== 'header' && deliveryState(item)"
+                    class="detail-delivery"
+                >
+                    {{ deliveryState(item) }}
                 </small>
             </template>
             <template #[`item.convertedQuantity`]="{ item }">
@@ -412,6 +434,7 @@ const sortValue = (item: IssueDetail, key: string): unknown => {
         <ResponsiveTableCards
             :headers="headers"
             :rows="rows"
+            :row-class="deliveryClass"
             :format-value="cardValue"
             :sort-by="sortBy"
             sort-rows
@@ -425,6 +448,12 @@ const sortValue = (item: IssueDetail, key: string): unknown => {
                     class="detail-supplier"
                 >
                     {{ item.supplierName }}
+                </small>
+                <small
+                    v-if="mode !== 'view' && mode !== 'header' && deliveryState(item)"
+                    class="detail-delivery"
+                >
+                    {{ deliveryState(item) }}
                 </small>
             </template>
             <template #[`item.fulfillmentStatus`]="{ item }">
@@ -493,5 +522,21 @@ const sortValue = (item: IssueDetail, key: string): unknown => {
 }
 .issue-totals {
     margin-block-start: 1rem;
+}
+.detail-delivery {
+    display: block;
+    font-weight: 600;
+}
+:deep(.issue-detail--supplied),
+:deep(.issue-detail--supplied > td) {
+    background-color: color-mix(
+        in srgb,
+        rgb(var(--v-theme-success)) 10%,
+        rgb(var(--v-theme-surface))
+    );
+}
+:deep(.issue-detail--partial),
+:deep(.issue-detail--partial > td) {
+    background-color: color-mix(in srgb, rgb(var(--v-theme-info)) 10%, rgb(var(--v-theme-surface)));
 }
 </style>

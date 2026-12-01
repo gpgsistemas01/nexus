@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useId } from 'vue';
+import { nextTick, useId, useTemplateRef, watch } from 'vue';
 import { useDisplay } from 'vuetify';
 import { VDialog } from 'vuetify/components/VDialog';
 import { VCard, VCardTitle, VCardText, VCardActions } from 'vuetify/components/VCard';
@@ -8,7 +8,7 @@ import { VDefaultsProvider } from 'vuetify/components/VDefaultsProvider';
 import { controlDefaults } from '../ui/controlDefaults.js';
 import FormErrorDialog from './FormErrorDialog.vue';
 
-withDefaults(
+const props = withDefaults(
     defineProps<{
         title: string;
         eyebrow?: string;
@@ -39,6 +39,37 @@ const emit = defineEmits<{ close: []; submit: [] }>();
 const { smAndDown } = useDisplay();
 const formId = useId();
 const titleId = useId();
+const formElement = useTemplateRef<HTMLFormElement>('formElement');
+let submitted = false;
+
+const focusValidationError = () => {
+    if (!submitted || props.isSubmitting || props.message) return;
+
+    submitted = false;
+    const invalid = Array.from(
+        formElement.value?.querySelectorAll<HTMLElement>(
+            '.v-input--error, [aria-invalid="true"], [data-field-error]',
+        ) ?? [],
+    ).find((element) => element.getClientRects().length && !element.closest('[data-form-draft]'));
+    if (!invalid) return;
+
+    invalid.scrollIntoView({ block: 'center', inline: 'nearest' });
+    const focusable =
+        'input:not([disabled]):not([type="hidden"]), textarea:not([disabled]), select:not([disabled]), [tabindex="-1"]';
+    const target = invalid.matches(focusable)
+        ? invalid
+        : invalid.querySelector<HTMLElement>(focusable);
+    target?.focus({ preventScroll: true });
+};
+
+const submitForm = async () => {
+    submitted = true;
+    emit('submit');
+    await nextTick();
+    focusValidationError();
+};
+
+watch(() => props.isSubmitting, focusValidationError, { flush: 'post' });
 </script>
 
 <template>
@@ -80,9 +111,10 @@ const titleId = useId();
                     </p>
                     <form
                         :id="formId"
+                        ref="formElement"
                         novalidate
                         :aria-busy="isSubmitting"
-                        @submit.prevent="emit('submit')"
+                        @submit.prevent="submitForm"
                     >
                         <slot :form-id="formId" />
                     </form>
