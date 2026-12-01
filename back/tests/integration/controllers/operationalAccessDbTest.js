@@ -1,5 +1,6 @@
 import { ROLE_KEYS } from '../../../src/constants/roles.js';
 import { DEPARTMENT_KEYS } from '../../../src/constants/departments.js';
+import { PERMISSIONS } from '../../../src/shared/constants/permissions.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import cookieParser from 'cookie-parser';
@@ -82,11 +83,19 @@ describe('acceso operativo a salidas e inventario con sesión y políticas reale
             where: { key: DEPARTMENT_KEYS.WAREHOUSE_AND_SUPPLY }, update: {},
             create: { name: 'ALMACÉN Y PROVEDURÍA', key: DEPARTMENT_KEYS.WAREHOUSE_AND_SUPPLY }
         });
-        for (const [key, name] of [[ROLE_KEYS.AUXILIARY, 'Auxiliar'], [ROLE_KEYS.COORDINATOR, 'Coordinador']]) {
+        const systems = await prisma.department.upsert({
+            where: { key: DEPARTMENT_KEYS.SYSTEMS }, update: {},
+            create: { name: 'SISTEMAS', key: DEPARTMENT_KEYS.SYSTEMS }
+        });
+        for (const [key, name, department] of [
+            [ROLE_KEYS.AUXILIARY, 'Auxiliar', warehouse],
+            [ROLE_KEYS.COORDINATOR, 'Coordinador', warehouse],
+            [ROLE_KEYS.SYSTEM_ADMIN, 'Administrador del sistema', systems]
+        ]) {
             const role = await prisma.role.upsert({ where: { key }, update: {}, create: { name, key } });
             const user = await prisma.user.create({ data: {
-                name: `IT Access Warehouse ${key} ${suffix}`, password: 'integration-only',
-                accesses: { create: { roleId: role.id, departmentId: warehouse.id } }
+                name: `IT Access ${key} ${suffix}`, password: 'integration-only',
+                accesses: { create: { roleId: role.id, departmentId: department.id } }
             } });
             users.push(user.id);
             sessions[key] = { cookie: `accessToken=${jwt.sign({ id: user.id }, secret, { expiresIn: '10m' })}` };
@@ -269,12 +278,16 @@ describe('acceso operativo a salidas e inventario con sesión y políticas reale
         }
     });
 
-    it('Almacén administra proveedores por área y registra los tres tipos de salida sin contacto', async () => {
-        const { cookie } = sessions[ROLE_KEYS.COORDINATOR];
+    it.each([
+        ['Almacén', ROLE_KEYS.COORDINATOR], ['Sistemas', ROLE_KEYS.SYSTEM_ADMIN]
+    ])('%s administra proveedores por área y registra los tres tipos de salida sin contacto', async (label, role) => {
+        const { cookie } = sessions[role];
         const directory = '/api/warehouse/issue-external-providers';
         const departmentId = sessions[areas[0]].departmentId;
         const otherArea = sessions[areas[1]].departmentId;
-        const name = `IT Access proveedor externo ${suffix}`;
+        const name = `IT Access proveedor externo ${label} ${suffix}`;
+        await request(app).get('/api/auth/me').set('Cookie', cookie).expect(200)
+            .expect(({ body }) => expect(body.user.permissions).toContain(PERMISSIONS.ISSUE_EXTERNAL_PROVIDERS_MANAGE));
         await request(app).get(directory).set('Cookie', sessions.printingCoordinator.cookie).expect(403);
         await request(app).post(directory).set('Cookie', cookie).send({ name }).expect(400);
         const { body: { entry } } = await request(app).post(directory).set('Cookie', cookie)
@@ -288,12 +301,25 @@ describe('acceso operativo a salidas e inventario con sesión y políticas reale
         for (const resource of ['materials', 'consumables', 'wastes']) {
             const { requesterId: _requester, ...data } = header(departmentId);
             const command = { ...data, externalIssueProviderId: entry.id, details: [detail(resource)], supplyImmediately: false };
+            const before = await stockSnapshot();
+            await request(app).post(issuePath(resource)).set('Cookie', cookie)
+                .send({ ...command, requesterId: ids.requester }).expect(400)
+                .expect(({ body }) => expect(body.errors).toHaveProperty('externalIssueProviderId'));
+            await request(app).post(issuePath(resource)).set('Cookie', cookie)
+                .send({ ...data, details: command.details }).expect(400)
+                .expect(({ body }) => expect(body.errors).toHaveProperty('requesterId'));
             await request(app).post(issuePath(resource)).set('Cookie', sessions.printingCoordinator.cookie).send(command).expect(403);
             await request(app).post(issuePath(resource)).set('Cookie', cookie).send({ ...command, departmentId: otherArea }).expect(400);
+            expect(await stockSnapshot()).toEqual(before);
             const result = await request(app).post(issuePath(resource)).set('Cookie', cookie).send(command)
                 .expect(resource === 'wastes' ? 201 : 200);
+            const id = readIssue(result, resource).id;
+            await request(app).patch(`${issuePath(resource)}/${id}/header`).set('Cookie', cookie)
+                .send({ ...data, externalIssueProviderId: entry.id, requesterId: ids.requester }).expect(400);
+            await request(app).patch(`${issuePath(resource)}/${id}/header`).set('Cookie', cookie)
+                .send(data).expect(400);
             const model = resource === 'wastes' ? prisma.wasteIssue : prisma.goodsIssue;
-            expect(await model.findUniqueOrThrow({ where: { id: readIssue(result, resource).id } })).toMatchObject({
+            expect(await model.findUniqueOrThrow({ where: { id } })).toMatchObject({
                 departmentId, externalIssueProviderId: entry.id, requesterId: null,
                 externalIssueContactId: null, requesterName: name
             });

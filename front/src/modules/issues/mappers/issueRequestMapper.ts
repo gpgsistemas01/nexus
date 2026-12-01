@@ -46,7 +46,7 @@ export const mapIssueFormToRequest = (
         clientId: values.clientId,
         advisorId: values.advisorId,
         departmentId: values.departmentId,
-        ...(values.externalIssueProviderId
+        ...(values.requesterType === 'external'
             ? { externalIssueProviderId: values.externalIssueProviderId }
             : { requesterId: values.requesterId }),
         projectNumber: values.projectNumber.trim(),

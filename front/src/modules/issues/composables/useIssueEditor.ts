@@ -69,7 +69,10 @@ export const useIssueEditor = (options: {
         document,
         canChangeDepartment: options.canChangeDepartment,
         isEnabled: () => canEditHeader && !record.isDisabled(),
-        setHeaderField: (field, value) => form.setFieldValue(field, value, false),
+        setHeaderField: (field, value) => {
+            form.setFieldValue(field, value, false);
+            form.setFieldError(field, undefined);
+        },
     });
 
     const addDetail = (line: IssueDetail) => {

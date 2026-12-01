@@ -42,7 +42,7 @@ export const useIssueHeaderSelection = (options: {
             ),
         computed(() => options.isEnabled() && canReadClients.value),
     );
-    const externalProviderId = computed(() => options.values.externalIssueProviderId);
+    const usesExternalProvider = computed(() => options.values.requesterType === 'external');
     const externalProviders = useRemoteLookup(
         (search, page, signal) =>
             issueExternalDirectoryService.list(
@@ -54,6 +54,7 @@ export const useIssueHeaderSelection = (options: {
             () =>
                 options.has(PERMISSIONS.ISSUE_EXTERNAL_PROVIDERS_MANAGE) &&
                 options.isEnabled() &&
+                usesExternalProvider.value &&
                 !!options.values.departmentId,
         ),
         { preload: false, dependency: computed(() => options.values.departmentId) },
@@ -151,7 +152,7 @@ export const useIssueHeaderSelection = (options: {
         computed(
             () =>
                 options.isEnabled() &&
-                !externalProviderId.value &&
+                !usesExternalProvider.value &&
                 canReadPersons.value &&
                 !!departmentName.value,
         ),
@@ -175,18 +176,22 @@ export const useIssueHeaderSelection = (options: {
         },
         { flush: 'sync' },
     );
+
+    const clearRequester = () => {
+        options.setHeaderField('externalIssueProviderId', '');
+        options.setHeaderField('requesterId', '');
+    };
+
     watch(
         () => options.values.departmentId,
         () => {
-            options.setHeaderField('externalIssueProviderId', '');
-            options.setHeaderField('requesterId', '');
-
+            clearRequester();
             options.setHeaderField('projectNumber', '');
         },
         { flush: 'sync' },
     );
 
-    watch(externalProviderId, () => options.setHeaderField('requesterId', ''), { flush: 'sync' });
+    watch(usesExternalProvider, clearRequester, { flush: 'sync' });
 
     watch([clientName, departmentName], () => {
         if (options.isEnabled()) updateSuggestedProjectNumber();

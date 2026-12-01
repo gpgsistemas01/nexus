@@ -8,6 +8,7 @@ export type IssueReturnCondition =
 
 export type IssueResource = 'materials' | 'consumables' | 'wastes';
 export type IssueMode = 'create' | 'edit' | 'header' | 'append' | 'view' | 'supply' | 'return';
+export type IssueRequesterType = 'internal' | 'external';
 export interface IssueRow {
     historicalDelivery?: HistoricalDeliveryEvidence;
     id: string;
@@ -17,6 +18,7 @@ export interface IssueRow {
     requesterName: string;
     externalIssueProviderId?: string;
     externalIssueProviderName?: string;
+    historicalExternalContactName?: string;
     advisorId: string;
     advisorName: string;
     clientId: string;
@@ -62,6 +64,7 @@ export interface IssueDocument extends IssueRow {
     details: IssueDetail[];
 }
 export interface IssueValues {
+    requesterType: IssueRequesterType;
     externalIssueProviderId: string;
     clientId: string;
     advisorId: string;

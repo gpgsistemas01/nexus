@@ -6,6 +6,7 @@ import DateField from '../../../shared/components/DateField.vue';
 import { VTextarea } from 'vuetify/components/VTextarea';
 import { VCheckbox } from 'vuetify/components/VCheckbox';
 import { VAlert } from 'vuetify/components/VAlert';
+import { VSelect } from 'vuetify/components/VSelect';
 import { FORM_FIELD_LIMITS } from '@nexus/input-validation';
 import RecordEditorDialog from '../../../shared/components/RecordEditorDialog.vue';
 import RemoteSelect from '../../../shared/components/RemoteSelect.vue';
@@ -36,6 +37,7 @@ const props = defineProps<{
     mode: IssueMode;
     resource: IssueResource;
     selects: IssueHeaderSelect[];
+    canChooseRequesterType: boolean;
     canCreateClient: boolean;
     canReadCosts: boolean;
     canSupplyOnCreate: boolean;
@@ -58,6 +60,14 @@ const emit = defineEmits<{
     createClient: [search: string];
     createExternal: [search: string];
 }>();
+const requesterTypes = [
+    { title: 'Persona del área', value: 'internal' },
+    { title: 'Proveedor externo', value: 'external' },
+];
+
+const isRequester = (select: IssueHeaderSelect) =>
+    select.field === 'requesterId' || select.field === 'externalIssueProviderId';
+
 const stripsToSupply = computed(() => {
     if (props.willSupplyOnCreate)
         return props.values.details.filter((row) => row.rollGroup != null);
@@ -136,39 +146,56 @@ const stripsToSupply = computed(() => {
         <slot name="document-actions" />
         <h3>Datos de la salida</h3>
         <VRow>
-            <VCol
+            <template
                 v-for="select in selects"
-                :key="select.field"
-                cols="12"
-                md="6"
+                :key="isRequester(select) ? 'requester' : select.field"
             >
-                <RemoteSelect
-                    :label="select.label"
-                    :model-value="values[select.field]"
-                    :state="select.state"
-                    :error="errors[select.field]"
-                    :initial-option="select.initialOption"
-                    :is-disabled="!canEditHeader || isSubmitting || select.isDisabled"
-                    :hint="select.hint"
-                    :allow-create-without-search="select.field === 'externalIssueProviderId'"
-                    :create-label="
-                        select.field === 'clientId' && canCreateClient
-                            ? 'Registrar cliente'
-                            : select.createLabel
-                    "
-                    @create="
-                        select.field === 'clientId'
-                            ? emit('createClient', $event)
-                            : select.field === 'externalIssueProviderId' &&
-                              emit('createExternal', $event)
-                    "
-                    @update:model-value="emit('update', select.field, $event)"
-                    @blur="emit('blur', select.field)"
-                    @search="emit('search', select.kind, $event)"
-                    @more="emit('more', select.kind)"
-                    @retry="emit('retry', select.kind)"
-                />
-            </VCol>
+                <VCol
+                    v-if="canChooseRequesterType && isRequester(select)"
+                    cols="12"
+                    md="6"
+                >
+                    <VSelect
+                        label="Tipo de solicitante"
+                        :items="requesterTypes"
+                        :model-value="values.requesterType"
+                        :disabled="isSubmitting"
+                        @update:model-value="emit('update', 'requesterType', $event)"
+                    />
+                </VCol>
+                <VCol
+                    cols="12"
+                    md="6"
+                >
+                    <RemoteSelect
+                        :key="select.field"
+                        :label="select.label"
+                        :model-value="values[select.field]"
+                        :state="select.state"
+                        :error="errors[select.field]"
+                        :initial-option="select.initialOption"
+                        :is-disabled="!canEditHeader || isSubmitting || select.isDisabled"
+                        :hint="select.hint"
+                        :allow-create-without-search="select.field === 'externalIssueProviderId'"
+                        :create-label="
+                            select.field === 'clientId' && canCreateClient
+                                ? 'Registrar cliente'
+                                : select.createLabel
+                        "
+                        @create="
+                            select.field === 'clientId'
+                                ? emit('createClient', $event)
+                                : select.field === 'externalIssueProviderId' &&
+                                  emit('createExternal', $event)
+                        "
+                        @update:model-value="emit('update', select.field, $event)"
+                        @blur="emit('blur', select.field)"
+                        @search="emit('search', select.kind, $event)"
+                        @more="emit('more', select.kind)"
+                        @retry="emit('retry', select.kind)"
+                    />
+                </VCol>
+            </template>
             <VCol
                 cols="12"
                 md="6"

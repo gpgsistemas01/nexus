@@ -77,7 +77,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## IssueEditor.defineProps
 
-**Fuente:** [src/modules/issues/components/IssueEditor.vue](../../../../../src/modules/issues/components/IssueEditor.vue) · línea 25, columna 27. **Declaración:** SFC contract.
+**Fuente:** [src/modules/issues/components/IssueEditor.vue](../../../../../src/modules/issues/components/IssueEditor.vue) · línea 26, columna 27. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -94,6 +94,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 | `mode` | `mode: IssueMode;` |
 | `resource` | `resource: IssueResource;` |
 | `selects` | `selects: IssueHeaderSelect[];` |
+| `canChooseRequesterType` | `canChooseRequesterType: boolean;` |
 | `canCreateClient` | `canCreateClient: boolean;` |
 | `canReadCosts` | `canReadCosts: boolean;` |
 | `canSupplyOnCreate` | `canSupplyOnCreate: boolean;` |
@@ -111,7 +112,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## IssueEditor.defineEmits
 
-**Fuente:** [src/modules/issues/components/IssueEditor.vue](../../../../../src/modules/issues/components/IssueEditor.vue) · línea 45, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/issues/components/IssueEditor.vue](../../../../../src/modules/issues/components/IssueEditor.vue) · línea 47, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -470,9 +471,19 @@ Generado con `npm run docs:generate`. No editar manualmente.
 'create' | 'edit' | 'header' | 'append' | 'view' | 'supply' | 'return'
 ```
 
+## IssueRequesterType
+
+**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 11, columna 1. **Declaración:** type.
+
+**Definición completa:**
+
+```typescript
+'internal' | 'external'
+```
+
 ## IssueRow
 
-**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 11, columna 1. **Declaración:** interface.
+**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 12, columna 1. **Declaración:** interface.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -484,6 +495,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 | `requesterName` | `requesterName: string;` |
 | `externalIssueProviderId` | `externalIssueProviderId?: string;` |
 | `externalIssueProviderName` | `externalIssueProviderName?: string;` |
+| `historicalExternalContactName` | `historicalExternalContactName?: string;` |
 | `advisorId` | `advisorId: string;` |
 | `advisorName` | `advisorName: string;` |
 | `clientId` | `clientId: string;` |
@@ -503,7 +515,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## IssueDetail
 
-**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 32, columna 1. **Declaración:** interface.
+**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 34, columna 1. **Declaración:** interface.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -533,7 +545,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## IssueSupplyChanges
 
-**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 57, columna 1. **Declaración:** type.
+**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 59, columna 1. **Declaración:** type.
 
 **Definición completa:**
 
@@ -549,7 +561,7 @@ Partial<
 
 ## IssueDocument
 
-**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 60, columna 1. **Declaración:** interface.
+**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 62, columna 1. **Declaración:** interface.
 
 **Extensión/implementación:** `extends IssueRow`.
 
@@ -565,10 +577,11 @@ Partial<
 
 ## IssueValues
 
-**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 64, columna 1. **Declaración:** interface.
+**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 66, columna 1. **Declaración:** interface.
 
 | Miembro | Firma completa |
 | --- | --- |
+| `requesterType` | `requesterType: IssueRequesterType;` |
 | `externalIssueProviderId` | `externalIssueProviderId: string;` |
 | `clientId` | `clientId: string;` |
 | `advisorId` | `advisorId: string;` |
@@ -581,11 +594,12 @@ Partial<
 
 | Relación | Destino | Origen de la referencia |
 | --- | --- | --- |
+| dependency | [IssueRequesterType](../../../../../src/modules/issues/issue.ts) | `requesterType` |
 | association | [IssueDetail](../../../../../src/modules/issues/issue.ts) | `details` |
 
 ## IssueField
 
-**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 75, columna 1. **Declaración:** type.
+**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 78, columna 1. **Declaración:** type.
 
 **Definición completa:**
 
@@ -599,7 +613,7 @@ keyof IssueValues
 
 ## IssueWriteMode
 
-**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 76, columna 1. **Declaración:** type.
+**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 79, columna 1. **Declaración:** type.
 
 **Definición completa:**
 
@@ -609,7 +623,7 @@ keyof IssueValues
 
 ## IssueOpenMode
 
-**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 77, columna 1. **Declaración:** type.
+**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 80, columna 1. **Declaración:** type.
 
 **Definición completa:**
 
@@ -619,7 +633,7 @@ keyof IssueValues
 
 ## IssueWriteTarget
 
-**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 78, columna 1. **Declaración:** type.
+**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 81, columna 1. **Declaración:** type.
 
 **Definición completa:**
 
@@ -635,7 +649,7 @@ keyof IssueValues
 
 ## IssueTarget
 
-**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 81, columna 1. **Declaración:** type.
+**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 84, columna 1. **Declaración:** type.
 
 **Definición completa:**
 
@@ -650,7 +664,7 @@ IssueWriteTarget | { mode: 'view' | 'return'; document: IssueDocument }
 
 ## IssueFilters
 
-**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 82, columna 1. **Declaración:** interface.
+**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 85, columna 1. **Declaración:** interface.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -665,7 +679,7 @@ IssueWriteTarget | { mode: 'view' | 'return'; document: IssueDocument }
 
 ## IssueQuery
 
-**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 92, columna 1. **Declaración:** type.
+**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 95, columna 1. **Declaración:** type.
 
 **Definición completa:**
 
@@ -680,7 +694,7 @@ RecordQuery & IssueFilters
 
 ## IssueLookup
 
-**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 93, columna 1. **Declaración:** type.
+**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 96, columna 1. **Declaración:** type.
 
 **Definición completa:**
 
@@ -690,7 +704,7 @@ RecordQuery & IssueFilters
 
 ## IssueHeaderSelect
 
-**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 94, columna 1. **Declaración:** interface.
+**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 97, columna 1. **Declaración:** interface.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -710,7 +724,7 @@ RecordQuery & IssueFilters
 
 ## IssueFilterSelect
 
-**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 104, columna 1. **Declaración:** interface.
+**Fuente:** [src/modules/issues/issue.ts](../../../../../src/modules/issues/issue.ts) · línea 107, columna 1. **Declaración:** interface.
 
 | Miembro | Firma completa |
 | --- | --- |

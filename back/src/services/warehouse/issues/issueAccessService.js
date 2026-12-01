@@ -39,6 +39,6 @@ export const resolveIssueImmediateSupply = ({ accesses, permission, requested })
 
 export const assertIssueExternalAccess = (accesses = []) => {
     if (!hasGrantedPermission(accesses, PERMISSIONS.ISSUE_EXTERNAL_PROVIDERS_MANAGE)) {
-        throw new ForbiddenError('Sólo Almacén puede registrar destinos externos.');
+        throw new ForbiddenError('Sólo Almacén y Sistemas pueden registrar destinos externos.');
     }
 };

@@ -28,6 +28,12 @@ describe('políticas funcionales de acceso', () => {
         expect(getGrantedPermissions([systems, warehouseOperator])).not.toContain(PERMISSIONS.ISSUES_AUTO_SUPPLY);
         expect(getGrantedPermissions([systems, warehouseCoordinator])).toContain(PERMISSIONS.ISSUES_AUTO_SUPPLY);
     });
+    it.each([
+        [ROLE_KEYS.SYSTEM_ADMIN, DEPARTMENT_KEYS.SYSTEMS],
+        [ROLE_KEYS.COORDINATOR, DEPARTMENT_KEYS.WAREHOUSE_AND_SUPPLY]
+    ])('permite administrar los proveedores externos a %s / %s', (roleKey, departmentKey) => {
+        expect(getGrantedPermissions([{ roleKey, departmentKey }])).toContain(PERMISSIONS.ISSUE_EXTERNAL_PROVIDERS_MANAGE);
+    });
     const operationalDepartments = [
         DEPARTMENT_KEYS.PRINTING,
         DEPARTMENT_KEYS.ROUTER,
@@ -74,6 +80,7 @@ describe('políticas funcionales de acceso', () => {
                 PERMISSIONS.INVENTORY_COSTS_READ, PERMISSIONS.WAREHOUSE_REPORTS_READ,
                 PERMISSIONS.GOODS_RECEIPTS_MANAGE, PERMISSIONS.GOODS_RECEIPTS_PAGE_VIEW,
                 PERMISSIONS.SUPPLIERS_MANAGE, PERMISSIONS.SUPPLIERS_UPDATE, PERMISSIONS.SUPPLIERS_PAGE_VIEW,
+                PERMISSIONS.ISSUE_EXTERNAL_PROVIDERS_MANAGE,
                 PERMISSIONS.CLIENTS_CREATE, PERMISSIONS.PERSONS_WRITE, PERMISSIONS.CATALOGS_MANAGE, PERMISSIONS.MATERIAL_CATALOGS_MANAGE
             ]) {
                 expect(permissions).not.toContain(permission);

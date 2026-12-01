@@ -61,14 +61,13 @@ export const normalizeIssueRow = (value: unknown, resource: IssueResource): Issu
 
     return {
         ...header,
-        requesterId: value.externalIssueProviderId
-            ? value.externalIssueContactId == null
-                ? ''
-                : readText(value, 'externalIssueContactId')
-            : readText(value, 'requesterId'),
+        requesterId: value.externalIssueProviderId ? '' : readText(value, 'requesterId'),
         ...(typeof value.externalIssueProviderId === 'string' && {
             externalIssueProviderId: readText(value, 'externalIssueProviderId'),
             externalIssueProviderName: readText(value, 'externalIssueProviderName'),
+            ...(value.externalIssueContactId != null && {
+                historicalExternalContactName: header.requesterName,
+            }),
         }),
         ...(returnCondition && { returnCondition }),
         ...(value.historicalDeliveryBatch != null && {

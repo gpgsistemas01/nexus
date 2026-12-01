@@ -60,6 +60,9 @@ salidas de Materiales, Consumibles y Mermas para todas las áreas. Las demás
 asignaciones autorizadas limitan consulta y escritura al ID de sus áreas.
 `issueAccessService` construye el filtro común y comprueba el destino de la captura;
 las ediciones verifican también la pertenencia del documento dentro de la transacción.
+El permiso `issues:external-providers-manage` habilita el catálogo y el registro de
+salidas a proveedores externos para Almacén y Sistemas. El área de la salida sigue
+sujeta al alcance de la cuenta.
 `organization` expone indicadores informativos y no sustituye los permisos del servidor.
 
 Las áreas `IMPRESIÓN`, `TALLER 3D` (Taller/Herrería), `ROUTER`, `PT/TRÁFICO`, `INSTALACIONES` y `ACABADOS`

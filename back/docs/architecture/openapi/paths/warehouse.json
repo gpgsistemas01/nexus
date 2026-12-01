@@ -5004,7 +5004,7 @@
         "Salidas de consumibles",
         "Salidas de mermas"
       ],
-      "description": "Almacén administra el catálogo de proveedores externos de Salidas.",
+      "description": "Almacén y Sistemas administran el catálogo de proveedores externos de Salidas.",
       "security": [
         {
           "cookieAuth": []
@@ -5086,7 +5086,7 @@
         "Salidas de consumibles",
         "Salidas de mermas"
       ],
-      "description": "Almacén administra el catálogo de proveedores externos de Salidas.",
+      "description": "Almacén y Sistemas administran el catálogo de proveedores externos de Salidas.",
       "security": [
         {
           "cookieAuth": []
@@ -5160,7 +5160,7 @@
         "Salidas de consumibles",
         "Salidas de mermas"
       ],
-      "description": "Catálogo de contactos legados para Almacén. El proveedor es el solicitante en las nuevas salidas externas.",
+      "description": "Catálogo de contactos legados para Almacén y Sistemas. El proveedor es el solicitante en las nuevas salidas externas.",
       "security": [
         {
           "cookieAuth": []
@@ -5247,7 +5247,7 @@
         "Salidas de consumibles",
         "Salidas de mermas"
       ],
-      "description": "Catálogo de contactos legados para Almacén. El proveedor es el solicitante en las nuevas salidas externas.",
+      "description": "Catálogo de contactos legados para Almacén y Sistemas. El proveedor es el solicitante en las nuevas salidas externas.",
       "security": [
         {
           "cookieAuth": []
@@ -5337,7 +5337,7 @@
         "Salidas de consumibles",
         "Salidas de mermas"
       ],
-      "description": "Almacén administra el catálogo de proveedores externos de Salidas.",
+      "description": "Almacén y Sistemas administran el catálogo de proveedores externos de Salidas.",
       "security": [
         {
           "cookieAuth": []

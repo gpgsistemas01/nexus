@@ -950,8 +950,6 @@ describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles
         const input = { ...issueHeader, externalIssueProviderId: provider.id, details: [detail('material')], supplyImmediately: false };
         sessionAccesses = [{ roleKey: ROLE_KEYS.SYSTEM_ADMIN, departmentKey: DEPARTMENT_KEYS.SYSTEMS }];
         try {
-            await request(app).post(issuePath('material')).send(input).expect(403);
-            sessionAccesses = [{ roleKey: ROLE_KEYS.COORDINATOR, departmentKey: DEPARTMENT_KEYS.WAREHOUSE_AND_SUPPLY }];
             await request(app).post(issuePath('material')).send({ ...input, externalIssueProviderId: unrelated.id }).expect(400);
             const { body: { goodsIssue } } = await request(app).post(issuePath('material')).send(input).expect(200);
             const where = { id: goodsIssue.id };
