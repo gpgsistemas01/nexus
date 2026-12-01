@@ -1,31 +1,65 @@
 import { apiClient } from '../../../shared/http/apiClient.js';
 import { API_PATHS } from '../../../shared/http/apiPaths.js';
-import { lookupParams } from '../../../shared/http/pageParams.js';
+import { lookupParams, pageParams } from '../../../shared/http/pageParams.js';
 import { requestPage } from '../../../shared/http/pageRequest.js';
-import { readText } from '../../../shared/http/recordContract.js';
+import { readRecord, readState, readText } from '../../../shared/http/recordContract.js';
+import { isRecord } from '../../../shared/utils/isRecord.js';
 import type { LookupItem, LookupQuery } from '../../../shared/lookup.js';
+import type { RecordQuery } from '../../../shared/list.js';
 
 const directoryPath = API_PATHS.issueExternalProviders;
 
-const entryPath = (providerId?: string) =>
-    providerId ? `${directoryPath}/${encodeURIComponent(providerId)}/contacts` : directoryPath;
-
-const option = (row: Record<string, unknown>, providerId?: string): LookupItem => ({
+const option = (row: Record<string, unknown>): LookupItem => ({
     id: readText(row, 'id'),
-    title: readText(row, providerId ? 'fullName' : 'name'),
+    title: readText(row, 'name'),
     data: row,
 });
 
+const provider = (value: unknown) => {
+    const row = readRecord(value);
+    const department = isRecord(row.department) ? option(row.department) : undefined;
+    return {
+        id: row.id,
+        version: row.version,
+        name: readText(row, 'name'),
+        isActive: readState(row),
+        department,
+        departmentName: department?.title ?? 'Sin área asignada',
+    };
+};
+
+export type ExternalIssueProvider = ReturnType<typeof provider>;
+
 export const issueExternalDirectoryService = {
-    async list(query: LookupQuery, signal: AbortSignal, providerId?: string) {
-        const page = await requestPage(`${entryPath(providerId)}?${lookupParams(query)}`, signal);
-        return { ...page, data: page.data.map((row) => option(row, providerId)) };
+    async list(query: LookupQuery, signal: AbortSignal, departmentId: string) {
+        const params = lookupParams(query);
+        params.set('departmentId', departmentId);
+        const page = await requestPage(`${directoryPath}?${params}`, signal);
+        return { ...page, data: page.data.map(option) };
     },
-    async create(name: string, providerId?: string) {
+    async listDirectory(query: RecordQuery, signal: AbortSignal) {
+        const params = pageParams(query);
+        params.set('management', 'true');
+        const page = await requestPage(`${directoryPath}?${params}`, signal);
+        return { ...page, data: page.data.map(provider) };
+    },
+    async save(
+        values: { name: string; departmentId: string; isActive: boolean },
+        signal: AbortSignal,
+        current?: ExternalIssueProvider,
+    ) {
         const { entry } = await apiClient.request<{ entry: Record<string, unknown> }>(
-            entryPath(providerId),
-            { method: 'POST', data: { name } },
+            current ? `${directoryPath}/${encodeURIComponent(current.id)}` : directoryPath,
+            {
+                method: current ? 'PUT' : 'POST',
+                signal,
+                data: {
+                    name: values.name.trim(),
+                    departmentId: values.departmentId,
+                    ...(current && { isActive: values.isActive, expectedVersion: current.version }),
+                },
+            },
         );
-        return option(entry, providerId);
+        return provider(entry);
     },
 };

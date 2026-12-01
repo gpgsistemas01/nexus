@@ -33,7 +33,12 @@ sistema debe rechazar altas o cambios a un área ajena y no debe exponer un docu
 fuera del alcance de la cuenta. Estos rechazos no deben modificar documentos,
 detalles, existencias ni movimientos. Los estados HTTP se precisan en el
 [contrato del cliente](../../../architecture/contracts/client-contracts.md).
-Almacén y Sistemas pueden registrar destinos externos de Materiales, Consumibles y Mermas. El selector permite dar de alta un proveedor aunque el catálogo esté vacío. Al guardar el proveedor, Vue lo selecciona y conserva la captura de la salida. El contacto debe pertenecer al proveedor externo seleccionado. El área interna responsable mantiene el alcance de acceso.
+Sólo Almacén puede registrar salidas a proveedores externos de Materiales,
+Consumibles y Mermas. Cada proveedor nuevo tiene un área. El selector muestra
+proveedores activos del área elegida. Al seleccionar uno, figura como solicitante.
+El alta rápida guarda el área de la salida y conserva la captura en curso. En
+**Salidas → Proveedores externos**, Almacén puede consultar, crear, reasignar o
+desactivar proveedores. Cambiar el área reinicia el destino seleccionado.
 
 Los permisos de surtido y devolución se verifican por separado y siguen reservados
 a Almacén y administración.

@@ -98,6 +98,13 @@ export const createAppRouter = (
                         component: () => import('../pages/IssueWorkspace.vue'),
                         props: { resource: 'materials' },
                     },
+                    {
+                        path: 'proveedores-externos',
+                        name: 'external-issue-providers',
+                        meta: { permission: PERMISSIONS.ISSUE_EXTERNAL_PROVIDERS_MANAGE },
+                        component: () =>
+                            import('../../modules/issues/pages/ExternalIssueProvidersPage.vue'),
+                    },
                     ...Object.entries(ISSUE_CONFIG).map(([resource, config]) => ({
                         path: config.path,
                         name: `issues-${resource}`,

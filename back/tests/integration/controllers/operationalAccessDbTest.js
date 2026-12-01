@@ -14,6 +14,7 @@ const suffix = randomUUID().slice(0, 8);
 const ids = {};
 const sessions = {};
 const users = [];
+const externalProviders = [];
 let prisma;
 let app;
 let previousSecret;
@@ -137,6 +138,7 @@ describe('acceso operativo a salidas e inventario con sesión y políticas reale
             await prisma.goodsIssueDetail.deleteMany({ where: { goodsIssue: issueWhere } });
             await prisma.goodsIssue.deleteMany({ where: issueWhere });
             await prisma.wasteIssue.deleteMany({ where: issueWhere });
+            await prisma.issueExternalProvider.deleteMany({ where: { id: { in: externalProviders } } });
             if (ids.waste) await prisma.waste.delete({ where: { id: ids.waste } });
             if (ids.supplier) {
                 await prisma.supplierMaterial.deleteMany({ where: { supplierId: ids.supplier } });
@@ -265,6 +267,46 @@ describe('acceso operativo a salidas e inventario con sesión y políticas reale
             }
             expect((await model.findUniqueOrThrow({ where: { id } })).departmentId).toBe(originalArea);
         }
+    });
+
+    it('Almacén administra proveedores por área y registra los tres tipos de salida sin contacto', async () => {
+        const { cookie } = sessions[ROLE_KEYS.COORDINATOR];
+        const directory = '/api/warehouse/issue-external-providers';
+        const departmentId = sessions[areas[0]].departmentId;
+        const otherArea = sessions[areas[1]].departmentId;
+        const name = `IT Access proveedor externo ${suffix}`;
+        await request(app).get(directory).set('Cookie', sessions.printingCoordinator.cookie).expect(403);
+        await request(app).post(directory).set('Cookie', cookie).send({ name }).expect(400);
+        const { body: { entry } } = await request(app).post(directory).set('Cookie', cookie)
+            .send({ name, departmentId }).expect(201);
+        externalProviders.push(entry.id);
+        expect(entry).toMatchObject({ version: 0, departmentId, department: { id: departmentId, name: areas[0] } });
+        for (const [area, shouldAppear] of [[departmentId, true], [otherArea, false]]) {
+            const { body } = await request(app).get(directory).set('Cookie', cookie).query({ departmentId: area, search: name }).expect(200);
+            expect(body.data.map(provider => provider.id)).toEqual(shouldAppear ? [entry.id] : []);
+        }
+        for (const resource of ['materials', 'consumables', 'wastes']) {
+            const { requesterId: _requester, ...data } = header(departmentId);
+            const command = { ...data, externalIssueProviderId: entry.id, details: [detail(resource)], supplyImmediately: false };
+            await request(app).post(issuePath(resource)).set('Cookie', sessions.printingCoordinator.cookie).send(command).expect(403);
+            await request(app).post(issuePath(resource)).set('Cookie', cookie).send({ ...command, departmentId: otherArea }).expect(400);
+            const result = await request(app).post(issuePath(resource)).set('Cookie', cookie).send(command)
+                .expect(resource === 'wastes' ? 201 : 200);
+            const model = resource === 'wastes' ? prisma.wasteIssue : prisma.goodsIssue;
+            expect(await model.findUniqueOrThrow({ where: { id: readIssue(result, resource).id } })).toMatchObject({
+                departmentId, externalIssueProviderId: entry.id, requesterId: null,
+                externalIssueContactId: null, requesterName: name
+            });
+        }
+        const updated = { name, departmentId: otherArea, isActive: false, expectedVersion: entry.version };
+        await request(app).put(`${directory}/inválido`).set('Cookie', cookie).send(updated).expect(400);
+        await request(app).put(`${directory}/${entry.id}`).set('Cookie', cookie).send(updated).expect(200)
+            .expect(({ body }) => expect(body.entry).toMatchObject({ version: 1, departmentId: otherArea, isActive: false }));
+        await request(app).put(`${directory}/${entry.id}`).set('Cookie', cookie).send(updated).expect(409);
+        await request(app).get(directory).set('Cookie', cookie).query({ departmentId: otherArea, search: name }).expect(200)
+            .expect(({ body }) => expect(body.data).toEqual([]));
+        await request(app).get(directory).set('Cookie', cookie).query({ management: true, search: name }).expect(200)
+            .expect(({ body }) => expect(body.data).toMatchObject([{ id: entry.id, isActive: false, departmentId: otherArea }]));
     });
 
     it.each([[ROLE_KEYS.AUXILIARY, undefined, true], [ROLE_KEYS.COORDINATOR, undefined, true], [ROLE_KEYS.COORDINATOR, false, false]])(

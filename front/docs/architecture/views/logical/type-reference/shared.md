@@ -203,10 +203,11 @@ Generado con `npm run docs:generate`. No editar manualmente.
 | `showSubmit` | `showSubmit?: boolean;` |
 | `closeLabel` | `closeLabel?: string;` |
 | `retainFocus` | `retainFocus?: boolean;` |
+| `isSubmitDisabled` | `isSubmitDisabled?: boolean;` |
 
 ## RecordEditorDialog.defineEmits
 
-**Fuente:** [src/shared/components/RecordEditorDialog.vue](../../../../../src/shared/components/RecordEditorDialog.vue) · línea 32, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/shared/components/RecordEditorDialog.vue](../../../../../src/shared/components/RecordEditorDialog.vue) · línea 33, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |

@@ -128,7 +128,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 | `close` | `close: [];` |
 | `reload` | `reload: [];` |
 | `createClient` | `createClient: [search: string];` |
-| `createExternal` | `createExternal: [field: 'externalIssueProviderId' \| 'requesterId', search: string];` |
+| `createExternal` | `createExternal: [search: string];` |
 
 | Relación | Destino | Origen de la referencia |
 | --- | --- | --- |
@@ -725,6 +725,35 @@ RecordQuery & IssueFilters
 | --- | --- | --- |
 | association | [LookupState](../../../../../src/shared/lookup.ts) | `state` |
 
+## ExternalIssueProviderEditorPage.defineProps
+
+**Fuente:** [src/modules/issues/pages/ExternalIssueProviderEditorPage.vue](../../../../../src/modules/issues/pages/ExternalIssueProviderEditorPage.vue) · línea 17, columna 27. **Declaración:** SFC contract.
+
+| Miembro | Firma completa |
+| --- | --- |
+| `provider` | `provider?: ExternalIssueProvider;` |
+| `fixedDepartment` | `fixedDepartment?: LookupItem;` |
+| `initialName` | `initialName?: string;` |
+
+| Relación | Destino | Origen de la referencia |
+| --- | --- | --- |
+| dependency | [ExternalIssueProvider](../../../../../src/modules/issues/services/issueExternalDirectoryService.ts) | `provider` |
+| association | [LookupItem](../../../../../src/shared/lookup.ts) | `fixedDepartment` |
+
+## ExternalIssueProviderEditorPage.defineEmits
+
+**Fuente:** [src/modules/issues/pages/ExternalIssueProviderEditorPage.vue](../../../../../src/modules/issues/pages/ExternalIssueProviderEditorPage.vue) · línea 22, columna 26. **Declaración:** SFC contract.
+
+| Miembro | Firma completa |
+| --- | --- |
+| `close` | `close: [];` |
+| `reload` | `reload: [];` |
+| `saved` | `saved: [provider: ExternalIssueProvider]` |
+
+| Relación | Destino | Origen de la referencia |
+| --- | --- | --- |
+| dependency | [ExternalIssueProvider](../../../../../src/modules/issues/services/issueExternalDirectoryService.ts) | `saved` |
+
 ## HistoricalDeliveryPage.defineProps
 
 **Fuente:** [src/modules/issues/pages/HistoricalDeliveryPage.vue](../../../../../src/modules/issues/pages/HistoricalDeliveryPage.vue) · línea 6, columna 27. **Declaración:** SFC contract.
@@ -750,7 +779,7 @@ RecordQuery & IssueFilters
 
 ## IssueEditorPage.defineProps
 
-**Fuente:** [src/modules/issues/pages/IssueEditorPage.vue](../../../../../src/modules/issues/pages/IssueEditorPage.vue) · línea 24, columna 27. **Declaración:** SFC contract.
+**Fuente:** [src/modules/issues/pages/IssueEditorPage.vue](../../../../../src/modules/issues/pages/IssueEditorPage.vue) · línea 23, columna 27. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -765,7 +794,7 @@ RecordQuery & IssueFilters
 
 ## IssueEditorPage.defineEmits
 
-**Fuente:** [src/modules/issues/pages/IssueEditorPage.vue](../../../../../src/modules/issues/pages/IssueEditorPage.vue) · línea 29, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/issues/pages/IssueEditorPage.vue](../../../../../src/modules/issues/pages/IssueEditorPage.vue) · línea 28, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -782,19 +811,9 @@ RecordQuery & IssueFilters
 | dependency | [MutationConfirmation](../../../../../src/shared/http/recordContract.ts) | `detailSaved` |
 | dependency | [LookupCreation](../../../../../src/shared/lookup.ts) | `createClient` |
 
-## ExternalField
-
-**Fuente:** [src/modules/issues/pages/IssueEditorPage.vue](../../../../../src/modules/issues/pages/IssueEditorPage.vue) · línea 46, columna 1. **Declaración:** type.
-
-**Definición completa:**
-
-```typescript
-'externalIssueProviderId' | 'requesterId'
-```
-
 ## IssueLineEntryPage.defineProps
 
-**Fuente:** [src/modules/issues/pages/IssueLineEntryPage.vue](../../../../../src/modules/issues/pages/IssueLineEntryPage.vue) · línea 8, columna 27. **Declaración:** SFC contract.
+**Fuente:** [src/modules/issues/pages/IssueLineEntryPage.vue](../../../../../src/modules/issues/pages/IssueLineEntryPage.vue) · línea 9, columna 27. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -811,7 +830,7 @@ RecordQuery & IssueFilters
 
 ## IssueLineEntryPage.defineEmits
 
-**Fuente:** [src/modules/issues/pages/IssueLineEntryPage.vue](../../../../../src/modules/issues/pages/IssueLineEntryPage.vue) · línea 16, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/issues/pages/IssueLineEntryPage.vue](../../../../../src/modules/issues/pages/IssueLineEntryPage.vue) · línea 17, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -874,6 +893,16 @@ RecordQuery & IssueFilters
 | Relación | Destino | Origen de la referencia |
 | --- | --- | --- |
 | dependency | [MutationConfirmation](../../../../../src/shared/http/recordContract.ts) | `saved` |
+
+## ExternalIssueProvider
+
+**Fuente:** [src/modules/issues/services/issueExternalDirectoryService.ts](../../../../../src/modules/issues/services/issueExternalDirectoryService.ts) · línea 31, columna 1. **Declaración:** type.
+
+**Definición completa:**
+
+```typescript
+ReturnType<typeof provider>
+```
 
 ## IssueLookupRequest
 

@@ -64,6 +64,10 @@ const issueSupplyPolicy = createPolicy({
 });
 
 export const AUTHORIZATION_POLICIES = Object.freeze({
+    [PERMISSIONS.ISSUE_EXTERNAL_PROVIDERS_MANAGE]: createPolicy({
+        roles: operationalAccessPolicy.roleKeys,
+        departments: [DEPARTMENT_KEYS.WAREHOUSE_AND_SUPPLY]
+    }),
     [PERMISSIONS.ISSUES_RECONCILE]: createAccessConditions([
         { roleKey: ROLE_KEYS.SYSTEM_ADMIN, departmentKey: DEPARTMENT_KEYS.SYSTEMS },
         { roleKey: ROLE_KEYS.COORDINATOR, departmentKey: DEPARTMENT_KEYS.WAREHOUSE_AND_SUPPLY }

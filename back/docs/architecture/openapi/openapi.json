@@ -260,6 +260,9 @@
     },
     "/api/warehouse/issue-external-providers/{providerId}/contacts": {
       "$ref": "./paths/warehouse.json#/~1api~1warehouse~1issue-external-providers~1{providerId}~1contacts"
+    },
+    "/api/warehouse/issue-external-providers/{providerId}": {
+      "$ref": "./paths/warehouse.json#/~1api~1warehouse~1issue-external-providers~1{providerId}"
     }
   },
   "components": {
@@ -572,6 +575,9 @@
       },
       "WasteIssueCreateRequest": {
         "$ref": "./components/warehouse-schemas.json#/WasteIssueCreateRequest"
+      },
+      "IssueExternalProvider": {
+        "$ref": "./components/warehouse-schemas.json#/IssueExternalProvider"
       }
     },
     "parameters": {

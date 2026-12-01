@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import { isRecord } from '../../../shared/utils/isRecord.js';
 import DetailEntryRow from '../../../shared/components/DetailEntryRow.vue';
 import { VTextField } from 'vuetify/components/VTextField';
@@ -51,16 +51,20 @@ const supplierName = computed(() => {
     const supplier = props.selected?.data.supplier;
     return isRecord(supplier) ? String(supplier.tradeName ?? '') : '';
 });
+const articleSelect = useTemplateRef<InstanceType<typeof RemoteSelect>>('articleSelect');
+defineExpose({ focusArticle: () => articleSelect.value?.focus() });
 </script>
 
 <template>
     <DetailEntryRow
+        data-form-draft
         :columns="columns"
         :selected="selected"
         @keydown.enter.prevent="!isDisabled && emit('add')"
     >
         <template #name="{ article }">
             <RemoteSelect
+                ref="articleSelect"
                 :label="label"
                 :model-value="values.itemId"
                 :state="state"

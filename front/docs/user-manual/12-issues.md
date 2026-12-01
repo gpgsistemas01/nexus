@@ -42,20 +42,29 @@ seleccionada al limpiar filtros.
 <!-- manual:any goods:issues-manage waste:issues-manage -->
 ## Registrar una solicitud
 
-1. Pulse **Nueva salida** y seleccione cliente, asesor y solicitante. Si su cuenta
-   tiene una sola área autorizada, aparecerá seleccionada y bloqueada. Si tiene
-   varias asignaciones, elija el área de la solicitud.
+1. Pulse **Nueva salida**, seleccione cliente y asesor, y elija el área antes del
+   solicitante. Si su cuenta tiene una sola área autorizada, aparecerá seleccionada
+   y bloqueada.
 2. Capture proyecto, fecha y observaciones. Para **GPG INTERNO**, conserve el proyecto del área.
 3. En el último renglón de detalles, seleccione el artículo en su columna, capture **Cantidad** bajo **Salida** y pulse **Agregar**.
 4. Revise las partidas, pulse **Guardar** y compruebe el folio y su estado.
 
 La fila de captura se valida al pulsar **Agregar**. **Guardar** y
-**Actualizar** toman las partidas que ya están en la tabla.
+**Actualizar** toman las partidas que ya están en la tabla. Al agregar una partida,
+el foco vuelve al selector de artículo. Si el formulario tiene un error, el modal
+se desplaza al primero. Las partidas surtidas y parcialmente surtidas se distinguen
+en la tabla y en las fichas móviles.
 
-En Materiales, Consumibles y Mermas, Almacén y Sistemas pueden abrir
-**Proveedor externo** y elegir uno del catálogo o pulsar **Registrar proveedor externo**.
-Al guardar el nombre, el proveedor queda seleccionado en la salida. Elija su contacto
-en **Solicitante** y el **Área responsable** interna. El catálogo es independiente de Compras.
+### Salidas a proveedores externos
+
+En Materiales, Consumibles y Mermas, Almacén selecciona el **Área** y después un
+**Proveedor externo** de esa área. El proveedor figura como **Solicitante**.
+Desde el mismo selector, **Registrar proveedor externo** guarda el proveedor
+con el área de la salida y lo selecciona al volver al formulario.
+
+En **Salidas → Proveedores externos** puede buscar, registrar, reasignar el área
+o desactivar proveedores. Los registros **Sin área asignada** requieren que
+Almacén indique el área antes de usarlos en una salida.
 
 <!-- module:any reference salidas-materiales -->
 

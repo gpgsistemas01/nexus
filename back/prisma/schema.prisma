@@ -17,6 +17,7 @@ model Department {
   accesses       UserRoleDepartment[]
   goodsIssues    GoodsIssue[]
   wasteIssues    WasteIssue[]
+  externalIssueProviders IssueExternalProvider[]
 }
 
 model Role {
@@ -517,10 +518,12 @@ model WasteIssue {
   externalIssueProviderId String? @db.Uuid
   externalIssueProviderName String? @db.VarChar(120)
   externalRequester IssueExternalContact? @relation(fields: [externalIssueContactId, externalIssueProviderId], references: [id, providerId], onDelete: Restrict, map: "WasteIssue_externalRequester_fkey")
+  externalProvider  IssueExternalProvider? @relation(fields: [externalIssueProviderId], references: [id], onDelete: Restrict, map: "WasteIssue_externalIssueProviderId_fkey")
 
   @@index([createdById])
   @@index([departmentId])
   @@index([requesterId])
+  @@index([externalIssueProviderId])
   @@index([externalIssueContactId, externalIssueProviderId])
   @@index([clientId])
   @@index([advisorId])
@@ -733,11 +736,13 @@ model GoodsIssue {
   externalIssueProviderId String? @db.Uuid
   externalIssueProviderName String? @db.VarChar(120)
   externalRequester IssueExternalContact? @relation(fields: [externalIssueContactId, externalIssueProviderId], references: [id, providerId], onDelete: Restrict, map: "GoodsIssue_externalRequester_fkey")
+  externalProvider  IssueExternalProvider? @relation(fields: [externalIssueProviderId], references: [id], onDelete: Restrict, map: "GoodsIssue_externalIssueProviderId_fkey")
 
   @@index([type, requestDate, id])
   @@index([historicalDeliveryBatchId])
   @@index([departmentId])
   @@index([requesterId])
+  @@index([externalIssueProviderId])
   @@index([externalIssueContactId, externalIssueProviderId])
   @@index([clientId])
   @@index([fulfillmentStatusId])
@@ -1086,7 +1091,14 @@ model IssueExternalProvider {
   id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name String @unique @db.VarChar(120)
   isActive Boolean @default(true)
+  version Int @default(0)
+  departmentId String? @db.Uuid
+  department Department? @relation(fields: [departmentId], references: [id], onDelete: Restrict)
   contacts IssueExternalContact[]
+  goodsIssues GoodsIssue[]
+  wasteIssues WasteIssue[]
+
+  @@index([departmentId])
 }
 
 model IssueExternalContact {

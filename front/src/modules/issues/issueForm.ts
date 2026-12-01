@@ -96,6 +96,7 @@ export const createIssueValidationSchema = (options: {
             field,
             () => {
                 const values = getValues();
+                if (field === 'requesterId' && values.externalIssueProviderId) return true;
 
                 if (field === 'details' && mode === 'edit') {
                     if (!values.details.some((detail) => !detail.isCanceled))

@@ -82,6 +82,12 @@ no son columnas adicionales.
 no es una FK ni implica un CRUD de proyectos. `Project.client` también es texto,
 mientras `GoodsIssue.clientId` referencia a `Client`.
 
+`IssueExternalProvider.departmentId` vincula cada proveedor externo con un área.
+`GoodsIssue` y `WasteIssue` referencian al proveedor y guardan su nombre como
+solicitante de la salida. Los documentos anteriores conservan su contacto original.
+El catálogo exige asignar un área para usar un proveedor en nuevas salidas.
+[Migración de proveedores externos](../../physical/02-postgresql-runtime-and-migration-roles.md#migración-de-proveedores-externos-por-área).
+
 ## Necesidad de la tabla Project
 
 `Project` no es necesaria para la operación vigente: no tiene rutas, servicios,

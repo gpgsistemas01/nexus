@@ -56,7 +56,7 @@ const emit = defineEmits<{
     close: [];
     reload: [];
     createClient: [search: string];
-    createExternal: [field: 'externalIssueProviderId' | 'requesterId', search: string];
+    createExternal: [search: string];
 }>();
 const stripsToSupply = computed(() => {
     if (props.willSupplyOnCreate)
@@ -159,9 +159,8 @@ const stripsToSupply = computed(() => {
                     @create="
                         select.field === 'clientId'
                             ? emit('createClient', $event)
-                            : (select.field === 'requesterId' ||
-                                  select.field === 'externalIssueProviderId') &&
-                              emit('createExternal', select.field, $event)
+                            : select.field === 'externalIssueProviderId' &&
+                              emit('createExternal', $event)
                     "
                     @update:model-value="emit('update', select.field, $event)"
                     @blur="emit('blur', select.field)"
@@ -225,6 +224,8 @@ const stripsToSupply = computed(() => {
         />
         <VAlert
             v-if="errors.details"
+            data-field-error
+            tabindex="-1"
             type="error"
             variant="tonal"
             role="alert"

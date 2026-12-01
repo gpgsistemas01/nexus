@@ -5004,7 +5004,7 @@
         "Salidas de consumibles",
         "Salidas de mermas"
       ],
-      "description": "Disponible para Almacén y Sistemas con permiso de gestionar salidas. El directorio es independiente de los proveedores de compras.",
+      "description": "Almacén administra el catálogo de proveedores externos de Salidas.",
       "security": [
         {
           "cookieAuth": []
@@ -5025,11 +5025,28 @@
           "schema": {
             "type": "string"
           }
+        },
+        {
+          "name": "departmentId",
+          "in": "query",
+          "description": "Área para filtrar el selector operativo.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "management",
+          "in": "query",
+          "description": "Incluye proveedores inactivos y registros legados pendientes de área.",
+          "schema": {
+            "type": "boolean"
+          }
         }
       ],
       "responses": {
         "200": {
-          "description": "Registros activos paginados",
+          "description": "Registros paginados",
           "content": {
             "application/json": {
               "schema": {
@@ -5038,20 +5055,7 @@
                   "data": {
                     "type": "array",
                     "items": {
-                      "type": "object",
-                      "required": [
-                        "id",
-                        "name"
-                      ],
-                      "properties": {
-                        "id": {
-                          "type": "string",
-                          "format": "uuid"
-                        },
-                        "name": {
-                          "type": "string"
-                        }
-                      }
+                      "$ref": "../openapi.json#/components/schemas/IssueExternalProvider"
                     }
                   },
                   "recordsTotal": {
@@ -5082,7 +5086,7 @@
         "Salidas de consumibles",
         "Salidas de mermas"
       ],
-      "description": "Disponible para Almacén y Sistemas con permiso de gestionar salidas. El directorio es independiente de los proveedores de compras.",
+      "description": "Almacén administra el catálogo de proveedores externos de Salidas.",
       "security": [
         {
           "cookieAuth": []
@@ -5097,13 +5101,18 @@
             "schema": {
               "type": "object",
               "required": [
-                "name"
+                "name",
+                "departmentId"
               ],
               "properties": {
                 "name": {
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 120
+                },
+                "departmentId": {
+                  "type": "string",
+                  "format": "uuid"
                 }
               }
             }
@@ -5122,20 +5131,7 @@
                 ],
                 "properties": {
                   "entry": {
-                    "type": "object",
-                    "required": [
-                      "id",
-                      "name"
-                    ],
-                    "properties": {
-                      "id": {
-                        "type": "string",
-                        "format": "uuid"
-                      },
-                      "name": {
-                        "type": "string"
-                      }
-                    }
+                    "$ref": "../openapi.json#/components/schemas/IssueExternalProvider"
                   }
                 }
               }
@@ -5150,6 +5146,9 @@
         },
         "403": {
           "$ref": "../openapi.json#/components/responses/Forbidden"
+        },
+        "409": {
+          "description": "Nombre de proveedor externo en uso."
         }
       }
     }
@@ -5161,7 +5160,7 @@
         "Salidas de consumibles",
         "Salidas de mermas"
       ],
-      "description": "Disponible para Almacén y Sistemas con permiso de gestionar salidas. El directorio es independiente de los proveedores de compras.",
+      "description": "Catálogo de contactos legados para Almacén. El proveedor es el solicitante en las nuevas salidas externas.",
       "security": [
         {
           "cookieAuth": []
@@ -5248,7 +5247,7 @@
         "Salidas de consumibles",
         "Salidas de mermas"
       ],
-      "description": "Disponible para Almacén y Sistemas con permiso de gestionar salidas. El directorio es independiente de los proveedores de compras.",
+      "description": "Catálogo de contactos legados para Almacén. El proveedor es el solicitante en las nuevas salidas externas.",
       "security": [
         {
           "cookieAuth": []
@@ -5329,6 +5328,103 @@
           "$ref": "../openapi.json#/components/responses/Forbidden"
         }
       }
+    }
+  },
+  "/api/warehouse/issue-external-providers/{providerId}": {
+    "put": {
+      "tags": [
+        "Salidas de materiales",
+        "Salidas de consumibles",
+        "Salidas de mermas"
+      ],
+      "description": "Almacén administra el catálogo de proveedores externos de Salidas.",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "operationId": "editExternalIssueProvider",
+      "summary": "Editar proveedor externo",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "name",
+                "departmentId",
+                "isActive",
+                "expectedVersion"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "departmentId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "isActive": {
+                  "type": "boolean"
+                },
+                "expectedVersion": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "400": {
+          "$ref": "../openapi.json#/components/responses/ValidationError"
+        },
+        "401": {
+          "$ref": "../openapi.json#/components/responses/Unauthorized"
+        },
+        "403": {
+          "$ref": "../openapi.json#/components/responses/Forbidden"
+        },
+        "200": {
+          "description": "Registro actualizado",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "entry"
+                ],
+                "properties": {
+                  "entry": {
+                    "$ref": "../openapi.json#/components/schemas/IssueExternalProvider"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Proveedor externo inexistente."
+        },
+        "409": {
+          "description": "Conflicto de versión o nombre en uso."
+        }
+      },
+      "parameters": [
+        {
+          "name": "providerId",
+          "in": "path",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "required": true
+        }
+      ]
     }
   }
 }

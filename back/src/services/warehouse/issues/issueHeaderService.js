@@ -20,6 +20,13 @@ const isValidProjectNumber = ({ client, department, projectNumber = '' }) => {
     return Boolean(expectedProjectNumber) && expectedProjectNumber === projectNumber;
 };
 
+export const EXTERNAL_ISSUE_DESTINATION_SELECT = {
+    externalIssueProviderId: true,
+    externalIssueContactId: true,
+    externalIssueProviderName: true,
+    requesterName: true
+};
+
 export const resolveIssueHeaderData = async ({
     tx,
     requesterId,
@@ -34,19 +41,34 @@ export const resolveIssueHeaderData = async ({
 }) => {
 
     const { externalIssueProviderId, ...header } = issueData;
-    const usesExternalDestination = externalIssueProviderId || updateTarget?.externalIssueProviderId;
+    const previous = updateTarget?.record;
+    const usesExternalDestination = externalIssueProviderId || previous?.externalIssueProviderId;
     if (usesExternalDestination) assertIssueExternalAccess(accesses);
 
-    let requester;
+    let requesterName;
+    let externalProviderName;
+    let externalContactId = null;
     if (externalIssueProviderId) {
-        requester = await tx.issueExternalContact.findFirst({
-            where: { id: requesterId, providerId: externalIssueProviderId, isActive: true, provider: { isActive: true } },
-            select: { fullName: true, provider: { select: { name: true } } }
-        });
-        if (!requester) throw new AppError('Seleccione un contacto activo del proveedor externo.', 'VALIDATION_ERROR', 400);
+        const keepsDestination = previous?.externalIssueProviderId === externalIssueProviderId.toLowerCase()
+            && previous.departmentId === departmentId.toLowerCase();
+        if (keepsDestination) {
+            requesterName = previous.requesterName;
+            externalProviderName = previous.externalIssueProviderName;
+            externalContactId = previous.externalIssueContactId;
+        } else {
+            const [provider] = await tx.$queryRaw`
+                SELECT name FROM "IssueExternalProvider"
+                WHERE id = ${externalIssueProviderId}::uuid AND "departmentId" = ${departmentId}::uuid AND "isActive"
+                FOR SHARE
+            `;
+            if (!provider) throw new AppError('Seleccione un proveedor externo activo del área de la salida.', 'VALIDATION_ERROR', 400);
+            externalProviderName = provider.name;
+            requesterName = provider.name;
+        }
     } else {
-        requester = await findPersonById({ tx, id: requesterId });
+        const requester = await findPersonById({ tx, id: requesterId });
         if (!requester) throw new errorTypes.RequesterNotFound();
+        requesterName = requester.fullName;
     }
 
     const advisor = await findPersonById({ tx, id: advisorId, includeAccesses: true });
@@ -69,12 +91,12 @@ export const resolveIssueHeaderData = async ({
     if (switchingRequester) {
         // Ambas referencias cambian en la misma sentencia para respetar la restricción.
         await tx[updateTarget.model].update({
-            where: { id: updateTarget.id },
+            where: { id: previous.id },
             data: {
                 requesterId: externalIssueProviderId ? null : requesterId,
-                externalIssueContactId: externalIssueProviderId ? requesterId : null,
+                externalIssueContactId: externalContactId,
                 externalIssueProviderId: externalIssueProviderId ?? null,
-                externalIssueProviderName: requester.provider?.name ?? null
+                externalIssueProviderName: externalProviderName ?? null
             },
             select: { id: true }
         });
@@ -82,16 +104,16 @@ export const resolveIssueHeaderData = async ({
 
     return {
         ...header,
-        ...(!switchingRequester && externalIssueProviderId && { externalIssueProviderName: requester.provider.name }),
+        ...(!switchingRequester && externalIssueProviderId && { externalIssueProviderName: externalProviderName }),
         departmentName: department.name,
-        requesterName: requester.fullName,
+        requesterName,
         advisorName: advisor.fullName,
         clientName: client.name,
         department: {
             connect: { id: departmentId }
         },
         ...(!switchingRequester && (externalIssueProviderId ? {
-            externalRequester: { connect: { id_providerId: { id: requesterId, providerId: externalIssueProviderId } } }
+            externalProvider: { connect: { id: externalIssueProviderId } }
         } : {
             requester: { connect: { id: requesterId } }
         })),

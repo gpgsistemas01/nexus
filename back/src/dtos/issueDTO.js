@@ -18,8 +18,9 @@ export const presentIssueReturn = (result, user) => !result?.detail || canReadCo
     : { ...result, detail: omitDetailCosts(result.detail) };
 
 export const createIssueHeaderDto = (body = {}) => ({
-    requesterId: body.requesterId.trim(),
-    ...(body.externalIssueProviderId && { externalIssueProviderId: body.externalIssueProviderId.trim() }),
+    ...(body.externalIssueProviderId
+        ? { externalIssueProviderId: body.externalIssueProviderId.trim() }
+        : { requesterId: body.requesterId.trim() }),
     advisorId: body.advisorId.trim(),
     clientId: body.clientId.trim(),
     departmentId: body.departmentId.trim(),

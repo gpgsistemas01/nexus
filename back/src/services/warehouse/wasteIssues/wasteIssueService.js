@@ -5,6 +5,7 @@ import { findPage } from '../../../repository/paginationRepository.js';
 import { withIssueReturnConditions } from '../../../repository/warehouse/issueDetailRepository.js';
 import { DOCUMENT_REFERENCE_TYPES } from '../../../constants/documentReferenceTypes.js';
 import { PRISMA_ERROR_CODES } from '../../../constants/prisma.js';
+import { EXTERNAL_ISSUE_DESTINATION_SELECT } from '../issues/issueHeaderService.js';
 import { FULFILLMENT_STATUS_NAMES } from '../../../shared/constants/fulfillmentStatuses.js';
 import {
     WasteIssueAlreadySuppliedConflict,
@@ -181,7 +182,7 @@ const updateWasteIssueTransaction = async ({ id, wasteIssueDto, accesses }) => g
         previousDetails: changesDocument ? [] : current.details,
         fulfillmentStatusId: statusIds.get(FULFILLMENT_STATUS_NAMES.PENDING)
     }) : [];
-    const headerData = await resolveWasteIssueHeaderData({ tx, dto: headerDto, accesses, updateTarget: { model: 'wasteIssue', id, externalIssueProviderId: current.externalIssueProviderId } });
+    const headerData = await resolveWasteIssueHeaderData({ tx, dto: headerDto, accesses, updateTarget: { model: 'wasteIssue', record: current } });
     if (!changesDocument || removedDetailIds.length) {
         await tx.wasteIssueDetail.deleteMany({
             where: { wasteIssueId: id, ...(changesDocument && { id: { in: removedDetailIds } }) }
@@ -260,13 +261,13 @@ export const updateWasteIssueHeader = async ({ id, wasteIssueDto, accesses = [] 
             await lockWasteIssue({ tx, id });
             const current = await tx.wasteIssue.findUnique({
                 where: { id, ...buildIssueDepartmentWhere({ accesses }) },
-                select: { id: true, departmentId: true, externalIssueProviderId: true, historicalDeliveryBatchId: true, status: { select: { name: true } }, fulfillmentStatus: { select: { name: true } } }
+                select: { id: true, departmentId: true, ...EXTERNAL_ISSUE_DESTINATION_SELECT, historicalDeliveryBatchId: true, status: { select: { name: true } }, fulfillmentStatus: { select: { name: true } } }
             });
             if (!current) throw new WasteIssueNotFound();
             assertIssueDepartmentAccess({ accesses, departmentId: wasteIssueDto.departmentId, currentDepartmentId: current.departmentId });
             assertIssueNotHistorical(current);
             assertIssueNotCanceled(current);
-            const headerData = await resolveWasteIssueHeaderData({ tx, dto: wasteIssueDto, accesses, updateTarget: { model: 'wasteIssue', id, externalIssueProviderId: current.externalIssueProviderId } });
+            const headerData = await resolveWasteIssueHeaderData({ tx, dto: wasteIssueDto, accesses, updateTarget: { model: 'wasteIssue', record: current } });
 
             try {
                 const issue = await tx.wasteIssue.update({

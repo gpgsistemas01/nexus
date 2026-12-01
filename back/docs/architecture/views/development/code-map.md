@@ -64,7 +64,7 @@ flowchart LR
 > explican en la documentación curada, porque una lista automática no describe sus
 > decisiones de diseño.
 
-## Endpoints API (108)
+## Endpoints API (109)
 
 | Método | Ruta | Definición |
 | --- | --- | --- |
@@ -78,6 +78,7 @@ flowchart LR
 | `POST` | `/api/warehouse/historical-deliveries/:resource/confirm` | [`src/routes/api/warehouse/historicalDeliveryApiRoute.js`](../../../../src/routes/api/warehouse/historicalDeliveryApiRoute.js) |
 | `GET` | `/api/warehouse/issue-external-providers` | [`src/routes/api/warehouse/issueExternalDirectoryApiRoute.js`](../../../../src/routes/api/warehouse/issueExternalDirectoryApiRoute.js) |
 | `POST` | `/api/warehouse/issue-external-providers` | [`src/routes/api/warehouse/issueExternalDirectoryApiRoute.js`](../../../../src/routes/api/warehouse/issueExternalDirectoryApiRoute.js) |
+| `PUT` | `/api/warehouse/issue-external-providers/:providerId` | [`src/routes/api/warehouse/issueExternalDirectoryApiRoute.js`](../../../../src/routes/api/warehouse/issueExternalDirectoryApiRoute.js) |
 | `GET` | `/api/warehouse/issue-external-providers/:providerId/contacts` | [`src/routes/api/warehouse/issueExternalDirectoryApiRoute.js`](../../../../src/routes/api/warehouse/issueExternalDirectoryApiRoute.js) |
 | `POST` | `/api/warehouse/issue-external-providers/:providerId/contacts` | [`src/routes/api/warehouse/issueExternalDirectoryApiRoute.js`](../../../../src/routes/api/warehouse/issueExternalDirectoryApiRoute.js) |
 | `POST` | `/api/auth/login` | [`src/routes/api/authApiRoute.js`](../../../../src/routes/api/authApiRoute.js) |
@@ -223,7 +224,7 @@ cuando el flujo necesita una vista curada.
 | [`src/controllers/api/warehouse/goodsReceipts/shared/goodsReceiptHandlers.js`](../../../../src/controllers/api/warehouse/goodsReceipts/shared/goodsReceiptHandlers.js) | `buildCancellationHandler`, `buildCorrectionHandler`, `buildEditHandler`, `buildListHandler`, `buildReadHandler`, `buildRegisterHandler` |
 | [`src/controllers/api/warehouse/historicalDeliveryController.js`](../../../../src/controllers/api/warehouse/historicalDeliveryController.js) | `confirmHistoricalDeliveryBatch`, `previewHistoricalDeliveryBatch` |
 | [`src/controllers/api/warehouse/inventoryImportController.js`](../../../../src/controllers/api/warehouse/inventoryImportController.js) | `applyInventoryImport`, `discardInventoryImport`, `exportInventoryImportErrors`, `getInventoryImportTemplate`, `prepareInventoryImport`, `readInventoryImport` |
-| [`src/controllers/api/warehouse/issueExternalDirectoryController.js`](../../../../src/controllers/api/warehouse/issueExternalDirectoryController.js) | `listExternalIssueEntries`, `registerExternalIssueEntry` |
+| [`src/controllers/api/warehouse/issueExternalDirectoryController.js`](../../../../src/controllers/api/warehouse/issueExternalDirectoryController.js) | `listExternalIssueEntries`, `registerExternalIssueEntry`, `updateExternalIssueProvider` |
 | [`src/controllers/api/warehouse/materialController.js`](../../../../src/controllers/api/warehouse/materialController.js) | `editMaterial`, `editMaterialStock`, `getAllMaterials`, `registerMaterial`, `removeMaterial` |
 | [`src/controllers/api/warehouse/presentationController.js`](../../../../src/controllers/api/warehouse/presentationController.js) | `getAllPresentations` |
 | [`src/controllers/api/warehouse/reasonController.js`](../../../../src/controllers/api/warehouse/reasonController.js) | `getAllReasons` |
@@ -301,9 +302,9 @@ sólo cuando aportan información que el código no expresa por sí mismo.
 | [`src/services/warehouse/issues/historicalDeliveryService.js`](../../../../src/services/warehouse/issues/historicalDeliveryService.js) | `confirmHistoricalDeliveries`, `previewHistoricalDeliveries` |
 | [`src/services/warehouse/issues/historicalReturnRules.js`](../../../../src/services/warehouse/issues/historicalReturnRules.js) | `assertHistoricalPhysicalReturn` |
 | [`src/services/warehouse/issues/issueAccessService.js`](../../../../src/services/warehouse/issues/issueAccessService.js) | `assertIssueDepartmentAccess`, `assertIssueExternalAccess`, `buildIssueDepartmentWhere`, `resolveIssueImmediateSupply` |
-| [`src/services/warehouse/issues/issueExternalDirectoryService.js`](../../../../src/services/warehouse/issues/issueExternalDirectoryService.js) | `createIssueExternalEntry`, `listIssueExternalEntries` |
+| [`src/services/warehouse/issues/issueExternalDirectoryService.js`](../../../../src/services/warehouse/issues/issueExternalDirectoryService.js) | `createIssueExternalEntry`, `editExternalIssueProvider`, `listIssueExternalEntries` |
 | [`src/services/warehouse/issues/issueFulfillmentRules.js`](../../../../src/services/warehouse/issues/issueFulfillmentRules.js) | `assertIssueCanAppendDetails`, `assertIssueNotCanceled`, `assertIssueNotHistorical`, `resolveIssueDetailFulfillmentStatus`, `resolveIssueDocumentEdit`, `resolveIssueFulfillmentStatus` |
-| [`src/services/warehouse/issues/issueHeaderService.js`](../../../../src/services/warehouse/issues/issueHeaderService.js) | `resolveIssueHeaderData` |
+| [`src/services/warehouse/issues/issueHeaderService.js`](../../../../src/services/warehouse/issues/issueHeaderService.js) | `EXTERNAL_ISSUE_DESTINATION_SELECT`, `resolveIssueHeaderData` |
 | [`src/services/warehouse/issues/issueReturnAllocationService.js`](../../../../src/services/warehouse/issues/issueReturnAllocationService.js) | `resolveIssueReturnAllocations` |
 | [`src/services/warehouse/issues/issueSupplyRules.js`](../../../../src/services/warehouse/issues/issueSupplyRules.js) | `buildInitialIssueSupplyDetails`, `resolveIssueSupplyChange` |
 | [`src/services/warehouse/materials/materialCatalogService.js`](../../../../src/services/warehouse/materials/materialCatalogService.js) | `createMaterialCatalogEntry`, `deleteMaterialCatalogEntry`, `findMaterialCatalog`, `findMaterialCatalogEntries`, `findMaterialsWithPendingOperations`, `materialCatalogIdentityChanged`, `materialCatalogSpecificationChanged`, `updateMaterialCatalogEntry` |

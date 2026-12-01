@@ -31,7 +31,7 @@ import { assertIssueDepartmentAccess, buildIssueDepartmentWhere, resolveIssueImm
 import { FULFILLMENT_STATUS_NAMES, GOODS_ISSUE_STATUS_NAMES } from "../../../shared/constants/fulfillmentStatuses.js";
 import { MATERIAL_TYPES } from '../../../shared/constants/inventory.js';
 import { DOCUMENT_REFERENCE_TYPES } from "../../../constants/documentReferenceTypes.js";
-import { resolveIssueHeaderData } from "../issues/issueHeaderService.js";
+import { EXTERNAL_ISSUE_DESTINATION_SELECT, resolveIssueHeaderData } from "../issues/issueHeaderService.js";
 import { GOODS_ISSUE_DETAIL_READ_SELECT, GOODS_ISSUE_DETAIL_SELECT } from "./goodsIssueDetailSelect.js";
 import { assertIssueCanAppendDetails, assertIssueNotCanceled, assertIssueNotHistorical, resolveIssueDocumentEdit } from "../issues/issueFulfillmentRules.js";
 
@@ -248,7 +248,7 @@ export const updateGoodsIssue = async ({ id, goodsIssueDto, type = MATERIAL_TYPE
                     id: true,
                     departmentId: true,
                     historicalDeliveryBatchId: true,
-                    externalIssueProviderId: true,
+                    ...EXTERNAL_ISSUE_DESTINATION_SELECT,
                     status: true,
                     fulfillmentStatus: true,
                     updatedAt: true,
@@ -294,7 +294,7 @@ export const updateGoodsIssue = async ({ id, goodsIssueDto, type = MATERIAL_TYPE
                 clientId,
                 issueData: goodsIssueData,
                 errorTypes: GOODS_ISSUE_HEADER_ERROR_TYPES,
-                accesses, updateTarget: { model: 'goodsIssue', id, externalIssueProviderId: goodsIssue.externalIssueProviderId },
+                accesses, updateTarget: { model: 'goodsIssue', record: goodsIssue },
                 statusName: GOODS_ISSUE_STATUS_NAMES.APPROVED
             });
 
@@ -393,7 +393,7 @@ export const updateGoodsIssueHeader = async ({ id, goodsIssueDto, type = MATERIA
             await lockGoodsIssue({ tx, id });
             const goodsIssue = await tx.goodsIssue.findUnique({
                 where: { id, ...buildGoodsIssueContextWhere(type), ...buildIssueDepartmentWhere({ accesses }) },
-                select: { id: true, departmentId: true, externalIssueProviderId: true, historicalDeliveryBatchId: true, status: { select: { name: true } }, fulfillmentStatus: { select: { name: true } } }
+                select: { id: true, departmentId: true, ...EXTERNAL_ISSUE_DESTINATION_SELECT, historicalDeliveryBatchId: true, status: { select: { name: true } }, fulfillmentStatus: { select: { name: true } } }
             });
 
             if (!goodsIssue) throw new GoodsIssueNotFound();
@@ -410,7 +410,7 @@ export const updateGoodsIssueHeader = async ({ id, goodsIssueDto, type = MATERIA
                 clientId,
                 issueData: goodsIssueData,
                 errorTypes: GOODS_ISSUE_HEADER_ERROR_TYPES,
-                accesses, updateTarget: { model: 'goodsIssue', id, externalIssueProviderId: goodsIssue.externalIssueProviderId },
+                accesses, updateTarget: { model: 'goodsIssue', record: goodsIssue },
                 statusName: GOODS_ISSUE_STATUS_NAMES.APPROVED
             });
 

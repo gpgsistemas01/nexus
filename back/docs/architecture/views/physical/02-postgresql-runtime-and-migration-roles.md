@@ -281,6 +281,14 @@ Si el proveedor solo entrega una cuenta, Nexus puede continuar temporalmente con
 la configuración actual. En ese caso se debe registrar la excepción, restringir la
 red, rotar el secreto y evitar exponer `DIRECT_URL` fuera del proceso de despliegue.
 
+## Migración de proveedores externos por área
+
+`20261201130000_assign_external_issue_provider_departments` añade la FK al área y
+la versión de edición al catálogo. Asigna el área cuando las salidas de materiales,
+consumibles y mermas del proveedor coinciden en una sola. Los proveedores con varias
+áreas históricas o sin salidas quedan **Sin área asignada** hasta que Almacén los
+revise. Los nombres, áreas y contactos de las salidas anteriores se conservan.
+
 ## Migración de folios de salidas por contexto
 
 ### Datos ausentes y repetición

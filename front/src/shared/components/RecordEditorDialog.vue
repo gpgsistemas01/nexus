@@ -17,6 +17,7 @@ withDefaults(
         showSubmit?: boolean;
         closeLabel?: string;
         retainFocus?: boolean;
+        isSubmitDisabled?: boolean;
     }>(),
     {
         submitLabel: 'Guardar',
@@ -40,7 +41,7 @@ const emit = defineEmits<{ close: []; submit: []; reload: [] }>();
         :note="note"
         :max-width="maxWidth"
         :is-submitting="isSubmitting"
-        :is-submit-disabled="isConflicted"
+        :is-submit-disabled="isConflicted || isSubmitDisabled"
         :submit-label="submitLabel"
         :show-submit="showSubmit"
         :close-label="closeLabel"

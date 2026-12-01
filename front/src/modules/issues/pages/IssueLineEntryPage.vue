@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { nextTick, useTemplateRef } from 'vue';
 import { DECIMAL_INPUT_FORMAT } from '@nexus/input-validation';
 import { useIssueLineEntry } from '../composables/useIssueLineEntry.js';
 import { ISSUE_CONFIG } from '../issueConfig.js';
@@ -14,18 +15,23 @@ const props = defineProps<{
     isWarehouse: boolean;
 }>();
 const emit = defineEmits<{ add: [line: IssueDetail] }>();
+const form = useTemplateRef<InstanceType<typeof IssueLineEntryForm>>('form');
 const entry = useIssueLineEntry({
     resource: props.resource,
     isDisabled: () => props.isDisabled,
     canRead: () => props.canRead,
     onlyInStock: props.onlyInStock,
     isWarehouse: () => props.isWarehouse,
-    onAdd: (line) => emit('add', line),
+    onAdd: (line) => {
+        emit('add', line);
+        void nextTick(() => form.value?.focusArticle());
+    },
 });
 </script>
 
 <template>
     <IssueLineEntryForm
+        ref="form"
         :columns="columns"
         :label="ISSUE_CONFIG[resource].item"
         :values="entry.values"

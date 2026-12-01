@@ -180,6 +180,12 @@ usuarios y responsables se mantiene en el
 | `id` | `String` | Sí | PK | `dbgenerated("gen_random_uuid()")` | `@db.Uuid` |
 | `name` | `String` | Sí | UK | — | `@db.VarChar(120)` |
 | `isActive` | `Boolean` | Sí | — | `true` | — |
+| `version` | `Int` | Sí | — | `0` | — |
+| `departmentId` | `String?` | No | FK | — | `@db.Uuid` |
+
+| Relación Prisma | Destino | Campos FK | Cardinalidad desde este modelo |
+| --- | --- | --- | --- |
+| `department` | `Department` | `departmentId` | Cero o uno |
 
 ### `IssueExternalContact`
 
@@ -406,6 +412,7 @@ usuarios y responsables se mantiene en el
 | `advisor` | `Person` | `advisorId` | Exactamente uno |
 | `fulfillmentStatus` | `FulfillmentStatus` | `fulfillmentStatusId` | Cero o uno |
 | `externalRequester` | `IssueExternalContact` | `externalIssueContactId`, `externalIssueProviderId` | Cero o uno |
+| `externalProvider` | `IssueExternalProvider` | `externalIssueProviderId` | Cero o uno |
 
 ### `GoodsIssueDetail`
 
@@ -703,6 +710,7 @@ usuarios y responsables se mantiene en el
 | `fulfillmentStatus` | `FulfillmentStatus` | `fulfillmentStatusId` | Exactamente uno |
 | `status` | `Status` | `statusId` | Exactamente uno |
 | `externalRequester` | `IssueExternalContact` | `externalIssueContactId`, `externalIssueProviderId` | Cero o uno |
+| `externalProvider` | `IssueExternalProvider` | `externalIssueProviderId` | Cero o uno |
 
 ### `WasteIssueDetail`
 
