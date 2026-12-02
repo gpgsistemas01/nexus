@@ -30,7 +30,7 @@ Abra **Compras → Consumibles**. Busque por folio, factura, proveedor, persona,
 
 1. Pulse **Nueva compra**. Seleccione primero el proveedor para habilitar los detalles y después la persona que recibe.
 2. Elija **Factura** o **Remisión**, capture el número cuando corresponda y revise la fecha.
-3. En el último renglón de la tabla, seleccione el artículo bajo **Material**, capture **Cantidad** y **Costo por presentación** en sus columnas y pulse **Agregar**.
+3. En el último renglón, seleccione un **Material** o **Consumible** para habilitar la captura. Ingrese **Cantidad** y **Costo por presentación**, y pulse **Agregar**.
 4. Repita para las demás partidas y revise cantidades e importes estimados.
 5. Pulse **Guardar** y compruebe el folio y la existencia recibida.
 
@@ -100,13 +100,13 @@ pulsar **Agregar** y guardar la compra. El alta auxiliar guarda sólo la identid
 
 - Desde **Consultar compra**, pulse **Editar compra** para modificar los datos autorizados del encabezado o agregar partidas. Guarde con **Actualizar**.
 - **Agregar detalles:** prepare las nuevas partidas y confirme; compruebe la existencia recibida.
-- **Corregir detalle:** en la partida activa, capture **Cantidad correcta** y el costo en el mismo modo de la compra. El formulario muestra **Costo por presentación correcto** o **Costo total correcto sin IVA**.
+- Para corregir el costo, abra **Consultar compra** y pulse **Corregir detalle** en la partida activa. Mantenga la cantidad precargada y capture el importe sin IVA en **Costo por presentación correcto** o **Costo total correcto sin IVA**, según el modo registrado. Revise los nuevos totales y confirme.
 - **Cancelar detalle:** compruebe la partida y confirme la reversión de su existencia.
 
 | Operación | Campos habilitados | Datos de consulta o conservados |
 | --- | --- | --- |
 | Editar una compra no cancelada | Tipo de comprobante, factura cuando aplica, receptor, fecha/hora y observaciones; puede agregar nuevas partidas. | Proveedor, folio y partidas ya registradas. Los importes se calculan. |
-| Corregir detalle activo | Cantidad correcta y Costo por presentación correcto. | Artículo, proveedor, presentación y medidas. La cantidad corregida no puede superar la vigente. |
+| Corregir detalle activo | Cantidad y costo sin IVA. | Artículo, proveedor, presentación, medidas y modo de costo. La cantidad corregida no puede superar la vigente. |
 | Cancelar detalle | Confirmación de la partida seleccionada, sin capturar otros datos. | Resto del encabezado y partidas; compruebe que la existencia permita la reversión. |
 | Consultar compra cancelada | Ninguno. | Encabezado, partidas y totales históricos; no se agregan ni corrigen detalles. |
 
@@ -122,10 +122,10 @@ permisos de consulta correspondientes.
 
 <!-- module:end -->
 
-La corrección recalcula la compra con sus partidas activas. Cambiar sólo el costo
-conserva la existencia; reducir la cantidad ajusta la diferencia. La cantidad
-correcta no puede superar la registrada. Tras corregir o cancelar una partida,
-la compra se muestra actualizada.
+Cambiar sólo el costo recalcula los importes, guarda el costo anterior y el nuevo
+en el historial de la partida, y conserva las existencias y los movimientos
+registrados. El costo máximo de la oferta se gestiona en **Editar existencia**
+en Almacén. Si reduce la cantidad, Nexus descuenta la diferencia de las existencias.
 
 Para consultar costos históricos y ajustes, use [Movimientos](13-movements.md).
 El ajuste por reducción o cancelación conserva el costo unitario que tenía la

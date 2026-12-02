@@ -110,9 +110,9 @@ Antes de guardar, capture **Cantidad de proyecto** por partida en su unidad de
 conversión. Si deja el campo vacío, se usa la cantidad convertida.
 <!-- manual:end -->
 
-Seleccione un cliente y artículos con proveedor ya registrado. Si su cuenta pertenece
-a un área operativa y falta un registro, solicite el alta al responsable de Almacén.
-Salidas no ofrece alta de proveedores.
+Seleccione un cliente y artículos con una oferta de proveedor de compras ya registrada.
+Si falta, solicite el alta al responsable de Almacén. Para registrar proveedores
+externos, use la opción **Proveedor externo** descrita arriba.
 
 <!-- manual:all clients:create clients:read -->
 ### Registrar un cliente sin salir de la solicitud

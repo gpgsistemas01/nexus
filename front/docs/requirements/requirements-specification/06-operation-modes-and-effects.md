@@ -30,6 +30,9 @@ operaciones; no se eligen libremente.
 
 ## Compras
 
+En el alta y la edición, la fila de un detalle nuevo habilita la captura y
+**Agregar** cuando se selecciona un artículo disponible en el catálogo.
+
 | Acción y condición previa | Datos editables | Efecto |
 | --- | --- | --- |
 | **Crear**: documento nuevo. | tipo de comprobante, factura cuando aplica, proveedor, receptor, fecha de recepción, observaciones y detalles | incrementa existencias y registra movimientos sin cambios parciales |
