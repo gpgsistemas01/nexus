@@ -13,58 +13,58 @@ cada archivo individual.
 
 ```mermaid
 flowchart LR
-    constants["constants (11 módulos)"] --> shared["shared (25 módulos)"]
+    constants["constants (11 módulos)"] --> shared["shared (26 módulos)"]
     controllers["controllers (35 módulos)"] --> dtos["dtos (13 módulos)"]
     controllers["controllers (35 módulos)"] --> errors["errors (25 módulos)"]
     controllers["controllers (35 módulos)"] --> messages["messages (1 módulos)"]
     controllers["controllers (35 módulos)"] --> middleware["middleware (6 módulos)"]
-    controllers["controllers (35 módulos)"] --> services["services (91 módulos)"]
-    controllers["controllers (35 módulos)"] --> shared["shared (25 módulos)"]
+    controllers["controllers (35 módulos)"] --> services["services (92 módulos)"]
+    controllers["controllers (35 módulos)"] --> shared["shared (26 módulos)"]
     controllers["controllers (35 módulos)"] --> utils["utils (15 módulos)"]
-    dtos["dtos (13 módulos)"] --> shared["shared (25 módulos)"]
+    dtos["dtos (13 módulos)"] --> shared["shared (26 módulos)"]
     errors["errors (25 módulos)"] --> constants["constants (11 módulos)"]
     errors["errors (25 módulos)"] --> messages["messages (1 módulos)"]
-    errors["errors (25 módulos)"] --> shared["shared (25 módulos)"]
-    messages["messages (1 módulos)"] --> shared["shared (25 módulos)"]
+    errors["errors (25 módulos)"] --> shared["shared (26 módulos)"]
+    messages["messages (1 módulos)"] --> shared["shared (26 módulos)"]
     middleware["middleware (6 módulos)"] --> errors["errors (25 módulos)"]
     middleware["middleware (6 módulos)"] --> messages["messages (1 módulos)"]
-    middleware["middleware (6 módulos)"] --> services["services (91 módulos)"]
-    middleware["middleware (6 módulos)"] --> shared["shared (25 módulos)"]
+    middleware["middleware (6 módulos)"] --> services["services (92 módulos)"]
+    middleware["middleware (6 módulos)"] --> shared["shared (26 módulos)"]
     middleware["middleware (6 módulos)"] --> utils["utils (15 módulos)"]
     repository["repository (12 módulos)"] --> constants["constants (11 módulos)"]
     repository["repository (12 módulos)"] --> errors["errors (25 módulos)"]
     repository["repository (12 módulos)"] --> lib["lib (3 módulos)"]
-    repository["repository (12 módulos)"] --> shared["shared (25 módulos)"]
+    repository["repository (12 módulos)"] --> shared["shared (26 módulos)"]
     routes["routes (38 módulos)"] --> controllers["controllers (35 módulos)"]
     routes["routes (38 módulos)"] --> middleware["middleware (6 módulos)"]
-    routes["routes (38 módulos)"] --> services["services (91 módulos)"]
-    routes["routes (38 módulos)"] --> shared["shared (25 módulos)"]
+    routes["routes (38 módulos)"] --> services["services (92 módulos)"]
+    routes["routes (38 módulos)"] --> shared["shared (26 módulos)"]
     routes["routes (38 módulos)"] --> utils["utils (15 módulos)"]
     routes["routes (38 módulos)"] --> validators["validators (18 módulos)"]
-    services["services (91 módulos)"] --> constants["constants (11 módulos)"]
-    services["services (91 módulos)"] --> dtos["dtos (13 módulos)"]
-    services["services (91 módulos)"] --> errors["errors (25 módulos)"]
-    services["services (91 módulos)"] --> lib["lib (3 módulos)"]
-    services["services (91 módulos)"] --> messages["messages (1 módulos)"]
-    services["services (91 módulos)"] --> repository["repository (12 módulos)"]
-    services["services (91 módulos)"] --> shared["shared (25 módulos)"]
-    services["services (91 módulos)"] --> utils["utils (15 módulos)"]
-    services["services (91 módulos)"] --> validators["validators (18 módulos)"]
+    services["services (92 módulos)"] --> constants["constants (11 módulos)"]
+    services["services (92 módulos)"] --> dtos["dtos (13 módulos)"]
+    services["services (92 módulos)"] --> errors["errors (25 módulos)"]
+    services["services (92 módulos)"] --> lib["lib (3 módulos)"]
+    services["services (92 módulos)"] --> messages["messages (1 módulos)"]
+    services["services (92 módulos)"] --> repository["repository (12 módulos)"]
+    services["services (92 módulos)"] --> shared["shared (26 módulos)"]
+    services["services (92 módulos)"] --> utils["utils (15 módulos)"]
+    services["services (92 módulos)"] --> validators["validators (18 módulos)"]
     utils["utils (15 módulos)"] --> constants["constants (11 módulos)"]
     utils["utils (15 módulos)"] --> errors["errors (25 módulos)"]
     utils["utils (15 módulos)"] --> messages["messages (1 módulos)"]
-    utils["utils (15 módulos)"] --> services["services (91 módulos)"]
-    utils["utils (15 módulos)"] --> shared["shared (25 módulos)"]
+    utils["utils (15 módulos)"] --> services["services (92 módulos)"]
+    utils["utils (15 módulos)"] --> shared["shared (26 módulos)"]
     validators["validators (18 módulos)"] --> constants["constants (11 módulos)"]
     validators["validators (18 módulos)"] --> messages["messages (1 módulos)"]
-    validators["validators (18 módulos)"] --> shared["shared (25 módulos)"]
+    validators["validators (18 módulos)"] --> shared["shared (26 módulos)"]
 ```
 
 > Alcance: módulos JavaScript bajo `src/`. La interfaz Vue y el esquema Prisma se
 > explican en la documentación curada, porque una lista automática no describe sus
 > decisiones de diseño.
 
-## Endpoints API (109)
+## Endpoints API (112)
 
 | Método | Ruta | Definición |
 | --- | --- | --- |
@@ -85,6 +85,9 @@ flowchart LR
 | `GET` | `/api/auth/me` | [`src/routes/api/authApiRoute.js`](../../../../src/routes/api/authApiRoute.js) |
 | `POST` | `/api/auth/refresh` | [`src/routes/api/authApiRoute.js`](../../../../src/routes/api/authApiRoute.js) |
 | `GET` | `/api/sales/clients` | [`src/routes/api/sales/clientApiRoute.js`](../../../../src/routes/api/sales/clientApiRoute.js) |
+| `GET` | `/api/sales/clients/duplicates` | [`src/routes/api/sales/clientApiRoute.js`](../../../../src/routes/api/sales/clientApiRoute.js) |
+| `GET` | `/api/sales/clients/:id/merge-preview` | [`src/routes/api/sales/clientApiRoute.js`](../../../../src/routes/api/sales/clientApiRoute.js) |
+| `POST` | `/api/sales/clients/:id/merge` | [`src/routes/api/sales/clientApiRoute.js`](../../../../src/routes/api/sales/clientApiRoute.js) |
 | `POST` | `/api/sales/clients` | [`src/routes/api/sales/clientApiRoute.js`](../../../../src/routes/api/sales/clientApiRoute.js) |
 | `PUT` | `/api/sales/clients/:id` | [`src/routes/api/sales/clientApiRoute.js`](../../../../src/routes/api/sales/clientApiRoute.js) |
 | `GET` | `/api/sales/reports/clients/excel` | [`src/routes/api/sales/reportApiRoute.js`](../../../../src/routes/api/sales/reportApiRoute.js) |
@@ -207,7 +210,7 @@ cuando el flujo necesita una vista curada.
 | [`src/controllers/api/admin/userController.js`](../../../../src/controllers/api/admin/userController.js) | `editUser`, `editUserPassword`, `getAllUsers`, `registerUser` |
 | [`src/controllers/api/authController.js`](../../../../src/controllers/api/authController.js) | `getCurrentUser`, `login`, `refreshAuthToken` |
 | [`src/controllers/api/createDataTableListController.js`](../../../../src/controllers/api/createDataTableListController.js) | `createDataTableListController` |
-| [`src/controllers/api/sales/clientController.js`](../../../../src/controllers/api/sales/clientController.js) | `editClient`, `getAllClients`, `registerClient` |
+| [`src/controllers/api/sales/clientController.js`](../../../../src/controllers/api/sales/clientController.js) | `confirmClientMerge`, `editClient`, `getAllClients`, `getClientMergePreview`, `getDuplicateClients`, `registerClient` |
 | [`src/controllers/api/sales/reportController.js`](../../../../src/controllers/api/sales/reportController.js) | `exportClientReport` |
 | [`src/controllers/api/warehouse/consumableController.js`](../../../../src/controllers/api/warehouse/consumableController.js) | `editConsumable`, `editConsumableStock`, `getAllConsumables`, `registerConsumable`, `removeConsumable` |
 | [`src/controllers/api/warehouse/documentReadHandler.js`](../../../../src/controllers/api/warehouse/documentReadHandler.js) | `buildDocumentReadHandler` |
@@ -261,6 +264,7 @@ sólo cuando aportan información que el código no expresa por sí mismo.
 | [`src/services/inventory/reportService.js`](../../../../src/services/inventory/reportService.js) | `findMovementReportRows` |
 | [`src/services/inventory/stockHelpers.js`](../../../../src/services/inventory/stockHelpers.js) | `assertPieceQuantity`, `assertSufficientStock` |
 | [`src/services/jwtService.js`](../../../../src/services/jwtService.js) | `generateAccessToken`, `generateRefreshToken`, `verifyAccessToken`, `verifyRefreshToken`, `verifyToken` |
+| [`src/services/sales/clientMergeService.js`](../../../../src/services/sales/clientMergeService.js) | `listDuplicateClientGroups`, `mergeClients`, `previewClientMerge` |
 | [`src/services/sales/clientService.js`](../../../../src/services/sales/clientService.js) | `createClient`, `findAllClients`, `findClientById`, `updateClient` |
 | [`src/services/sales/reportService.js`](../../../../src/services/sales/reportService.js) | `findClientReportRows` |
 | [`src/services/serviceErrorHandler.js`](../../../../src/services/serviceErrorHandler.js) | `executeServiceOperation`, `handleServiceError`, `resolveServiceError` |

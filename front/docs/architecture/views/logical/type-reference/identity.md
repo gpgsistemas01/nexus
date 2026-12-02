@@ -102,7 +102,7 @@ PersonAccess & { id: string }
 
 ## UserForm.defineProps
 
-**Fuente:** [src/modules/identity/components/UserForm.vue](../../../../../src/modules/identity/components/UserForm.vue) · línea 9, columna 13. **Declaración:** SFC contract.
+**Fuente:** [src/modules/identity/components/UserForm.vue](../../../../../src/modules/identity/components/UserForm.vue) · línea 14, columna 13. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -111,6 +111,8 @@ PersonAccess & { id: string }
 | `values` | `values: UserValues;` |
 | `errors` | `errors: Partial<Record<UserField, string>>;` |
 | `options` | `options: OrganizationState;` |
+| `personOptions` | `personOptions: LookupState;` |
+| `canChoosePerson` | `canChoosePerson: boolean;` |
 | `row` | `row?: IdentityEntry;` |
 | `message` | `message: string;` |
 | `isSubmitting` | `isSubmitting: boolean;` |
@@ -121,11 +123,12 @@ PersonAccess & { id: string }
 | association | [UserValues](../../../../../src/modules/identity/identity.ts) | `values` |
 | dependency | [UserField](../../../../../src/modules/identity/identity.ts) | `errors` |
 | dependency | [OrganizationState](../../../../../src/shared/lookup.ts) | `options` |
+| association | [LookupState](../../../../../src/shared/lookup.ts) | `personOptions` |
 | association | [IdentityEntry](../../../../../src/modules/identity/identity.ts) | `row` |
 
 ## UserForm.defineEmits
 
-**Fuente:** [src/modules/identity/components/UserForm.vue](../../../../../src/modules/identity/components/UserForm.vue) · línea 20, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/identity/components/UserForm.vue](../../../../../src/modules/identity/components/UserForm.vue) · línea 27, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -137,6 +140,9 @@ PersonAccess & { id: string }
 | `search` | `search: [resource: OrganizationResource, value: string];` |
 | `more` | `more: [resource: OrganizationResource];` |
 | `retry` | `retry: [resource: OrganizationResource];` |
+| `searchPerson` | `searchPerson: [value: string];` |
+| `morePersons` | `morePersons: [];` |
+| `retryPersons` | `retryPersons: [];` |
 
 | Relación | Destino | Origen de la referencia |
 | --- | --- | --- |
@@ -191,6 +197,7 @@ PersonAccess & { id: string }
 | `id` | `id: string;` |
 | `version` | `version: number;` |
 | `name` | `name: string;` |
+| `personId` | `personId: string;` |
 | `personName` | `personName: string;` |
 | `departmentId` | `departmentId: string;` |
 | `roleId` | `roleId: string;` |
@@ -204,7 +211,7 @@ PersonAccess & { id: string }
 
 ## PersonValues
 
-**Fuente:** [src/modules/identity/identity.ts](../../../../../src/modules/identity/identity.ts) · línea 27, columna 1. **Declaración:** interface.
+**Fuente:** [src/modules/identity/identity.ts](../../../../../src/modules/identity/identity.ts) · línea 28, columna 1. **Declaración:** interface.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -217,18 +224,19 @@ PersonAccess & { id: string }
 
 ## UserValues
 
-**Fuente:** [src/modules/identity/identity.ts](../../../../../src/modules/identity/identity.ts) · línea 31, columna 1. **Declaración:** interface.
+**Fuente:** [src/modules/identity/identity.ts](../../../../../src/modules/identity/identity.ts) · línea 32, columna 1. **Declaración:** interface.
 
 | Miembro | Firma completa |
 | --- | --- |
 | `name` | `name: string;` |
 | `password` | `password: string;` |
+| `personId` | `personId: string;` |
 | `departmentId` | `departmentId: string;` |
 | `roleId` | `roleId: string;` |
 
 ## UserField
 
-**Fuente:** [src/modules/identity/identity.ts](../../../../../src/modules/identity/identity.ts) · línea 37, columna 1. **Declaración:** type.
+**Fuente:** [src/modules/identity/identity.ts](../../../../../src/modules/identity/identity.ts) · línea 39, columna 1. **Declaración:** type.
 
 **Definición completa:**
 
@@ -242,7 +250,7 @@ keyof UserValues
 
 ## PersonTarget
 
-**Fuente:** [src/modules/identity/identity.ts](../../../../../src/modules/identity/identity.ts) · línea 38, columna 1. **Declaración:** type.
+**Fuente:** [src/modules/identity/identity.ts](../../../../../src/modules/identity/identity.ts) · línea 40, columna 1. **Declaración:** type.
 
 **Definición completa:**
 
@@ -256,7 +264,7 @@ keyof UserValues
 
 ## IdentityTarget
 
-**Fuente:** [src/modules/identity/identity.ts](../../../../../src/modules/identity/identity.ts) · línea 39, columna 1. **Declaración:** type.
+**Fuente:** [src/modules/identity/identity.ts](../../../../../src/modules/identity/identity.ts) · línea 41, columna 1. **Declaración:** type.
 
 **Definición completa:**
 

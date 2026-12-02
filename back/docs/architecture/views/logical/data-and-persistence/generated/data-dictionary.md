@@ -154,6 +154,8 @@ usuarios y responsables se mantiene en el
 | `version` | `Int` | Sí | — | `0` | — |
 | `id` | `String` | Sí | PK | `dbgenerated("gen_random_uuid()")` | `@db.Uuid` |
 | `name` | `String` | Sí | — | — | `@db.VarChar(255)` |
+| `nameKey` | `String` | Sí | — | `dbgenerated("nexus_client_name_key((name)::text)")` | — |
+| `legacyNameConflict` | `Boolean` | Sí | — | `false` | — |
 | `isActive` | `Boolean` | Sí | — | `true` | — |
 | `advisorId` | `String?` | No | FK | — | `@db.Uuid` |
 

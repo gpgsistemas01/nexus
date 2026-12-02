@@ -1,4 +1,4 @@
-import { computed, watch } from 'vue';
+import { computed, onBeforeUnmount, watch } from 'vue';
 import { PERMISSIONS } from '@nexus/permissions';
 import {
     isInternalClientName,
@@ -7,11 +7,35 @@ import {
 } from '@nexus/issue-header-rules';
 import { useRemoteLookup } from '../../../shared/composables/useRemoteLookup.js';
 import { useSelectedOption } from '../../../shared/composables/useSelectedOption.js';
+import { isRecord } from '../../../shared/utils/isRecord.js';
 import { issueExternalDirectoryService } from '../services/issueExternalDirectoryService.js';
 import { issueLookupService } from '../services/issueLookupService.js';
 import { useIssueDepartments } from './useIssueDepartments.js';
 import type { IssueResource, IssueValues, IssueDocument } from '../issue.js';
 import type { LookupItem } from '../../../shared/lookup.js';
+
+const getCoordinatorDepartment = (advisor: LookupItem | undefined) => {
+    const accesses = advisor?.data.accesses;
+    if (!Array.isArray(accesses)) return;
+
+    const departments = new Map<string, string>();
+
+    for (const access of accesses) {
+        if (!isRecord(access) || !isRecord(access.role) || access.role.key !== 'coordinator')
+            continue;
+
+        const department = access.department;
+        if (
+            isRecord(department) &&
+            department.isActive !== false &&
+            typeof department.id === 'string' &&
+            typeof department.name === 'string'
+        )
+            departments.set(department.id, department.name);
+    }
+
+    if (departments.size === 1) return departments.entries().next().value;
+};
 
 export const useIssueHeaderSelection = (options: {
     resource: IssueResource;
@@ -124,7 +148,7 @@ export const useIssueHeaderSelection = (options: {
                     search,
                     page,
                     filters: isInternalClientName(clientName.value)
-                        ? { role: 'Coordinador' }
+                        ? { role: 'Coordinador', includeAccesses: 'true' }
                         : {
                               department: resolveAdvisorDepartmentByClientName({
                                   clientName: clientName.value,
@@ -137,6 +161,69 @@ export const useIssueHeaderSelection = (options: {
         computed(() => options.isEnabled() && canReadPersons.value && !!clientName.value),
         { dependency: clientName },
     );
+
+    let pendingDepartment: AbortController | undefined;
+
+    const cancelDepartmentSuggestion = () => pendingDepartment?.abort();
+
+    onBeforeUnmount(cancelDepartmentSuggestion);
+
+    const suggestCoordinatorDepartment = async (advisorId: string) => {
+        cancelDepartmentSuggestion();
+        if (
+            !advisorId ||
+            !options.isEnabled() ||
+            !isInternalClientName(clientName.value) ||
+            !canReadDepartments.value ||
+            isDepartmentLocked.value
+        )
+            return;
+
+        const suggestion = getCoordinatorDepartment(
+            advisors.items.value.find(({ id }) => id === advisorId),
+        );
+        if (!suggestion || suggestion[0] === options.values.departmentId) return;
+
+        const [id, name] = suggestion;
+
+        const selectDepartment = (department: LookupItem) => {
+            selectedDepartment.value = department;
+            options.setHeaderField('departmentId', department.id);
+        };
+
+        const isSuggestedDepartment = (item: LookupItem) => item.id === id && !item.isDisabled;
+
+        const loaded = departments.items.value.find(isSuggestedDepartment);
+
+        if (loaded) {
+            selectDepartment(loaded);
+            return;
+        }
+
+        const controller = new AbortController();
+        pendingDepartment = controller;
+
+        try {
+            const result = await issueLookupService.list(
+                { kind: 'departments', resource: options.resource, search: name, page: 1 },
+                controller.signal,
+            );
+            const department = result.data.find(isSuggestedDepartment);
+            if (department && !controller.signal.aborted && options.isEnabled())
+                selectDepartment(department);
+        } catch {
+            // El selector de Área permanece disponible para elegir o reintentar manualmente.
+        } finally {
+            if (pendingDepartment === controller) pendingDepartment = undefined;
+        }
+    };
+
+    watch(
+        () => options.values.advisorId,
+        (id) => void suggestCoordinatorDepartment(id),
+        { flush: 'sync' },
+    );
+
     const requesters = useRemoteLookup(
         (search, page, signal) =>
             issueLookupService.list(
@@ -185,6 +272,7 @@ export const useIssueHeaderSelection = (options: {
     watch(
         () => options.values.departmentId,
         () => {
+            cancelDepartmentSuggestion();
             clearRequester();
             options.setHeaderField('projectNumber', '');
         },

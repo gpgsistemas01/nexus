@@ -277,15 +277,21 @@ export const createCatalogValidation = ({ entityLabel, nameMaxLength, symbolMaxL
     isActive: value => validateBoolean(value, 'El estado')
 });
 
+const validateUserPerson = value => value == null || value === ''
+    ? null
+    : validateUUID(value, 'La persona vinculada');
+
 export const userValidation = {
     name: validateUsername,
     password: validatePassword,
+    personId: validateUserPerson,
     departmentId: (value) => validateUUID(value, 'El área'),
     roleId: (value) => validateUUID(value, 'El rol')
 };
 
 export const userEditValidation = {
     name: validateUsername,
+    personId: validateUserPerson,
     departmentId: (value) => validateUUID(value, 'El área'),
     roleId: (value) => validateUUID(value, 'El rol')
 };

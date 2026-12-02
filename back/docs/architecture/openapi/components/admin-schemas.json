@@ -283,9 +283,9 @@
         "description": "Entre 6 y 50 caracteres admitidos, al menos una may\u00fascula y un n\u00famero. No requiere un car\u00e1cter especial. Se conserva el texto exacto."
       },
       "personId": {
-        "type": "string",
+        "type": ["string", "null"],
         "format": "uuid",
-        "description": "V\u00ednculo opcional a una persona; no es necesario para crear la cuenta."
+        "description": "Identificador opcional de una persona activa. Null u omitir el campo deja la cuenta sin vínculo."
       },
       "roleId": {
         "type": "string",
@@ -313,9 +313,9 @@
         "maxLength": 50
       },
       "personId": {
-        "type": "string",
+        "type": ["string", "null"],
         "format": "uuid",
-        "description": "V\u00ednculo opcional a una persona; no es necesario para crear la cuenta."
+        "description": "Identificador de una persona activa. Omitir conserva el vínculo y null lo retira."
       },
       "roleId": {
         "type": "string",

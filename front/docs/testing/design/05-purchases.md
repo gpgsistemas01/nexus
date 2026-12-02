@@ -17,6 +17,10 @@ y que las activas conservan corrección/cancelación en Materiales y Consumibles
 La transición de cancelación en Materiales vuelve a leer el documento y retira
 los botones de la partida cancelada.
 
+En Materiales y Consumibles, la fila nueva habilita cantidad, costo y **Agregar**
+al seleccionar un artículo. Si se limpia la selección o se agrega la partida,
+la captura vuelve a quedar bloqueada hasta elegir un artículo.
+
 La evidencia HTTP/Prisma completa la verificación del flujo visible.
 [goodsReceiptContextDbTest.js](../../../../back/tests/integration/controllers/goodsReceiptContextDbTest.js)
 comprueba el modo de costo total durante alta, lectura, corrección, reporte y

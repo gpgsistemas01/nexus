@@ -1,11 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import { resolveIssueSupplyChange } from '../../../../../src/services/warehouse/issues/issueSupplyRules.js';
 import { resolveGoodsIssueDetailFulfillmentStatusName } from '../../../../../src/services/warehouse/goodsIssues/goodsIssueFulfillmentRules.js';
+import { recordedConvertedQuantityDifference } from '../../../../../src/shared/inventory/stockQuantity.js';
 
 const current = { quantity: 2, convertedQuantity: 200, suppliedQuantity: null, isSupplied: false };
 const requested = { isSupplied: true, projectConvertedQuantity: 250, quantityToSupply: 0.5, expectedSuppliedQuantity: 0 };
 
 describe('surtido por entregas y cantidad de proyecto independiente', () => {
+    it('reconcilia diferencias calculadas y conserva las que no resultan de la fórmula anterior', () => {
+        expect(recordedConvertedQuantityDifference(10.615, 10.62, -0.005)).toBe(0);
+        expect(recordedConvertedQuantityDifference(10.615, 10.62, -1)).toBe(-1);
+        expect(recordedConvertedQuantityDifference(10.615, null, null)).toBeNull();
+    });
+    it.each([[10.62, 0], [10.70, -0.08], [10.614, 0.01]])(
+        'compara valores redondeados en la diferencia de proyecto %s', (project, difference) => {
+            const result = resolveIssueSupplyChange({
+                current: { ...current, convertedQuantity: 10.615 },
+                requested: { ...requested, projectConvertedQuantity: project }
+            });
+            expect(result.data.convertedQuantityDifference).toBe(difference);
+        }
+    );
     it.each(['material', 'waste'])('valida el surtido de PIEZA con la presentación persistida de %s', relation => {
         const persisted = { ...current, [relation]: { presentation: { name: 'PIEZA' } } };
         expect(() => resolveIssueSupplyChange({ current: persisted, requested }))

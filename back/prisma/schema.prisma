@@ -600,6 +600,11 @@ model Client {
   version     Int          @default(0)
   id          String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name        String       @db.VarChar(255)
+  /// Columna generada para buscar y comparar nombres sin acentos.
+  /// El índice único parcial se mantiene en la migración SQL.
+  nameKey     String       @default(dbgenerated("nexus_client_name_key((name)::text)"))
+  /// Excepción reservada por migración a registros que ya compartían el nombre.
+  legacyNameConflict Boolean @default(false)
   isActive    Boolean      @default(true)
   advisorId   String?      @db.Uuid
   advisor     Person?      @relation(fields: [advisorId], references: [id])
@@ -607,6 +612,7 @@ model Client {
   wasteIssues WasteIssue[]
 
   @@index([advisorId])
+  @@index([nameKey])
 }
 
 /// Contadores anuales independientes por prefijo: SMA, SCO, SME, CMA y CCO, entre otros.

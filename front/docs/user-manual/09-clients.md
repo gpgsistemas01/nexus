@@ -9,8 +9,8 @@ del selector**; el nombre no tiene que existir previamente en el catálogo.
 
 1. En el formulario de la salida, abra **Cliente** y escriba el nombre completo
    del cliente que desea registrar; por ejemplo, **Cliente nuevo**.
-2. Espere a que termine la búsqueda. Si el cliente ya aparece, seleccione esa opción
-   y continúe la salida.
+2. Espere a que termine la búsqueda. Puede escribir el nombre sin acentos. Si el
+   cliente aparece activo, seleccione esa opción y continúe la salida.
 3. Si falta, al final de la lista aparecerá **Registrar cliente «Cliente nuevo»**.
    Pulse ese botón o presione **Enter** en el selector. El texto entre comillas
    es el que escribió en el selector.
@@ -21,8 +21,9 @@ del selector**; el nombre no tiene que existir previamente en el catálogo.
 7. Continúe la captura y confirme la salida cuando haya revisado sus datos y detalles.
 
 **Si no aparece el botón:** compruebe que escribió un nombre, que la búsqueda
-terminó sin error y que no hay una opción con ese mismo nombre. Con el selector
-vacío, bloqueado o sin permiso de alta no aparece **Registrar cliente**.
+terminó sin error y que no hay una coincidencia. Nexus compara el nombre sin
+acentos, mayúsculas ni espacios repetidos. La **ñ** conserva su diferencia con la
+**n**. Si el registro está inactivo, solicite revisar su reactivación en el Directorio.
 
 ![Formulario para registrar un cliente.](images/16-client-form.png)
 
@@ -52,6 +53,8 @@ campos y guarde. Compruebe el cliente en el listado.
 
 Los campos habilitados son **Nombre** y **Activo**. Se conserva el mismo cliente
 y la relación con sus documentos; el formulario no modifica partidas de salidas.
+Si el nombre coincide con otro cliente, Nexus informa del conflicto. Puede corregir
+la ortografía del mismo registro mientras conserve su identidad.
 
 Desactivar retira el cliente de nuevas operaciones y conserva sus salidas anteriores.
 Ante un conflicto, siga [Errores y recuperación](15-errors-and-recovery.md).
@@ -62,4 +65,20 @@ Ante un conflicto, siga [Errores y recuperación](15-errors-and-recovery.md).
 
 Aplique la búsqueda y pulse **Exportar Excel**. Consulte [Reportes](14-reports.md)
 para revisar el alcance o recuperar una descarga.
+<!-- manual:end -->
+
+<!-- manual:any clients:merge -->
+## Revisar duplicados
+
+1. En **Directorio comercial → Clientes**, pulse **Revisar duplicados**.
+2. Elija un grupo y compare los nombres, el estado, el asesor y sus salidas.
+3. Seleccione el cliente activo que se conserva y el duplicado que se retira.
+4. Pulse **Revisar salidas**. Compruebe los totales por tipo y los nombres de los
+   folios que se muestran.
+5. Capture el motivo y pulse **Unificar clientes**. Si los datos cambiaron,
+   genere otra vista previa antes de confirmar.
+
+Nexus reasigna las salidas, corrige el nombre cuando es una variante del mismo
+nombre y conserva las demás denominaciones históricas. La unificación registra
+los folios, el motivo y la cuenta que confirmó.
 <!-- manual:end -->

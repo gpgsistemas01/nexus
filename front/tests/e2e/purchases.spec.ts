@@ -195,27 +195,39 @@ for (const [path, title, item] of [
       await dialog.getByRole('combobox', { name: 'Persona que recibe', exact: true }).click();
       await page.getByRole('option', { name: personData.fullName, exact: true }).click();
       await dialog.getByRole('radio', { name: 'Remisión', exact: true }).check();
-      await expect(dialog.getByRole('combobox', { name: item, exact: true })).toHaveAttribute(
-        'autocomplete',
-        'off',
-      );
-      await dialog.getByRole('combobox', { name: item, exact: true }).click();
+      const article = dialog.getByRole('combobox', { name: item, exact: true });
+      const quantity = dialog.getByLabel('Cantidad', { exact: true });
+      const cost = dialog.getByLabel('Costo por presentación', { exact: true });
+      const presentation = dialog.getByLabel('Presentación', { exact: true });
+      const totalCost = dialog.getByRole('checkbox', {
+        name: 'Usar el costo por presentación como costo total',
+        exact: true,
+      });
+      const add = dialog.getByRole('button', { name: 'Agregar', exact: true });
+      const detailControls = [quantity, cost, presentation, totalCost, add];
+      await expect(article).toHaveAttribute('autocomplete', 'off');
+      await expect(article).toBeEnabled();
+      for (const control of detailControls) await expect(control).toBeDisabled();
+      await article.click();
       await page.getByRole('option', { name: 'Lona · 2 × 50 · ROLLO', exact: true }).click();
-      await expect(dialog.getByLabel('Presentación', { exact: true })).toHaveValue('ROLLO');
-      await expect(dialog.getByLabel('Presentación', { exact: true })).toHaveAttribute(
-        'readonly',
-        '',
-      );
-      await dialog.getByLabel('Cantidad', { exact: true }).fill('2');
-      await dialog.getByLabel('Costo por presentación', { exact: true }).fill('100');
+      for (const control of detailControls) await expect(control).toBeEnabled();
+      await expect(presentation).toHaveValue('ROLLO');
+      await expect(presentation).toHaveAttribute('readonly', '');
+      await dialog.getByRole('button', { name: `Clear ${item}`, exact: true }).click();
+      for (const control of detailControls) await expect(control).toBeDisabled();
+      await article.click();
+      await page.getByRole('option', { name: 'Lona · 2 × 50 · ROLLO', exact: true }).click();
+      await quantity.fill('2');
+      await cost.fill('100');
       await expect(dialog.getByRole('combobox', { name: 'Proveedor', exact: true })).toHaveValue(
         'Proveedor Central',
       );
       await expect(
         dialog.getByRole('combobox', { name: 'Persona que recibe', exact: true }),
       ).toHaveValue(personData.fullName);
-      await dialog.getByRole('button', { name: 'Agregar', exact: true }).click();
-      await expect(dialog.getByLabel('Presentación', { exact: true })).toHaveValue('');
+      await add.click();
+      await expect(presentation).toHaveValue('');
+      for (const control of detailControls) await expect(control).toBeDisabled();
       await expect(dialog.getByRole('cell', { name: 'Lona', exact: true })).toBeVisible();
       await expect(dialog.getByRole('columnheader', { name: 'Material', exact: true })).toHaveCSS(
         'position',

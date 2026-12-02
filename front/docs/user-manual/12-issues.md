@@ -48,7 +48,10 @@ en Excel. La columna **Área** muestra el área responsable.
 1. Pulse **Nueva salida**, seleccione cliente y asesor, y elija el área antes del
    solicitante. Para una solicitud interna, elija a la persona en **Solicitante**.
    Si su cuenta tiene una sola área autorizada, aparecerá seleccionada y bloqueada.
-2. Capture proyecto, fecha y observaciones. Para **GPG INTERNO**, conserve el proyecto del área.
+2. Capture proyecto, fecha y observaciones. Para **GPG INTERNO**, al elegir en
+   **Asesor** a un coordinador con una sola área activa y autorizada, Nexus
+   selecciona esa área y su número de proyecto. Si coordina varias áreas,
+   elija la que corresponda. Un área bloqueada por permisos se conserva.
 3. En el último renglón de detalles, seleccione el artículo en su columna, capture **Cantidad** bajo **Salida** y pulse **Agregar**.
 4. Revise las partidas, pulse **Guardar** y compruebe el folio y su estado.
 
@@ -110,9 +113,9 @@ Antes de guardar, capture **Cantidad de proyecto** por partida en su unidad de
 conversión. Si deja el campo vacío, se usa la cantidad convertida.
 <!-- manual:end -->
 
-Seleccione un cliente y artículos con proveedor ya registrado. Si su cuenta pertenece
-a un área operativa y falta un registro, solicite el alta al responsable de Almacén.
-Salidas no ofrece alta de proveedores.
+Seleccione un cliente y artículos con una oferta de proveedor de compras ya registrada.
+Si falta, solicite el alta al responsable de Almacén. Para registrar proveedores
+externos, use la opción **Proveedor externo** descrita arriba.
 
 <!-- manual:all clients:create clients:read -->
 ### Registrar un cliente sin salir de la solicitud
@@ -133,9 +136,9 @@ Salidas no ofrece alta de proveedores.
 5. Compruebe que regresa a la salida con el cliente seleccionado y continúe su captura.
 
 Si no ve la acción, compruebe que el campo tenga texto, esté habilitado y la búsqueda
-haya terminado sin error. Una coincidencia exacta o la falta de permiso también
-impiden mostrar el botón. Crear el cliente no guarda la salida; si luego cierra
-la solicitud, el cliente guardado permanece en el catálogo.
+haya terminado sin error. La coincidencia del nombre ignora acentos, mayúsculas y
+espacios repetidos. Consulte [Clientes](09-clients.md) si el registro está inactivo.
+El cliente que registre permanece en el catálogo aunque cierre la salida sin guardarla.
 <!-- manual:end -->
 
 ## Editar
@@ -211,6 +214,10 @@ lo previsto con la cantidad convertida. En la entrega directa, el descuento usa
 **Cantidad a surtir**. En **KILOGRAMOS** y **METRO LINEAL**, entregar `0.25` descuenta
 `0.25` tanto del stock como de su cantidad convertida, porque sus medidas son
 `1 × 1`. La solicitud pendiente conserva las existencias hasta el surtido.
+
+**Diferencia** compara la conversión y la cantidad de proyecto a dos decimales.
+Si los valores mostrados son iguales, queda en cero. Un valor negativo indica
+que el proyecto supera la conversión. Excel usa el mismo cálculo.
 
 ## Devolver una entrega
 

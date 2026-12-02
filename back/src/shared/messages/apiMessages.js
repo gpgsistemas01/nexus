@@ -114,6 +114,7 @@ export const errorMessages = {
 
     REQUESTER_ID_REQUIRED: 'El solicitante es requerido.',
     REQUESTER_ID_INVALID_UUID: 'El solicitante no es válido.',
+    PERSON_ID_INVALID_UUID: 'La persona vinculada no es válida.',
     REQUESTER_PERSON_NOT_FOUND: 'Persona solicitante no encontrada.',
 
     PERSON_CREATE_DB_ERROR: 'Error de base de datos al crear la persona.',
@@ -394,6 +395,7 @@ const successMessages = {
     [successCodeMessages.UPDATED_USER]: '¡Usuario actualizado exitosamente!',
     [successCodeMessages.UPDATED_USER_PASSWORD]: '¡Contraseña actualizada exitosamente!',
     [successCodeMessages.UPDATED_CLIENT]: '¡Cliente actualizado exitosamente!',
+    [successCodeMessages.MERGED_CLIENT]: 'Clientes unificados.',
     [successCodeMessages.UPDATED_CATALOG_ENTRY]: '¡Entrada de catálogo actualizada exitosamente!',
     [successCodeMessages.DELETED_CATALOG_ENTRY]: 'El artículo se eliminó correctamente.',
     [successCodeMessages.CREATED_WASTE]: '¡Merma registrada exitosamente!',

@@ -7,12 +7,12 @@ export const updateSupplierMaterialStocks = ({ tx, changes }) => {
 
     const values = changes.map(change => Prisma.sql`(
         ${change.materialId}::uuid, ${change.supplierId}::uuid,
-        ${change.quantityChange}::numeric, ${change.convertedQuantityChange}::numeric,
+        ${change.quantityChange}::numeric,
         ${change.receiptUnitCost ?? null}::numeric
     )`);
 
     return tx.$queryRaw(Prisma.sql`
-        WITH changes(material_id, supplier_id, quantity, converted, receipt_unit_cost) AS (VALUES ${Prisma.join(values)}),
+        WITH changes(material_id, supplier_id, quantity, receipt_unit_cost) AS (VALUES ${Prisma.join(values)}),
         locked AS MATERIALIZED (
             SELECT stock."id" FROM "SupplierMaterial" AS stock
             JOIN changes ON stock."materialId" = changes.material_id AND stock."supplierId" = changes.supplier_id
@@ -20,9 +20,13 @@ export const updateSupplierMaterialStocks = ({ tx, changes }) => {
         )
         UPDATE "SupplierMaterial" AS stock
         SET "currentStock" = stock."currentStock" + changes.quantity,
-            "convertedQuantity" = stock."convertedQuantity" + changes.converted,
+            "convertedQuantity" = public.nexus_material_stock_conversion(
+                stock."currentStock" + changes.quantity, material.base, material.height
+            ),
             "maxUnitCost" = GREATEST(stock."maxUnitCost", changes.receipt_unit_cost)
-        FROM changes, locked
+        FROM changes
+        JOIN "Material" AS material ON material.id = changes.material_id,
+        locked
         WHERE stock."id" = locked."id"
             AND stock."materialId" = changes.material_id AND stock."supplierId" = changes.supplier_id
             AND (changes.quantity >= 0 OR stock."currentStock" >= -changes.quantity)

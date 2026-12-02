@@ -183,6 +183,28 @@ describe('usuarios Vue: cuentas y credenciales versionadas (DP-VUE-IDA-002)', ()
       expect.any(AbortSignal),
     );
   });
+  it('quitar la selección envía null para desvincular y conserva la versión', async () => {
+    const request = vi.spyOn(identityService, 'save').mockResolvedValue(undefined);
+    const target = { action: 'edit', row: accountEntry } as const;
+    const { value: editor, wrapper } = mountComposable(() =>
+      useUserEditor({ target, ...callbacks() }),
+    );
+    editor.update('personId', '');
+    await editor.submit();
+    expect(request).toHaveBeenCalledWith(
+      'users',
+      target,
+      {
+        name: accountEntry.name,
+        personId: null,
+        departmentId: accountEntry.departmentId,
+        roleId: accountEntry.roleId,
+        expectedVersion: accountEntry.version,
+      },
+      expect.any(AbortSignal),
+    );
+    wrapper.unmount();
+  });
   it('cambiar contraseña sólo envía la clave y la versión, sin consultar opciones organizacionales', async () => {
     const request = vi.spyOn(identityService, 'save').mockResolvedValue(undefined);
     const { value: editor } = mountComposable(() =>

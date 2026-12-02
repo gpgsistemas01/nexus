@@ -4,7 +4,9 @@
 
 Abra **Almacén → Existencias de materiales**. **Tabla de Existencias de materiales** muestra material, proveedor,
 presentación, unidad y stock. Las columnas agrupadas distinguen dimensiones y conversión.
-La cantidad convertida se muestra con dos decimales.
+La cantidad convertida se muestra con dos decimales. Nexus la calcula a partir del
+stock físico y las medidas del material. Cuando se agota el stock, la cantidad
+convertida queda en cero.
 Busque y filtre para localizar el registro correcto.
 
 <!-- manual:all materials:read -->

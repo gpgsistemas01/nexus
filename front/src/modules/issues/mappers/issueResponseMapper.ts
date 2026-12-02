@@ -146,7 +146,7 @@ const normalizeIssueDetail = (value: unknown, resource: IssueResource): IssueDet
         ...(rollGroup != null && height != null && { rollGroup, rollLength: height }),
         quantityToSupply: '',
         convertedQuantity: readIssueDecimal(
-            value.convertedQuantityRounded ?? value.convertedQuantity,
+            value.convertedQuantity ?? value.convertedQuantityRounded,
         ),
         suppliedQuantity:
             resource !== 'wastes' && value.suppliedQuantity === null

@@ -2,7 +2,6 @@ import { GoodsIssueInexistentStock, GoodsIssueInsufficientStock, GoodsIssueMissi
 import { buildStockKey } from '../../../utils/formattersUtils.js';
 import { normalizeDecimal } from '../../../shared/utils/numberUtils.js';
 import { updateSupplierMaterialStocks } from '../../../repository/warehouse/stockUpdateRepository.js';
-import { calculateConvertedQuantity } from '../../../shared/inventory/stockQuantity.js';
 import { INVENTORY_MOVEMENT_TYPES } from '../../../constants/inventory.js';
 import { MATERIAL_SPECIFICATION_SELECT } from './materialDocumentSnapshot.js';
 
@@ -47,8 +46,7 @@ export const updateSupplierMaterialStock = async ({
             materialId: offer.materialId,
             supplierId: offer.supplierId,
             receiptUnitCost: offer.receiptUnitCost,
-            quantityChange,
-            convertedQuantityChange: calculateConvertedQuantity({ quantity: quantityChange, ...offer.material })
+            quantityChange
         };
     });
     const rows = await updateSupplierMaterialStocks({ tx, changes });

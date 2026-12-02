@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { PURCHASE_DETAIL_LABELS } from '../purchaseConfig.js';
 import DetailEntryRow from '../../../shared/components/DetailEntryRow.vue';
 import { VTextField } from 'vuetify/components/VTextField';
@@ -10,7 +11,7 @@ import RemoteSelect from '../../../shared/components/RemoteSelect.vue';
 import WrappingTextField from '../../../shared/components/WrappingTextField.vue';
 import type { LookupItem, LookupState } from '../../../shared/lookup.js';
 
-defineProps<{
+const props = defineProps<{
     columns: string[];
     itemLabel: string;
     values: { materialId: string; quantity: string; costPerUnitType: string };
@@ -37,13 +38,22 @@ const emit = defineEmits<{
     'update:costIsTotal': [value: boolean];
     'update:costTotalByArea': [value: boolean];
 }>();
+
+const isDetailDisabled = computed(
+    () =>
+        props.isDisabled ||
+        !props.canRead ||
+        !props.selected ||
+        props.selected.id !== props.values.materialId ||
+        props.selected.isDisabled === true,
+);
 </script>
 
 <template>
     <DetailEntryRow
         :columns="columns"
         :selected="selected"
-        @keydown.enter.prevent="!isDisabled && canRead && emit('add')"
+        @keydown.enter.prevent="!isDetailDisabled && emit('add')"
     >
         <template #name="{ article }">
             <RemoteSelect
@@ -72,7 +82,7 @@ const emit = defineEmits<{
                 :step="isPiecePresentation(presentation) ? 1 : 0.01"
                 :model-value="values.quantity"
                 :error-messages="errors.quantity"
-                :disabled="isDisabled"
+                :disabled="isDetailDisabled"
                 @update:model-value="emit('update', 'quantity', $event ?? '')"
                 @blur="emit('blur', 'quantity')"
             />
@@ -85,7 +95,7 @@ const emit = defineEmits<{
                 step="0.000001"
                 :model-value="values.costPerUnitType"
                 :error-messages="errors.costPerUnitType"
-                :disabled="isDisabled"
+                :disabled="isDetailDisabled"
                 @update:model-value="emit('update', 'costPerUnitType', $event ?? '')"
                 @blur="emit('blur', 'costPerUnitType')"
             >
@@ -102,6 +112,7 @@ const emit = defineEmits<{
             <WrappingTextField
                 label="Presentación"
                 :model-value="presentation"
+                :disabled="isDetailDisabled"
                 readonly
             />
         </template>
@@ -114,7 +125,7 @@ const emit = defineEmits<{
                         : 'Marque si el costo por presentación cubre toda la cantidad comprada. El costo unitario se obtiene dividiendo entre esa cantidad.'
                 "
                 :model-value="costIsTotal ?? false"
-                :disabled="isDisabled || automaticTotalCost"
+                :disabled="isDetailDisabled || automaticTotalCost"
                 @update:model-value="emit('update:costIsTotal', $event === true)"
             />
             <VCheckbox
@@ -122,7 +133,7 @@ const emit = defineEmits<{
                 label="Calcular costo por m²"
                 hint="Divide el importe total sin IVA entre los m² recibidos y conserva el importe del comprobante."
                 :model-value="costTotalByArea"
-                :disabled="isDisabled"
+                :disabled="isDetailDisabled"
                 @update:model-value="emit('update:costTotalByArea', $event === true)"
             />
         </template>
@@ -131,7 +142,7 @@ const emit = defineEmits<{
                 block
                 variant="outlined"
                 prepend-icon="$plus"
-                :disabled="isDisabled || !canRead"
+                :disabled="isDetailDisabled"
                 @click="emit('add')"
             >
                 Agregar

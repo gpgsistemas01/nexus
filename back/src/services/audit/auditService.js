@@ -45,7 +45,7 @@ const sanitizeChanges = (value) => {
     );
 };
 
-const buildAuditData = (req, statusCode) => ({
+const buildAuditData = (req, statusCode, changes = req.body) => ({
     actorId: req.userId ?? req.user?.id ?? null,
     action: WRITE_ACTIONS[req.method],
     resource: getResource(req),
@@ -53,8 +53,8 @@ const buildAuditData = (req, statusCode) => ({
     method: req.method,
     path: truncate(req.originalUrl || req.url || '/', 500),
     statusCode,
-    changes: req.body && Object.keys(req.body).length
-        ? sanitizeChanges(req.body)
+    changes: changes && Object.keys(changes).length
+        ? sanitizeChanges(changes)
         : null,
     requestId: truncate(req.id, 100),
     ipAddress: truncate(req.ip, 45),
@@ -64,7 +64,7 @@ const buildAuditData = (req, statusCode) => ({
 export const isAuditWriteRequest = (req) =>
     req.path?.startsWith('/api') && Boolean(WRITE_ACTIONS[req.method]);
 
-export const persistWriteAudit = ({ req, statusCode, db = getDb() }) =>
+export const persistWriteAudit = ({ req, statusCode, db = getDb(), changes }) =>
     db.criticalWriteAudit.create({
-        data: buildAuditData(req, statusCode)
+        data: buildAuditData(req, statusCode, changes)
     });

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { normalizeClientName } from '@nexus/client-names';
 import { computed } from 'vue';
 import { VRow, VCol } from 'vuetify/components/VGrid';
 import WrappingTextField from '../../../shared/components/WrappingTextField.vue';
@@ -176,6 +177,9 @@ const stripsToSupply = computed(() => {
                         :initial-option="select.initialOption"
                         :is-disabled="!canEditHeader || isSubmitting || select.isDisabled"
                         :hint="select.hint"
+                        :create-name-key="
+                            select.field === 'clientId' ? normalizeClientName : undefined
+                        "
                         :allow-create-without-search="select.field === 'externalIssueProviderId'"
                         :create-label="
                             select.field === 'clientId' && canCreateClient

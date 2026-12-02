@@ -19,6 +19,7 @@ export const PERMISSIONS = Object.freeze({
     CLIENTS_READ: 'clients:read',
     CLIENTS_CREATE: 'clients:create',
     CLIENTS_UPDATE: 'clients:update',
+    CLIENTS_MERGE: 'clients:merge',
     CLIENT_REPORTS_READ: 'client:reports-read',
     FULFILLMENT_STATUSES_READ: 'fulfillment:statuses-read',
     GOODS_ISSUES_MANAGE: 'goods:issues-manage',

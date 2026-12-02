@@ -83,7 +83,6 @@ flowchart TB
     Helpers -->|import| Formatter
     Helpers -->|import| StockChecks
     Helpers -->|import| StockQuantity
-    StockBalance -->|import| StockQuantity
     Helpers -->|import| SupplierMaterial
     Core -->|import| Helpers
     Core -->|import| RollCut
@@ -277,15 +276,10 @@ sequenceDiagram
     participant StockUpdateRepo@{ "type": "control" } as stockUpdateRepository.js
     participant StockBalance@{ "type": "control" } as supplierMaterialStockService.js
     participant MovementHelpers@{ "type": "control" } as movementHelpers.js
-    participant StockQuantity@{ "type": "control" } as stockQuantity.js
     participant Prisma@{ "type": "database" } as Prisma / PostgreSQL
     Inventory->>StockBalance: updateSupplierMaterialStock({ tx, grouped, movementType, supplierMaterialsByKey })
-    loop Preparar cambios por identidad
-        StockBalance->>StockQuantity: calculateConvertedQuantity({ quantity, base, height })
-        StockQuantity-->>StockBalance: calculateConvertedQuantity(): number
-    end
     StockBalance->>StockUpdateRepo: updateSupplierMaterialStocks({ tx, changes })
-    StockUpdateRepo->>Prisma: tx.$queryRaw(CTE de bloqueo ordenado y UPDATE RETURNING)
+    StockUpdateRepo->>Prisma: tx.$queryRaw(CTE, saldo resultante y conversión con medidas)
     Prisma-->>StockUpdateRepo: $queryRaw(): Promise[SupplierMaterial[]]
     StockUpdateRepo-->>StockBalance: updateSupplierMaterialStocks(): Promise[SupplierMaterial[]]
     StockBalance-->>Inventory: updateSupplierMaterialStock(): Promise[Map]

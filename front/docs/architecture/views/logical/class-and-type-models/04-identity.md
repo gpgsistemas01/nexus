@@ -15,6 +15,7 @@ classDiagram
         id: string
         version: number
         name: string
+        personId: string
         personName: string
         departmentId: string
         roleId: string
@@ -36,6 +37,7 @@ classDiagram
         <<interface>>
         name: string
         password: string
+        personId: string
         departmentId: string
         roleId: string
     }
@@ -107,7 +109,7 @@ multiplicidad de la figura. `useOrganizationOptions` obtiene cada estado de un
 | --- | --- |
 | Persona | `IdentityEntry` normalizada desde `persons`; captura `PersonValues`. |
 | Responsabilidad de persona | Elemento `PersonAccess` de `PersonValues.accesses` o de la fila de persona. |
-| Usuario y acceso capturado | `IdentityEntry` de `users` y `UserValues`; `departmentId` y `roleId` son strings, no objetos Área/Rol embebidos. |
+| Usuario y acceso capturado | `IdentityEntry` de `users` y `UserValues` conservan `personId`, `departmentId` y `roleId`. El selector de personas usa opciones `LookupItem` con el nombre completo. |
 | Área y Rol como opciones | Dos estados de `OrganizationState` con elementos `LookupItem`. La selección conserva su `id`; `title` permite mostrar la etiqueta. |
 | Usuario autenticado | `SessionUser` conserva ID, nombre y permisos. No es `IdentityEntry` ni contiene las responsabilidades editadas. |
 

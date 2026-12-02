@@ -1,5 +1,5 @@
 import { roundTo } from '@nexus/numbers';
-import { calculateConvertedQuantity } from '@nexus/stock-quantity';
+import { calculateConvertedQuantity, roundConvertedQuantity } from '@nexus/stock-quantity';
 import { isRecord } from '../../shared/utils/isRecord.js';
 import { getLookupArticle } from '../../shared/utils/articleOptions.js';
 import { createUuid } from '../../shared/utils/createUuid.js';
@@ -93,7 +93,9 @@ export const updateIssueDetailSupply = (
                   ...(changes.isSupplied === true && detail.rollGroup != null
                       ? {
                             quantityToSupply: String(detail.quantity),
-                            projectConvertedQuantity: String(roundTo(detail.convertedQuantity, 2)),
+                            projectConvertedQuantity: String(
+                                roundConvertedQuantity(detail.convertedQuantity),
+                            ),
                         }
                       : {}),
                   ...(changes.isSupplied === false

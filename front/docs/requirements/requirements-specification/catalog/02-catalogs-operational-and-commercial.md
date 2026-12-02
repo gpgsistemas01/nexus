@@ -40,6 +40,7 @@ y módulos propietarios; no se interpretan como variantes del catálogo auxiliar
 | RF-CAT-030 | Nexus debe permitir al Personal de almacén y al Administrador con material-catalogs:manage consultar, buscar y paginar la tabla Material desde Almacén → Artículos, con filtros combinables por tipo, presentación y unidad de medida, incluyendo ambos tipos sin ofertas duplicadas; crear identidades sin proveedor, costo ni stock, y editar todos sus datos con expectedVersion mientras no tengan proveedores vinculados. Con proveedor vinculado, el nombre puede editarse y el tipo puede cambiar sin operaciones pendientes. Las especificaciones físicas quedan protegidas. Compras, salidas, ajustes y movimientos conservan el tipo histórico. Puede eliminar el artículo si no tiene proveedores vinculados ni referencias de inventario. | Implementado |
 | RF-CAT-031 | El alta en Almacén debe seleccionar artículo y proveedor por ID y capturar stock mínimo, costo máximo, disponibilidad, cantidad inicial y observaciones. La identidad procede del catálogo; el modal auxiliar usa el catálogo de materiales para registrar el artículo faltante, sin requerir proveedor previo ni crear existencias o vínculo hasta confirmar el formulario principal. | Implementado |
 | RF-CAT-032 | Nexus debe permitir a quien administre Artículos importar un XLSX de alta o edición de catálogo. La edición conserva ID y versión y, con proveedor vinculado, protege presentación, unidad y medidas. La reclasificación exige que no haya operaciones pendientes. Se valida todo el lote antes de confirmar. Un error impide aplicar cualquier fila. La importación opera sobre la tabla Material. | Implementado |
+| RF-CAT-033 | Sistemas, con permiso `clients:merge`, puede revisar candidatos por nombre normalizado, elegir el cliente activo que se conserva y confirmar la unificación con motivo y vista previa vigente. Nexus reasigna los folios, retira el duplicado y registra la auditoría en una sola transacción. | Implementado |
 
 ## Criterios de alta de artículos
 
@@ -65,6 +66,11 @@ y módulos propietarios; no se interpretan como variantes del catálogo auxiliar
 - **CA-RF-CAT-013-1:** Almacén inicia el alta desde el selector de cliente de una
   salida autorizada. Al confirmar, vuelve a la salida con el cliente seleccionado
   y la captura conservada.
+- **CA-RF-CAT-013-2:** Directorio, Salidas y el reporte comparan nombres de cliente
+  sin acentos, mayúsculas ni espacios repetidos. Distinguen ñ de n y conservan el
+  nombre capturado. El alta, el cambio de nombre y la reactivación rechazan una
+  coincidencia con otro registro, incluso si está inactivo. Los duplicados previos
+  conservan sus documentos hasta su revisión.
 - Las páginas independientes, su edición y reportes requieren el acceso de Sistemas
   definido en [Actores y responsabilidades](../03-actors-and-system-responsibilities.md#alta-contextual-de-clientes-y-proveedores).
 

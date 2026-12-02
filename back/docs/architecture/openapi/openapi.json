@@ -30,6 +30,15 @@
     "/api/sales/clients/{id}": {
       "$ref": "./paths/sales.json#/~1api~1sales~1clients~1{id}"
     },
+    "/api/sales/clients/duplicates": {
+      "$ref": "./paths/sales.json#/~1api~1sales~1clients~1duplicates"
+    },
+    "/api/sales/clients/{id}/merge-preview": {
+      "$ref": "./paths/sales.json#/~1api~1sales~1clients~1{id}~1merge-preview"
+    },
+    "/api/sales/clients/{id}/merge": {
+      "$ref": "./paths/sales.json#/~1api~1sales~1clients~1{id}~1merge"
+    },
     "/api/sales/reports/clients/excel": {
       "$ref": "./paths/sales.json#/~1api~1sales~1reports~1clients~1excel"
     },
