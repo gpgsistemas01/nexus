@@ -2,6 +2,10 @@
 import { computed, ref } from 'vue';
 import { VDataTable } from 'vuetify/components/VDataTable';
 import { mdiUndoVariant } from '@mdi/js';
+import {
+    convertedQuantityDifference,
+    recordedConvertedQuantityDifference,
+} from '@nexus/stock-quantity';
 import type { DataTableHeader, DataTableSortItem } from 'vuetify';
 import TableFrame from '../../../shared/components/TableFrame.vue';
 import TableAction from '../../../shared/components/TableAction.vue';
@@ -233,6 +237,18 @@ const recordedProjectText = (item: IssueDetail, value: number | string | undefin
         : convertedQuantityText(value, item.unitMeasure);
 };
 
+const projectDifference = (item: IssueDetail) =>
+    item.projectConvertedQuantity === ''
+        ? null
+        : convertedQuantityDifference(item.convertedQuantity, item.projectConvertedQuantity);
+
+const recordedDifference = (item: IssueDetail) =>
+    recordedConvertedQuantityDifference(
+        item.convertedQuantity,
+        item.projectConvertedQuantity,
+        item.convertedQuantityDifference,
+    );
+
 const cardValue = (item: IssueDetail, key: string) => {
     if (key === 'base' || key === 'height') return numberText(item[key]);
 
@@ -253,12 +269,7 @@ const cardValue = (item: IssueDetail, key: string) => {
     if (key === 'deliveredQuantity') return numberText(getIssueReturnableQuantity(item));
 
     if (key === 'difference')
-        return item.projectConvertedQuantity
-            ? convertedQuantityText(
-                  item.convertedQuantity - Number(item.projectConvertedQuantity),
-                  item.unitMeasure,
-              )
-            : '—';
+        return convertedQuantityText(projectDifference(item), item.unitMeasure);
 
     if (key === 'projectConvertedQuantity') return projectValue(item);
 
@@ -266,7 +277,7 @@ const cardValue = (item: IssueDetail, key: string) => {
         return recordedProjectText(item, item.projectConvertedQuantity);
 
     if (key === 'convertedQuantityDifference')
-        return recordedProjectText(item, item.convertedQuantityDifference);
+        return recordedProjectText(item, recordedDifference(item) ?? undefined);
 
     if (key === 'isSupplied') return item.isSupplied ? 'Sí' : 'No';
 
@@ -284,10 +295,9 @@ const sortValue = (item: IssueDetail, key: string): unknown => {
     if (key === 'recordedProjectQuantity')
         return item.projectConvertedQuantity === '' ? null : Number(item.projectConvertedQuantity);
 
-    if (key === 'difference')
-        return item.projectConvertedQuantity
-            ? item.convertedQuantity - Number(item.projectConvertedQuantity)
-            : null;
+    if (key === 'difference') return projectDifference(item);
+
+    if (key === 'convertedQuantityDifference') return recordedDifference(item);
 
     return item[key as keyof IssueDetail];
 };
@@ -393,14 +403,7 @@ const sortValue = (item: IssueDetail, key: string): unknown => {
                 {{ cardValue(item, 'convertedQuantityDifference') }}
             </template>
             <template #[`item.difference`]="{ item }">
-                {{
-                    item.projectConvertedQuantity
-                        ? convertedQuantityText(
-                              item.convertedQuantity - Number(item.projectConvertedQuantity),
-                              item.unitMeasure,
-                          )
-                        : '—'
-                }}
+                {{ cardValue(item, 'difference') }}
             </template>
             <template #[`item.supply`]="{ item }">
                 <IssueSupplyField

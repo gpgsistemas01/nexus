@@ -53,6 +53,12 @@ El API determina las áreas que se pueden consultar y validar; la selección vis
 preselecciona y bloquea el selector cuando corresponde. El alcance enviado por el
 cliente no sustituye la autorización del servidor.
 
+Para **GPG INTERNO**, el selector de asesores pide las asignaciones del coordinador.
+Una sola área activa de coordinación se preselecciona si el catálogo de Salidas
+confirma el acceso y el encabezado permite cambiarla. Si el área quedó fuera de
+la página cargada, Vue la busca por nombre y comprueba su ID. El cambio aplica el
+proyecto del área y actualiza las opciones de solicitante.
+
 ## Fuentes
 
 [useIssueDepartments.ts](../../../../../src/modules/issues/composables/useIssueDepartments.ts),

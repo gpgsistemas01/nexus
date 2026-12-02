@@ -111,6 +111,10 @@ export const mockRecords = async (page: Page, permissions = recordPermissions) =
       if (resource === 'users' && !passwordOnly) {
         saved.departmentName = departments.find((row) => row.id === data.departmentId)?.name;
         saved.roleName = roles.find((row) => row.id === data.roleId)?.name;
+        if ('personId' in data) {
+          const person = store.get('persons')?.find((row) => row.id === data.personId);
+          saved.person = person ? { fullName: person.fullName } : null;
+        }
       }
       store.set(
         resource,

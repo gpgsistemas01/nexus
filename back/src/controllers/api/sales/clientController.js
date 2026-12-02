@@ -3,6 +3,8 @@ import { successCodeMessages } from "../../../shared/constants/apiSuccessCodes.j
 import { createClient, findAllClients, updateClient } from "../../../services/sales/clientService.js";
 import { sanitizeEmptyStrings } from '../../../utils/formattersUtils.js';
 import { getDataTableOrder, getDataTablePaging, getDataTableSearch } from "../../../utils/requestQueryUtils.js";
+import { listDuplicateClientGroups, mergeClients, previewClientMerge } from '../../../services/sales/clientMergeService.js';
+import { persistWriteAudit } from '../../../services/audit/auditService.js';
 
 export const getAllClients = async (req, res) => {
 
@@ -59,3 +61,19 @@ export const editClient = async (req, res) => {
         code: successCodeMessages.UPDATED_CLIENT
     });
 }
+
+export const getDuplicateClients = async (req, res) => res.json(await listDuplicateClientGroups(req.query));
+
+export const getClientMergePreview = async (req, res) => res.json(await previewClientMerge({
+    sourceId: req.params.id, targetId: req.query.targetId
+}));
+
+export const confirmClientMerge = async (req, res) => {
+    const { targetId, expectedRevision, reason } = req.body ?? {};
+    const result = await mergeClients({
+        sourceId: req.params.id, targetId, expectedRevision, reason,
+        audit: (db, changes) => persistWriteAudit({ req, statusCode: 200, db, changes })
+    });
+    res.locals.writeAuditCommitted = true;
+    return res.json({ code: successCodeMessages.MERGED_CLIENT, ...result });
+};

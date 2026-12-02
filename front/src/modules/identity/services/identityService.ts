@@ -4,9 +4,11 @@ import { apiClient } from '../../../shared/http/apiClient.js';
 import { API_PATHS } from '../../../shared/http/apiPaths.js';
 import { isRecord } from '../../../shared/utils/isRecord.js';
 import { requestPage } from '../../../shared/http/pageRequest.js';
+import { lookupParams } from '../../../shared/http/pageParams.js';
 import { recordParams } from '../../../shared/http/recordParams.js';
 import { readRecord, readText, confirmMutation } from '../../../shared/http/recordContract.js';
 import { requestExcel } from '../../../shared/http/requestExcel.js';
+import type { LookupItem, LookupQuery } from '../../../shared/lookup.js';
 import type {
     IdentityEntry,
     IdentityResource,
@@ -51,6 +53,7 @@ const normalizeEntry = (resource: IdentityResource, value: unknown): IdentityEnt
         id: row.id,
         version: row.version,
         name: readText(row, resource === 'persons' ? 'fullName' : 'name'),
+        personId: optionalText(row.personId),
         personName: isRecord(row.person) ? readText(row.person, 'fullName') : '',
         departmentId: optionalText(row.departmentId),
         roleId: optionalText(row.roleId),
@@ -74,6 +77,21 @@ const paramsFor = (resource: IdentityResource, query: IdentityQuery, paginate = 
 };
 
 export const identityService = {
+    async personOptions(query: LookupQuery, signal: AbortSignal) {
+        const result = await requestPage(
+            `${API_PATHS.identity.persons}?${lookupParams(query)}`,
+            signal,
+        );
+
+        return {
+            ...result,
+            data: result.data.map((row): LookupItem => ({
+                id: readText(row, 'id'),
+                title: readText(row, 'fullName'),
+                data: row,
+            })),
+        };
+    },
     async list(resource: IdentityResource, query: IdentityQuery, signal?: AbortSignal) {
         const result = await requestPage(
             `${API_PATHS.identity[resource]}?${paramsFor(resource, query)}`,

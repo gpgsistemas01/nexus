@@ -1,5 +1,15 @@
 import { AppError } from "../AppError.js";
 
+export class ClientNameConflict extends AppError {
+    constructor () {
+        super(
+            'Ya existe un cliente con ese nombre. Selecciónalo si está activo o revisa su reactivación en Directorio comercial.',
+            'CLIENT_NAME_CONFLICT',
+            409
+        );
+    }
+}
+
 export class ClientNotFound extends AppError {
 
     constructor () {

@@ -154,10 +154,85 @@ test('personas: alta con responsabilidades, rechazo de área repetida y conserva
   });
 });
 
-test('usuarios: alta con rol y área; edición preserva persona y no reenvía contraseña', async ({
-  page,
-}) => {
-  const { writes } = await mockRecords(page);
+for (const identicalNames of [false, true]) {
+  const scenario = identicalNames ? 'nombres idénticos' : 'variantes de acentos';
+  test(`clientes: revisa y unifica un duplicado con folios y motivo (${scenario})`, async ({
+    page,
+  }) => {
+    await mockRecords(page, [...recordPermissions, 'clients:merge']);
+    const source = {
+      id: '99999999-9999-4999-8999-999999999999',
+      name: identicalNames ? 'José García' : 'Jose Garcia',
+      version: 0,
+      isActive: true,
+      advisorName: null,
+      issues: 1,
+    };
+    const target = {
+      id: recordIds.client,
+      name: 'José García',
+      version: 2,
+      isActive: true,
+      advisorName: null,
+      issues: 0,
+    };
+    const revision = 'a'.repeat(64);
+    await page.route('**/api/sales/clients/duplicates?**', (route) =>
+      route.fulfill({ json: { groups: [[source, target]], hasMore: false } }),
+    );
+    await page.route(`**/api/sales/clients/${source.id}/merge-preview?**`, (route) => {
+      expect(new URL(route.request().url()).searchParams.get('targetId')).toBe(target.id);
+      return route.fulfill({
+        json: {
+          source,
+          target,
+          revision,
+          counts: { materials: 1, consumables: 0, wastes: 0 },
+          issues: [{ id: source.id, folio: 'SMA-2026-1', before: source.name, after: target.name }],
+        },
+      });
+    });
+    const writes: unknown[] = [];
+    await page.route(`**/api/sales/clients/${source.id}/merge`, (route) => {
+      writes.push(route.request().postDataJSON());
+      return route.fulfill({ json: { code: 'MERGED_CLIENT', moved: 1 } });
+    });
+    await page.goto('/directorio/clientes');
+    await page.getByRole('button', { name: 'Revisar duplicados', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Revisar duplicados', exact: true });
+    const select = async (label: string, option: string | RegExp) => {
+      await dialog.getByRole('combobox', { name: label, exact: true }).press('Enter');
+      await page.getByRole('option', { name: option, exact: true }).click();
+    };
+    await select('Grupo de clientes', `${source.name} / ${target.name}`);
+    await select('Cliente que se conserva', identicalNames ? new RegExp(target.id) : target.name);
+    await select(
+      'Cliente duplicado que se retira',
+      identicalNames ? new RegExp(source.id) : source.name,
+    );
+    await expect(dialog.getByRole('button', { name: 'Unificar clientes' })).toHaveCount(0);
+    await dialog.getByRole('button', { name: 'Revisar salidas' }).click();
+    await expect(dialog.getByText(/SMA-2026-1/)).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Unificar clientes' })).toBeDisabled();
+    await dialog
+      .getByRole('textbox', { name: 'Motivo de la unificación' })
+      .fill('Corregir acentos');
+    await dialog.getByRole('button', { name: 'Unificar clientes' }).click();
+    await expect(dialog).toBeHidden();
+    expect(writes).toEqual([
+      { targetId: target.id, expectedRevision: revision, reason: 'Corregir acentos' },
+    ]);
+  });
+}
+
+test('usuarios: el selector vincula personas al crear y editar la cuenta', async ({ page }) => {
+  const { store, writes } = await mockRecords(page);
+  const otherPerson = {
+    ...personData,
+    id: '77777777-7777-4777-8777-777777777777',
+    fullName: 'Luis Ramos',
+  };
+  store.set('persons', [personData, otherPerson]);
   await page.route('**/api/auth/me', (route) =>
     route.fulfill({
       json: { user: { ...user, permissions: recordPermissions, personName: personData.fullName } },
@@ -181,6 +256,10 @@ test('usuarios: alta con rol y área; edición preserva persona y no reenvía co
   const create = page.getByRole('dialog', { name: 'Registrar usuario', exact: true });
   await create.getByRole('textbox', { name: 'Usuario', exact: true }).fill('operador');
   await create.getByLabel('Contraseña', { exact: true }).fill('ClaveNueva2026!');
+  const person = create.getByRole('combobox', { name: 'Persona vinculada', exact: true });
+  await person.fill('Luis');
+  await page.getByRole('option', { name: otherPerson.fullName, exact: true }).click();
+  await expect(person).toHaveValue(otherPerson.fullName);
   await chooseOption(page, 'Área', 'ALMACÉN');
   await chooseOption(page, 'Rol', 'OPERADOR');
   await create.getByRole('button', { name: 'Guardar', exact: true }).click();
@@ -188,6 +267,7 @@ test('usuarios: alta con rol y área; edición preserva persona y no reenvía co
   expect(writes[0]?.data).toEqual({
     name: 'operador',
     password: 'ClaveNueva2026!',
+    personId: otherPerson.id,
     departmentId: recordIds.department,
     roleId: recordIds.secondRole,
   });
@@ -197,19 +277,27 @@ test('usuarios: alta con rol y área; edición preserva persona y no reenvía co
     .getByRole('button', { name: 'Editar registro', exact: true })
     .click();
   const edit = page.getByRole('dialog', { name: 'Editar usuario', exact: true });
-  await expect(edit.getByRole('textbox', { name: 'Persona vinculada', exact: true })).toHaveValue(
+  await expect(edit.getByRole('combobox', { name: 'Persona vinculada', exact: true })).toHaveValue(
     'Ana Pérez',
   );
   await expect(edit.getByLabel('Contraseña', { exact: true })).toHaveCount(0);
+  await chooseOption(page, 'Persona vinculada', otherPerson.fullName, edit);
   await edit.getByRole('textbox', { name: 'Usuario', exact: true }).fill('ana2');
   await edit.getByRole('button', { name: 'Actualizar', exact: true }).click();
   await expect(edit).toBeHidden();
   expect(writes.at(-1)?.data).toEqual({
     name: 'ana2',
+    personId: otherPerson.id,
     departmentId: recordIds.department,
     roleId: recordIds.role,
     expectedVersion: 7,
   });
+  const updatedRow = page
+    .getByRole('row')
+    .filter({ has: page.getByRole('cell', { name: 'ana2', exact: true }) });
+  await expect(
+    updatedRow.getByRole('cell', { name: otherPerson.fullName, exact: true }),
+  ).toBeVisible();
 });
 
 test('usuarios: el cambio de contraseña es una operación independiente y versionada', async ({

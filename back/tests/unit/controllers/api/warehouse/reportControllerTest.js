@@ -130,7 +130,7 @@ describe('fórmulas de datos dependientes en reportes operativos', () => {
     await exportMaterialGoodsIssueReportExcel({ query: {}, user: { accesses: [] } }, {});
 
     const { data } = sendExcelReport.mock.calls[0][0];
-    expect(data[1][17]).toEqual({ formula: 'O2-Q2', result: 2 });
+    expect(data[1][17]).toEqual({ formula: 'ROUND(ROUND(O2,2)-ROUND(Q2,2),2)', result: 2 });
   });
 
   it('exporta importes de compra y sus resúmenes como fórmulas', async () => {

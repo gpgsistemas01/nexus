@@ -7,6 +7,7 @@ import { wasteValidation, wasteStockAdditionValidation, wasteStockAdjustmentVali
 import { materialValidation, materialEditValidation, materialStockValidation } from '../../../src/validators/forms/materialValidations.js';
 import { validate } from '../../../src/middleware/validatorMiddleware.js';
 import { lockWasteStock } from '../../../src/repository/warehouse/stockLockRepository.js';
+import { updateSupplierMaterialStocks } from '../../../src/repository/warehouse/stockUpdateRepository.js';
 
 let prisma;
 let app;
@@ -27,7 +28,7 @@ beforeAll(async () => {
   const materials = await import('../../../src/controllers/api/warehouse/materialController.js');
   const consumables = await import('../../../src/controllers/api/warehouse/consumableController.js');
   const user = await import('../../../src/controllers/api/admin/userController.js');
-  const { userEditValidation } = await import('../../../src/validators/forms/userValidations.js');
+  const { userValidation, userEditValidation } = await import('../../../src/validators/forms/userValidations.js');
   const client = await import('../../../src/controllers/api/sales/clientController.js');
   const { clientEditValidation } = await import('../../../src/validators/forms/clientValidations.js');
   app = createControllerTestApp({ registerRoutes: router => {
@@ -36,6 +37,7 @@ beforeAll(async () => {
     router.post('/wastes', wasteValidation, validate, waste.registerWaste);
     router.post('/wastes/:id/stock-additions', wasteStockAdditionValidation, validate, waste.registerWasteStockAddition);
     router.patch('/wastes/:id/stock', wasteStockAdjustmentValidation, validate, waste.editWasteStock);
+    router.post('/users', userValidation, validate, user.registerUser);
     router.patch('/users/:id', userEditValidation, validate, user.editUser);
     router.patch('/materials/:id', materialEditValidation, validate, materials.editMaterial);
     router.patch('/materials/:id/stock', materialStockValidation, validate, materials.editMaterialStock);
@@ -139,6 +141,27 @@ describe('recibos de operaciones de merma (DP-CON-001)', () => {
 });
 
 describe('ofertas y formularios desactualizados (DP-CON-002)', () => {
+  it('deriva la conversión del saldo después de entradas y descuentos fraccionados', async () => {
+    const material = await prisma.material.create({ data: {
+      name: `IT Write Precision ${suffix}`, presentationId: ids.presentation, unitMeasureId: ids.unit,
+      base: 0.01, height: 0.01, supplierMaterials: { create: { supplierId: ids.supplier, maxUnitCost: 10 } }
+    } });
+    materialIds.push(material.id);
+    const change = quantityChange => updateSupplierMaterialStocks({ tx: prisma, changes: [
+      { materialId: material.id, supplierId: ids.supplier, quantityChange }
+    ] });
+    const read = () => prisma.supplierMaterial.findUniqueOrThrow({ where: {
+      supplierId_materialId: { materialId: material.id, supplierId: ids.supplier }
+    } });
+    await change(0.01);
+    expect(Number((await read()).convertedQuantity)).toBe(0.000001);
+    await change(0.01);
+    expect(Number((await read()).convertedQuantity)).toBe(0.000002);
+    await change(-0.02);
+    const zero = await read();
+    expect([Number(zero.currentStock), Number(zero.convertedQuantity)]).toEqual([0, 0]);
+    await expect(change(-0.01)).resolves.toEqual([]);
+  });
   it.each(['MATERIAL', 'CONSUMABLE'])('el alta concurrente de %s sólo registra un ajuste inicial', async type => {
     const material = await prisma.material.create({ data: {
       name: `IT Write Offer ${randomUUID()}`, type, presentationId: ids.presentation, unitMeasureId: ids.unit,
@@ -235,6 +258,49 @@ describe('versiones compartidas y cambios SQL (DP-CON-002)', () => {
     expect(saved.accesses).toHaveLength(1);
     expect(saved.accesses[0].roleId).toBe(ids.role);
     expect(saved.accesses[0].departmentId).toBe(ids.department);
+  });
+
+  it('vincula personas activas al crear y editar, y conserva la cuenta ante un vínculo inválido', async () => {
+    const [first, second, inactive] = await prisma.person.createManyAndReturn({ data: [
+      { fullName: `IT Linked One ${suffix}` },
+      { fullName: `IT Linked Two ${suffix}` },
+      { fullName: `IT Inactive Person ${suffix}`, isActive: false }
+    ] });
+    const access = { departmentId: ids.department, roleId: ids.role };
+    const name = `Linked${suffix}`;
+    let userId;
+    try {
+      const response = await request(app).post('/users').send({
+        ...access, name, password: 'ClaveValida1', personId: first.id
+      }).expect(200);
+      userId = response.body.user.id;
+      const initial = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+      expect(initial.personId).toBe(first.id);
+
+      const update = { ...access, name, expectedVersion: initial.version };
+      const invalid = await request(app).patch(`/users/${userId}`).send({ ...update, personId: 'texto libre' }).expect(400);
+      expect(invalid.body.errors.personId.code).toBe('PERSON_ID_INVALID_UUID');
+      const unavailable = await request(app).patch(`/users/${userId}`).send({ ...update, personId: inactive.id }).expect(404);
+      expect(unavailable.body.code).toBe('PERSON_NOT_FOUND');
+      expect(await prisma.user.findUniqueOrThrow({ where: { id: userId } })).toMatchObject({
+        personId: first.id, version: initial.version
+      });
+
+      const edited = await request(app).patch(`/users/${userId}`).send({ ...update, personId: second.id }).expect(200);
+      expect(edited.body.user.personId).toBe(second.id);
+      await request(app).patch(`/users/${userId}`).send(update).expect(409);
+      const linked = await prisma.user.findUniqueOrThrow({ where: { id: userId }, include: { accesses: true } });
+      expect(linked.personId).toBe(second.id);
+      expect(linked.password).toBe(initial.password);
+      expect(linked.accesses).toHaveLength(1);
+      expect(linked.accesses[0]).toMatchObject(access);
+    } finally {
+      if (userId) {
+        await prisma.userRoleDepartment.deleteMany({ where: { userId } });
+        await prisma.user.delete({ where: { id: userId } });
+      }
+      await prisma.person.deleteMany({ where: { id: { in: [first.id, second.id, inactive.id] } } });
+    }
   });
 });
 

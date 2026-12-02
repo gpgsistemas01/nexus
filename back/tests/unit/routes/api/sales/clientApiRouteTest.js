@@ -11,6 +11,9 @@ const clientEditValidation = [vi.fn()];
 const getAllClients = vi.fn();
 const registerClient = vi.fn();
 const editClient = vi.fn();
+const getDuplicateClients = vi.fn();
+const getClientMergePreview = vi.fn();
+const confirmClientMerge = vi.fn();
 
 vi.mock('express', () => ({
   default: {
@@ -30,6 +33,9 @@ vi.mock('../../../../../src/validators/forms/clientValidations.js', () => ({ cli
 vi.mock('../../../../../src/controllers/api/sales/clientController.js', () => ({
   editClient,
   getAllClients,
+  getDuplicateClients,
+  getClientMergePreview,
+  confirmClientMerge,
   registerClient
 }));
 
@@ -55,5 +61,11 @@ describe('clientApiRoute', () => {
       `authorize:${ PERMISSIONS.CLIENTS_UPDATE }`,
       editClient
     );
+  });
+  it('protege listado, vista previa y unificación con el permiso de Sistemas', () => {
+    const access = [verifyApiTokenRequired, `authorize:${PERMISSIONS.CLIENTS_MERGE}`];
+    expect(get).toHaveBeenCalledWith('/duplicates', ...access, getDuplicateClients);
+    expect(get).toHaveBeenCalledWith('/:id/merge-preview', ...access, getClientMergePreview);
+    expect(post).toHaveBeenCalledWith('/:id/merge', ...access, confirmClientMerge);
   });
 });

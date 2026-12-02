@@ -2,9 +2,10 @@ import { handleServiceError, resolveServiceError } from '../serviceErrorHandler.
 import { PRISMA_ERROR_CODES } from '../../constants/prisma.js';
 import { updateVersionedRecord } from '../../repository/versionRepository.js';
 import { findPage } from "../../repository/paginationRepository.js";
-import { ClientCreateDatabaseError, ClientFindDatabaseError, ClientNotFound } from "../../errors/sales/clientError.js";
+import { ClientCreateDatabaseError, ClientFindDatabaseError, ClientNameConflict, ClientNotFound } from "../../errors/sales/clientError.js";
 import { getDb } from "../../repository/baseRepository.js";
 import { createServiceLogger, logServiceError } from "../../utils/logger.js";
+import { normalizeClientName } from '../../shared/utils/clientNames.js';
 
 const serviceLogger = createServiceLogger('sales.clientService');
 
@@ -14,6 +15,10 @@ const CLIENT_SELECT = {
     name: true,
     isActive: true
 };
+const CLIENT_WRITE_SELECT = { ...CLIENT_SELECT, advisorId: true };
+const resolveClientNameConflict = error => error.code === PRISMA_ERROR_CODES.RECORD_NOT_UNIQUE
+    ? new ClientNameConflict()
+    : error;
 
 export const findAllClients = async ({
     cursor,
@@ -27,21 +32,17 @@ export const findAllClients = async ({
     orderDir = 'asc'
 }) => {
 
+    const nameKey = normalizeClientName(search);
     const where = {
         ...(advisorId && { advisorId: advisorId }),
         ...(onlyActive && { isActive: true }),
-        ...(search && {
-            name: {
-                contains: search,
-                mode: 'insensitive'
-            }
-        })
+        ...(nameKey && { nameKey: { contains: nameKey } })
     };
 
     return findPage({
         model: getDb().client,
         includeCounts,
-        hasFilters: Boolean(advisorId || onlyActive || search),
+        hasFilters: Boolean(advisorId || onlyActive || nameKey),
         query: {
             ...(take > 0 && { skip, take }),
             ...(cursor && { cursor }),
@@ -75,7 +76,8 @@ export const createClient = async ({
     try {
 
         const createdClient = await db.client.create({
-            data: { ...clientDto }
+            data: { ...clientDto },
+            select: CLIENT_WRITE_SELECT
         });
 
         return createdClient;
@@ -83,7 +85,7 @@ export const createClient = async ({
     } catch (err) {
         handleServiceError({
             logger: serviceLogger,
-            error: err,
+            error: resolveClientNameConflict(err),
             operation: 'sales.clientService',
             fallbackError: new ClientCreateDatabaseError()
         });
@@ -101,7 +103,9 @@ export const updateClient = async ({
     try {
 
         const { expectedVersion, ...data } = clientDto;
-        return await updateVersionedRecord({ model: db.client, where: { id }, expectedVersion, data });
+        return await updateVersionedRecord({
+            model: db.client, where: { id }, expectedVersion, data, select: CLIENT_WRITE_SELECT
+        });
 
     } catch (err) {
         logServiceError(serviceLogger, err, { operation: 'sales.clientService' });
@@ -109,6 +113,6 @@ export const updateClient = async ({
         const fallbackError = err.code === PRISMA_ERROR_CODES.RECORD_NOT_FOUND
             ? new ClientNotFound()
             : new ClientFindDatabaseError();
-        throw resolveServiceError(err, fallbackError);
+        throw resolveServiceError(resolveClientNameConflict(err), fallbackError);
     }
 }

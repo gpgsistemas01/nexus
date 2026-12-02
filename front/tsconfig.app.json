@@ -19,6 +19,7 @@
         "../back/src/shared/inventory/wasteMeasurements.js",
         "../back/src/shared/validation/weightValidations.js",
         "../back/src/shared/utils/numberUtils.js",
+        "../back/src/shared/utils/clientNames.js",
         "../back/src/shared/constants/catalogs.js",
         "../back/src/shared/inventory/goodsReceiptCalculations.js",
         "../back/src/shared/inventory/stockQuantity.js",
@@ -53,6 +54,7 @@
             ],
             "@nexus/date-time": ["../back/src/shared/utils/timeZone.js"],
             "@nexus/api-success-codes": ["../back/src/shared/constants/apiSuccessCodes.js"],
+            "@nexus/client-names": ["../back/src/shared/utils/clientNames.js"],
             "@nexus/issue-header-rules": ["../back/src/shared/inventory/issueHeaderRules.js"],
             "@nexus/issue-statuses": ["../back/src/shared/constants/fulfillmentStatuses.js"],
             "@nexus/numbers": ["../back/src/shared/utils/numberUtils.js"]

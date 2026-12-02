@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { PERMISSIONS } from '@nexus/permissions';
 import { VBtn } from 'vuetify/components/VBtn';
 import { VAlert } from 'vuetify/components/VAlert';
@@ -17,6 +17,8 @@ import type { DirectoryResource, DirectoryTarget, DirectoryEntry } from '../dire
 import { directoryService } from '../services/directoryService.js';
 import DirectoryTable from '../components/DirectoryTable.vue';
 import DirectoryEditorPage from './DirectoryEditorPage.vue';
+import ClientMergeDialog from './ClientMergeDialog.vue';
+import { showSuccess } from '../../../shared/ui/feedback.js';
 
 const props = defineProps<{ resource: DirectoryResource }>();
 const config = DIRECTORY_CONFIG[props.resource];
@@ -26,6 +28,8 @@ const canRead = computed(() => has(config.read));
 const canCreate = computed(() => has(config.create));
 const canEdit = computed(() => has(config.update));
 const canExport = computed(() => has(config.report));
+const canMerge = computed(() => props.resource === 'clients' && has(PERMISSIONS.CLIENTS_MERGE));
+const isMergeOpen = ref(false);
 
 const list = usePagedList<RecordQuery, DirectoryEntry>({
     initialQuery: initialRecordQuery(),
@@ -51,6 +55,12 @@ const { editor, openEditor, closeEditor, reloadEditor, onSaved } = useListEditor
 });
 const { search, applySearch, clearSearch } = useListSearch(list);
 
+const merged = (message: string) => {
+    isMergeOpen.value = false;
+    void list.load();
+    void showSuccess(message);
+};
+
 onMounted(() => {
     document.title = `Nexus | ${config.title}`;
 });
@@ -70,6 +80,13 @@ onMounted(() => {
         @refresh="list.load"
     >
         <template #actions>
+            <VBtn
+                v-if="canMerge"
+                variant="outlined"
+                @click="isMergeOpen = true"
+            >
+                Revisar duplicados
+            </VBtn>
             <VBtn
                 v-if="canExport"
                 variant="outlined"
@@ -106,6 +123,11 @@ onMounted(() => {
             Tu cuenta no tiene permiso para consultar este listado.
         </VAlert>
     </RecordListPanel>
+    <ClientMergeDialog
+        v-if="canMerge && isMergeOpen"
+        @close="isMergeOpen = false"
+        @merged="merged"
+    />
     <ReportScopeDialog
         v-if="isReportOpen"
         kind="filtered"

@@ -8,6 +8,7 @@ import {
     UserNotFound,
     UserUpdateDatabaseError
 } from "../../errors/admin/userError.js";
+import { PersonNotFound } from '../../errors/admin/personError.js';
 import { getDb } from "../../repository/baseRepository.js";
 import { verifyPassword, encryptPassword } from "../../utils/encryptionUtils.js";
 import { createServiceLogger, logServiceError } from "../../utils/logger.js";
@@ -196,7 +197,7 @@ export const createUser = async ({ userDto }) => {
         if (personId) {
             const person = await findPersonById({ id: personId });
 
-            if (!person) throw new UserCreateDatabaseError();
+            if (!person) throw new PersonNotFound();
         }
 
         return await db.user.create({
@@ -253,7 +254,7 @@ export const updateUser = async ({ id, userDto }) => {
             if (personId) {
                 const person = await findPersonById({ tx, id: personId });
 
-                if (!person) throw new UserUpdateDatabaseError();
+                if (!person) throw new PersonNotFound();
             }
 
             const updated = await updateVersionedRecord({

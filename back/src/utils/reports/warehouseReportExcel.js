@@ -3,6 +3,7 @@ import { INVENTORY_SPREADSHEET_COLUMNS } from '../../constants/inventorySpreadsh
 import { VAT_RATE, VAT_MULTIPLIER } from '../../shared/inventory/goodsReceiptCalculations.js';
 import { createWasteReportSummary } from '../../services/warehouse/wastes/wasteReportSummary.js';
 import { createMonthlyGoodsReceiptSummary } from '../../services/warehouse/goodsReceipts/goodsReceiptReportSummary.js';
+import { convertedQuantityDifference } from '../../shared/inventory/stockQuantity.js';
 
 const createColumnTotalFormula = (column, firstRow, rowCount, value) => createFormulaCell(
     rowCount ? `SUM(${ column }${ firstRow }:${ column }${ firstRow + rowCount - 1 })` : '0',
@@ -56,8 +57,10 @@ export const buildIssueReportData = async function* (rows, { baseHeader = 'Base'
             row.convertedQuantity,
             row.convertedUnitMeasureName,
             row.projectConvertedQuantity,
-            row.historicalDeliveryReference && row.convertedQuantityDifference == null
-                ? '' : createFormulaCell(`O${ index + 2 }-Q${ index + 2 }`, row.convertedQuantityDifference),
+            row.convertedQuantityDifference == null ? ''
+                : row.convertedQuantityDifference === convertedQuantityDifference(row.convertedQuantity, row.projectConvertedQuantity)
+                    ? createFormulaCell(`ROUND(ROUND(O${ index + 2 },2)-ROUND(Q${ index + 2 },2),2)`, row.convertedQuantityDifference)
+                    : row.convertedQuantityDifference,
             row.detailFulfillmentStatusName,
             row.historicalDeliveryReference ?? '',
             row.historicalDeliveryReason ?? '',

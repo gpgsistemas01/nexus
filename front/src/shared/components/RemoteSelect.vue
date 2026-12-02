@@ -17,6 +17,7 @@ const props = withDefaults(
         hint?: string;
         initialOption?: LookupItem;
         createLabel?: string;
+        createNameKey?: (value: string) => string;
         allowCreateWithoutSearch?: boolean;
         selectedTitle?: string;
     }>(),
@@ -26,6 +27,7 @@ const props = withDefaults(
         hint: undefined,
         initialOption: undefined,
         createLabel: undefined,
+        createNameKey: undefined,
         selectedTitle: undefined,
     },
 );
@@ -65,10 +67,10 @@ const canRequestCreation = computed(
 const canCreate = computed(() => {
     if (!canRequestCreation.value || props.state.isLoading || props.state.error) return false;
 
-    const normalizedTerm = searchTerm.value.toLocaleLowerCase();
-    return !visibleItems.value.some(
-        (item) => item.title.trim().toLocaleLowerCase() === normalizedTerm,
-    );
+    const createNameKey =
+        props.createNameKey ?? ((value: string) => value.trim().toLocaleLowerCase());
+    const termKey = createNameKey(searchTerm.value);
+    return !visibleItems.value.some((item) => createNameKey(item.title) === termKey);
 });
 const inputHint = computed(() => {
     if (props.hint) return props.hint;

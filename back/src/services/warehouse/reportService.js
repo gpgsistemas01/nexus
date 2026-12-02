@@ -7,6 +7,7 @@ import { FULFILLMENT_STATUS_NAMES } from "../../shared/constants/fulfillmentStat
 import { getDb } from "../../repository/baseRepository.js";
 import { findBatches } from '../../repository/paginationRepository.js';
 import { QUERY_BATCH_SIZES } from '../../constants/pagination.js';
+import { recordedConvertedQuantityDifference, roundConvertedQuantity } from '../../shared/inventory/stockQuantity.js';
 
 const INVENTORY_REPORT_MATERIAL_SELECT = {
     maxUnitCost: true,
@@ -89,8 +90,10 @@ const mapIssueDetailRow = ({ issue, detail, material, requestDate }) => ({
     presentationName: detail.rollGroup == null ? material?.presentation?.name : 'METRO LINEAL (TIRA)',
     convertedQuantity: toNumber(detail.convertedQuantityRounded ?? detail.convertedQuantity),
     convertedUnitMeasureName: material?.unitMeasure?.symbol || material?.unitMeasure?.name,
-    projectConvertedQuantity: issue.historicalDeliveryBatch && detail.projectConvertedQuantity == null ? null : toNumber(detail.projectConvertedQuantity),
-    convertedQuantityDifference: issue.historicalDeliveryBatch && detail.convertedQuantityDifference == null ? null : toNumber(detail.convertedQuantityDifference),
+    projectConvertedQuantity: detail.projectConvertedQuantity == null ? null : roundConvertedQuantity(detail.projectConvertedQuantity),
+    convertedQuantityDifference: recordedConvertedQuantityDifference(
+        detail.convertedQuantity, detail.projectConvertedQuantity, detail.convertedQuantityDifference
+    ),
     detailFulfillmentStatusName: detail.fulfillmentStatus?.name,
     historicalDeliveryReference: issue.historicalDeliveryBatch?.id ?? '',
     historicalDeliveryReason: issue.historicalDeliveryBatch?.reason ?? '',

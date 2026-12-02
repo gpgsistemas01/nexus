@@ -31,7 +31,7 @@ Estas condiciones concretan los [requisitos del cliente](client-specification.md
 | `CA-RF-VUE-010-3` | Al agregar detalles de Materiales o Consumibles, la cantidad debe ser al menos 1. En Mermas, debe ser positiva y puede ser menor que 1. Agregar de nuevo la misma selección debe acumularla según `CA-RF-ISS-004-1` o `CA-RF-WST-002-2`. |
 | `CA-RF-VUE-010-4` | Surtir debe exigir al menos un detalle pendiente seleccionado y una Cantidad de proyecto positiva para cada uno. Desmarcarlo debe limpiar esa cantidad de la captura. La solicitud debe omitir detalles ya surtidos o cancelados. |
 | `CA-RF-VUE-010-5` | El selector de Asesor debe cargarse después de elegir Cliente: para GPG INTERNO debe ofrecer coordinadores; para otros clientes, personas de Ventas y proyectos especiales o Dirección. Solicitante debe cargarse después de elegir Área y filtrar sus personas. Estas lecturas auxiliares no deben conceder acceso a las áreas consultadas. |
-| `CA-RF-VUE-010-6` | Para GPG INTERNO, elegir Cliente y Área debe sugerir el proyecto configurado. La confirmación debe respetar `RN-035`, aunque el campo haya sido alterado en el navegador. |
+| `CA-RF-VUE-010-6` | Para GPG INTERNO, elegir un coordinador debe seleccionar su área de coordinación cuando tenga una sola asignación activa y el área sea autorizada y editable. Si hay varias áreas, la elección es manual. Nexus sugiere el proyecto configurado para el área elegida. La confirmación debe respetar `RN-035`, aunque el campo haya sido alterado en el navegador. |
 
 ### Altas contextuales y recuperación
 

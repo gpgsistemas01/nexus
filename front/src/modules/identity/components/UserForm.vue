@@ -2,8 +2,13 @@
 import { getReadOnlyFieldProps } from '../../../shared/ui/readOnlyField.js';
 import { VTextField } from 'vuetify/components/VTextField';
 import RecordEditorDialog from '../../../shared/components/RecordEditorDialog.vue';
+import RemoteSelect from '../../../shared/components/RemoteSelect.vue';
 import OrganizationFields from '../../../shared/components/OrganizationFields.vue';
-import type { OrganizationState, OrganizationResource } from '../../../shared/lookup.js';
+import type {
+    LookupState,
+    OrganizationState,
+    OrganizationResource,
+} from '../../../shared/lookup.js';
 import type { UserValues, UserField, IdentityEntry } from '../identity.js';
 
 defineProps<{
@@ -12,6 +17,8 @@ defineProps<{
     values: UserValues;
     errors: Partial<Record<UserField, string>>;
     options: OrganizationState;
+    personOptions: LookupState;
+    canChoosePerson: boolean;
     row?: IdentityEntry;
     message: string;
     isSubmitting: boolean;
@@ -26,6 +33,9 @@ const emit = defineEmits<{
     search: [resource: OrganizationResource, value: string];
     more: [resource: OrganizationResource];
     retry: [resource: OrganizationResource];
+    searchPerson: [value: string];
+    morePersons: [];
+    retryPersons: [];
 }>();
 </script>
 
@@ -47,13 +57,30 @@ const emit = defineEmits<{
         @submit="emit('submit')"
         @reload="emit('reload')"
     >
-        <VTextField
-            v-if="row && (action !== 'password' || row.personName)"
+        <RemoteSelect
+            v-if="action !== 'password'"
             label="Persona vinculada"
-            :model-value="row.personName || 'Sin persona vinculada'"
+            :model-value="values.personId"
+            :state="personOptions"
+            :error="errors.personId"
+            :is-disabled="!canChoosePerson || isSubmitting || isConflicted"
+            :initial-option="
+                row?.personId && row.personName
+                    ? { id: row.personId, title: row.personName, data: {} }
+                    : undefined
+            "
+            :hint="!canChoosePerson ? 'Tu cuenta no puede consultar personas.' : ''"
+            @update:model-value="emit('update', 'personId', $event)"
+            @blur="emit('blur', 'personId')"
+            @search="emit('searchPerson', $event)"
+            @more="emit('morePersons')"
+            @retry="emit('retryPersons')"
+        />
+        <VTextField
+            v-else-if="row?.personName"
+            label="Persona vinculada"
+            :model-value="row.personName"
             v-bind="getReadOnlyFieldProps(true)"
-            hint="La edición conserva la vinculación existente."
-            persistent-hint
         />
         <VTextField
             label="Usuario"

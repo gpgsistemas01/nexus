@@ -122,6 +122,10 @@ export const errorMap = {
         REQUIRED: 'REQUESTER_ID_REQUIRED',
         INVALID_UUID: 'REQUESTER_ID_INVALID_UUID'
     },
+    personId: {
+        REQUIRED: 'PERSON_ID_INVALID_UUID',
+        INVALID_UUID: 'PERSON_ID_INVALID_UUID'
+    },
     presentationId: {
         REQUIRED: 'PRESENTATION_ID_REQUIRED',
         INVALID_UUID: 'PRESENTATION_ID_INVALID_UUID'

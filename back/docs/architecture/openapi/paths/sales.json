@@ -40,6 +40,7 @@
         "Clientes"
       ],
       "summary": "Consultar clientes",
+      "description": "Busca nombres sin acentos, diferencias de mayúsculas ni espacios repetidos. Conserva la distinción entre ñ y n y devuelve el nombre registrado.",
       "parameters": [
         {
           "name": "order[0][column]",
@@ -109,6 +110,16 @@
         "403": {
           "$ref": "../openapi.json#/components/responses/Forbidden"
         },
+        "409": {
+          "description": "CLIENT_NAME_CONFLICT: ya existe un cliente activo o inactivo con un nombre equivalente.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../openapi.json#/components/schemas/Error"
+              }
+            }
+          }
+        },
         "500": {
           "$ref": "../openapi.json#/components/responses/ServerError"
         },
@@ -175,7 +186,14 @@
           }
         },
         "409": {
-          "$ref": "../openapi.json#/components/responses/WriteConflict"
+          "description": "RECORD_VERSION_CONFLICT si cambió la versión. CLIENT_NAME_CONFLICT si el nuevo nombre o la reactivación coinciden con otro cliente activo o inactivo.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../openapi.json#/components/schemas/Error"
+              }
+            }
+          }
         },
         "500": {
           "$ref": "../openapi.json#/components/responses/ServerError"
@@ -215,6 +233,446 @@
         "Clientes"
       ],
       "summary": "Editar cliente"
+    }
+  },
+  "/api/sales/clients/duplicates": {
+    "get": {
+      "operationId": "getClientDuplicates",
+      "tags": [
+        "Clientes"
+      ],
+      "summary": "Consultar clientes duplicados",
+      "description": "Agrupa por nombre normalizado en páginas de 20. Requiere clients:merge.",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Resultado de la operación.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "groups",
+                  "hasMore"
+                ],
+                "properties": {
+                  "groups": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "version",
+                          "name",
+                          "isActive",
+                          "advisorName",
+                          "issues"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "version": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "isActive": {
+                            "type": "boolean"
+                          },
+                          "advisorName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "issues": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "hasMore": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../openapi.json#/components/responses/Unauthorized"
+        },
+        "403": {
+          "$ref": "../openapi.json#/components/responses/Forbidden"
+        },
+        "500": {
+          "$ref": "../openapi.json#/components/responses/ServerError"
+        },
+        "503": {
+          "$ref": "../openapi.json#/components/responses/DatabaseSchemaUnavailable"
+        },
+        "400": {
+          "description": "VALIDATION_ERROR por parámetros incorrectos.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../openapi.json#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "page",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          }
+        },
+        {
+          "name": "search",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "maxLength": 255
+          }
+        }
+      ]
+    }
+  },
+  "/api/sales/clients/{id}/merge-preview": {
+    "get": {
+      "operationId": "getClientMergePreview",
+      "tags": [
+        "Clientes"
+      ],
+      "summary": "Revisar la unificación de clientes",
+      "description": "Devuelve los totales, hasta 20 folios y la revisión de los datos. Requiere clients:merge.",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Resultado de la operación.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "source",
+                  "target",
+                  "revision",
+                  "counts",
+                  "issues"
+                ],
+                "properties": {
+                  "source": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "version",
+                      "name",
+                      "isActive",
+                      "advisorName"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "version": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "isActive": {
+                        "type": "boolean"
+                      },
+                      "advisorName": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    }
+                  },
+                  "target": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "version",
+                      "name",
+                      "isActive",
+                      "advisorName"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "version": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "isActive": {
+                        "type": "boolean"
+                      },
+                      "advisorName": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    }
+                  },
+                  "revision": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "counts": {
+                    "type": "object",
+                    "required": [
+                      "materials",
+                      "consumables",
+                      "wastes"
+                    ],
+                    "properties": {
+                      "materials": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "consumables": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "wastes": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  },
+                  "issues": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "folio",
+                        "before",
+                        "after"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "folio": {
+                          "type": "string"
+                        },
+                        "before": {
+                          "type": "string"
+                        },
+                        "after": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../openapi.json#/components/responses/Unauthorized"
+        },
+        "403": {
+          "$ref": "../openapi.json#/components/responses/Forbidden"
+        },
+        "500": {
+          "$ref": "../openapi.json#/components/responses/ServerError"
+        },
+        "503": {
+          "$ref": "../openapi.json#/components/responses/DatabaseSchemaUnavailable"
+        },
+        "400": {
+          "description": "VALIDATION_ERROR por parámetros incorrectos.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../openapi.json#/components/schemas/Error"
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "CLIENT_MERGE_CONFLICT si la revisión cambió o los registros no se pueden unificar.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../openapi.json#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "ID del duplicado que se retirará."
+        },
+        {
+          "name": "targetId",
+          "in": "query",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ]
+    }
+  },
+  "/api/sales/clients/{id}/merge": {
+    "post": {
+      "operationId": "confirmClientMerge",
+      "tags": [
+        "Clientes"
+      ],
+      "summary": "Unificar clientes duplicados",
+      "description": "Reasigna documentos, corrige la variante equivalente, retira el duplicado y audita todo en una transacción. Requiere clients:merge.",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Resultado de la operación.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "code",
+                  "moved"
+                ],
+                "properties": {
+                  "code": {
+                    "const": "MERGED_CLIENT"
+                  },
+                  "moved": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../openapi.json#/components/responses/Unauthorized"
+        },
+        "403": {
+          "$ref": "../openapi.json#/components/responses/Forbidden"
+        },
+        "500": {
+          "$ref": "../openapi.json#/components/responses/ServerError"
+        },
+        "503": {
+          "$ref": "../openapi.json#/components/responses/DatabaseSchemaUnavailable"
+        },
+        "400": {
+          "description": "VALIDATION_ERROR por parámetros incorrectos.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../openapi.json#/components/schemas/Error"
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "CLIENT_MERGE_CONFLICT si la revisión cambió o los registros no se pueden unificar.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../openapi.json#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "ID del duplicado que se retirará."
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "targetId",
+                "expectedRevision",
+                "reason"
+              ],
+              "properties": {
+                "targetId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "expectedRevision": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "/api/sales/reports/clients/excel": {

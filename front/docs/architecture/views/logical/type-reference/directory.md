@@ -140,6 +140,15 @@ keyof DirectoryValues
 | --- | --- | --- |
 | dependency | [DirectoryValues](../../../../../src/modules/directory/directory.ts) | `type` |
 
+## ClientMergeDialog.defineEmits
+
+**Fuente:** [src/modules/directory/pages/ClientMergeDialog.vue](../../../../../src/modules/directory/pages/ClientMergeDialog.vue) · línea 14, columna 26. **Declaración:** SFC contract.
+
+| Miembro | Firma completa |
+| --- | --- |
+| `close` | `close: [];` |
+| `merged` | `merged: [message: string]` |
+
 ## DirectoryEditorPage.defineProps
 
 **Fuente:** [src/modules/directory/pages/DirectoryEditorPage.vue](../../../../../src/modules/directory/pages/DirectoryEditorPage.vue) · línea 7, columna 27. **Declaración:** SFC contract.
@@ -171,7 +180,7 @@ keyof DirectoryValues
 
 ## DirectoryPage.defineProps
 
-**Fuente:** [src/modules/directory/pages/DirectoryPage.vue](../../../../../src/modules/directory/pages/DirectoryPage.vue) · línea 21, columna 27. **Declaración:** SFC contract.
+**Fuente:** [src/modules/directory/pages/DirectoryPage.vue](../../../../../src/modules/directory/pages/DirectoryPage.vue) · línea 23, columna 27. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |

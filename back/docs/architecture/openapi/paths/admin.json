@@ -88,6 +88,16 @@
         "403": {
           "$ref": "../openapi.json#/components/responses/Forbidden"
         },
+        "404": {
+          "description": "PERSON_NOT_FOUND si la persona seleccionada no existe o está inactiva.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../openapi.json#/components/schemas/Error"
+              }
+            }
+          }
+        },
         "500": {
           "$ref": "../openapi.json#/components/responses/ServerError"
         },
@@ -140,7 +150,7 @@
           "$ref": "../openapi.json#/components/responses/Forbidden"
         },
         "404": {
-          "description": "El registro o el detalle no está disponible en el contexto solicitado. Conserva el código del dominio.",
+          "description": "USER_NOT_FOUND si la cuenta no existe. PERSON_NOT_FOUND si la persona elegida no existe o está inactiva.",
           "content": {
             "application/json": {
               "schema": {

@@ -8,7 +8,8 @@ columna **Persona**. El menú de sesión muestra primero el nombre completo cuan
 la cuenta tiene una persona vinculada.
 
 1. Pulse **Nuevo usuario**.
-2. En **Registrar usuario**, capture **Usuario** y **Contraseña**.
+2. En **Registrar usuario**, busque y seleccione una persona activa en
+   **Persona vinculada** si corresponde. Capture **Usuario** y **Contraseña**.
 3. Seleccione **Área** y **Rol** según la responsabilidad autorizada.
 4. Revise la captura y pulse **Guardar**.
 5. Compruebe el registro en la tabla. Comunique el acceso por el medio autorizado
@@ -26,14 +27,12 @@ Compruebe la identidad y la asignación autorizada.
 
 1. Localice el usuario y pulse **Editar registro**.
 2. Revise **Usuario**, **Área** y **Rol**.
-3. Consulte **Persona vinculada**. Este campo conserva la vinculación existente;
-   no permite reasignarla desde esta edición.
-4. Modifique **Usuario**, **Área** o **Rol**, según la asignación autorizada, y pulse **Actualizar**.
+3. En **Persona vinculada**, busque por nombre y seleccione el registro de la
+   persona. Si la cuenta debe quedar sin vínculo, borre la selección.
+4. Pulse **Actualizar**.
 5. Compruebe los datos en el listado.
 
-En esta operación **Persona vinculada** es de consulta y no aparece un campo para
-cambiar la contraseña. La contraseña actual se conserva; para sustituirla use la
-acción independiente **Cambiar contraseña**.
+La contraseña actual se conserva. Para sustituirla, use **Cambiar contraseña**.
 
 ## Cambiar una contraseña
 

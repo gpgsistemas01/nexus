@@ -193,8 +193,8 @@ describe('totales mensuales de compras', () => {
     const { workbook } = await readExcelReport(response.body);
     expect(workbook.getWorksheet('2026-01').rowCount).toBe(3);
     expect(workbook.getWorksheet('2026-02').rowCount).toBe(2);
-    for (const sheet of workbook.worksheets) expect(sheet.getCell('R2').formula).toBe('O2-Q2');
-    expect(workbook.getWorksheet('2026-01').getCell('R3').formula).toBe('O3-Q3');
+    for (const sheet of workbook.worksheets) expect(sheet.getCell('R2').formula).toBe('ROUND(ROUND(O2,2)-ROUND(Q2,2),2)');
+    expect(workbook.getWorksheet('2026-01').getCell('R3').formula).toBe('ROUND(ROUND(O3,2)-ROUND(Q3,2),2)');
     expect(await readdir(paths.root)).toEqual([]);
   });
   it('mantiene una hoja con encabezados para una consulta sin salidas', async () => {

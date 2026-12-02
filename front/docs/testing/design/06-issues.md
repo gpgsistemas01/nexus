@@ -16,6 +16,18 @@ La cobertura de cliente vive en `tests/unit/modules/issues/issueTest.ts` y
 los dobles HTTP no demuestran persistencia. El backend mantiene las integraciones
 de salidas, devoluciones y concurrencia con base aislada.
 
+Las pruebas de conversión distinguen una diferencia real de una diferencia por
+redondeo. Una conversión de `10.615` frente a `10.62` da `0.00`. Frente a `10.70`
+da `-0.08`. El reporte Excel aplica esos mismos operandos redondeados.
+
+`CA-RF-VUE-010-6` cubre la selección de área al elegir un coordinador de GPG
+INTERNO. Las pruebas unitarias comprueban asignación única, múltiple, fuera de
+alcance y área bloqueada. El recorrido de Chromium verifica área, proyecto y
+habilitación de Solicitante cuando el área está fuera de la página inicial.
+
+`CA-RF-CAT-013-2` verifica en `issues.spec.ts` que una búsqueda sin acentos y
+con espacios repetidos ofrece el cliente existente con su nombre registrado.
+
 `DP-VUE-ISS-004` cubre el alta de proveedor externo con el catálogo vacío. El
 [recorrido de Chromium](../../../tests/e2e/issues.spec.ts) verifica el área heredada
 en el alta rápida, el filtro por área, el cambio entre tipos de solicitante, la

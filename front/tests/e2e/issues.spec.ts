@@ -5,7 +5,7 @@ import { mockIssues, openIssueMode } from './issueFixtures.js';
 import { chooseOption } from './warehouseFixtures.js';
 import { issuePermissions, issueDetailId, departmentId, issueFor } from '../fixtures/issues.js';
 import { ids, material, pageOf, user } from '../fixtures/inventory.js';
-import { clientData, personData } from '../fixtures/records.js';
+import { clientData, personData, recordIds } from '../fixtures/records.js';
 
 const externalIssuePermissions = [...issuePermissions, PERMISSIONS.ISSUE_EXTERNAL_PROVIDERS_MANAGE];
 const chooseRequesterType = async (
@@ -16,6 +16,73 @@ const chooseRequesterType = async (
   await dialog.getByRole('combobox', { name: 'Tipo de solicitante', exact: true }).press('Enter');
   await page.getByRole('option', { name: type, exact: true }).click();
 };
+
+test('salidas: buscar un cliente sin acentos ofrece el registro existente', async ({ page }) => {
+  await mockIssues(page);
+  await page.route('**/api/sales/clients?**', (route) => {
+    const search = new URL(route.request().url()).searchParams.get('search');
+    return route.fulfill({
+      json: pageOf(search === 'Jose  Garcia' ? [{ ...clientData, name: 'José García' }] : []),
+    });
+  });
+  await page.goto('/salidas/materiales');
+  await page.getByRole('button', { name: 'Nueva salida', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Registrar salida', exact: true });
+  const client = dialog.getByRole('combobox', { name: 'Cliente', exact: true });
+  await client.fill('Jose  Garcia');
+  const existing = page.getByRole('option', { name: 'José García', exact: true });
+  await expect(existing).toBeVisible();
+  await expect(page.getByRole('button', { name: /Registrar cliente/ })).toHaveCount(0);
+  await existing.click();
+  await expect(client).toHaveValue('José García');
+});
+
+test('salidas: seleccionar un coordinador de GPG INTERNO completa área y proyecto', async ({
+  page,
+}) => {
+  await mockIssues(page);
+  const routerArea = { id: departmentId, name: 'ROUTER' };
+  const printingArea = { id: recordIds.department, name: 'IMPRESIÓN' };
+  await page.route('**/api/sales/clients?**', (route) =>
+    route.fulfill({ json: pageOf([{ ...clientData, name: 'GPG INTERNO' }]) }),
+  );
+  await page.route('**/api/admin/departments?**', (route) => {
+    const search = new URL(route.request().url()).searchParams.get('search');
+    return route.fulfill({
+      json: search
+        ? pageOf([routerArea])
+        : {
+            ...pageOf([printingArea]),
+            recordsTotal: 2,
+            recordsFiltered: 2,
+          },
+    });
+  });
+  await page.route('**/api/admin/persons?**', (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    if (params.get('role') !== 'Coordinador') return route.fulfill({ json: pageOf([personData]) });
+    expect(params.get('includeAccesses')).toBe('true');
+    return route.fulfill({
+      json: pageOf([
+        {
+          ...personData,
+          accesses: [
+            { department: routerArea, role: { key: 'coordinator' } },
+            { department: printingArea, role: { key: 'operator' } },
+          ],
+        },
+      ]),
+    });
+  });
+  await page.goto('/salidas/materiales');
+  await page.getByRole('button', { name: 'Nueva salida', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Registrar salida', exact: true });
+  await chooseOption(page, 'Cliente', 'GPG INTERNO', dialog);
+  await chooseOption(page, 'Asesor', personData.fullName, dialog);
+  await expect(dialog.getByRole('combobox', { name: 'Área', exact: true })).toHaveValue('ROUTER');
+  await expect(dialog.getByLabel('Número de proyecto', { exact: true })).toHaveValue('120007');
+  await expect(dialog.getByRole('combobox', { name: 'Solicitante', exact: true })).toBeEnabled();
+});
 
 for (const isWarehouse of [true, false]) {
   test(`salidas: captura unidades directas y tiras según el perfil ${isWarehouse ? 'Almacén' : 'operativo'}`, async ({

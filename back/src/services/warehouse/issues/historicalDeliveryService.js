@@ -11,6 +11,7 @@ import { isDateTime } from '../../../shared/validation/baseValidations.js';
 import { PERMISSIONS } from '../../../shared/constants/permissions.js';
 import { FULFILLMENT_STATUS_NAMES, GOODS_ISSUE_STATUS_NAMES } from '../../../shared/constants/fulfillmentStatuses.js';
 import { normalizeDecimal } from '../../../shared/utils/numberUtils.js';
+import { convertedQuantityDifference } from '../../../shared/inventory/stockQuantity.js';
 import { lockHistoricalDeliveryDocuments, lockHistoricalDeliveryOperation } from '../../../repository/warehouse/historicalDeliveryRepository.js';
 import { updateGoodsIssueDetails, updateWasteIssueDetails } from '../../../repository/warehouse/issueDetailRepository.js';
 import { buildGoodsIssueContextWhere } from '../goodsIssues/goodsIssueHelpers.js';
@@ -145,8 +146,8 @@ export const confirmHistoricalDeliveries = async ({ user, resource, command }) =
                     suppliedQuantity: detail.quantity,
                     projectConvertedQuantity: detail.projectConvertedQuantity ?? detail.convertedQuantity,
                     convertedQuantityDifference: detail.projectConvertedQuantity == null ? 0
-                        : detail.convertedQuantityDifference ?? normalizeDecimal(
-                            Number(detail.convertedQuantity) - Number(detail.projectConvertedQuantity)
+                        : detail.convertedQuantityDifference ?? convertedQuantityDifference(
+                            detail.convertedQuantity, detail.projectConvertedQuantity
                         ),
                     isSupplied: true,
                     fulfillmentStatusId: statusIds.get(FULFILLMENT_STATUS_NAMES.COMPLETE)

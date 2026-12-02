@@ -107,6 +107,52 @@ it('una búsqueda con un solo resultado conserva el selector y el área elegida'
   wrapper.unmount();
 });
 
+it.each([
+  ['un área de coordinación', [router], [printing, router], router.id],
+  ['varias áreas de coordinación', [printing, router], [printing, router], ''],
+  [
+    'un área fuera del alcance',
+    [router],
+    [printing, { id: 'other-id', title: 'DISEÑO', data: {} }],
+    '',
+  ],
+  ['un área bloqueada', [router], [printing], printing.id],
+] as const)('GPG INTERNO respeta %s', async (_label, assignments, available, expectedId) => {
+  const client = { id: 'gpg-id', title: 'GPG INTERNO', data: {} };
+  const advisor = {
+    id: 'advisor-id',
+    title: 'Coordinadora',
+    data: {
+      accesses: assignments.map(({ id, title }) => ({
+        role: { key: 'coordinator' },
+        department: { id, name: title },
+      })),
+    },
+  };
+  vi.spyOn(issueLookupService, 'list').mockImplementation(async ({ kind, search }) => {
+    if (kind === 'departments')
+      return pageOf(available.filter(({ title }) => !search || search === title));
+    return pageOf(kind === 'clients' ? [client] : [advisor]);
+  });
+  const { value, wrapper } = mountComposable(() =>
+    useIssueEditor({
+      resource: 'materials',
+      target: { mode: 'create' },
+      has: () => true,
+      onSaved: vi.fn(),
+      onDenied: vi.fn(),
+    }),
+  );
+  await value.headerSelection.clients.refresh();
+  value.update('clientId', client.id);
+  await flushPromises();
+  await value.headerSelection.advisors.refresh();
+  value.update('advisorId', advisor.id);
+  await flushPromises();
+  expect(value.values.departmentId).toBe(expectedId);
+  wrapper.unmount();
+});
+
 it.each([printing, router])(
   'editar conserva el área original, solicitante y proyecto aunque el catálogo devuelva $title',
   async (available) => {

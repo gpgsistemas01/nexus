@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { Prisma } from '../../../generated/prisma/client.ts';
 import { getDb } from "../../repository/baseRepository.js";
 import {
     generateYearlyReferenceNumber,
@@ -7,7 +8,6 @@ import {
 } from "../document/referenceNumberService.js";
 import { toNumber } from '../../utils/formattersUtils.js';
 import { normalizeDecimal } from '../../shared/utils/numberUtils.js';
-import { calculateConvertedQuantity } from '../../shared/inventory/stockQuantity.js';
 import { assertPieceQuantity, assertSufficientStock } from "../inventory/stockHelpers.js";
 import { findSupplierMaterialByIds } from "./materials/supplierMaterialService.js";
 import { adjustSupplierMaterialStock } from "./materials/supplierMaterialStockService.js";
@@ -76,21 +76,14 @@ export const calculateStockAdjustmentValues = ({
     const hasCustomDimensions = base !== null && height !== null;
     const materialBase = hasCustomDimensions ? base : supplierMaterial.material.base;
     const materialHeight = hasCustomDimensions ? height : supplierMaterial.material.height;
-    const calculatedNewConvertedQuantity = hasCustomDimensions
-        ? previousConvertedQuantity + calculateConvertedQuantity({
-            quantity: difference,
-            base: materialBase,
-            height: materialHeight
-        })
-        : calculateConvertedQuantity({
-            currentStock: newStock,
-            base: materialBase,
-            height: materialHeight
-        });
-    const newConvertedQuantity = normalizeDecimal(calculatedNewConvertedQuantity);
-    const convertedDifference = normalizeDecimal(
-        newConvertedQuantity - previousConvertedQuantity
-    );
+    const converted = new Prisma.Decimal(hasCustomDimensions ? difference : newStock);
+    const measured = Number(materialBase) > 0 && Number(materialHeight) > 0
+        ? converted.times(materialBase).times(materialHeight)
+        : converted;
+    const exactBalance = Number(newStock) === 0 ? new Prisma.Decimal(0)
+        : (hasCustomDimensions ? measured.plus(previousConvertedQuantity) : measured).toDecimalPlaces(6);
+    const newConvertedQuantity = exactBalance.toNumber();
+    const convertedDifference = exactBalance.minus(previousConvertedQuantity).toNumber();
 
     assertSufficientStock({
         material: supplierMaterial,
@@ -260,7 +253,7 @@ export const createMaterialStockAdjustmentDocuments = async ({ tx, documents, us
             movementDetails.push({ movementId, ...buildInventoryMovementDetail({ materialId, supplierId,
                 stockAdjustmentDetailId: detailId, quantity: values.difference,
                 previousStock: values.previousStock, newStock: values.newStock }) });
-            changes.push({ materialId, supplierId, quantityChange: values.difference, convertedQuantityChange: values.convertedDifference });
+            changes.push({ materialId, supplierId, quantityChange: values.difference });
             return { id: detailId, stockAdjustmentId: adjustmentId, materialId, supplierId,
                 materialName: supplierMaterial.material.name, materialType: supplierMaterial.material.type, reasonId, observations, ...values };
         });

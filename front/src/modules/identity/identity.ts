@@ -17,6 +17,7 @@ export interface IdentityEntry {
     id: string;
     version: number;
     name: string;
+    personId: string;
     personName: string;
     departmentId: string;
     roleId: string;
@@ -31,6 +32,7 @@ export interface PersonValues {
 export interface UserValues {
     name: string;
     password: string;
+    personId: string;
     departmentId: string;
     roleId: string;
 }
@@ -69,6 +71,14 @@ export const userPayload = (target: IdentityTarget, values: UserValues) =>
               departmentId: values.departmentId,
               roleId: values.roleId,
               ...(target.action === 'create'
-                  ? { password: values.password }
-                  : { expectedVersion: target.row.version }),
+                  ? {
+                        password: values.password,
+                        ...(values.personId && { personId: values.personId }),
+                    }
+                  : {
+                        expectedVersion: target.row.version,
+                        ...(values.personId !== target.row.personId && {
+                            personId: values.personId || null,
+                        }),
+                    }),
           };

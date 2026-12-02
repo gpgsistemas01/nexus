@@ -82,6 +82,25 @@ no son columnas adicionales.
 no es una FK ni implica un CRUD de proyectos. `Project.client` también es texto,
 mientras `GoodsIssue.clientId` referencia a `Client`.
 
+`Client.nameKey` se genera en PostgreSQL para buscar y comparar nombres sin acentos,
+mayúsculas ni espacios repetidos, conservando la distinción entre ñ y n. Un índice
+único controla las altas y los cambios concurrentes. La migración marca los miembros
+de grupos duplicados previos con `legacyNameConflict` y conserva sus relaciones.
+Un trigger reserva esas claves durante la revisión y permite desactivar registros
+previos. La API sólo devuelve el nombre capturado y los campos públicos existentes.
+
+La unificación valida la revisión de los dos registros y de todas las salidas del
+duplicado. Al confirmar, bloquea esos registros, actualiza `GoodsIssue` y `WasteIssue`,
+elimina el duplicado y persiste `CriticalWriteAudit` dentro de la misma transacción.
+La auditoría guarda motivo, origen, destino y folios. La cantidad y el inventario
+de cada salida permanecen intactos.
+
+El saldo convertido de `SupplierMaterial` se deriva del stock resultante y las
+medidas en PostgreSQL con seis decimales. La consulta presenta dos. La migración
+`20261202140000` registra en `CriticalWriteAudit` los saldos ajustados y las
+diferencias de proyecto atribuibles al redondeo. Conserva stock físico, movimientos,
+costos y cantidades de proyecto.
+
 `IssueExternalProvider.departmentId` vincula cada proveedor externo con un área.
 `GoodsIssue` y `WasteIssue` referencian al proveedor y guardan su nombre como
 solicitante de la salida. Los documentos anteriores conservan su contacto original.

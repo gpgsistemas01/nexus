@@ -1,6 +1,7 @@
 import { RecordVersionConflictError } from '../../../errors/concurrencyError.js';
 import { IssueSupplyQuantityConflict } from '../../../errors/warehouse/issueSupplyError.js';
 import { normalizeDecimal } from '../../../shared/utils/numberUtils.js';
+import { convertedQuantityDifference } from '../../../shared/inventory/stockQuantity.js';
 import { assertPieceQuantity } from '../../inventory/stockHelpers.js';
 
 const FLOAT_EPSILON = 0.000001;
@@ -9,7 +10,7 @@ export const resolveIssueSupplyChange = ({ current, requested }) => {
     const hasQuantity = requested.quantityToSupply !== undefined;
     const projectData = {
         projectConvertedQuantity: requested.projectConvertedQuantity,
-        convertedQuantityDifference: normalizeDecimal(Number(current.convertedQuantity) - requested.projectConvertedQuantity)
+        convertedQuantityDifference: convertedQuantityDifference(current.convertedQuantity, requested.projectConvertedQuantity)
     };
     if (!requested.isSupplied || (!hasQuantity && current.isSupplied)) {
         return hasQuantity ? null : { quantityToSupply: 0, data: projectData };

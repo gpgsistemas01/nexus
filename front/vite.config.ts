@@ -46,6 +46,9 @@ export default defineConfig(({ mode }) => {
                 '@nexus/stock-quantity': fileURLToPath(
                     new URL('../back/src/shared/inventory/stockQuantity.js', import.meta.url),
                 ),
+                '@nexus/client-names': fileURLToPath(
+                    new URL('../back/src/shared/utils/clientNames.js', import.meta.url),
+                ),
                 '@nexus/issue-header-rules': fileURLToPath(
                     new URL('../back/src/shared/inventory/issueHeaderRules.js', import.meta.url),
                 ),
