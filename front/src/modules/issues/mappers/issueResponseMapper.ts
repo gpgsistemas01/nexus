@@ -1,6 +1,9 @@
 import { ResponseContractError } from '../../../shared/clientError.js';
 import { FULFILLMENT_STATUS_NAMES, ISSUE_RETURN_CONDITIONS } from '@nexus/issue-statuses';
+import { isPiecePresentation } from '@nexus/piece-quantity';
+import { getFixedUnitPresentationUnit, isRollPresentation } from '@nexus/waste-measurements';
 import { mapUniqueRecords, readText } from '../../../shared/http/recordContract.js';
+import { numberText } from '../../../shared/utils/formatNumbers.js';
 import { isRecord } from '../../../shared/utils/isRecord.js';
 import { ISSUE_CONFIG } from '../issueConfig.js';
 import type { IssueDocument, IssueRow, IssueDetail, IssueResource } from '../issue.js';
@@ -186,9 +189,27 @@ export const normalizeIssueDocument = (value: unknown, resource: IssueResource):
     return { ...normalizeIssueRow(value, resource), updatedAt, details };
 };
 
+const issueItemStockText = (value: unknown, presentation: string): string | undefined => {
+    if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return;
+
+    const stock = Number(value);
+    if (!Number.isFinite(stock) || stock < 0) return;
+
+    const countUnit = isRollPresentation(presentation)
+        ? 'rollo'
+        : isPiecePresentation(presentation)
+          ? 'pieza'
+          : '';
+    const unit =
+        getFixedUnitPresentationUnit({ name: presentation }) ||
+        (countUnit && `${countUnit}${stock === 1 ? '' : 's'}`);
+    return ['Stock:', numberText(stock), unit].filter(Boolean).join(' ');
+};
+
 export const mapIssueItemOption = (
     row: Record<string, unknown>,
     resource: IssueResource,
+    showStock = false,
 ): LookupItem => {
     const item = resource === 'wastes' ? row : readOptionalRelation(row.material);
     // El listado de inventario se filtra por endpoint y no incluye `type`.
@@ -200,19 +221,24 @@ export const mapIssueItemOption = (
         throw createInvalidResponseError();
 
     const id = readText(item, 'id');
-    const supplier =
-        resource === 'wastes' ? '' : readText(readOptionalRelation(row.supplier), 'id');
+    const supplier = readOptionalRelation(row.supplier);
+    const supplierId = resource === 'wastes' ? '' : readText(supplier, 'id');
     const name = readText(item, 'name');
+    const presentation = readText(readOptionalRelation(item.presentation), 'name');
+    const subtitle = showStock ? issueItemStockText(row.currentStock, presentation) : undefined;
     return {
-        id: supplier ? `${id}:${supplier}` : id,
+        id: supplierId ? `${id}:${supplierId}` : id,
         title: [
             name,
             item.base != null && item.height != null ? `${item.base} × ${item.height}` : '',
-            readText(readOptionalRelation(item.presentation), 'name'),
-            resource === 'wastes' ? '' : readText(readOptionalRelation(row.supplier), 'tradeName'),
+            presentation,
+            resource !== 'wastes' || (showStock && typeof supplier.tradeName === 'string')
+                ? readText(supplier, 'tradeName')
+                : '',
         ]
             .filter(Boolean)
             .join(' · '),
+        ...(subtitle && { subtitle }),
         data: row,
         isDisabled: row.isActive === false || item.isActive === false,
     };

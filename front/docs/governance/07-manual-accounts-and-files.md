@@ -85,6 +85,8 @@ registro existente y una devolución de Almacén requiere una salida surtida.
 Las tres imágenes del alta de Mermas requieren un proveedor activo con un material
 de referencia ROLLO y medidas válidas. El recorrido busca esa combinación en los
 catálogos paginados y la conserva para las tres imágenes de la cuenta.
+La captura de corte de tira también requiere un rollo activo con existencia;
+la preparación lo busca en el catálogo paginado.
 Los recorridos no registran operaciones para preparar las imágenes.
 La vista previa de duplicados requiere un grupo con un cliente activo. Si falta
 el ejemplo en `dev`, el manual conserva el procedimiento y omite su imagen.

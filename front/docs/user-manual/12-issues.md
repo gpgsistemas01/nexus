@@ -29,6 +29,7 @@ surtido** y **Devolución** muestran las cantidades de cada operación cuando
 corresponden.
 
 <!-- module:end -->
+
 Las cuentas operativas consultan las salidas de las áreas que tienen asignadas.
 Su tabla omite la columna **Área**. Si dispone de una sola área, permanece
 seleccionada al limpiar filtros.
@@ -43,6 +44,7 @@ en Excel. La columna **Área** muestra el área responsable.
 <!-- module:end -->
 
 <!-- manual:any goods:issues-manage waste:issues-manage -->
+
 ## Registrar una solicitud
 
 1. Pulse **Nueva salida**, seleccione cliente y asesor, y elija el área antes del
@@ -54,6 +56,11 @@ en Excel. La columna **Área** muestra el área responsable.
    elija la que corresponda. Un área bloqueada por permisos se conserva.
 3. En el último renglón de detalles, seleccione el artículo en su columna, capture **Cantidad** bajo **Salida** y pulse **Agregar**.
 4. Revise las partidas, pulse **Guardar** y compruebe el folio y su estado.
+
+El selector consulta el **Stock** por artículo y proveedor al abrirse y se
+refresca cada 30 segundos mientras siga abierto y la pestaña esté visible. La
+actualización conserva la búsqueda, las páginas ya cargadas y las partidas agregadas. Para un rollo,
+muestra cuántos rollos hay. Al surtir, Nexus verifica las existencias vigentes.
 
 La fila de captura se valida al pulsar **Agregar**. **Guardar** y
 **Actualizar** toman las partidas que ya están en la tabla. Al agregar una partida,
@@ -119,6 +126,7 @@ Al devolver una tira, se recibe su longitud completa como una pieza de sus
 propias medidas vinculada al corte de origen.
 
 <!-- manual:any goods:issue-details-manage waste:issues-supply -->
+
 **Surtir al guardar** aparece marcada en Almacén y desmarcada en Sistemas con
 permiso de surtido. Desmárquela para dejar la salida pendiente. Al marcarla, el
 alta y el descuento de existencias se confirman juntos. Si falta stock, el sistema
@@ -132,6 +140,7 @@ Si falta, solicite el alta al responsable de Almacén. Para registrar proveedore
 externos, use la opción **Proveedor externo** descrita arriba.
 
 <!-- manual:all clients:create clients:read -->
+
 ### Registrar un cliente sin salir de la solicitud
 
 1. Abra **Cliente** y **escriba el nombre completo del cliente nuevo en el selector**.
@@ -185,6 +194,7 @@ de surtir y saldo entregado de cada partida. **Regresar** cierra sin cambios.
 Al registrar una salida nueva, el selector ofrece existencias mayores que cero.
 
 <!-- manual:any inventory:costs-read -->
+
 En Sistemas y Almacén, **Costo máximo unitario** aparece después de **Conversión**.
 **Importes** agrupa **Monto solicitado** y **Monto entregado neto**. Este último
 descuenta las devoluciones. **Totales de salida** suma los importes de las partidas
@@ -193,12 +203,12 @@ Las mermas antiguas pueden carecer de ese dato. El guion indica que el importe
 no está disponible.
 <!-- manual:end -->
 
-| Cumplimiento | Qué significa |
-| --- | --- |
-| Pendiente | No hay entregas. |
+| Cumplimiento    | Qué significa                                                     |
+| --------------- | ----------------------------------------------------------------- |
+| Pendiente       | No hay entregas.                                                  |
 | Surtido parcial | Se entregó una parte de un renglón o quedan renglones pendientes. |
-| Surtido | Se completó la entrega. |
-| Cancelado | Estado conservado de un registro histórico. Sólo admite consulta. |
+| Surtido         | Se completó la entrega.                                           |
+| Cancelado       | Estado conservado de un registro histórico. Sólo admite consulta. |
 
 El estado se calcula al operar; abrir o cerrar una pantalla no lo cambia.
 La columna de estado también muestra **Sin devolución**, **Devolución parcial**
@@ -206,6 +216,7 @@ o **Devolución total** según lo surtido y devuelto en cada partida.
 Las partidas canceladas se conservan sin botones de acción.
 
 <!-- manual:any goods:issue-details-manage waste:issues-supply -->
+
 ## Surtir
 
 En esta operación el encabezado y la solicitud original son de consulta. Se habilitan
@@ -321,6 +332,7 @@ Los ejemplos visuales siguientes se incluyen cuando existen documentos disponibl
 <!-- manual:end -->
 
 <!-- manual:any issues:reconcile -->
+
 ## Registrar entregas históricas ya realizadas
 
 1. Pulse **Registrar entregas históricas** en Salidas de Materiales, Consumibles o Mermas.
@@ -378,6 +390,7 @@ al almacén ahora. No registrar como devolución material que ya se incluyó en 
 <!-- manual:end -->
 
 <!-- manual:any warehouse:reports-read -->
+
 ## Exportar
 
 Pulse **Exportar Excel**, elija alcance y confirme **Descargar Excel**.

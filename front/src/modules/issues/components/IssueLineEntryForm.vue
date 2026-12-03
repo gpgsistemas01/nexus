@@ -31,7 +31,8 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{
     update: [field: 'itemId' | 'quantity', value: string];
-    search: [value: string];
+    search: [value: string, opened?: boolean];
+    menu: [isOpen: boolean];
     more: [];
     retry: [];
     add: [];
@@ -73,7 +74,8 @@ defineExpose({ focusArticle: () => articleSelect.value?.focus() });
                 :error="errors.itemId"
                 :is-disabled="isDisabled"
                 @update:model-value="emit('update', 'itemId', $event)"
-                @search="emit('search', $event)"
+                @search="(value, opened) => emit('search', value, opened)"
+                @menu="emit('menu', $event)"
                 @more="emit('more')"
                 @retry="emit('retry')"
             />

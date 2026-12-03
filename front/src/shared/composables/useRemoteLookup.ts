@@ -85,6 +85,60 @@ export const useRemoteLookup = (
         }
     };
 
+    const refreshLoaded = async () => {
+        if (isDisposed || !isEnabled.value) return;
+
+        clearTimeout(timer);
+        const requestId = ++sequence;
+        controller?.abort();
+        const requestController = new AbortController();
+        controller = requestController;
+        isLoading.value = true;
+        error.value = '';
+        canRetry.value = false;
+
+        const loadedPages = Math.max(page.value, 1);
+        const refreshedItems = new Map<string, LookupItem>();
+        let recordsReadNow = 0;
+        let lastResult: PageResult<LookupItem> | undefined;
+        let pagesRead = 0;
+
+        try {
+            for (let nextPage = 1; nextPage <= loadedPages; nextPage += 1) {
+                const result = await request(search.value, nextPage, requestController.signal);
+                if (requestId !== sequence) return;
+
+                lastResult = result;
+                pagesRead = nextPage;
+                recordsReadNow += result.data.length;
+                for (const item of result.data) refreshedItems.set(item.id, item);
+
+                if (result.data.length === 0 || recordsReadNow >= result.recordsFiltered) break;
+            }
+
+            if (requestId !== sequence) return;
+
+            items.value = [...refreshedItems.values()];
+            recordsRead = recordsReadNow;
+            page.value = pagesRead;
+            hasMore.value = Boolean(
+                lastResult &&
+                lastResult.data.length > 0 &&
+                recordsReadNow < lastResult.recordsFiltered,
+            );
+            hasRequested = true;
+        } catch (cause) {
+            if (requestId === sequence && !requestController.signal.aborted) {
+                error.value =
+                    cause instanceof Error ? cause.message : 'No se pudo cargar el catálogo.';
+                // El siguiente refresco automático volverá a intentar todas las páginas cargadas.
+                canRetry.value = false;
+            }
+        } finally {
+            if (requestId === sequence) isLoading.value = false;
+        }
+    };
+
     watch(
         [isEnabled, ...(options.dependency ? [options.dependency] : [])],
         () => {
@@ -153,6 +207,7 @@ export const useRemoteLookup = (
 
             return load(1);
         },
+        refreshLoaded,
         loadMore: () => {
             if (!isLoading.value && !error.value && hasMore.value) return load(page.value + 1);
         },

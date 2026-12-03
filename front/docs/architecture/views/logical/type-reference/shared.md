@@ -282,7 +282,8 @@ Generado con `npm run docs:generate`. No editar manualmente.
 | Miembro | Firma completa |
 | --- | --- |
 | `update:modelValue` | `'update:modelValue': [value: string];` |
-| `search` | `search: [value: string];` |
+| `search` | `search: [value: string, opened?: boolean];` |
+| `menu` | `menu: [isOpen: boolean];` |
 | `more` | `more: [];` |
 | `retry` | `retry: [];` |
 | `blur` | `blur: [];` |
@@ -621,12 +622,13 @@ keyof typeof API_PATHS.inventoryCatalogs
 | --- | --- |
 | `id` | `id: string;` |
 | `title` | `title: string;` |
+| `subtitle` | `subtitle?: string;` |
 | `data` | `data: Record<string, unknown>;` |
 | `isDisabled` | `isDisabled?: boolean;` |
 
 ## LookupState
 
-**Fuente:** [src/shared/lookup.ts](../../../../../src/shared/lookup.ts) · línea 10, columna 1. **Declaración:** interface.
+**Fuente:** [src/shared/lookup.ts](../../../../../src/shared/lookup.ts) · línea 11, columna 1. **Declaración:** interface.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -642,7 +644,7 @@ keyof typeof API_PATHS.inventoryCatalogs
 
 ## LookupQuery
 
-**Fuente:** [src/shared/lookup.ts](../../../../../src/shared/lookup.ts) · línea 17, columna 1. **Declaración:** interface.
+**Fuente:** [src/shared/lookup.ts](../../../../../src/shared/lookup.ts) · línea 18, columna 1. **Declaración:** interface.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -651,7 +653,7 @@ keyof typeof API_PATHS.inventoryCatalogs
 
 ## LookupCreation
 
-**Fuente:** [src/shared/lookup.ts](../../../../../src/shared/lookup.ts) · línea 21, columna 1. **Declaración:** interface.
+**Fuente:** [src/shared/lookup.ts](../../../../../src/shared/lookup.ts) · línea 22, columna 1. **Declaración:** interface.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -664,7 +666,7 @@ keyof typeof API_PATHS.inventoryCatalogs
 
 ## ItemCreation
 
-**Fuente:** [src/shared/lookup.ts](../../../../../src/shared/lookup.ts) · línea 25, columna 1. **Declaración:** interface.
+**Fuente:** [src/shared/lookup.ts](../../../../../src/shared/lookup.ts) · línea 26, columna 1. **Declaración:** interface.
 
 **Extensión/implementación:** `extends LookupCreation`.
 
@@ -679,7 +681,7 @@ keyof typeof API_PATHS.inventoryCatalogs
 
 ## OrganizationResource
 
-**Fuente:** [src/shared/lookup.ts](../../../../../src/shared/lookup.ts) · línea 28, columna 1. **Declaración:** type.
+**Fuente:** [src/shared/lookup.ts](../../../../../src/shared/lookup.ts) · línea 29, columna 1. **Declaración:** type.
 
 **Definición completa:**
 
@@ -689,7 +691,7 @@ keyof typeof API_PATHS.inventoryCatalogs
 
 ## OrganizationState
 
-**Fuente:** [src/shared/lookup.ts](../../../../../src/shared/lookup.ts) · línea 29, columna 1. **Declaración:** type.
+**Fuente:** [src/shared/lookup.ts](../../../../../src/shared/lookup.ts) · línea 30, columna 1. **Declaración:** type.
 
 **Definición completa:**
 

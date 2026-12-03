@@ -8,6 +8,7 @@ import {
     addWasteIssueDetailValidation,
 } from '@nexus/form-validation';
 import { useRemoteLookup } from '../../../shared/composables/useRemoteLookup.js';
+import { useVisibleRefresh } from '../../../shared/composables/useVisibleRefresh.js';
 import { useSelectedOption } from '../../../shared/composables/useSelectedOption.js';
 import { useFormInteraction } from '../../../shared/composables/useFormInteraction.js';
 import { issueLookupService } from '../services/issueLookupService.js';
@@ -23,21 +24,47 @@ export const useIssueLineEntry = (options: {
     onAdd: (line: IssueDetail) => void;
 }) => {
     const usePresentation = ref(false);
+    const isMenuOpen = ref(false);
     const isEnabled = computed(() => options.canRead() && !options.isDisabled());
-    const items = useRemoteLookup(
-        (search, page, signal) =>
-            issueLookupService.list(
-                {
-                    kind: 'items',
-                    resource: options.resource,
-                    search,
-                    page,
-                    filters: options.onlyInStock ? { onlyInStock: 'true' } : undefined,
-                },
-                signal,
-            ),
-        isEnabled,
-    );
+    let lastAttemptAt = -Infinity;
+    const items = useRemoteLookup((search, page, signal) => {
+        lastAttemptAt = Date.now();
+        return issueLookupService.list(
+            {
+                kind: 'items',
+                resource: options.resource,
+                search,
+                page,
+                showStock: true,
+                filters: options.onlyInStock ? { onlyInStock: 'true' } : undefined,
+            },
+            signal,
+        );
+    }, isEnabled);
+    useVisibleRefresh({
+        active: isMenuOpen,
+        refresh: items.refreshLoaded,
+        lastAttemptAt: () => lastAttemptAt,
+        canRefresh: () => isEnabled.value && !items.isLoading.value,
+    });
+
+    const setMenuOpen = (open: boolean) => {
+        isMenuOpen.value = open;
+    };
+
+    const searchItems = (value: string, opened = false) => {
+        if (!opened) return items.updateSearch(value);
+
+        if (items.search.value !== value) {
+            void items.refresh(value);
+            return;
+        }
+
+        if (items.isLoading.value) return;
+        if (items.items.value.length > 0) void items.refreshLoaded();
+        else void items.refresh(value);
+    };
+
     const form = useForm({
         initialValues: { itemId: '', quantity: '' },
         validateOnMount: false,
@@ -110,7 +137,6 @@ export const useIssueLineEntry = (options: {
         }
 
         form.resetForm();
-        items.updateSearch('');
     });
 
     const add = () => {
@@ -123,6 +149,8 @@ export const useIssueLineEntry = (options: {
         errors: form.errors,
         selected,
         items,
+        setMenuOpen,
+        searchItems,
         add,
         presentation,
         isRoll,

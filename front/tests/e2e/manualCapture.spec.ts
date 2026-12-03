@@ -4,7 +4,7 @@ import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { captureRecipe } from '../manual-profiles/captureRecipes.js';
 import { mockWarehouse } from './warehouseFixtures.js';
-import { ids, template, user } from '../fixtures/inventory.js';
+import { ids, material, template, user } from '../fixtures/inventory.js';
 import { purchase } from '../fixtures/purchases.js';
 import { issueFor, issue } from '../fixtures/issues.js';
 import { PERMISSIONS } from '@nexus/permissions';
@@ -127,6 +127,45 @@ test('manual: una consulta fallida se informa como HTTP y no como ausencia de ma
 const documentId = (index: number) =>
   `90000000-0000-4000-8000-${(index + 1).toString(16).padStart(12, '0')}`;
 const operator = { ...user, permissions: Object.values(PERMISSIONS) };
+
+test('manual: encuentra un rollo con stock aunque esté después de la primera página', async ({
+  page,
+}) => {
+  const { writes } = await mockIssues(page, operator.permissions);
+  const nonRolls = Array.from({ length: 100 }, (_, index) => ({
+    ...material,
+    id: `offer-${index}`,
+    material: {
+      ...material.material,
+      id: `material-${index}`,
+      name: `Pliego ${index}`,
+      presentation: { ...material.material.presentation, name: 'PLIEGO' },
+    },
+  }));
+  await page.route('**/api/warehouse/materials?**', (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    const start = Number(query.get('start') || 0);
+    if (query.get('onlyInStock') === 'true' && !query.get('search'))
+      return route.fulfill({
+        json: {
+          data: start === 0 ? nonRolls : [material],
+          recordsFiltered: 101,
+          recordsTotal: 101,
+        },
+      });
+    return route.fulfill({ json: { data: [material], recordsFiltered: 1, recordsTotal: 1 } });
+  });
+
+  await captureRecipe(page, '23d-issue-roll-strip.png', await destination(), operator);
+
+  await expect(page.getByRole('combobox', { name: 'Material', exact: true })).toHaveValue(
+    'Lona · 2 × 50 · ROLLO · Proveedor Central',
+  );
+  await expect(page.getByRole('textbox', { name: 'Base del rollo (m)', exact: true })).toHaveValue(
+    '2',
+  );
+  expect(writes).toEqual([]);
+});
 
 const serveDocuments = async (
   page: Page,
