@@ -103,7 +103,10 @@ test('una salida nueva muestra el stock y lo refresca mientras el selector está
   expect(new URL((await lookup).url()).searchParams.get('onlyInStock')).toBe('true');
   const options = page.getByRole('listbox', { name: 'Material' }).getByRole('option');
   const lona = options.filter({ hasText: 'Proveedor Central' });
+  await expect(lona.getByText('Proveedor: Proveedor Central', { exact: false })).toBeVisible();
   await expect(lona.getByText('Stock: 10 rollos', { exact: true })).toBeVisible();
+  await expect(lona.locator('.issue-stock-option__row')).toHaveCSS('display', 'flex');
+  await expect(lona.locator('.v-list-item-subtitle')).toHaveCount(0);
   await expect(options.filter({ hasText: 'Lona agotada' })).toHaveCount(0);
   currentStock = '7';
   await page.clock.fastForward(30_000);

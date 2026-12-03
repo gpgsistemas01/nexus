@@ -61,6 +61,7 @@ export const useIssueLineEntry = (options: {
         }
 
         if (items.isLoading.value) return;
+
         if (items.items.value.length > 0) void items.refreshLoaded();
         else void items.refresh(value);
     };

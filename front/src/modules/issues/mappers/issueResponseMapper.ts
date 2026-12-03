@@ -225,6 +225,7 @@ export const mapIssueItemOption = (
     const supplierId = resource === 'wastes' ? '' : readText(supplier, 'id');
     const name = readText(item, 'name');
     const presentation = readText(readOptionalRelation(item.presentation), 'name');
+    const supplierName = readText(supplier, 'tradeName');
     const subtitle = showStock ? issueItemStockText(row.currentStock, presentation) : undefined;
     return {
         id: supplierId ? `${id}:${supplierId}` : id,
@@ -232,8 +233,10 @@ export const mapIssueItemOption = (
             name,
             item.base != null && item.height != null ? `${item.base} × ${item.height}` : '',
             presentation,
-            resource !== 'wastes' || (showStock && typeof supplier.tradeName === 'string')
-                ? readText(supplier, 'tradeName')
+            resource !== 'wastes' || (showStock && supplierName)
+                ? supplierName
+                    ? `Proveedor: ${supplierName}`
+                    : ''
                 : '',
         ]
             .filter(Boolean)
