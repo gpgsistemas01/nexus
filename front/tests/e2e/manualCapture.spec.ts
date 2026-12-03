@@ -158,9 +158,7 @@ test('manual: encuentra un rollo con stock aunque esté después de la primera p
 
   await captureRecipe(page, '23d-issue-roll-strip.png', await destination(), operator);
 
-  await expect(page.getByRole('combobox', { name: 'Material', exact: true })).toHaveValue(
-    'Lona · 2 × 50 · ROLLO · Proveedor Central',
-  );
+  await expect(page.getByRole('combobox', { name: 'Material', exact: true })).toHaveValue('Lona');
   await expect(page.getByRole('textbox', { name: 'Base del rollo (m)', exact: true })).toHaveValue(
     '2',
   );

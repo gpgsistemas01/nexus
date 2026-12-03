@@ -61,6 +61,8 @@ El selector consulta el **Stock** por artículo y proveedor al abrirse y se
 refresca cada 30 segundos mientras siga abierto y la pestaña esté visible. La
 actualización conserva la búsqueda, las páginas ya cargadas y las partidas agregadas. Para un rollo,
 muestra cuántos rollos hay. Al surtir, Nexus verifica las existencias vigentes.
+En la lista, cada opción presenta en una sola línea el artículo, sus medidas y
+presentación, el proveedor y una etiqueta destacada con su stock.
 
 La fila de captura se valida al pulsar **Agregar**. **Guardar** y
 **Actualizar** toman las partidas que ya están en la tabla. Al agregar una partida,

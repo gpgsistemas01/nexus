@@ -5,6 +5,8 @@ import DetailEntryRow from '../../../shared/components/DetailEntryRow.vue';
 import { VTextField } from 'vuetify/components/VTextField';
 import { VCheckbox } from 'vuetify/components/VCheckbox';
 import { VBtn } from 'vuetify/components/VBtn';
+import { VChip } from 'vuetify/components/VChip';
+import { VListItem } from 'vuetify/components/VList';
 import { isPiecePresentation } from '@nexus/piece-quantity';
 import RemoteSelect from '../../../shared/components/RemoteSelect.vue';
 import WrappingTextField from '../../../shared/components/WrappingTextField.vue';
@@ -78,7 +80,33 @@ defineExpose({ focusArticle: () => articleSelect.value?.focus() });
                 @menu="emit('menu', $event)"
                 @more="emit('more')"
                 @retry="emit('retry')"
-            />
+            >
+                <template #item="{ props: itemProps, item }">
+                    <VListItem
+                        v-bind="itemProps"
+                        :subtitle="undefined"
+                        class="issue-stock-option"
+                    >
+                        <template #title>
+                            <div class="issue-stock-option__row">
+                                <span class="issue-stock-option__identity">
+                                    {{ item.title }}
+                                </span>
+                                <VChip
+                                    v-if="item.subtitle"
+                                    class="issue-stock-option__stock"
+                                    color="primary"
+                                    density="compact"
+                                    size="small"
+                                    variant="tonal"
+                                >
+                                    {{ item.subtitle }}
+                                </VChip>
+                            </div>
+                        </template>
+                    </VListItem>
+                </template>
+            </RemoteSelect>
             <small
                 v-if="supplierName"
                 class="d-block mt-1 text-medium-emphasis"
@@ -142,3 +170,25 @@ defineExpose({ focusArticle: () => articleSelect.value?.focus() });
         </template>
     </DetailEntryRow>
 </template>
+
+<style scoped>
+.issue-stock-option__row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-width: 0;
+}
+
+.issue-stock-option__identity {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.issue-stock-option__stock {
+    flex: 0 0 auto;
+}
+</style>

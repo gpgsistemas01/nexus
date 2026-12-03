@@ -254,7 +254,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## RemoteSelect.defineProps
 
-**Fuente:** [src/shared/components/RemoteSelect.vue](../../../../../src/shared/components/RemoteSelect.vue) · línea 11, columna 17. **Declaración:** SFC contract.
+**Fuente:** [src/shared/components/RemoteSelect.vue](../../../../../src/shared/components/RemoteSelect.vue) · línea 12, columna 17. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -277,7 +277,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## RemoteSelect.defineEmits
 
-**Fuente:** [src/shared/components/RemoteSelect.vue](../../../../../src/shared/components/RemoteSelect.vue) · línea 34, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/shared/components/RemoteSelect.vue](../../../../../src/shared/components/RemoteSelect.vue) · línea 35, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -288,6 +288,18 @@ Generado con `npm run docs:generate`. No editar manualmente.
 | `retry` | `retry: [];` |
 | `blur` | `blur: [];` |
 | `create` | `create: [search: string];` |
+
+## RemoteSelect.defineSlots
+
+**Fuente:** [src/shared/components/RemoteSelect.vue](../../../../../src/shared/components/RemoteSelect.vue) · línea 44, columna 13. **Declaración:** SFC contract.
+
+| Miembro | Firma completa |
+| --- | --- |
+| `item` | `item(props: { props: Record<string, unknown>; item: LookupItem }): unknown;` |
+
+| Relación | Destino | Origen de la referencia |
+| --- | --- | --- |
+| dependency | [LookupItem](../../../../../src/shared/lookup.ts) | `item.props` |
 
 ## ReportScopeDialog.defineProps
 

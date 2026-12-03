@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { VAutocomplete } from 'vuetify/components/VAutocomplete';
 import { VBtn } from 'vuetify/components/VBtn';
+import { VListItem } from 'vuetify/components/VList';
 import { VProgressCircular } from 'vuetify/components/VProgressCircular';
 import { Intersect as vIntersect } from 'vuetify/directives/intersect';
-import { computed, ref, toRef, useTemplateRef, watch } from 'vue';
+import { computed, ref, toRef, useSlots, useTemplateRef, watch } from 'vue';
 import { useSelectedOption } from '../composables/useSelectedOption.js';
 import type { LookupItem, LookupState } from '../lookup.js';
 
@@ -40,6 +41,17 @@ const emit = defineEmits<{
     blur: [];
     create: [search: string];
 }>();
+defineSlots<{
+    item(props: { props: Record<string, unknown>; item: LookupItem }): unknown;
+}>();
+const slots = useSlots();
+const menuProps = computed(() => ({
+    maxHeight: 280,
+    ...(slots.item && {
+        minWidth: 'min(34rem, calc(100vw - 24px))',
+        maxWidth: 'calc(100vw - 24px)',
+    }),
+}));
 const isMenuOpen = ref(false);
 const autocomplete = useTemplateRef<{ focus: () => void }>('autocomplete');
 defineExpose({ focus: () => autocomplete.value?.focus() });
@@ -51,6 +63,9 @@ const currentItem = useSelectedOption(
     () => props.modelValue,
     () => props.initialOption,
 );
+
+const asLookupItem = (value: unknown) => value as LookupItem;
+
 const visibleItems = computed(() =>
     currentItem.value && !props.state.items.some((item) => item.id === currentItem.value!.id)
         ? [{ ...currentItem.value, subtitle: undefined }, ...props.state.items]
@@ -177,7 +192,7 @@ const loadWhenVisible = (isVisible: boolean) => {
         :error-messages="error || state.error"
         :aria-label="label"
         :aria-invalid="!!error || !!state.error"
-        :menu-props="{ maxHeight: 280 }"
+        :menu-props="menuProps"
         variant="outlined"
         density="compact"
         no-filter
@@ -197,6 +212,15 @@ const loadWhenVisible = (isVisible: boolean) => {
             <span class="selected-option">
                 {{ selectedTitle }}
             </span>
+        </template>
+        <template #item="{ props: itemProps, internalItem }">
+            <slot
+                name="item"
+                :props="itemProps"
+                :item="asLookupItem(internalItem.raw)"
+            >
+                <VListItem v-bind="itemProps" />
+            </slot>
         </template>
         <template #no-data>
             <div

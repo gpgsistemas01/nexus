@@ -292,7 +292,7 @@ describe('salidas Vue: contratos y modos', () => {
         : { ...material, material: { ...material.material, presentation }, currentStock };
     const option = mapIssueItemOption(row, resource, true);
     expect(option.subtitle).toBe(subtitle);
-    expect(option.title).toContain('Proveedor Central');
+    expect(option.title).toContain('Proveedor: Proveedor Central');
     expect(mapIssueItemOption(row, resource).subtitle).toBeUndefined();
   });
 

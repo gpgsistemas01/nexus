@@ -39,8 +39,8 @@ La navegación sin permiso oculta el acceso y rechaza la ruta directa.
 **Agregar**. Guardar un alta o actualizar una salida envía las partidas de la tabla
 aunque la fila de captura esté incompleta. Al agregar una partida, el foco vuelve al selector. La edición muestra la marca de las partidas surtidas.
 
-Para `CA-RF-VUE-010-7`, el recorrido de Salidas comprueba el stock por proveedor
-en el desplegable y el nombre abreviado tras elegir. Las pruebas unitarias cubren
+Para `CA-RF-VUE-010-7`, el recorrido de Salidas comprueba que cada opción muestra
+en una línea el artículo, proveedor y stock destacado, y el nombre abreviado tras elegir. Las pruebas unitarias cubren
 rollos, piezas, kilos, metros lineales y saldos ausentes. El stock se actualiza al
 reabrir y durante la consulta visible. Se comprueba que la búsqueda y las
 partidas y páginas cargadas se conservan, que las lecturas no se solapan y que el refresco se pausa
