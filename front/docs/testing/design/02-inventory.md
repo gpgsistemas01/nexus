@@ -68,6 +68,11 @@ rechazo público sin refresh, errores de red sin repetición de escritura y canc
 `inventoryReportTest.ts` conserva por separado los parámetros del reporte y el
 rechazo de HTML presentado como Excel.
 
+Para `RF-REP-008`, el navegador comprueba **Con stock** como alcance inicial y el
+reintento de descarga. La integración consulta más de un bloque y cambia un saldo
+durante la lectura: el primer corte conserva el valor original y el siguiente
+Excel muestra el nuevo, con su fecha de corte.
+
 ## Un archivo por operación y conteo final
 
 `DP-VUE-IMP-001` cubre `RF-VUE-015`: el selector asigna una operación a todo el

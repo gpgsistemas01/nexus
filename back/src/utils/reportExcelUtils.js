@@ -58,11 +58,12 @@ export const buildMonthlyReportSheets = async function* (rows, { buildData, shee
     } finally { await rm(directory, { recursive: true, force: true }); }
 };
 
-const writeWorkbookFile = async ({ filePath, sheetName, data, sheets, abortController }) => {
+const writeWorkbookFile = async ({ filePath, sheetName, data, sheets, docProps, abortController }) => {
     const { signal } = abortController;
     signal.throwIfAborted();
     const placeholder = '__reporte__';
     const workbook = createSpreadsheet(placeholder);
+    if (docProps) workbook.setDocProps(docProps);
     const headerStyle = workbook.addStyle({ font: { bold: true }, alignment: { vertical: 'center', wrapText: true } });
     try {
         for await (const sheet of sheets ?? [{ sheetName, data }]) {
@@ -94,7 +95,7 @@ const writeWorkbookFile = async ({ filePath, sheetName, data, sheets, abortContr
     }
 };
 
-export const sendExcelReport = async ({ res, data, sheets, sheetName, filename, reportMonth }) => {
+export const sendExcelReport = async ({ res, data, sheets, sheetName, filename, reportMonth, prepareData }) => {
     const abortController = new AbortController();
     const onClose = () => {
         if (!res.writableFinished) abortController.abort();
@@ -104,7 +105,13 @@ export const sendExcelReport = async ({ res, data, sheets, sheetName, filename, 
     try {
         directory = await mkdtemp(join(tmpdir(), 'nexus-report-'));
         const filePath = join(directory, 'report.xlsx');
-        await writeWorkbookFile({ filePath, sheetName, data, sheets: typeof sheets === 'function' ? sheets(abortController.signal) : sheets, abortController });
+        const write = (rows, docProps) => writeWorkbookFile({
+            filePath, sheetName, data: rows, docProps,
+            sheets: typeof sheets === 'function' ? sheets(abortController.signal) : sheets,
+            abortController
+        });
+        if (prepareData) await prepareData(write);
+        else await write(data);
         await new Promise((resolve, reject) => res.download(
             filePath,
             `${buildReportFilename({ filename, reportMonth })}.xlsx`,

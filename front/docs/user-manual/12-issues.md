@@ -74,6 +74,12 @@ Abra **Directorio comercial → Proveedores externos** para buscar, editar, reas
 o desactivar proveedores. Asigne un área a los registros **Sin área asignada**
 antes de usarlos en una salida.
 
+<!-- manual:any issues:external-providers-manage -->
+
+![Proveedor externo seleccionado como solicitante de la salida.](images/23c-issue-external-provider.png)
+
+<!-- manual:end -->
+
 <!-- module:any reference salidas-materiales -->
 
 ![Solicitud preparada con encabezado y partidas.](images/23-issue-create.png)
@@ -95,6 +101,14 @@ Para un material con presentación **ROLLO**, todas las áreas pueden activar **
 La base se toma del rollo y se captura la altura en metros lineales. Pulse **Agregar**
 por cada tira, incluso si varias tienen la misma altura. Con la opción desactivada,
 capture la cantidad entera de rollos completos.
+
+<!-- manual:any goods:issues-manage -->
+<!-- module:any reference salidas-materiales -->
+
+![Captura de la altura de una tira con la base del rollo seleccionada.](images/23d-issue-roll-strip.png)
+
+<!-- module:end -->
+<!-- manual:end -->
 
 Al surtir, asigne el mismo origen a las tiras que saldrán de un rollo del mismo
 artículo y proveedor. El sistema descuenta ese rollo. Si queda largo, genera una

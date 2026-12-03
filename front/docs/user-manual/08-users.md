@@ -32,6 +32,8 @@ Compruebe la identidad y la asignación autorizada.
 4. Pulse **Actualizar**.
 5. Compruebe los datos en el listado.
 
+![Edición de un usuario con una persona seleccionada.](images/14a-user-person-edit.png)
+
 La contraseña actual se conserva. Para sustituirla, use **Cambiar contraseña**.
 
 ## Cambiar una contraseña

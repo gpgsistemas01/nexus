@@ -14,7 +14,7 @@ export const useReportScope = (options: FileExportOptions<ReportScope> & { kind?
     const reportValues = reactive<ReportScope>({
         mode: !options.kind || options.kind === 'period' ? 'current-month' : 'filtered',
         month: '',
-        ...(options.kind === 'inventory' ? { inventoryScope: 'activeOrStock' as const } : {}),
+        ...(options.kind === 'inventory' ? { inventoryScope: 'inStock' as const } : {}),
     });
     const reportFormError = ref('');
 

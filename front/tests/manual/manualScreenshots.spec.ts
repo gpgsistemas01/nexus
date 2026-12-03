@@ -18,7 +18,9 @@ import {
   INVENTORY_IMPORT_CAPTURES,
   HISTORICAL_DELIVERY_CAPTURES,
   MOVEMENT_CAPTURES,
+  WORKFLOW_CAPTURES,
 } from '../manual-profiles/captureRecipes.js';
+import { mockWorkflowCapture } from '../manual-profiles/workflowFixtures.js';
 
 const imageDirectory = path.resolve('docs/user-manual/images');
 const writeAttempts = new WeakMap<Page, string[]>();
@@ -43,6 +45,18 @@ for (const [filename, state] of Object.entries(DOCUMENT_STATE_CAPTURES)) {
   test(`estados de documentos: ${filename}`, async ({ page }) => {
     const permissions = Object.values(PERMISSIONS);
     await mockDocumentCapture(page, permissions, state);
+    await readOnly(page);
+    await captureRecipe(page, filename, path.resolve('docs/user-manual'), { ...user, permissions });
+  });
+}
+
+for (const [filename, family] of Object.entries(WORKFLOW_CAPTURES)) {
+  test(`flujo documentado: ${filename}`, async ({ page }) => {
+    const permissions = Object.values(PERMISSIONS);
+    if (family === 'records') await mockRecords(page, permissions);
+    else if (family === 'issues') await mockIssues(page, permissions);
+    else await mockWarehouse(page, permissions);
+    await mockWorkflowCapture(page, filename);
     await readOnly(page);
     await captureRecipe(page, filename, path.resolve('docs/user-manual'), { ...user, permissions });
   });
@@ -117,6 +131,9 @@ test('materiales y consumibles: consulta, alta y ajuste', async ({ page }) => {
   await mockWarehouse(page);
   await readOnly(page);
   await page.goto('/almacen/materiales');
+  await expect(
+    page.getByRole('heading', { name: 'Tabla de Existencias de materiales', exact: true }),
+  ).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole('cell', { name: /^Lona(?: Proveedor Central)?$/ })).toBeVisible();
   await capture(page, '03-materials-list');
   await page.getByRole('button', { name: 'Nueva existencia', exact: true }).click();
@@ -133,12 +150,7 @@ test('materiales y consumibles: consulta, alta y ajuste', async ({ page }) => {
   await chooseOption(page, 'Motivo del ajuste', 'Conteo físico');
   await capture(page, '05-material-stock');
   await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
-  await page.getByRole('button', { name: 'Editar existencia', exact: true }).click();
-  await expect(
-    page.getByRole('dialog', { name: 'Editar existencia de material', exact: true }),
-  ).toBeVisible();
-  await capture(page, '05a-material-offer-edit');
-  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await captureRecipe(page, '05a-material-offer-edit.png', path.resolve('docs/user-manual'), user);
   await mockWarehouse(page, user.permissions, { consumableExample: true });
   await page.goto('/almacen/consumibles');
   await expect(
@@ -157,11 +169,12 @@ test('materiales y consumibles: consulta, alta y ajuste', async ({ page }) => {
   await chooseOption(page, 'Consumible', 'Guantes de trabajo · PIEZA');
   await capture(page, '07-consumable-create');
   await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
-  await page.getByRole('button', { name: 'Editar existencia', exact: true }).click();
-  await expect(
-    page.getByRole('dialog', { name: 'Editar existencia de consumible', exact: true }),
-  ).toBeVisible();
-  await capture(page, '07a-consumable-offer-edit');
+  await captureRecipe(
+    page,
+    '07a-consumable-offer-edit.png',
+    path.resolve('docs/user-manual'),
+    user,
+  );
 });
 
 test('mermas: consulta, pesos de una captura y entrada adicional', async ({ page }) => {
@@ -270,8 +283,8 @@ test('compras: consulta, borrador local y corrección sin confirmar', async ({ p
   await chooseOption(page, 'Proveedor', 'Proveedor Central', page.getByRole('dialog'));
   await chooseOption(page, 'Persona que recibe', 'Ana Pérez', page.getByRole('dialog'));
   await page.getByRole('radio', { name: 'Remisión', exact: true }).check();
-  await chooseOption(page, 'Material', 'Lona · 2 × 50 · ROLLO');
   const creating = page.getByRole('dialog', { name: 'Registrar compra', exact: true });
+  await chooseOption(page, 'Material', 'Lona · 2 × 50 · ROLLO', creating);
   await creating.getByLabel('Cantidad', { exact: true }).fill('2');
   await creating.getByLabel('Costo por presentación', { exact: true }).fill('100');
   await creating.getByRole('button', { name: 'Agregar', exact: true }).click();
@@ -324,30 +337,6 @@ test('salidas: consulta, borrador local y selección de surtido', async ({ page 
     .getByRole('spinbutton', { name: 'Cantidad de proyecto: Lona', exact: true })
     .fill('180');
   await capture(page, '24-issue-supply');
-});
-
-test('salidas: alta contextual de cliente desde el selector', async ({ page }) => {
-  await mockIssues(page);
-  await readOnly(page);
-  await page.goto('/salidas/materiales');
-  await page.getByRole('button', { name: 'Nueva salida', exact: true }).click();
-  const issueDialog = page.getByRole('dialog', { name: 'Registrar salida', exact: true });
-  const client = issueDialog.getByRole('combobox', { name: 'Cliente', exact: true });
-  await client.fill('Cliente nuevo');
-  const createOption = page.getByRole('button', {
-    name: 'Registrar cliente «Cliente nuevo»',
-    exact: true,
-  });
-  await expect(createOption).toBeVisible();
-  await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({
-    path: path.join(imageDirectory, '23a-issue-client-create-option.png'),
-    animations: 'disabled',
-    caret: 'hide',
-  });
-  await createOption.click();
-  await expect(page.getByRole('dialog', { name: 'Registrar cliente', exact: true })).toBeVisible();
-  await capture(page, '23b-issue-client-create-form');
 });
 
 test('salidas: devolución de un detalle existente ya surtido', async ({ page }) => {

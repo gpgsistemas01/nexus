@@ -72,6 +72,24 @@ it('incluye la captura del histórico sólo con permiso de regularización y el 
   expect(materials).not.toContain('03a-material-mobile.png');
 });
 
+it.each([
+  ['09-clients.md', '16a-client-duplicates.png', ['clients:page-view'], 'clients:merge'],
+  [
+    '12-issues.md',
+    '23c-issue-external-provider.png',
+    ['goods:issues-manage'],
+    'issues:external-providers-manage',
+  ],
+  ['14-reports.md', '27a-inventory-current-report.png', [], 'warehouse:reports-read'],
+] as const)(
+  'filtra la nueva captura %s según permisos',
+  async (chapter, image, permissions, permission) => {
+    const source = await readFile(path.resolve('docs/user-manual', chapter), 'utf8');
+    expect(filterManualContent(source, [...permissions])).not.toContain(image);
+    expect(filterManualContent(source, [...permissions, permission])).toContain(image);
+  },
+);
+
 it('conserva capturas posteriores completas aunque otra pendiente falle de nuevo', () => {
   const previous = {
     revision: 'cuenta-a-vigente',

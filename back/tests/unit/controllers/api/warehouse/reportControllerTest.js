@@ -12,6 +12,7 @@ const {
   findGoodsIssueReportRows,
   findMaterialGoodsReceiptReportRows,
   findWasteReportRows,
+  readInventorySnapshot,
   buildWasteReportSummary,
   createFormulaCell,
   sendExcelReport,
@@ -22,9 +23,14 @@ const {
   findGoodsIssueReportRows: vi.fn(),
   findMaterialGoodsReceiptReportRows: vi.fn(),
   findWasteReportRows: vi.fn(),
+  readInventorySnapshot: vi.fn(read => read('transaction', new Date('2026-12-02T10:00:00Z'))),
   buildWasteReportSummary: vi.fn(),
   createFormulaCell: vi.fn((formula, value) => ({ formula: formula, result: value })),
   sendExcelReport: vi.fn(async options => {
+    if (options.prepareData) await options.prepareData(async (data, docProps) => {
+      options.data = await Array.fromAsync(data);
+      options.docProps = docProps;
+    });
     if (options.sheets) { options.data = []; for await (const sheet of options.sheets(new AbortController().signal)) options.data.push(...await Array.fromAsync(sheet.data)); }
     if (options.data?.[Symbol.asyncIterator]) options.data = await Array.fromAsync(options.data);
   }),
@@ -36,7 +42,8 @@ vi.mock('../../../../../src/services/warehouse/reportService.js', () => ({
   findSupplierReportRows: vi.fn(),
   findWarehouseReportRows: vi.fn(),
   findWasteIssueReportRows: vi.fn(),
-  findWasteReportRows
+  findWasteReportRows,
+  readInventorySnapshot
 }));
 
 vi.mock('../../../../../src/services/warehouse/goodsReceipts/materials/materialGoodsReceiptService.js', () => ({
@@ -78,13 +85,13 @@ describe('exportación del reporte de mermas', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('exporta todos los grupos y el total general en una sola hoja', async () => {
-    const res = {};
+    const res = { set: vi.fn() };
     const summaryRows = [
       { supplier: 'Proveedor A', name: 'Lona', width: 1.5, length: null, wasteQuantity: 5, squareMeters: 28.5, totalWeightKg: 2.5, weightStatus: 'complete' },
       { supplier: 'Proveedor A', name: 'Retazo', width: 2, length: 3, wasteQuantity: 2, squareMeters: 12, totalWeightKg: null, weightStatus: 'notApplicable' }
     ];
 
-    findWasteReportRows.mockResolvedValue([{ id: 'waste-1' }, { id: 'waste-2' }]);
+    findWasteReportRows.mockReturnValue([{ id: 'waste-1' }, { id: 'waste-2' }]);
     buildWasteReportSummary.mockReturnValue({
       rows: summaryRows,
       totals: { wasteQuantity: 7, squareMeters: 40.5, totalWeightKg: 2.5, weightStatus: 'complete' }
@@ -92,13 +99,16 @@ describe('exportación del reporte de mermas', () => {
 
     await exportWasteReportExcel({ query: { inventoryScope: 'active' } }, res);
 
-    expect(findWasteReportRows).toHaveBeenCalledWith(expect.objectContaining({ inventoryScope: 'active' }));
+    expect(findWasteReportRows).toHaveBeenCalledWith(expect.objectContaining({ inventoryScope: 'active' }), 'transaction');
+    expect(res.set).toHaveBeenCalledWith('Cache-Control', 'private, no-store');
     expect(buildWasteReportSummary).toHaveBeenCalledWith([{ id: 'waste-1' }, { id: 'waste-2' }]);
     expect(sendExcelReport).toHaveBeenCalledTimes(1);
     expect(sendExcelReport).toHaveBeenCalledWith({
       res,
       sheetName: 'Mermas',
       filename: 'reporte_mermas',
+      prepareData: expect.any(Function),
+      docProps: { created: '2026-12-02T10:00:00.000Z', title: 'Existencias actuales — Mermas' },
       data: [
         ['Proveedor', 'Material', 'Ancho', 'Largo', 'Total de mermas', 'Total m²', 'Peso neto total de rollos (kg)'],
         ['Proveedor A', 'Lona', 1.5, null, 5, 28.5, 2.5],

@@ -503,8 +503,8 @@ test('inventario: exportar respeta filtros y recupera una respuesta que no es Ex
   await page.getByRole('textbox', { name: 'Buscar por nombre' }).fill('Cinta');
   await page.getByRole('button', { name: 'Buscar', exact: true }).click();
   await page.getByRole('button', { name: 'Exportar Excel', exact: true }).click();
-  await page.getByText('Activos o con stock', { exact: true }).click();
-  await page.getByRole('option', { name: 'Con stock', exact: true }).click();
+  const report = page.getByRole('dialog', { name: 'Exportar inventario actual' });
+  await expect(report.getByText('Con stock', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Descargar Excel' }).click();
   await acknowledgeFormError(page, 'Excel válido');
   expect(downloads).toEqual([]);

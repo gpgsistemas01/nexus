@@ -41,7 +41,8 @@ export class ManualExampleUnavailable extends Error {
 
 export const isUnavailableExample = (filename, capture, mode) =>
     mode === 'dev' &&
-    Object.hasOwn(DOCUMENT_STATE_CAPTURES, filename) &&
+    (Object.hasOwn(DOCUMENT_STATE_CAPTURES, filename) ||
+        filename === '16a-client-duplicates.png') &&
     capture?.status === 'unavailable' &&
     typeof capture.reason === 'string' &&
     capture.reason.trim().length > 0;

@@ -9,7 +9,8 @@ import {
     findSupplierReportRows,
     findWarehouseReportRows,
     findWasteIssueReportRows,
-    findWasteReportRows
+    findWasteReportRows,
+    readInventorySnapshot
 } from '../../../services/warehouse/reportService.js';
 import { getDataTableOrder, getDataTableSearch, getDocumentItemId, isMonthlyReportQuery } from "../../../utils/requestQueryUtils.js";
 import { getReportMonthDateRange } from '../../../utils/formattersUtils.js';
@@ -28,6 +29,17 @@ const SUPPLIER_FILENAME = 'reporte_proveedores';
 const WASTE_SHEET_NAME = 'Mermas';
 const WASTE_FILENAME = 'reporte_mermas';
 const ISSUE_REPORT_COLUMNS = ['referenceNumber', 'requestDate', 'departmentName', 'projectNumber', 'clientName', null, null];
+
+const sendInventoryReport = ({ res, query, findRows, buildData, sheetName, filename }) => {
+    res.set('Cache-Control', 'private, no-store');
+    return sendExcelReport({
+        res, sheetName, filename,
+        prepareData: write => readInventorySnapshot((tx, capturedAt) => write(buildData(findRows(query, tx)), {
+            created: capturedAt.toISOString(),
+            title: `Existencias actuales — ${sheetName}`
+        }))
+    });
+};
 const buildIssueReportQuery = (req) => {
     const { orderBy, orderDir } = getDataTableOrder({
         query: req.query,
@@ -59,19 +71,19 @@ export const exportWarehouseReportExcel = async (req, res) => {
         query: req.query,
         columns
     });
-    const rows = findWarehouseReportRows({
+    const type = Object.values(MATERIAL_TYPES).includes(req.query.type) ? req.query.type : null;
+    const query = {
         search: getDataTableSearch(req.query),
         inventoryScope: req.query.inventoryScope,
-        type: Object.values(MATERIAL_TYPES).includes(req.query.type) ? req.query.type : null,
+        type,
         orderBy,
         orderDir
-    });
+    };
 
-    return sendExcelReport({
-        res,
-        data: buildInventoryReportData(rows),
+    return sendInventoryReport({
+        res, query, findRows: findWarehouseReportRows, buildData: buildInventoryReportData,
         sheetName: SHEET_NAME,
-        filename: FILENAME
+        filename: type === MATERIAL_TYPES.CONSUMABLE ? 'reporte_inventario_consumibles' : FILENAME
     });
 };
 
@@ -144,17 +156,16 @@ export const exportWasteReportExcel = async (req, res) => {
         query: req.query,
         columns
     });
-    const rows = await findWasteReportRows({
+    const query = {
         search: getDataTableSearch(req.query),
         supplierId: req.query.supplierId || null,
         inventoryScope: req.query.inventoryScope,
         orderBy,
         orderDir
-    });
+    };
 
-    return sendExcelReport({
-        res,
-        data: buildWasteReportData(rows),
+    return sendInventoryReport({
+        res, query, findRows: findWasteReportRows, buildData: buildWasteReportData,
         sheetName: WASTE_SHEET_NAME,
         filename: WASTE_FILENAME
     });

@@ -33,7 +33,7 @@ const modes = [
 
 <template>
     <EditorDialog
-        title="Exportar reporte"
+        :title="kind === 'inventory' ? 'Exportar inventario actual' : 'Exportar reporte'"
         :eyebrow="eyebrow"
         :max-width="600"
         :is-submitting="isSubmitting"
@@ -65,9 +65,9 @@ const modes = [
             label="Incluir en Excel"
             :model-value="values.inventoryScope"
             :items="[
+                { title: 'Con stock', value: 'inStock' },
                 { title: 'Activos o con stock', value: 'activeOrStock' },
                 { title: 'Activos', value: 'active' },
-                { title: 'Con stock', value: 'inStock' },
             ]"
             :disabled="isSubmitting"
             @update:model-value="emit('inventory', $event)"
@@ -75,7 +75,7 @@ const modes = [
         <p class="my-4">
             {{
                 kind === 'inventory'
-                    ? 'Se aplican la búsqueda, el orden y el alcance seleccionado.'
+                    ? 'El Excel incluye las existencias al solicitar la descarga, con la búsqueda, el orden y el alcance seleccionados.'
                     : values.mode === 'filtered'
                       ? 'Se aplican la búsqueda, los filtros y el orden de la tabla, en todas las páginas.'
                       : `Incluye todos los ${subject} del mes, sin los filtros de la tabla.`

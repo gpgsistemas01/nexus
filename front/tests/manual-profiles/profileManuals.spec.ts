@@ -32,6 +32,7 @@ import { mockCatalogs } from '../e2e/catalogFixtures.js';
 import { mockPurchases } from '../e2e/purchaseFixtures.js';
 import { mockIssues } from '../e2e/issueFixtures.js';
 import { mockMovements } from '../e2e/movementFixtures.js';
+import { mockWorkflowCapture } from './workflowFixtures.js';
 import { PERMISSIONS as P } from '@nexus/permissions';
 import type { SessionUser } from '../../src/modules/auth/session.js';
 
@@ -87,7 +88,7 @@ const realSession = async (
 
 const installDemo = async (page: Page, family: CaptureFamily, user: SessionUser, state: string) => {
   const permissions = [...user.permissions];
-  if (family === 'warehouse') await mockWarehouse(page, permissions);
+  if (family === 'warehouse') await mockWarehouse(page, permissions, { consumableExample: true });
   else if (family === 'records') await mockRecords(page, permissions);
   else if (family === 'catalogs') await mockCatalogs(page, permissions);
   else if (family === 'purchases') await mockPurchases(page, permissions);
@@ -150,7 +151,7 @@ for (const account of accounts.filter(({ id }: { id: string }) => selected.inclu
     const revision = createHash('sha256')
       .update(
         JSON.stringify([
-          'manual-ui-v2',
+          'manual-ui-v3',
           await treeHash(path.join(frontRoot, 'src')),
           manifest.accessFingerprint,
           await fileHash(path.resolve(frontRoot, '../back/src/constants/permissions.js')),
@@ -220,13 +221,15 @@ for (const account of accounts.filter(({ id }: { id: string }) => selected.inclu
                       ?.department,
                   );
                   await page.route('**/api/auth/me', (route) => route.fulfill({ json: { user } }));
-                } else
+                } else {
                   await installDemo(
                     page,
                     captureFamily(filename, user.permissions),
                     user,
                     filename.startsWith('25-') ? 'Surtido' : 'Pendiente',
                   );
+                  await mockWorkflowCapture(page, filename);
+                }
               }
               await protect(page);
               if (mode === 'dev' && filename === '01-login.png') {
@@ -256,8 +259,8 @@ for (const account of accounts.filter(({ id }: { id: string }) => selected.inclu
             : 'Revisar servicio, permisos, registro existente o selector de esta captura.';
         const unavailable =
           mode === 'dev' &&
-          Object.hasOwn(DOCUMENT_STATE_CAPTURES, filename) &&
-          cause instanceof ManualExampleUnavailable;
+          cause instanceof ManualExampleUnavailable &&
+          isUnavailableExample(filename, { status: 'unavailable', reason }, mode);
         captures[filename] = { status: unavailable ? 'unavailable' : 'pending', reason };
         console.warn(
           `${progress}: ${unavailable ? 'ejemplo sin datos' : 'pendiente'}. ${reason.split('\n')[0]}`,

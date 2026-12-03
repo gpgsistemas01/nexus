@@ -257,7 +257,9 @@ onMounted(() => {
         :is-submitting="isExporting"
         :error="exportError"
         :note="
-            query.supplierId ? 'El Excel incluye todos los proveedores del tipo seleccionado.' : ''
+            resource !== 'wastes' && query.supplierId
+                ? 'El Excel incluye todos los proveedores del tipo seleccionado.'
+                : ''
         "
         @inventory="inventory.setInventoryScope"
         @submit="inventory.exportReport"

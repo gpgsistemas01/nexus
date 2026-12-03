@@ -19,7 +19,7 @@ export const useInventoryReport = (options: {
             inventoryReportService.export(
                 options.resource,
                 { ...options.query },
-                scope.inventoryScope ?? 'activeOrStock',
+                scope.inventoryScope ?? 'inStock',
                 signal,
             ),
         onDenied: (status) => {
