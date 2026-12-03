@@ -78,6 +78,8 @@ para revisar el alcance o recuperar una descarga.
 5. Capture el motivo y pulse **Unificar clientes**. Si los datos cambiaron,
    genere otra vista previa antes de confirmar.
 
+![Vista previa de clientes duplicados y folios afectados.](images/16a-client-duplicates.png)
+
 Nexus reasigna las salidas, corrige el nombre cuando es una variante del mismo
 nombre y conserva las demás denominaciones históricas. La unificación registra
 los folios, el motivo y la cuenta que confirmó.

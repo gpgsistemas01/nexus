@@ -5,6 +5,7 @@ import type { SessionUser } from '../../src/modules/auth/session.js';
 import { PERMISSIONS as P } from '@nexus/permissions';
 import { selectWasteReference } from './selectPreparation.js';
 import { DOCUMENT_STATE_CAPTURES, openDocumentCapture } from './documentStates.js';
+import { ManualExampleUnavailable } from '../../scripts/manual/documentCaptures.mjs';
 
 export const INVENTORY_IMPORT_CAPTURES: Record<string, string> = {
   '03b-material-import.png': 'materiales',
@@ -25,7 +26,18 @@ export const MOVEMENT_CAPTURES: Record<string, string> = {
 export type CaptureFamily =
   'warehouse' | 'records' | 'catalogs' | 'purchases' | 'issues' | 'movements';
 
+export const WORKFLOW_CAPTURES: Record<string, CaptureFamily> = {
+  '14a-user-person-edit.png': 'records',
+  '16a-client-duplicates.png': 'records',
+  '23a-issue-client-create-option.png': 'issues',
+  '23b-issue-client-create-form.png': 'issues',
+  '23c-issue-external-provider.png': 'issues',
+  '23d-issue-roll-strip.png': 'issues',
+  '27a-inventory-current-report.png': 'warehouse',
+};
+
 export const captureFamily = (image: string, permissions: readonly string[]): CaptureFamily => {
+  if (WORKFLOW_CAPTURES[image]) return WORKFLOW_CAPTURES[image];
   if (DOCUMENT_STATE_CAPTURES[image]) return DOCUMENT_STATE_CAPTURES[image].family;
   const number = Number.parseInt(image);
   if (number < 11) return 'warehouse';
@@ -108,6 +120,102 @@ export const verifyInventoryAccess = async (page: Page, user: SessionUser) => {
     await expect(page.getByRole('button', { name: 'Ajustar stock', exact: true })).toHaveCount(0);
 };
 
+const chooseSelect = async (page: Page, dialog: Locator, label: string, name?: string) => {
+  await dialog.getByRole('combobox', { name: label, exact: true }).press('Enter');
+  const options = page.getByRole('option', name ? { name, exact: true } : {});
+  await options.first().click();
+};
+
+const captureWorkflow = async (page: Page, filename: string, user: SessionUser) => {
+  if (filename === '14a-user-person-edit.png') {
+    await go(page, '/identidad/usuarios');
+    await openAction(page, 'Editar registro');
+    const dialog = page.getByRole('dialog', { name: 'Editar usuario', exact: true });
+    const person = dialog.getByRole('combobox', { name: 'Persona vinculada', exact: true });
+    if (!(await person.inputValue())) await chooseFirst(page, dialog, 'Persona vinculada');
+    await expect(person).not.toHaveValue('');
+    return;
+  }
+  if (filename === '16a-client-duplicates.png') {
+    await go(page, '/directorio/clientes');
+    await openAction(page, 'Revisar duplicados');
+    const dialog = page.getByRole('dialog', { name: 'Revisar duplicados', exact: true });
+    const group = dialog.getByRole('combobox', { name: 'Grupo de clientes', exact: true });
+    const empty = dialog.getByText('No hay nombres duplicados en esta página.', { exact: true });
+    await expect(group.or(empty)).toBeVisible();
+    if (await empty.isVisible())
+      throw new ManualExampleUnavailable(
+        'No hay clientes duplicados para mostrar una vista previa.',
+      );
+    await chooseSelect(page, dialog, 'Grupo de clientes');
+    if (
+      await dialog
+        .getByText('Activa el cliente que quieras conservar', { exact: false })
+        .isVisible()
+    )
+      throw new ManualExampleUnavailable(
+        'El grupo de ejemplo no tiene un cliente activo para conservar.',
+      );
+    await chooseSelect(page, dialog, 'Cliente que se conserva');
+    await chooseSelect(page, dialog, 'Cliente duplicado que se retira');
+    await dialog.getByRole('button', { name: 'Revisar salidas', exact: true }).click();
+    await expect(
+      dialog.getByRole('textbox', { name: 'Motivo de la unificación', exact: true }),
+    ).toBeVisible();
+    return;
+  }
+  if (filename === '27a-inventory-current-report.png') {
+    const resource = user.permissions.includes(P.MATERIALS_READ) ? 'materiales' : 'mermas';
+    await go(page, `/almacen/${resource}`);
+    await openAction(page, 'Exportar Excel');
+    const dialog = page.getByRole('dialog', { name: 'Exportar inventario actual', exact: true });
+    await expect(dialog.getByText('Con stock', { exact: true })).toBeVisible();
+    return;
+  }
+
+  const materials = user.permissions.includes(P.GOODS_ISSUES_MANAGE);
+  await go(page, `/salidas/${materials ? 'materiales' : 'mermas'}`);
+  await openAction(page, 'Nueva salida');
+  const issue = page.getByRole('dialog', { name: /Registrar salida/ });
+  if (filename === '23c-issue-external-provider.png') {
+    await chooseFirst(page, issue, 'Área');
+    await chooseSelect(page, issue, 'Tipo de solicitante', 'Proveedor externo');
+    await expect(issue.getByRole('combobox', { name: 'Solicitante', exact: true })).toHaveCount(0);
+    const provider = issue.getByRole('combobox', { name: 'Proveedor externo', exact: true });
+    await expect(provider).toBeEnabled();
+    await provider.click();
+    const available = page
+      .getByRole('listbox', { name: 'Proveedor externo' })
+      .getByRole('option', { disabled: false })
+      .first();
+    const empty = page.getByText('No hay resultados.', { exact: true }).filter({ visible: true });
+    await expect(available.or(empty).first()).toBeVisible();
+    if (await available.isVisible()) await available.click();
+    else await provider.press('Escape');
+    return;
+  }
+  if (filename === '23d-issue-roll-strip.png') {
+    await chooseFirst(page, issue, 'Material', /ROLLO/i);
+    await issue.getByRole('checkbox', { name: 'Cortar tira', exact: true }).check();
+    await expect(
+      issue.getByRole('textbox', { name: 'Base del rollo (m)', exact: true }),
+    ).not.toHaveValue('');
+    await issue
+      .getByRole('spinbutton', { name: 'Altura de la tira (m lineales)', exact: true })
+      .fill('5.25');
+    return;
+  }
+  const name = 'Cliente de ejemplo del manual';
+  await issue.getByRole('combobox', { name: 'Cliente', exact: true }).fill(name);
+  const create = page.getByRole('button', { name: `Registrar cliente «${name}»`, exact: true });
+  await expect(create).toBeVisible();
+  if (filename === '23b-issue-client-create-form.png') {
+    await create.click();
+    const client = page.getByRole('dialog', { name: 'Registrar cliente', exact: true });
+    await expect(client.getByRole('textbox', { name: 'Nombre', exact: true })).toHaveValue(name);
+  }
+};
+
 export const captureRecipe = async (
   page: Page,
   filename: string,
@@ -118,7 +226,9 @@ export const captureRecipe = async (
   const number = Number.parseInt(filename);
   const documentState = DOCUMENT_STATE_CAPTURES[filename];
   const importResource = INVENTORY_IMPORT_CAPTURES[filename];
-  if (importResource) {
+  if (WORKFLOW_CAPTURES[filename]) {
+    await captureWorkflow(page, filename, user);
+  } else if (importResource) {
     await go(page, `/almacen/${importResource}`);
     await openAction(page, 'Importar Excel');
     const dialog = page.getByRole('dialog', {
@@ -174,19 +284,25 @@ export const captureRecipe = async (
     const resource = number <= 5 ? 'materiales' : number <= 7 ? 'consumibles' : 'mermas';
     await go(page, `/almacen/${resource}`);
     if (number === 3) await verifyInventoryAccess(page, user);
-    const action = (
-      {
-        4: 'Nueva existencia',
-        5: 'Ajustar stock',
-        7: 'Nueva existencia',
-        9: 'Nueva merma',
-        10: 'Agregar stock',
-      } as Record<number, string>
-    )[number];
+    const isOfferEdit = ['05a-material-offer-edit.png', '07a-consumable-offer-edit.png'].includes(
+      filename,
+    );
+    const action = isOfferEdit
+      ? 'Editar existencia'
+      : (
+          {
+            4: 'Nueva existencia',
+            5: 'Ajustar stock',
+            7: 'Nueva existencia',
+            9: 'Nueva merma',
+            10: 'Agregar stock',
+          } as Record<number, string>
+        )[number];
     if (action) {
       await openAction(page, action);
       const dialog = page.getByRole('dialog').last();
       await expect(dialog).toBeVisible();
+      if (isOfferEdit) await expect(dialog).toHaveAccessibleName(/^Editar existencia/);
       if (number === 9) {
         await selectWasteReference(page, dialog);
         await dialog
@@ -354,7 +470,8 @@ export const captureRecipe = async (
   }
   await page.evaluate(() => document.fonts.ready);
   const dialog = page.getByRole('dialog').last();
-  const target = (await dialog.count()) ? dialog : page;
+  const target =
+    filename !== '23a-issue-client-create-option.png' && (await dialog.count()) ? dialog : page;
   await target.screenshot({
     path: path.join(root, 'images', filename),
     animations: 'disabled',

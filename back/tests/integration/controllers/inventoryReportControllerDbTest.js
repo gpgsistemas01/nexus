@@ -6,6 +6,7 @@ import cookieParser from 'cookie-parser';
 import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import { readSheet } from 'read-excel-file/node';
+import { Workbook } from '@sheetkit/node';
 
 import { createControllerTestApp } from '../../helpers/controllerTestHarness.js';
 
@@ -110,6 +111,33 @@ describe('exportación paginada de inventario', () => {
   it('conserva encabezados para una búsqueda sin resultados', async () => {
     const { rows } = await readReport({ search: `not-found-${suffix}` });
     expect(rows).toHaveLength(1);
+  });
+
+  it('conserva el saldo del corte entre bloques y consulta el nuevo saldo en la siguiente descarga', async () => {
+    const { readInventorySnapshot, findWarehouseReportRows } = await import('../../../src/services/warehouse/reportService.js');
+    const offer = offers.at(-3);
+    const query = { search: suffix, inventoryScope: 'inStock', orderBy: 'base' };
+    const startedAt = Date.now();
+    try {
+      const lastRow = await readInventorySnapshot(async tx => {
+        const rows = findWarehouseReportRows(query, tx);
+        expect((await rows.next()).done).toBe(false);
+        await prisma.supplierMaterial.update({ where: { id: offer.id }, data: { currentStock: offer.currentStock + 1 } });
+        return (await Array.fromAsync(rows)).at(-1);
+      });
+      expect(lastRow.base).toBe(offer.base);
+      expect(lastRow.currentStock).toBe(offer.currentStock);
+
+      const { response, rows } = await readReport({ search: suffix, inventoryScope: 'inStock', 'order[0][column]': 1 });
+      expect(rows.at(-1)[4]).toBe(offer.currentStock + 1);
+      expect(response.headers['cache-control']).toBe('private, no-store');
+      const properties = (await Workbook.openBuffer(response.body)).getDocProps();
+      expect(properties.title).toBe('Existencias actuales — Inventario');
+      expect(Date.parse(properties.created)).toBeGreaterThanOrEqual(startedAt);
+      expect(Date.parse(properties.created)).toBeLessThanOrEqual(Date.now());
+    } finally {
+      await prisma.supplierMaterial.update({ where: { id: offer.id }, data: { currentStock: offer.currentStock } });
+    }
   });
 
   it('mantiene autenticación y autorización antes de generar un archivo', async () => {

@@ -86,6 +86,9 @@ Las tres imágenes del alta de Mermas requieren un proveedor activo con un mater
 de referencia ROLLO y medidas válidas. El recorrido busca esa combinación en los
 catálogos paginados y la conserva para las tres imágenes de la cuenta.
 Los recorridos no registran operaciones para preparar las imágenes.
+La vista previa de duplicados requiere un grupo con un cliente activo. Si falta
+el ejemplo en `dev`, el manual conserva el procedimiento y omite su imagen.
+El modo `demo` incluye un grupo ficticio.
 
 ## 4. Preparar los archivos locales
 

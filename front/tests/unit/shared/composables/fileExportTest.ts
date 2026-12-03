@@ -87,7 +87,6 @@ it.each(['period', 'inventory', 'filtered'] as const)(
     value.isReportOpen.value = false;
     expect(request).not.toHaveBeenCalled();
     value.openReport();
-    if (kind === 'inventory') value.setInventoryScope('inStock');
     search = 'Lona';
     vi.setSystemTime(new Date('2026-12-05T12:00:00Z'));
     await value.exportReport();

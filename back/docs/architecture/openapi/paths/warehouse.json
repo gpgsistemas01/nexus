@@ -2938,6 +2938,7 @@
   "/api/warehouse/reports/inventory/excel": {
     "get": {
       "operationId": "getWarehouseReportsInventoryExcel",
+      "description": "Exporta las existencias de materiales o consumibles de un único corte al solicitar el Excel. La fecha del corte está en las propiedades del archivo.",
       "security": [
         {
           "cookieAuth": []
@@ -3301,6 +3302,7 @@
   "/api/warehouse/reports/wastes/excel": {
     "get": {
       "operationId": "getWarehouseReportsWastesExcel",
+      "description": "Exporta y consolida las existencias de mermas de un único corte al solicitar el Excel. La fecha del corte está en las propiedades del archivo.",
       "security": [
         {
           "cookieAuth": []

@@ -136,7 +136,7 @@ export const findWarehouseReportRows = async function* ({
     type = null,
     orderBy = 'name',
     orderDir = 'asc'
-} = {}) {
+} = {}, tx) {
     const scopeFilter = {
         active: { isActive: true },
         inStock: { currentStock: { not: 0 } },
@@ -151,7 +151,7 @@ export const findWarehouseReportRows = async function* ({
     });
 
     for await (const materials of findBatches({
-        model: getDb().supplierMaterial,
+        model: getDb(tx).supplierMaterial,
         query: {
             where,
             select: { id: true, ...INVENTORY_REPORT_MATERIAL_SELECT },
@@ -246,7 +246,7 @@ export const findWasteReportRows = async function* ({
     inventoryScope = 'activeOrStock',
     orderBy = 'name',
     orderDir = 'asc'
-} = {}) {
+} = {}, tx) {
     const scopeFilter = {
         active: { isActive: true },
         inStock: { currentStock: { not: 0 } },
@@ -269,7 +269,15 @@ export const findWasteReportRows = async function* ({
         height: { height: orderDir }
     };
     for await (const page of findBatches({
-        model: getDb().waste,
+        model: getDb(tx).waste,
         query: { where, select: WASTE_REPORT_SELECT, orderBy: [orderMap[orderBy] || orderMap.name, { id: 'asc' }] }
     })) yield* mapWasteRows(page);
 };
+
+export const readInventorySnapshot = (read) => getDb().$transaction(async tx => {
+    // La época evita que la zona de la sesión cambie la hora del corte al leerla.
+    const [{ epochMillis }] = await tx.$queryRaw`
+        SELECT (extract(epoch FROM statement_timestamp()) * 1000)::double precision AS "epochMillis"
+    `;
+    return read(tx, new Date(epochMillis));
+}, { isolationLevel: 'RepeatableRead', maxWait: 1500, timeout: 30000 });
