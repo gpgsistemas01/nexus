@@ -27,6 +27,8 @@ export type CaptureFamily =
   'warehouse' | 'records' | 'catalogs' | 'purchases' | 'issues' | 'movements';
 
 export const WORKFLOW_CAPTURES: Record<string, CaptureFamily> = {
+  '10a-external-providers-list.png': 'issues',
+  '10b-external-providers-edit.png': 'issues',
   '14a-user-person-edit.png': 'records',
   '16a-client-duplicates.png': 'records',
   '23a-issue-client-create-option.png': 'issues',
@@ -127,6 +129,25 @@ const chooseSelect = async (page: Page, dialog: Locator, label: string, name?: s
 };
 
 const captureWorkflow = async (page: Page, filename: string, user: SessionUser) => {
+  if (filename === '10a-external-providers-list.png') {
+    await go(page, '/directorio/proveedores-externos');
+    await expect(
+      page.getByRole('cell', { name: 'Proveedor externo de ejemplo', exact: true }),
+    ).toBeVisible();
+    return;
+  }
+  if (filename === '10b-external-providers-edit.png') {
+    await go(page, '/directorio/proveedores-externos');
+    await page.getByRole('button', { name: 'Editar proveedor externo', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Editar proveedor externo', exact: true });
+    await expect(dialog.getByRole('textbox', { name: 'Nombre', exact: true })).toHaveValue(
+      'Proveedor externo de ejemplo',
+    );
+    await expect(dialog.getByRole('combobox', { name: 'Área', exact: true })).toHaveValue(
+      'SISTEMAS',
+    );
+    return;
+  }
   if (filename === '14a-user-person-edit.png') {
     await go(page, '/identidad/usuarios');
     await openAction(page, 'Editar registro');

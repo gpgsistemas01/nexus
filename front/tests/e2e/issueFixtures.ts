@@ -24,6 +24,19 @@ export const mockIssues = async (
   returnedQuantity = 0,
 ) => {
   await mockWarehouse(page, permissions);
+  await page.route('**/api/warehouse/issue-external-providers?**', (route) =>
+    route.fulfill({
+      json: pageOf([
+        {
+          id: 'external-provider-example',
+          version: 1,
+          name: 'Proveedor externo de ejemplo',
+          isActive: true,
+          department: { id: departmentId, name: departmentName },
+        },
+      ]),
+    }),
+  );
   const reads: URL[] = [];
   const reports: URL[] = [];
   const writes: { url: URL; method: string; data: Record<string, unknown> }[] = [];
