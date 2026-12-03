@@ -75,10 +75,12 @@ test(
   },
 );
 
-test('una salida nueva solicita sólo existencias positivas al buscar el material', async ({
+test('una salida nueva muestra el stock y lo refresca mientras el selector está abierto', async ({
   page,
 }) => {
   await mockIssues(page);
+  await page.clock.install();
+  let currentStock = '10';
   await page.route('**/api/warehouse/materials?**', (route) => {
     const onlyInStock = new URL(route.request().url()).searchParams.get('onlyInStock') === 'true';
     const exhausted = {
@@ -87,7 +89,8 @@ test('una salida nueva solicita sólo existencias positivas al buscar el materia
       currentStock: '0',
       material: { ...material.material, name: 'Lona agotada' },
     };
-    return route.fulfill({ json: pageOf(onlyInStock ? [material] : [material, exhausted]) });
+    const offer = { ...material, currentStock };
+    return route.fulfill({ json: pageOf(onlyInStock ? [offer] : [offer, exhausted]) });
   });
   await page.goto('/salidas/materiales');
   const lookup = page.waitForRequest((request) =>
@@ -95,10 +98,27 @@ test('una salida nueva solicita sólo existencias positivas al buscar el materia
   );
   await page.getByRole('button', { name: 'Nueva salida', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Registrar salida', exact: true });
-  await chooseOption(page, 'Material', 'Lona · 2 × 50 · ROLLO · Proveedor Central', dialog);
+  const field = dialog.getByRole('combobox', { name: 'Material', exact: true });
+  await field.click();
   expect(new URL((await lookup).url()).searchParams.get('onlyInStock')).toBe('true');
-  await dialog.getByRole('combobox', { name: 'Material', exact: true }).press('ArrowDown');
-  await expect(page.getByRole('option', { name: /Lona agotada/ })).toHaveCount(0);
+  const options = page.getByRole('listbox', { name: 'Material' }).getByRole('option');
+  const lona = options.filter({ hasText: 'Proveedor Central' });
+  await expect(lona.getByText('Stock: 10 rollos', { exact: true })).toBeVisible();
+  await expect(options.filter({ hasText: 'Lona agotada' })).toHaveCount(0);
+  currentStock = '7';
+  await page.clock.fastForward(30_000);
+  await expect(lona.getByText('Stock: 7 rollos', { exact: true })).toBeVisible();
+  await lona.click();
+  await expect(dialog.getByText('Lona', { exact: true }).filter({ visible: true })).toBeVisible();
+  await expect(dialog.getByText(/Stock:/)).toHaveCount(0);
+
+  await dialog.getByLabel('Cantidad', { exact: true }).fill('2');
+  await dialog.getByRole('button', { name: 'Agregar', exact: true }).click();
+  await expect(dialog.getByRole('cell', { name: /^Lona/ }).filter({ visible: true })).toBeVisible();
+  currentStock = '3';
+  await field.click();
+  await expect(lona.getByText('Stock: 3 rollos', { exact: true })).toBeVisible();
+  await expect(dialog.getByRole('cell', { name: /^Lona/ }).filter({ visible: true })).toBeVisible();
 });
 
 test('detalles: salidas distingue proveedores del mismo material en tabla y fichas', async ({
@@ -114,6 +134,7 @@ test('detalles: salidas distingue proveedores del mismo material en tabla y fich
         {
           ...material,
           id: '99999999-9999-4999-8999-999999999997',
+          currentStock: '3',
           supplier: { id: otherSupplier, tradeName: 'Proveedor Alterno' },
         },
       ]),
@@ -126,7 +147,10 @@ test('detalles: salidas distingue proveedores del mismo material en tabla y fich
   await expect(
     dialog.getByText('Proveedor Central', { exact: true }).filter({ visible: true }),
   ).toBeVisible();
-  await chooseOption(page, 'Material', 'Lona · 2 × 50 · ROLLO · Proveedor Alterno', dialog);
+  await dialog.getByRole('combobox', { name: 'Material', exact: true }).click();
+  const alternate = page.getByRole('option', { name: /Lona.*Proveedor Alterno/ });
+  await expect(alternate.getByText('Stock: 3 rollos', { exact: true })).toBeVisible();
+  await alternate.click();
   await dialog.getByLabel('Cantidad', { exact: true }).fill('1');
   await dialog.getByRole('button', { name: 'Agregar', exact: true }).click();
   await expect(

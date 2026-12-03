@@ -188,6 +188,29 @@ it('refrescar un catálogo vuelve a la primera página y sustituye opciones tras
   expect(value.hasMore.value).toBe(true);
 });
 
+it('actualiza todas las páginas cargadas sin reiniciar la lista ni perder el avance', async () => {
+  const request = vi
+    .fn()
+    .mockResolvedValueOnce(result(['uno', 'dos'], 4))
+    .mockResolvedValueOnce(result(['tres', 'cuatro'], 4))
+    .mockResolvedValueOnce(result(['nuevo', 'uno'], 4))
+    .mockResolvedValueOnce(result(['tres', 'cuatro'], 4));
+  const { value } = mountComposable(() => useRemoteLookup(request, ref(true)));
+  value.updateSearch('');
+  await flushPromises();
+  await value.loadMore();
+  await value.refreshLoaded();
+
+  expect(request.mock.calls.map((call) => [call[0], call[1]])).toEqual([
+    ['', 1],
+    ['', 2],
+    ['', 1],
+    ['', 2],
+  ]);
+  expect(value.items.value.map((item) => item.id)).toEqual(['nuevo', 'uno', 'tres', 'cuatro']);
+  expect(value.hasMore.value).toBe(false);
+});
+
 it('abre bajo demanda y reutiliza los resultados al abrir otra vez la misma búsqueda', async () => {
   const request = vi.fn().mockResolvedValue(result(['opción']));
   const { value } = mountComposable(() => useRemoteLookup(request, ref(true)));

@@ -10,6 +10,7 @@ interface IssueLookupRequest extends LookupQuery {
     kind: IssueLookup;
     resource: IssueResource;
     filters?: Record<string, string | string[]>;
+    showStock?: boolean;
 }
 
 export const issueLookupService = {
@@ -35,7 +36,7 @@ export const issueLookupService = {
             ...result,
             data: result.data.map((row): LookupItem =>
                 kind === 'items'
-                    ? mapIssueItemOption(row, resource)
+                    ? mapIssueItemOption(row, resource, query.showStock)
                     : {
                           id: readText(row, 'id'),
                           title: readText(row, kind === 'persons' ? 'fullName' : 'name'),

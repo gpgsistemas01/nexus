@@ -3,6 +3,7 @@ export const LOOKUP_SEARCH_DELAY_MS = 500;
 export interface LookupItem {
     id: string;
     title: string;
+    subtitle?: string;
     data: Record<string, unknown>;
     isDisabled?: boolean;
 }

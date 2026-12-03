@@ -77,7 +77,7 @@ asignaciones conservan la unión de sus permisos.
 | [manuals.mjs](../../scripts/manuals.mjs) | Dos comandos independientes: `capture` ejecuta el recorrido; `export` valida ediciones preparadas y usa el motor común. |
 | [profileManuals.spec.ts](../../tests/manual-profiles/profileManuals.spec.ts) | Sesión aislada, control de escrituras y recuperación de capturas. |
 | [captureRecipes.ts](../../tests/manual-profiles/captureRecipes.ts) | Recorridos visibles sin confirmar operaciones. |
-| [selectPreparation.ts](../../tests/manual-profiles/selectPreparation.ts) | Lecturas de preparación con la sesión del navegador y selección visible de proveedor/material; una referencia por cuenta. |
+| [selectPreparation.ts](../../tests/manual-profiles/selectPreparation.ts) | Lecturas de preparación con la sesión del navegador y selección visible de proveedor/material, incluido un rollo con existencia para capturar tiras. |
 
 ## Configuración interna del recorrido
 

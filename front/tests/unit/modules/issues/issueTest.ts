@@ -40,8 +40,71 @@ const document = () => normalizeIssueDocument(issue, 'materials');
 const confirmation = { code: 'UPDATED_GOODS_ISSUE', message: 'Guardado' };
 const originalAdapter = apiClient.http.defaults.adapter;
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
   apiClient.http.defaults.adapter = originalAdapter;
+});
+
+it('refresca el stock de la búsqueda abierta sin solapar consultas ni borrar la captura', async () => {
+  vi.useFakeTimers();
+  const visibility = vi
+    .spyOn(globalThis.document, 'visibilityState', 'get')
+    .mockReturnValue('visible');
+  const offer = (stock: string) =>
+    mapIssueItemOption({ ...material, currentStock: stock }, 'materials', true);
+  const request = vi.spyOn(issueLookupService, 'list').mockResolvedValue(pageOf([offer('10')]));
+  const { value, wrapper } = mountComposable(() =>
+    useIssueLineEntry({
+      resource: 'materials',
+      canRead: () => true,
+      isDisabled: () => false,
+      isWarehouse: () => true,
+      onlyInStock: true,
+      onAdd: vi.fn(),
+    }),
+  );
+
+  await vi.advanceTimersByTimeAsync(30_000);
+  expect(request).not.toHaveBeenCalled();
+  value.setMenuOpen(true);
+  value.searchItems('Lona', true);
+  await flushPromises();
+  expect(value.items.items.value[0]?.subtitle).toBe('Stock: 10 rollos');
+  value.update('itemId', offer('10').id);
+  value.update('quantity', '2');
+
+  await vi.advanceTimersByTimeAsync(29_999);
+  expect(request).toHaveBeenCalledTimes(1);
+  let finish!: (result: ReturnType<typeof pageOf<ReturnType<typeof offer>>>) => void;
+  request.mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)));
+  await vi.advanceTimersByTimeAsync(1);
+  await vi.advanceTimersByTimeAsync(30_000);
+  expect(request).toHaveBeenCalledTimes(2);
+  finish(pageOf([offer('7')]));
+  await flushPromises();
+  expect(value.items.items.value[0]?.subtitle).toBe('Stock: 7 rollos');
+  expect(value.values).toMatchObject({ itemId: offer('7').id, quantity: '2' });
+
+  value.setMenuOpen(false);
+  await vi.advanceTimersByTimeAsync(30_000);
+  expect(request).toHaveBeenCalledTimes(2);
+  value.setMenuOpen(true);
+  value.searchItems('Lona', true);
+  await flushPromises();
+  expect(request).toHaveBeenCalledTimes(3);
+  visibility.mockReturnValue('hidden');
+  await vi.advanceTimersByTimeAsync(30_000);
+  expect(request).toHaveBeenCalledTimes(3);
+  expect(request.mock.calls.map(([query]) => [query.search, query.page])).toEqual([
+    ['Lona', 1],
+    ['Lona', 1],
+    ['Lona', 1],
+  ]);
+  wrapper.unmount();
+  visibility.mockReturnValue('visible');
+  globalThis.document.dispatchEvent(new Event('visibilitychange'));
+  await vi.advanceTimersByTimeAsync(30_000);
+  expect(request).toHaveBeenCalledTimes(3);
 });
 
 it.each(['materials', 'consumables', 'wastes'] as const)(
@@ -212,6 +275,26 @@ describe('salidas Vue: contratos y modos', () => {
       });
     },
   );
+  it.each([
+    ['materials', 'ROLLO', '1', 'Stock: 1 rollo'],
+    ['materials', 'METRO LINEAL', '12.5', 'Stock: 12.5 m lineales'],
+    ['consumables', 'PIEZA', 15, 'Stock: 15 piezas'],
+    ['consumables', 'KILOGRAMOS', '3.25', 'Stock: 3.25 kg'],
+    ['wastes', 'ROLLO', '2', 'Stock: 2 rollos'],
+    ['wastes', 'RETAL', 0.75, 'Stock: 0.75'],
+    ['wastes', 'ROLLO', null, undefined],
+    ['materials', 'ROLLO', '', undefined],
+  ] as const)('muestra el stock de %s por %s (%s)', (resource, name, currentStock, subtitle) => {
+    const presentation = { name };
+    const row =
+      resource === 'wastes'
+        ? { ...waste, presentation, currentStock }
+        : { ...material, material: { ...material.material, presentation }, currentStock };
+    const option = mapIssueItemOption(row, resource, true);
+    expect(option.subtitle).toBe(subtitle);
+    expect(option.title).toContain('Proveedor Central');
+    expect(mapIssueItemOption(row, resource).subtitle).toBeUndefined();
+  });
 
   it.each([undefined, '', 'no-es-un-numero', -1])(
     'una cantidad surtida inválida %s sigue rechazándose',

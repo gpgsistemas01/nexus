@@ -11,11 +11,11 @@ Se inspeccionan 217 archivos TS/SFC y se describen 278 contratos declarados.
 | [catalogs](catalogs.md) | 15 | 64 |
 | [directory](directory.md) | 13 | 37 |
 | [identity](identity.md) | 21 | 89 |
-| [issues](issues.md) | 58 | 284 |
+| [issues](issues.md) | 58 | 286 |
 | [movements](movements.md) | 10 | 40 |
 | [purchases](purchases.md) | 36 | 178 |
 | [warehouse](warehouse.md) | 43 | 232 |
-| [shared](shared.md) | 60 | 203 |
+| [shared](shared.md) | 60 | 205 |
 
 ## Alcance y notación
 

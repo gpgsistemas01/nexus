@@ -216,7 +216,8 @@ Generado con `npm run docs:generate`. No editar manualmente.
 | Miembro | Firma completa |
 | --- | --- |
 | `update` | `update: [field: 'itemId' \| 'quantity', value: string];` |
-| `search` | `search: [value: string];` |
+| `search` | `search: [value: string, opened?: boolean];` |
+| `menu` | `menu: [isOpen: boolean];` |
 | `more` | `more: [];` |
 | `retry` | `retry: [];` |
 | `add` | `add: [];` |
@@ -929,6 +930,7 @@ ReturnType<typeof provider>
 | `kind` | `kind: IssueLookup;` |
 | `resource` | `resource: IssueResource;` |
 | `filters` | `filters?: Record<string, string \| string[]>;` |
+| `showStock` | `showStock?: boolean;` |
 
 | Relación | Destino | Origen de la referencia |
 | --- | --- | --- |

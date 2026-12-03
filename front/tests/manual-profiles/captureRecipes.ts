@@ -3,7 +3,7 @@ import { expect, type Page, type Locator } from '@playwright/test';
 import { APP_NAVIGATION_GROUPS } from '../../src/app/navigation.js';
 import type { SessionUser } from '../../src/modules/auth/session.js';
 import { PERMISSIONS as P } from '@nexus/permissions';
-import { selectWasteReference } from './selectPreparation.js';
+import { selectIssueRoll, selectWasteReference } from './selectPreparation.js';
 import { DOCUMENT_STATE_CAPTURES, openDocumentCapture } from './documentStates.js';
 import { ManualExampleUnavailable } from '../../scripts/manual/documentCaptures.mjs';
 
@@ -195,7 +195,7 @@ const captureWorkflow = async (page: Page, filename: string, user: SessionUser) 
     return;
   }
   if (filename === '23d-issue-roll-strip.png') {
-    await chooseFirst(page, issue, 'Material', /ROLLO/i);
+    await selectIssueRoll(page, issue);
     await issue.getByRole('checkbox', { name: 'Cortar tira', exact: true }).check();
     await expect(
       issue.getByRole('textbox', { name: 'Base del rollo (m)', exact: true }),

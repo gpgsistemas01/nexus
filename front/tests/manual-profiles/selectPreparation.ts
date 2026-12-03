@@ -1,6 +1,8 @@
 import { expect, type Page, type Locator, type BrowserContext } from '@playwright/test';
 import { findWasteReference, MANUAL_LOOKUP_PAGE_SIZE } from '../../scripts/manual/preparation.mjs';
 import { inventoryParams } from '../../src/modules/warehouse/services/inventoryPageRequest.js';
+import { mapIssueItemOption } from '../../src/modules/issues/mappers/issueResponseMapper.js';
+import { isRollPresentation } from '../../../back/src/shared/inventory/wasteMeasurements.js';
 
 type WasteReference = Awaited<ReturnType<typeof findWasteReference>>;
 const wasteReferences = new WeakMap<BrowserContext, WasteReference>();
@@ -65,4 +67,45 @@ export const selectWasteReference = async (page: Page, dialog: Locator) => {
       exact: true,
     })
     .click();
+};
+
+export const selectIssueRoll = async (page: Page, dialog: Locator) => {
+  const pageSize = 100;
+  let start = 0;
+
+  for (let pageNumber = 1; pageNumber <= 100; pageNumber += 1) {
+    const params = inventoryParams({ page: 1, length: pageSize });
+    params.set('start', String(start));
+    params.set('onlyInStock', 'true');
+    const result = await readManualJson(page, `/api/warehouse/materials?${params}`);
+    if (!Array.isArray(result?.data) || !Number.isSafeInteger(result.recordsFiltered))
+      throw new Error('La preparación recibió un catálogo de artículos incompleto.');
+
+    const row = result.data.find((item: Record<string, unknown>) => {
+      const material = item.material as Record<string, unknown> | undefined;
+      const presentation = material?.presentation as Record<string, unknown> | undefined;
+      return (
+        item.isActive !== false &&
+        Number(item.currentStock) > 0 &&
+        material?.isActive !== false &&
+        isRollPresentation(presentation?.name)
+      );
+    }) as Record<string, unknown> | undefined;
+
+    if (row) {
+      const option = mapIssueItemOption(row, 'materials');
+      const field = dialog.getByRole('combobox', { name: 'Material', exact: true });
+      const material = row.material as Record<string, unknown>;
+      await field.fill(String(material.name));
+      await page.getByRole('option', { name: option.title, exact: true }).click();
+      return;
+    }
+
+    start += result.data.length;
+    if (result.data.length === 0 || start >= result.recordsFiltered) break;
+  }
+
+  throw new Error(
+    'Preparación pendiente: se necesita un rollo activo con existencia para mostrar el corte de tira. No se crean registros para obtener la captura.',
+  );
 };

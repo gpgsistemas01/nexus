@@ -33,7 +33,8 @@ const props = withDefaults(
 );
 const emit = defineEmits<{
     'update:modelValue': [value: string];
-    search: [value: string];
+    search: [value: string, opened?: boolean];
+    menu: [isOpen: boolean];
     more: [];
     retry: [];
     blur: [];
@@ -52,7 +53,7 @@ const currentItem = useSelectedOption(
 );
 const visibleItems = computed(() =>
     currentItem.value && !props.state.items.some((item) => item.id === currentItem.value!.id)
-        ? [currentItem.value, ...props.state.items]
+        ? [{ ...currentItem.value, subtitle: undefined }, ...props.state.items]
         : props.state.items,
 );
 const searchTerm = computed(() =>
@@ -138,8 +139,9 @@ const updateMenu = (isOpen: boolean) => {
     if (!isOpen) pendingCreateSearch = undefined;
 
     isMenuOpen.value = isOpen;
+    emit('menu', isOpen);
     if (isOpen && !props.isDisabled)
-        emit('search', search.value === currentItem.value?.title ? '' : search.value);
+        emit('search', search.value === currentItem.value?.title ? '' : search.value, true);
 };
 
 const loadWhenVisible = (isVisible: boolean) => {
@@ -167,7 +169,7 @@ const loadWhenVisible = (isVisible: boolean) => {
         :items="visibleItems"
         item-title="title"
         item-value="id"
-        :item-props="(item) => ({ disabled: item.isDisabled === true })"
+        :item-props="(item) => ({ disabled: item.isDisabled === true, subtitle: item.subtitle })"
         :loading="state.isLoading"
         :disabled="isDisabled"
         :hint="inputHint"
