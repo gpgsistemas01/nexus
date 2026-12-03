@@ -97,7 +97,16 @@ export const selectIssueRoll = async (page: Page, dialog: Locator) => {
       const field = dialog.getByRole('combobox', { name: 'Material', exact: true });
       const material = row.material as Record<string, unknown>;
       await field.fill(String(material.name));
-      await page.getByRole('option', { name: option.title, exact: true }).click();
+      const matchingOption = page
+        .getByRole('listbox', { name: 'Material' })
+        .getByRole('option')
+        .filter({ hasText: option.title })
+        .first();
+      await expect(
+        matchingOption,
+        `No se encontró la opción de rollo «${option.title}».`,
+      ).toBeVisible();
+      await matchingOption.click();
       return;
     }
 

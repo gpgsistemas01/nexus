@@ -293,10 +293,13 @@ for (const account of accounts.filter(({ id }: { id: string }) => selected.inclu
     expect(writes).toEqual([]);
     if (mode === 'dev')
       expect(accessFingerprint(await realSession(context))).toBe(manifest.accessFingerprint);
-    if (pending.length)
+    if (pending.length) {
+      const [firstPending] = pending;
+      const reason = firstPending ? captures[firstPending]?.reason : undefined;
       throw new Error(
-        `Capturas pendientes para ${account.id}: ${pending.join(', ')}. Revise ${path.relative(frontRoot, path.join(root, 'manifest.json'))} y reanude con --missing.`,
+        `Capturas pendientes para ${account.id}: ${pending.join(', ')}.${reason ? ` Causa de ${firstPending}: ${reason}` : ''} Revise ${path.relative(frontRoot, path.join(root, 'manifest.json'))} y reanude con --missing.`,
       );
+    }
     await finalizeManualSources(manifest, captures);
     await save('ready');
     const unavailable = manifest.images.filter((filename) =>
