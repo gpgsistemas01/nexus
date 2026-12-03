@@ -192,9 +192,9 @@ test('almacén: encabezados originales, navegación Vue, recarga y móvil', asyn
     'Merma',
     'Medidas',
     'Presentación',
-    'Pesos por unidad (kg)',
     'Existencias',
     'Conversión',
+    'Pesos por unidad (kg)',
     'Costo máximo unitario',
     'Activo',
     'Acciones',
@@ -202,13 +202,13 @@ test('almacén: encabezados originales, navegación Vue, recarga y móvil', asyn
   await expect(page.locator('thead tr').nth(1).getByRole('columnheader')).toHaveText([
     'Base',
     'Altura',
-    'Cono',
-    'Total con cono',
-    'Neto',
     'Stock actual',
     'Stock mínimo',
     'Cantidad',
     'Unidad',
+    'Cono',
+    'Total con cono',
+    'Neto',
   ]);
   await page.getByRole('button', { name: 'Detalles de peso', exact: true }).click();
   await expect(page.getByText('Rollo completo con cono (kg)', { exact: true })).toBeVisible();

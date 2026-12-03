@@ -42,9 +42,9 @@ Descargue siempre una plantilla actual. El reporte de **Exportar Excel** es de c
 ## Consultar una merma
 
 Abra **Almacén → Mermas**. Identifique la merma por su nombre y proveedor.
-Después aparecen **Medidas**, **Presentación** y **Pesos por unidad (kg)**.
-**Existencias** reúne el stock actual y el mínimo. **Conversión** muestra la
-cantidad y su unidad. El costo, estado y acciones aparecen al final según su permiso.
+Después aparecen **Medidas** y **Presentación**; enseguida, **Existencias** y
+**Conversión**. Los **Pesos por unidad (kg)** van después de la conversión. El
+costo, estado y acciones aparecen al final según su permiso.
 
 <!-- manual:any wastes:write wastes:adjust-stock wastes:add-stock -->
 **Detalles de peso** muestra las referencias guardadas cuando están disponibles;
