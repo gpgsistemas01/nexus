@@ -8,11 +8,9 @@ import {
 } from '../../../../src/shared/validation/validators.js';
 
 describe('validadores del CRUD de mermas', () => {
-  it.each([
-    ['nombre corregido', 'Recorte de lona', null],
-    ['nombre vacío', '', expect.any(String)]
-  ])('%s', (_, value, expected) => {
-    expect(wasteEditValidation.name(value)).toEqual(expected);
+  it('no requiere nombre al crear ni editar porque se deriva del material vinculado', () => {
+    expect(wasteValidation).not.toHaveProperty('name');
+    expect(wasteEditValidation).not.toHaveProperty('name');
   });
 
   it.each([
@@ -22,11 +20,6 @@ describe('validadores del CRUD de mermas', () => {
     ['largo en cero', 'height', 0, expect.any(String)]
   ])('%s', (_, field, value, expected) => {
     expect(wasteValidation[field](value)).toEqual(expected);
-  });
-
-  it('valida el nombre confirmado durante el alta', () => {
-    expect(wasteValidation.name('Recorte de lona')).toBeNull();
-    expect(wasteValidation.name('')).toEqual(expect.any(String));
   });
 
   it.each([

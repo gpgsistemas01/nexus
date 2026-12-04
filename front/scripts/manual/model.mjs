@@ -21,7 +21,11 @@ export const MANUAL_CHAPTERS = [
     chapter('07-persons.md', 'Personas', [P.PERSONS_PAGE_VIEW]),
     chapter('08-users.md', 'Usuarios', [P.USERS_MANAGE]),
     chapter('09-clients.md', 'Clientes', [P.CLIENTS_PAGE_VIEW, P.CLIENTS_CREATE]),
-    chapter('10-suppliers.md', 'Proveedores', [P.SUPPLIERS_PAGE_VIEW, P.SUPPLIERS_MANAGE]),
+    chapter('10-suppliers.md', 'Directorio comercial', [
+        P.SUPPLIERS_PAGE_VIEW,
+        P.SUPPLIERS_MANAGE,
+        P.ISSUE_EXTERNAL_PROVIDERS_MANAGE,
+    ]),
     chapter('11-purchases.md', 'Compras', [P.GOODS_RECEIPTS_PAGE_VIEW]),
     chapter('12-issues.md', 'Salidas', [P.GOODS_ISSUES_PAGE_VIEW, P.WASTE_ISSUES_PAGE_VIEW]),
     chapter('13-movements.md', 'Movimientos', [P.MOVEMENTS_READ]),
@@ -188,6 +192,13 @@ export const MANUAL_MODULES = [
         ['common', 'suppliers'],
         P.SUPPLIER_REPORTS_READ,
     ),
+    moduleDefinition(
+        'proveedores-externos',
+        'Proveedores externos',
+        '10-suppliers.md',
+        [P.ISSUE_EXTERNAL_PROVIDERS_MANAGE],
+        ['common', 'external-providers'],
+    ),
 ];
 export const selectedManualModules = (permissions) =>
     MANUAL_MODULES.filter(({ any }) => permits(permissions, any));
@@ -213,4 +224,4 @@ export const MANUAL_REFERENCE_CONTEXT = {
     tags: [...moduleTags].filter((tag) => !MANUAL_MODULES.some((module) => module.id === tag)),
 };
 
-export const MANUAL_MODULE_EDITION_VERSION = 1;
+export const MANUAL_MODULE_EDITION_VERSION = 2;

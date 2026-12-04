@@ -80,12 +80,6 @@ describe('captura coherente entre navegador y servidor (DP-VAL-004)', () => {
             validator: front.clientValidation.name, field: 'name', value, valid, data: { isActive: true } })
     );
 
-    it.each([['PVC / Lona_3 (1.5)', true], ['Recorte <script>', false]])(
-        'nombre descriptivo de merma %j: válido=%s', async (value, valid) => agrees({ rules: wasteEditValidation,
-            validator: front.wasteEditValidation.name, field: 'name', value, valid,
-            data: { isActive: true, maxUnitCost: 0, expectedVersion: 0 } })
-    );
-
     it.each([[undefined, true], [null, true], ['', true], ['   ', true], ['O'.repeat(500), true], ['O'.repeat(501), false],
         [false, false], [0, false], [['Nota'], false], ['Nota <script>', false],
         ['Nota\u0000oculta', false], ['Nota\u001Boculta', false], ['Nota\u007Foculta', false],

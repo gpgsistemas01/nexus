@@ -14,125 +14,52 @@ Busque y filtre para localizar el registro correcto.
 <!-- manual:any materials:write materials:adjust-stock -->
 ## Importar materiales o consumibles desde Excel
 
-Use **Importar Excel** para trabajar por lotes de hasta **500 filas y 2 MiB**.
-El archivo representa una sola operación. El selector muestra las opciones permitidas
-para su cuenta; no se elige una operación diferente en cada fila.
+Cada archivo de hasta **500 filas y 2 MiB** corresponde a una operación. Descargue la plantilla desde **Importar Excel**; no use el reporte de **Exportar Excel** como plantilla.
+
+1. Elija la operación y, si corresponde, el proveedor o los filtros. Para más de 500 registros, trabaje con grupos filtrados.
+2. Descargue la plantilla actual. Conserve las hojas, encabezados e IDs/versiones; capture sólo en las columnas blancas.
+3. Seleccione la misma operación, cargue el `.xlsx` y pulse **Validar archivo**.
+4. Revise todas las páginas. Si hay errores, descárguelos, corrija el archivo original, descarte el borrador y vuelva a validar.
+5. Pulse **Confirmar importación** una sola vez y compruebe el recibo y el inventario.
 
 <!-- manual:all materials:write inventory:costs-read -->
-**Alta:** capture los datos del artículo, proveedor del catálogo, **Cantidad inicial**
-y, si aplica, escriba una observación común en **Instrucciones** (B4). Nexus genera
-los IDs, activa las ofertas y calcula la conversión de cada fila. La vista previa
-y el recibo muestran la conversión a dos decimales.
+**Alta:** capture cantidad inicial y datos por oferta. Nexus genera los IDs, activa las ofertas y calcula la conversión. Puede escribir una observación común en **Instrucciones** (B4).
 
-**Editar datos:** cambie **Stock mínimo**, **Costo máximo unitario** o **Activo**
-de cada oferta. El nombre viene de **Artículos**; los datos del proveedor se editan
-en **Proveedores**. Se conservan IDs/versiones, presentación, unidad, medidas y existencias.
+**Editar datos:** permite cambiar mínimo, costo máximo y estado activo. El nombre se edita en **Artículos**; los datos del proveedor, en **Proveedores**. Se conservan stock, medidas, presentación, unidad e IDs/versiones.
 <!-- manual:end -->
 
 <!-- manual:any materials:adjust-stock -->
+**Ajustar existencias:** capture **Stock contado**. Si una fila queda en blanco, se omite; cero sí cuenta como conteo. Si cambia algún saldo, capture una sola vez **Motivo** (B4) y **Observaciones** (B5), aplicables a todo el documento.
 
-**Ajustar existencias:** capture **Stock contado** por fila en **Datos**. Si algún
-saldo cambia, seleccione el **Motivo del ajuste** en **Instrucciones** (B4) y
-escriba las **Observaciones del ajuste** en esa misma hoja (B5). Los dos valores
-se aplican a todo el documento. Conserve los IDs y las versiones de la plantilla.
-La **Conversión** se muestra con dos decimales en la plantilla, la vista previa y
-el recibo.
+La plantilla de ajuste vence a las 24 horas. Conserve su sello y evite movimientos durante el conteo. El recibo muestra un folio AJU sólo si cambió al menos un saldo; si nada cambia, confirma sin crear documento. Cada partida corresponde a una existencia que cambió.
 <!-- manual:end -->
-
-1. Abra el inventario correspondiente y pulse **Importar Excel**.
-2. En **Operación del archivo**, elija la operación que realizará todo el archivo.
-3. En edición o ajuste, deje vacíos los filtros para descargar todos los registros coincidentes o filtre por proveedor/nombre para acotar. La plantilla contiene hasta 500 registros; si hay más, descargue grupos filtrados.
-4. Guarde una copia del archivo descargado y complete únicamente las columnas de captura de esa operación.
-5. Conserve las hojas **Datos**, **Instrucciones** y **Catalogos**, sus encabezados y las columnas grises de referencia. Capture sólo en las columnas blancas.
-6. Seleccione la misma operación, elija el `.xlsx` y pulse **Validar archivo**.
-   Si Nexus rechaza el archivo, verá el aviso junto a los botones del diálogo. Puede
-   elegir otro archivo en esa misma ventana.
-7. Revise todas las páginas de la vista previa: filas nuevas, cambios, datos anteriores/finales, advertencias y errores. Validar todavía no modifica inventario.
-8. Si hay errores, use **Descargar errores**, corrija el archivo de captura, pulse **Descartar borrador** y vuelva a validarlo. El informe de errores sirve para revisar; no se vuelve a importar.
-9. Pulse **Confirmar importación** una sola vez y espere el resultado. Conserve su referencia y compruebe el inventario. **Otro archivo** inicia una operación distinta.
 
 <!-- module:any reference almacen-materiales -->
 
-![Importación de materiales: operación única, plantilla y selección del archivo.](images/03b-material-import.png)
+![Importación de materiales: operación, plantilla y selección del archivo.](images/03b-material-import.png)
 
 <!-- module:end -->
 
-La plantilla conserva el orden de las columnas aplicables del reporte de consulta
-y añade IDs/versiones y campos de captura según la operación. El ajuste omite el costo. El Excel obtenido con
-**Exportar Excel** es un reporte: para importar descargue la plantilla de la operación.
 <!-- module:any reference consumables -->
 
-Para altas de consumibles con presentación **KILOGRAMOS** o **METRO LINEAL**,
-puede dejar **Base** y **Altura** vacías: se guardan como `1 × 1`. En otras
-presentaciones, capture las medidas cuando correspondan al artículo.
+En altas de consumibles con presentación **KILOGRAMOS** o **METRO LINEAL**, puede dejar Base y Altura vacías; Nexus guarda `1 × 1`.
 
 <!-- module:end -->
 
-En **Editar datos**, use **SI** o **NO** en **Activo**. Capture números con punto decimal y sin símbolos
-de moneda; no cambie IDs ni versiones. Cada archivo admite hasta 500 filas. Para
-trabajar más registros, aplique filtros, descargue grupos de hasta 500 y evite
-repetir registros entre archivos.
-
-Los IDs/versiones se incluyen automáticamente para quien tiene el permiso operativo;
-consérvelos aunque cambie el nombre. No dependen de ser administrador. **Catalogos**
-incluye sólo opciones de la operación: en Alta, proveedores, presentaciones y unidades;
-en Ajustar existencias, motivos de ajuste; Editar datos no necesita catálogos.
-No son registros que se importen. Seleccione el valor completo tal como aparece,
-incluido el código o ID cuando forme parte de la opción. Retire de **Datos** las filas
-que no quiera procesar, sin borrar ni renombrar encabezados.
+Si una fila incluida tiene datos inválidos, ID repetido o versión desactualizada, se bloquea el archivo completo. En **Activo**, use **SI** o **NO**. Capture números con punto decimal, sin símbolos de moneda. No cambie IDs, versiones, columnas grises ni encabezados.
 
 <!-- manual:all materials:write inventory:costs-read -->
-Las altas llevan **Cantidad inicial**. El mínimo, el costo y Activo corresponden a
-cada proveedor. Use **0** como mínimo si no necesita la alerta. PIEZA exige enteros.
-Un alta sin costo no podrá usarse en salidas hasta configurar un costo positivo.
+Un alta sin costo máximo positivo no podrá usarse en salidas hasta que Almacén complete ese dato.
 <!-- manual:end -->
 
 <!-- manual:any materials:adjust-stock -->
-Suba la plantilla de ajuste dentro de las 24 horas desde que Nexus la genera.
-Conserve el sello de emisión en **Instrucciones**. Si vence, descargue otra
-plantilla y vuelva a comprobar el conteo.
-
-En **Stock contado**, escriba cero si comprobó que no hay existencias. Deje en blanco
-las celdas de las filas que aún no haya contado. La vista previa y el recibo muestran
-un aviso y marcan cada fila omitida como **Sin conteo**. Puede confirmar con las
-filas que tienen conteo. Si quiere incluir las filas en blanco, descarte el borrador,
-complete el conteo en Excel y vuelva a validar el archivo. Capture el saldo físico
-final por presentación y evite movimientos
-durante el conteo. Si también necesita editar datos, complete una operación y
-descargue una plantilla actual para la siguiente.
-
-Al confirmar, Nexus muestra un solo folio AJU con una partida por cada existencia
-cuyo saldo cambió. Los saldos contados que coinciden se muestran como **Sin cambios**.
-Si ningún saldo cambia, confirme con B4 y B5 vacías para obtener un recibo sin folio. Si las
-existencias requieren motivos distintos, use un archivo por ajuste. Descargue
-una plantilla actual si su archivo tiene motivo y observaciones por fila.
+En una misma plantilla, motivo y observaciones aplican a todo el ajuste. Si requieren motivos distintos, haga archivos separados. No retire hojas ni columnas de **Catalogos**.
 <!-- manual:end -->
 
-Un duplicado, error o versión desactualizada en una fila incluida bloquea la
-confirmación de **todo el archivo**. Ante datos
-cambiados, descargue una plantilla actual y revise sus correcciones antes de volver
-a capturarlas. Cambiar la operación retira el archivo seleccionado. Use siempre
-la plantilla actual de la operación seleccionada.
-
-### Manejo y recuperación del archivo
-
-Suba el `.xlsx` directamente, sin comprimirlo en otro ZIP. No use CSV, macros,
-fórmulas ni enlaces externos; pegue valores en las celdas de captura. Cambiar la
-extensión de un archivo no lo convierte en una plantilla válida.
-
-El servidor descarta el archivo después del análisis. La vista previa y sus errores
-se eliminan al confirmar, descartar o vencer el borrador, que dura 24 horas. El recibo
-confirmado se conserva; anote la referencia que muestra la pantalla. Nexus no borra el original ni las descargas de su equipo.
-Conserve la copia de trabajo y el resultado hasta comprobar la operación; administre
-sus copias según el [manejo de archivos locales](02-navigation-and-controls.md#archivos-en-su-equipo).
-
-Si se pierde la respuesta al confirmar, reabra **Importar Excel** y pulse **Revisar y
-reintentar confirmación**. Esa acción comprueba el mismo envío. No vuelva a cargar el
-archivo ni cree otra alta mientras el resultado sea incierto.
+El servidor descarta el archivo tras validarlo. Vista previa y errores se eliminan al confirmar, descartar o vencer el borrador; el recibo confirmado se conserva. Si se pierde la respuesta, use **Revisar y reintentar confirmación** para comprobar el mismo envío; no vuelva a cargar el archivo.
 <!-- manual:end -->
 <!-- manual:end -->
 <!-- manual:end -->
-
 ![Tabla de existencias de materiales con filtros y acciones.](images/03-materials-list.png)
 
 <!-- manual:any materials:write -->

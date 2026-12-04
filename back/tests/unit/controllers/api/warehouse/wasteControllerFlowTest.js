@@ -138,7 +138,7 @@ describe('wasteController complete flow', () => {
   it('registra una entrada inicial con saldo cero y aplica la cantidad una sola vez', async () => {
     const req = {
       body: {
-        name: 'Recorte confirmado',
+        name: 'Nombre no confiable',
         coneWeightKg: 0.25,
         totalWeightKg: 1.25,
         referenceRollTotalWeightKg: 1.25,
@@ -165,7 +165,7 @@ describe('wasteController complete flow', () => {
     });
     expect(wasteCreate).toHaveBeenCalledWith(expect.objectContaining({
       data: expect.objectContaining({
-        name: 'Recorte confirmado',
+        name: 'Lámina',
         currentStock: 0,
         maxUnitCost: 18.5,
         minStock: 2,
@@ -223,7 +223,7 @@ describe('wasteController complete flow', () => {
     expect(wasteStockAdjustmentCreate).not.toHaveBeenCalled();
   });
 
-  it('permite corregir el nombre sin cambiar los demás campos de identidad ni las existencias', async () => {
+  it('ignora un nombre enviado al editar y conserva los demás datos e inventario', async () => {
     const req = {
       params: { id: 'waste-1' },
       body: {
@@ -244,19 +244,9 @@ describe('wasteController complete flow', () => {
 
     expect(wasteUpdate).toHaveBeenCalledWith(expect.objectContaining({
       where: { id: 'waste-1' },
-      data: { name: 'Nombre alterado', minStock: 4, maxUnitCost: 22.5, isActive: false }
+      data: { minStock: 4, maxUnitCost: 22.5, isActive: false }
     }));
-    expect(wasteFindFirst).toHaveBeenCalledWith({
-      where: {
-        supplierId: 'supplier-1',
-        name: 'Nombre alterado',
-        base: 2,
-        height: 3,
-        coneWeightKg: null, totalWeightKg: null,
-        NOT: { id: 'waste-1' }
-      },
-      select: expect.objectContaining({ id: true })
-    });
+    expect(wasteFindFirst).not.toHaveBeenCalled();
     expect(wasteUpdate.mock.calls[0][0].data).not.toHaveProperty('currentStock');
     expect(wasteUpdate.mock.calls[0][0].data).not.toHaveProperty('newStock');
     expect(wasteUpdate.mock.calls[0][0].data).not.toHaveProperty('materialId');
@@ -264,25 +254,6 @@ describe('wasteController complete flow', () => {
     expect(wasteUpdate.mock.calls[0][0].data).not.toHaveProperty('base');
     expect(wasteUpdate.mock.calls[0][0].data).not.toHaveProperty('height');
     expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ code: 'UPDATED_WASTE' }));
-  });
-
-  it('rechaza corregir el nombre cuando repetiría la identidad de otra merma', async () => {
-    wasteFindFirst.mockResolvedValueOnce({ id: 'waste-2' });
-
-    await expect(editWaste({
-      params: { id: 'waste-1' },
-      body: {
-        name: 'Merma repetida',
-        minStock: 4,
-        maxUnitCost: 22.5,
-        isActive: true
-      }
-    }, createResponse())).rejects.toMatchObject({
-      code: 'WASTE_ALREADY_EXISTS',
-      statusCode: 409
-    });
-
-    expect(wasteUpdate).not.toHaveBeenCalled();
   });
 
   it('permite editar el estado sin enviar stock mínimo', async () => {
@@ -349,7 +320,7 @@ describe('wasteController complete flow', () => {
 
     const req = {
       body: {
-        name: 'Lámina',
+        name: 'Nombre no confiable',
         coneWeightKg: 0.25,
         totalWeightKg: 1.25,
         referenceRollTotalWeightKg: 1.25,

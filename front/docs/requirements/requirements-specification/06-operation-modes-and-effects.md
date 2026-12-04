@@ -23,8 +23,8 @@ operaciones; no se eligen libremente.
 
 | Acción y condición previa | Datos editables | Efecto |
 | --- | --- | --- |
-| **Crear**: no existe la combinación de nombre, proveedor, dimensiones y pesos. | proveedor, material de referencia, nombre, base, altura, stock mínimo, costo máximo, estado, existencia inicial, observaciones y, para Rollo, peso del cono editable, total de merma con cono y total del rollo completo con cono; dimensiones calculadas | crea la merma y, con cantidad positiva, una entrada de merma (`EME`) con movimiento; cantidad cero no crea documento ni consume folio; una identidad repetida se rechaza sin sumar stock |
-| **Editar**: merma existente. | nombre, stock mínimo, costo máximo y estado | proveedor, material de referencia, presentación, unidad y dimensiones permanecen bloqueados; no cambia existencia |
+| **Crear**: no existe la combinación de nombre derivado del material, proveedor, dimensiones y pesos. | proveedor, material de referencia, base, altura, stock mínimo, costo máximo, estado, existencia inicial, observaciones y, para Rollo, peso del cono y peso de una unidad de merma con cono, distintos del peso del rollo completo de origen; dimensiones calculadas | el servidor deriva el nombre del material vinculado; crea la merma y, con cantidad positiva, una entrada de merma (`EME`) con movimiento; cantidad cero no crea documento ni consume folio; una identidad repetida se rechaza sin sumar stock |
+| **Editar**: merma existente. | stock mínimo, costo máximo y estado | el nombre derivado, proveedor, material de referencia, presentación, unidad y dimensiones permanecen bloqueados; no cambia existencia |
 | **Ajustar**: merma existente. | nuevo stock total, motivo y observaciones | crea ajuste de merma (`AME`) y su movimiento; no cambia identidad ni interpreta el stock como incremento |
 | **Agregar stock**: merma existente. | cantidad positiva y observaciones opcionales | crea una entrada de merma (`EME`) vinculada a su movimiento; suma la cantidad sin reemplazar el saldo |
 
@@ -56,8 +56,10 @@ su conversión como valor predeterminado. Las partidas con entregas muestran el
 valor registrado y la diferencia en consulta y en la edición del encabezado.
 
 Cada tira conserva su partida. Al surtir, se asigna a un rollo de origen y, si
-queda largo, se registra el sobrante en Mermas (`CA-RF-ISS-002-3`). La devolución ingresa
-la tira completa con sus medidas (`CA-RF-ISS-003-3`).
+queda largo, se registra el sobrante en Mermas sin capturar un nombre independiente;
+reutiliza el vínculo al material de origen y proveedor cuando coinciden las medidas
+(`CA-RF-ISS-002-3`). La devolución ingresa la tira completa con sus medidas
+(`CA-RF-ISS-003-3`).
 
 Los [estados de los documentos](../domain-model/06-document-lifecycles.md)
 describen sus transiciones. La

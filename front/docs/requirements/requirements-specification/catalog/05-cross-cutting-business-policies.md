@@ -59,7 +59,7 @@ puede cambiarse mediante filtros ni datos enviados por el usuario.
 | ID | Requisito | Estado |
 | --- | --- | --- |
 | RN-020 | La cantidad convertida de una merma debe calcularse a partir de existencia, base y altura con la misma fórmula en altas, ajustes y movimientos. | Implementado |
-| RN-021 | Dos mermas no deben compartir la misma identidad normalizada de nombre, proveedor, base, altura, peso del cono y peso total. Si los pesos son desconocidos, la identidad conserva nombre, proveedor y medidas. | Implementado |
+| RN-021 | Dos mermas no deben compartir la misma identidad normalizada de nombre derivado del material vinculado, proveedor, base, altura, peso del cono y peso total. Si los pesos son desconocidos, la identidad conserva nombre, proveedor y medidas. El nombre no se captura ni se edita manualmente. | Implementado |
 | RN-022 | El alta de una merma debe usar una oferta de proveedor sólo como plantilla y conservar proveedor, presentación, unidad, dimensiones y costo como datos propios históricos. | Implementado |
 | RN-033 | La trazabilidad de una merma debe conservar el documento que origina cada entrada o salida y su movimiento con saldos; mientras la existencia se administre como saldo fungible y no por lotes, una salida no debe atribuirse a una entrada específica. | Implementado |
 

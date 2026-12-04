@@ -104,7 +104,7 @@ Mermas requiere un origen existente y Salidas no registra proveedores. El recorr
 `operationalAccess.spec.ts` contrasta un Coordinador de Impresión y un Instalador:
 sólo Almacén/Salidas, tablas sin acciones ni costos, búsqueda de registros inexistentes
 sin alta comercial y selección de un cliente existente sin escrituras. La variante de
-gestión conserva Detalles de peso. Salidas pendientes y surtidas no ofrecen surtido
+gestión conserva Referencia del material de origen. Salidas pendientes y surtidas no ofrecen surtido
 ni devolución, tampoco dentro de la consulta de una entrega. La matriz del servidor cubre las seis áreas y la
 integración `operationalAccessDbTest.js` verifica 403 y ausencia de registros de clientes
 y proveedores para Operador y Coordinador.

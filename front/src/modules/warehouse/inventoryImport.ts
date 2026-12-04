@@ -74,7 +74,7 @@ export const IMPORT_FIELD_LABELS: Record<string, string> = {
     initialQuantity: 'Cantidad inicial',
     coneWeightKg: 'Cono (kg)',
     totalWeightKg: 'Merma con cono (kg)',
-    referenceRollTotalWeightKg: 'Rollo completo con cono (kg)',
+    referenceRollTotalWeightKg: 'Peso del rollo completo de origen con cono (kg)',
     weightKg: 'Peso neto (kg)',
     observations: 'Observaciones',
     currentStock: 'Stock por presentación',

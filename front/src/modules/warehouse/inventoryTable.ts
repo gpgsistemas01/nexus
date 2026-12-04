@@ -46,12 +46,12 @@ export const inventoryHeaders = (
 
     if (isWaste)
         headers.push({
-            title: 'Pesos por unidad (kg)',
+            title: 'Pesos de la merma (kg/unidad)',
             align: 'center',
             children: [
-                quantity('Cono', 'coneWeightKg'),
-                quantity('Total con cono', 'totalWeightKg'),
-                quantity('Neto', 'weightKg'),
+                quantity('Cono de merma', 'coneWeightKg'),
+                quantity('Merma con cono', 'totalWeightKg'),
+                quantity('Neto de merma', 'weightKg'),
             ],
         });
 
@@ -68,6 +68,17 @@ export const inventoryHeaders = (
             title: 'Conversión',
             align: 'center',
             children: [quantity('Cantidad', 'convertedQuantity'), column('Unidad', 'unitMeasure')],
+        });
+
+    if (isWaste)
+        headers.push({
+            title: 'Pesos por unidad (kg)',
+            align: 'center',
+            children: [
+                quantity('Cono', 'coneWeightKg'),
+                quantity('Total con cono', 'totalWeightKg'),
+                quantity('Neto', 'weightKg'),
+            ],
         });
 
     if (permissions.canReadCosts) headers.push(quantity(labels.maxUnitCost, 'maxUnitCost'));

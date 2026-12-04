@@ -115,7 +115,7 @@ describe('wasteController', () => {
     const waste = { id: 'waste-1' };
     const req = {
       body: {
-        name: 'Recorte confirmado',
+        name: 'Nombre no confiable',
         materialId: 'material-1',
         supplierId: 'supplier-1',
         base: 1,
@@ -134,7 +134,6 @@ describe('wasteController', () => {
 
     expect(createWaste).toHaveBeenCalledWith({
       wasteDto: {
-        name: 'Recorte confirmado',
         materialId: 'material-1',
         supplierId: 'supplier-1',
         base: 1,
@@ -151,7 +150,7 @@ describe('wasteController', () => {
     const waste = { id: 'waste-1', minStock: 2, isActive: false };
     const req = {
       params: { id: 'waste-1' },
-      body: { minStock: 2, isActive: false, newStock: 99 }
+      body: { name: 'Nombre no confiable', minStock: 2, isActive: false, newStock: 99 }
     };
     const res = createResponse();
     updateWaste.mockResolvedValue(waste);

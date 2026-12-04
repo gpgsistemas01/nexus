@@ -129,7 +129,10 @@ a Almacén y administración.
   el ancho. Cada tira tiene una partida y altura propias. El surtido suma las
   alturas por rollo, descuenta una unidad y, si queda largo, genera una entrada
   EME en Mermas con el ancho original, el largo restante y el costo por m² y
-  proveedor del rollo. El folio EME vincula el sobrante al corte sin capturar pesos.
+  proveedor del rollo. El nombre del sobrante procede del material de origen; el
+  folio EME lo vincula al corte sin capturar pesos ni un nombre independiente.
+  Los sobrantes automáticos reutilizan el registro vinculado al mismo material de
+  origen y proveedor cuando coinciden sus medidas.
   Movimientos, partidas y existencias se actualizan atómicamente.
   El corte requiere base y altura positivas y conversión en m².
   La tira se entrega completa. Un grupo que exceda el largo o las unidades

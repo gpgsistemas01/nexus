@@ -166,7 +166,7 @@ export const buildInventoryPayload = (
         };
 
     const data: InventoryPayload = {
-        name: String(values.name).trim(),
+        ...(resource !== 'wastes' ? { name: String(values.name).trim() } : {}),
         isActive: Boolean(values.isActive),
         maxUnitCost: Number(values.maxUnitCost),
         ...(values.minStock !== '' ? { minStock: Number(values.minStock) } : {}),

@@ -82,8 +82,9 @@ registran en [Brechas y decisiones pendientes](../../vision-scope-and-requiremen
 ## Recorrido del peso de merma
 
 **Identificador:** `DIA-VUE-REQ-MER-PESO-001`. **Pregunta:** ¿cómo se relacionan captura, identidad y reporte de peso? **Fuente:** reglas `RF-MER-011`, `RF-MER-012` y `RF-REP-012`. **Notación:** flujo funcional, no secuencia de llamadas. El ofrecimiento de entrada ante duplicado exige permiso y rechazo definitivo.
-La muestra es el rollo completo con cono. Su peso total se captura en Merma y su largo
-procede del material seleccionado. El cono se captura una sola vez para ambos totales.
+La muestra es el rollo completo de origen con cono. Ese peso es una referencia del
+material, distinta del peso de una unidad de merma con cono. Su largo procede del
+material seleccionado. El cono se captura una sola vez para ambos totales.
 
 ```mermaid
 flowchart TB
@@ -91,7 +92,7 @@ flowchart TB
     subgraph Pesos["Captura de una unidad de merma"]
         direction LR
         Captura["Cono del sobrante<br/>y total con cono"] --> Neto["Neto = total − cono"]
-        Muestra["Rollo completo con cono:<br/>neto = total rollo − mismo cono"] --> Largo
+        Muestra["Rollo completo de origen con cono:<br/>neto = total rollo − mismo cono"] --> Largo
         Neto --> Largo["Largo = neto merma × largo rollo<br/>/ neto rollo"]
     end
     Pesos --> Identidad{"¿Coinciden proveedor, nombre,<br/>medidas y pesos?"}

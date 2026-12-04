@@ -7,7 +7,7 @@ import { mockRecords } from '../e2e/recordsFixtures.js';
 import { mockPurchases } from '../e2e/purchaseFixtures.js';
 import { mockIssues } from '../e2e/issueFixtures.js';
 import { mockMovements } from '../e2e/movementFixtures.js';
-import { user } from '../fixtures/inventory.js';
+import { pageOf, user, waste } from '../fixtures/inventory.js';
 import { recordPermissions } from '../fixtures/records.js';
 import { purchasePermissions } from '../fixtures/purchases.js';
 import { issuePermissions } from '../fixtures/issues.js';
@@ -180,6 +180,18 @@ test('materiales y consumibles: consulta, alta y ajuste', async ({ page }) => {
 test('mermas: consulta, pesos de una captura y entrada adicional', async ({ page }) => {
   await mockWarehouse(page);
   await readOnly(page);
+  await page.route('**/api/warehouse/wastes?**', (route) =>
+    route.fulfill({
+      json: pageOf([
+        {
+          ...waste,
+          referenceRollTotalWeightKg: 10.25,
+          sampleLengthM: null,
+          sampleNetWeightKg: null,
+        },
+      ]),
+    }),
+  );
   await page.goto('/almacen/mermas');
   await expect(
     page.getByRole('cell', { name: /^Sobrante de lona Proveedor Central/ }),
@@ -190,8 +202,9 @@ test('mermas: consulta, pesos de una captura y entrada adicional', async ({ page
   await chooseOption(page, 'Proveedor', 'Proveedor Central');
   await chooseOption(page, 'Material de referencia del proveedor', 'Lona · ROLLO · 2 × 50');
   const dialog = page.getByRole('dialog', { name: 'Registrar merma', exact: true });
-  await dialog.getByLabel('Nombre de la merma', { exact: true }).fill('Sobrante de lona');
-  await dialog.getByLabel('Peso del rollo completo con cono (kg)', { exact: true }).fill('21');
+  await dialog
+    .getByLabel('Peso del rollo completo de origen con cono (kg)', { exact: true })
+    .fill('21');
   await dialog.getByLabel('Peso del cono de la merma (kg)', { exact: true }).fill('1');
   await dialog.getByLabel('Peso de la merma con cono (kg)', { exact: true }).fill('5');
   await dialog.getByLabel('Cantidad inicial', { exact: true }).fill('2');
@@ -205,7 +218,7 @@ test('mermas: consulta, pesos de una captura y entrada adicional', async ({ page
     .evaluate((element) => element.scrollIntoView({ block: 'start' }));
   await capture(page, '09-waste-create');
   await dialog
-    .getByRole('heading', { name: 'Rollo completo (muestra)', exact: true })
+    .getByRole('heading', { name: 'Referencia del rollo completo de origen', exact: true })
     .evaluate((element) => element.scrollIntoView({ block: 'start' }));
   await capture(page, '09a-waste-measurements');
   await dialog.getByLabel('Observaciones', { exact: true }).scrollIntoViewIfNeeded();

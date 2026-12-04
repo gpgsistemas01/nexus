@@ -7,7 +7,6 @@ import { MaterialInactiveConflict } from '../../../errors/warehouse/materialErro
 import { SupplierInactiveConflict } from '../../../errors/warehouse/supplierError.js';
 import { lockSupplierMaterialsForIssue } from '../../../repository/warehouse/stockLockRepository.js';
 import { createGoodsIssueRollCut } from '../../../repository/warehouse/issueDetailRepository.js';
-import { FORM_FIELD_LIMITS } from '../../../shared/constants/inputValidation.js';
 import { normalizeDecimal } from '../../../shared/utils/numberUtils.js';
 import { buildStockKey, parseStockKey } from '../../../utils/formattersUtils.js';
 import { generateYearlyReferenceNumber } from '../../document/referenceNumberService.js';
@@ -85,20 +84,29 @@ const registerWasteRemainder = async ({ tx, issue, group, userId }) => {
     const referenceNumber = await generateYearlyReferenceNumber({
         type: DOCUMENT_REFERENCE_TYPES.WASTE_STOCK_ENTRY, tx
     });
-    const suffix = ` · ${referenceNumber}`;
-    const name = [...material.name].slice(0, FORM_FIELD_LIMITS.MATERIAL_NAME - suffix.length).join('').trimEnd();
-    const waste = await tx.waste.create({
-        data: {
-            name: name + suffix,
-            sourceMaterialId: materialId,
-            supplierId,
-            presentationId: material.presentation.id,
-            unitMeasureId: material.unitMeasure.id,
-            base: material.base,
-            height: remaining,
-            maxUnitCost: unitCost
-        }
+    const wasteLink = {
+        sourceMaterialId: materialId,
+        supplierId,
+        presentationId: material.presentation.id,
+        unitMeasureId: material.unitMeasure.id,
+        base: material.base,
+        height: remaining,
+        coneWeightKg: null,
+        totalWeightKg: null
+    };
+    let waste = await tx.waste.findFirst({
+        where: wasteLink,
+        select: { id: true }
     });
+    if (!waste) {
+        waste = await tx.waste.create({
+            data: {
+                name: material.name,
+                ...wasteLink,
+                maxUnitCost: unitCost
+            }
+        });
+    }
     return registerWasteStockEntry({
         tx, waste, userId, referenceNumber, quantity: 1, cost: { unitCost },
         observations: `Sobrante de corte en ${issue.referenceNumber}, rollo ${group.rollGroup}.`

@@ -53,7 +53,8 @@ export const wasteFormSections = (
     if (isCreating)
         sections.origin = {
             title: 'Material de origen',
-            description: 'Selecciona el proveedor y después el material que origina la merma.',
+            description:
+                'Selecciona el material del rollo completo del que proviene la unidad de merma.',
             fields: [
                 { name: 'supplierId', label: 'Proveedor', type: 'lookup' },
                 {
@@ -70,14 +71,8 @@ export const wasteFormSections = (
         title: 'Datos de la merma',
         description: !isCreating
             ? 'Consulta el proveedor, la presentación y la unidad del registro.'
-            : undefined,
+            : 'El nombre se toma del material de origen seleccionado.',
         fields: [
-            {
-                name: 'name',
-                label: 'Nombre de la merma',
-                isReadOnly: isStock,
-                isWide: true,
-            },
             ...(!isCreating
                 ? [
                       {
@@ -112,13 +107,13 @@ export const wasteFormSections = (
     };
     if (isRoll && (isCreating || row?.referenceRollTotalWeightKg != null))
         sections.reference = {
-            title: 'Rollo completo (muestra)',
+            title: 'Referencia del rollo completo de origen',
             description:
-                'El largo proviene del material de origen. Se utiliza el mismo cono de la merma.',
+                'Este peso corresponde al rollo completo de origen, no a la unidad de merma. El largo proviene del material y se usa el mismo cono.',
             fields: [
                 {
                     name: 'referenceRollTotalWeightKg',
-                    label: 'Peso del rollo completo con cono (kg)',
+                    label: 'Peso del rollo completo de origen con cono (kg)',
                     type: 'number',
                     isReadOnly: !isCreating,
                     displayValue: isCreating
@@ -147,8 +142,8 @@ export const wasteFormSections = (
 
     if (isRoll)
         sections.weights = {
-            title: 'Pesos de la merma',
-            description: 'Pesos por unidad de merma.',
+            title: 'Pesos de una unidad de merma',
+            description: 'Estos pesos corresponden al sobrante, no al rollo completo de origen.',
             fields: [
                 {
                     name: 'coneWeightKg',

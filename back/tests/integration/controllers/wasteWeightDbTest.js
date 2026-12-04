@@ -14,7 +14,7 @@ let app;
 let roll;
 const createBody = resource => ({
     operationId: randomUUID(),
-    name: `IT Weight ${resource} ${suffix}`, materialId: ids[resource], supplierId: ids.supplier,
+    materialId: ids[resource], supplierId: ids.supplier,
     base: 1.5, height: 2, ...(resource === 'sheet' ? {} : { referenceRollTotalWeightKg: 2.25 }), maxUnitCost: 10, initialQuantity: 3, minStock: 0, isActive: true
 });
 
@@ -99,6 +99,7 @@ describe('peso unitario de merma de rollo', () => {
     it('registra peso en kg por unidad y lo devuelve al consultar sin cambiar el cálculo de existencia', async () => {
         const response = await request(app).post('/wastes').send({ ...createBody('roll'), coneWeightKg: '0.25', totalWeightKg: '1.48' }).expect(200);
         roll = response.body.waste;
+        expect(roll.name).toBe(`IT Weight roll ${suffix}`);
         const persisted = await prisma.waste.findUnique({ where: { id: roll.id } });
         expect(Number(persisted.weightKg)).toBe(1.23);
         expect(Number(roll.weightKg)).toBe(1.23);
@@ -131,9 +132,10 @@ describe('peso unitario de merma de rollo', () => {
     it('guarda una merma con cantidad cero sin documentos, movimientos ni consumir folio', async () => {
         const counterWhere = { prefix_year: { prefix: 'EME', year: new Date().getFullYear() } };
         const before = await prisma.referenceNumberCounter.findUnique({ where: counterWhere });
-        const response = await request(app).post('/wastes').send({ ...createBody('sheet'), name: `IT Zero ${suffix}`, initialQuantity: 0, minStock: 2, isActive: false }).expect(200);
+        const response = await request(app).post('/wastes').send({ ...createBody('sheet'), name: 'Nombre no confiable', initialQuantity: 0, minStock: 2, isActive: false }).expect(200);
         const id = response.body.waste.id;
         const saved = await prisma.waste.findUnique({ where: { id } });
+        expect(saved.name).toBe(`IT Weight sheet ${suffix}`);
         expect(Number(saved.currentStock)).toBe(0);
         expect(Number(saved.minStock)).toBe(2);
         expect(saved.isActive).toBe(false);
@@ -161,7 +163,7 @@ describe('peso unitario de merma de rollo', () => {
     });
 
     it('conserva el ajuste correctivo como AME y no consume la serie de entradas', async () => {
-        const response = await request(app).post('/wastes').send({ ...createBody('sheet'), name: `IT Count ${suffix}`, initialQuantity: 3 }).expect(200);
+        const response = await request(app).post('/wastes').send({ ...createBody('sheet'), base: 1.6, initialQuantity: 3 }).expect(200);
         const id = response.body.waste.id;
         const counterWhere = { prefix_year: { prefix: 'EME', year: new Date().getFullYear() } };
         const before = await prisma.referenceNumberCounter.findUnique({ where: counterWhere });
@@ -190,7 +192,7 @@ describe('peso unitario de merma de rollo', () => {
         const actor = ids.user;
         try {
             ids.user = '00000000-0000-4000-8000-000000000001';
-            await request(app).post('/wastes').send({ ...createBody('sheet'), name: `IT Rollback ${suffix}` }).expect(404);
+            await request(app).post('/wastes').send({ ...createBody('sheet'), base: 1.7 }).expect(404);
         } finally {
             ids.user = actor;
         }
@@ -220,11 +222,12 @@ describe('peso unitario de merma de rollo', () => {
                 expect(await prisma.waste.findUnique({ where: { id: roll.id } })).toEqual(before);
             }
         }
-        await request(app).patch(`/wastes/${roll.id}`).send({ expectedVersion: before.version, name: roll.name, isActive: true, maxUnitCost: 12 }).expect(200);
+        await request(app).patch(`/wastes/${roll.id}`).send({ expectedVersion: before.version, name: 'Nombre no confiable', isActive: true, maxUnitCost: 12 }).expect(200);
         await request(app).post(`/wastes/${roll.id}/stock-entries`).send({ operationId: randomUUID(), quantity: 2, weightKg: 99, referenceRollTotalWeightKg: 99, sampleNetWeightKg: 99, sampleLengthM: 99 }).expect(200);
         const persisted = await prisma.waste.findUnique({ where: { id: roll.id } });
         expect(Number(persisted.weightKg)).toBe(1.23);
         expect(Number(persisted.maxUnitCost)).toBe(12);
+        expect(persisted.name).toBe(before.name);
         expect(Number(persisted.currentStock)).toBe(5);
         for (const field of ['referenceRollTotalWeightKg', 'sampleLengthM', 'sampleNetWeightKg', 'coneWeightKg', 'totalWeightKg', 'weightKg', 'base', 'height']) {
             expect(persisted[field]).toEqual(before[field]);
@@ -236,7 +239,7 @@ describe('peso unitario de merma de rollo', () => {
     it('rechaza peso para una presentación distinta de Rollo al crear o editar, incluso si el cliente fuerza el campo', async () => {
         const response = await request(app).post('/wastes').send({ ...createBody('sheet'), referenceRollTotalWeightKg: 2.25, coneWeightKg: 0, totalWeightKg: 1 }).expect(400);
         expect(response.body.code).toBe('WASTE_WEIGHT_INVALID');
-        const created = await request(app).post('/wastes').send(createBody('sheet')).expect(200);
+        const created = await request(app).post('/wastes').send({ ...createBody('sheet'), base: 1.8 }).expect(200);
         await request(app).patch(`/wastes/${created.body.waste.id}`).send({ name: created.body.waste.name, isActive: true, maxUnitCost: 10, weightKg: 1 }).expect(400);
         expect((await prisma.waste.findUnique({ where: { id: created.body.waste.id } })).weightKg).toBeNull();
     });
@@ -353,9 +356,10 @@ describe('peso unitario de merma de rollo', () => {
         const before = await prisma.supplierMaterial.findUnique({ where: { supplierId_materialId: { supplierId: ids.supplier, materialId: ids.referenceRoll } } });
         expect(before.referenceConeWeightKg).toBeNull();
         expect(before.referenceRollTotalWeightKg).toBeNull();
-        const created = await request(app).post('/wastes').send({ ...createBody('referenceRoll'), name: 'IT Muestra propia', initialQuantity: 1,
+        const created = await request(app).post('/wastes').send({ ...createBody('referenceRoll'), initialQuantity: 1,
             referenceRollTotalWeightKg: 2.25, coneWeightKg: 0.25, totalWeightKg: 1.25, height: 999 }).expect(200);
         const saved = await prisma.waste.findUnique({ where: { id: created.body.waste.id } });
+        expect(saved.name).toBe(`IT Weight referenceRoll ${suffix}`);
         expect(saved.sampleLengthM).toBeNull();
         expect(saved.sampleNetWeightKg).toBeNull();
         expect(Number(saved.referenceRollTotalWeightKg)).toBe(2.25);
@@ -413,21 +417,21 @@ describe('peso unitario de merma de rollo', () => {
     it('calcula base cuando el largo nominal está en base y agrupa el reporte por el ancho correcto', async () => {
         await prisma.material.update({ where: { id: ids.referenceRoll }, data: { base: 20, height: 1.5 } });
         try {
-            const created = await request(app).post('/wastes').send({ ...createBody('referenceRoll'), name: 'IT Largo en base', referenceRollTotalWeightKg: 2.4, coneWeightKg: 0.4, totalWeightKg: 1.4, base: 999, height: 888, referenceRollNetWeightKg: 999 }).expect(200);
+            const created = await request(app).post('/wastes').send({ ...createBody('referenceRoll'), referenceRollTotalWeightKg: 2.4, coneWeightKg: 0.4, totalWeightKg: 1.4, base: 999, height: 888, referenceRollNetWeightKg: 999 }).expect(200);
             const saved = await prisma.waste.findUnique({ where: { id: created.body.waste.id } });
             expect(Number(saved.base)).toBe(10);
             expect(Number(saved.height)).toBe(1.5);
             const { findWasteReportRows } = await import('../../../src/services/warehouse/reportService.js');
             const { buildWasteReportSummary } = await import('../../../src/services/warehouse/wastes/wasteReportSummary.js');
             const report = await Array.fromAsync(findWasteReportRows({ supplierId: ids.supplier }));
-            expect(buildWasteReportSummary(report).rows).toContainEqual(expect.objectContaining({ name: 'IT Largo en base', width: 1.5 }));
+            expect(buildWasteReportSummary(report).rows).toContainEqual(expect.objectContaining({ name: `IT Weight referenceRoll ${suffix}`, width: 1.5 }));
         } finally {
             await prisma.material.update({ where: { id: ids.referenceRoll }, data: { base: 1.5, height: 20 } });
         }
     });
 
     it('usa el cono capturado para el sobrante y el ancho del material', async () => {
-        const created = await request(app).post('/wastes').send({ ...createBody('referenceRoll'), name: 'IT Cono editado', base: 0.75, initialQuantity: 1, referenceRollTotalWeightKg: 2.4, coneWeightKg: 0.4, totalWeightKg: 1.4, height: 999 }).expect(200);
+        const created = await request(app).post('/wastes').send({ ...createBody('referenceRoll'), base: 0.75, initialQuantity: 1, referenceRollTotalWeightKg: 2.4, coneWeightKg: 0.4, totalWeightKg: 1.4, height: 999 }).expect(200);
         const saved = await prisma.waste.findUnique({ where: { id: created.body.waste.id } });
         expect(Number(saved.coneWeightKg)).toBe(0.4);
         expect(Number(saved.weightKg)).toBe(1);

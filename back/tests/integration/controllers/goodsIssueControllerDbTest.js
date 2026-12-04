@@ -1021,7 +1021,7 @@ describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles
         expect(entry).toMatchObject({
             createdById: ids.user, referenceNumber: expect.stringMatching(/^EME-/),
             observations: expect.stringContaining(goodsIssue.referenceNumber),
-            waste: { sourceMaterialId: origin.id, supplierId: ids.supplier, weightKg: null }
+            waste: { name: origin.name, sourceMaterialId: origin.id, supplierId: ids.supplier, weightKg: null }
         });
         expect(['base', 'height', 'currentStock', 'convertedQuantity', 'maxUnitCost']
             .map(field => Number(entry.waste[field]))).toEqual([2, 32, 1, 64, 10]);
@@ -1080,9 +1080,10 @@ describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles
             const remainders = await prisma.waste.findMany({
                 where: { sourceMaterialId: origin.id, height: 20 }, include: { stockEntries: true }
             });
-            expect(remainders).toHaveLength(2);
-            expect(remainders.map(waste => Number(waste.currentStock))).toEqual([1, 1]);
-            expect(new Set(remainders.map(waste => waste.stockEntries[0].referenceNumber)).size).toBe(2);
+            expect(remainders).toHaveLength(1);
+            expect(remainders[0].name).toBe(origin.name);
+            expect(Number(remainders[0].currentStock)).toBe(2);
+            expect(new Set(remainders[0].stockEntries.map(entry => entry.referenceNumber)).size).toBe(2);
             expect(Number((await stockOf(origin.id)).currentStock)).toBe(0);
         } finally {
             sessionAccesses = undefined;

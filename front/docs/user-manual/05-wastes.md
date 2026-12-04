@@ -5,113 +5,53 @@
 <!-- manual:any wastes:write wastes:adjust-stock -->
 ## Importar desde Excel
 
-Cada Excel representa una operación elegida en **Operación del archivo**, según
-las opciones disponibles para su cuenta. Las primeras columnas siguen el orden del
-inventario de consulta. Los registros operativos son individuales aunque el reporte
-agrupa totales. Después se añaden los IDs/versiones y los campos necesarios.
+Elija una operación para todo el archivo. Las plantillas admiten hasta **500 registros** y conservan los registros individuales aunque los reportes agrupen totales.
 
-1. Pulse **Importar Excel** y seleccione la operación para todo el archivo.
-2. En Alta, seleccione proveedor y descargue la plantilla con sus materiales de referencia en m². En edición o ajuste, filtre los registros actuales y descargue sus IDs/versiones.
-3. En edición o ajuste, deje vacíos los filtros para incluir todos los registros coincidentes o filtre por proveedor/nombre. La plantilla incluye hasta 500 registros; si hay más, trabaje grupos filtrados. Complete sólo las columnas blancas de captura y conserve las grises.
-4. Seleccione la misma operación y el archivo; pulse **Validar archivo**. Revise los datos y errores.
-5. Corrija los errores en el original, descarte el borrador y vuelva a validar.
-6. Pulse **Confirmar importación** y espere el recibo.
+1. Pulse **Importar Excel**. En Alta, elija proveedor y material de referencia antes de descargar; para editar o ajustar, use filtros para acotar registros.
+2. Descargue la plantilla actual. Conserve hojas, encabezados, columnas grises e IDs/versiones; capture sólo en las blancas.
+3. Seleccione la misma operación, cargue el `.xlsx` y pulse **Validar archivo**.
+4. Revise la vista previa. Si hay errores, descárguelos, corrija el original, descarte el borrador y vuelva a validar.
+5. Pulse **Confirmar importación** una vez y compruebe el recibo.
 
 ![Importación de mermas: operación, plantilla y archivo Excel.](images/08a-waste-import.png)
 
 <!-- manual:all wastes:write inventory:costs-read -->
-**Alta:** capture nombre, proveedor, material de referencia, mínimo, costo,
-**Cantidad inicial** y, según la presentación, medidas o peso. Escriba una
-observación común opcional en **Instrucciones** (B4). Nexus genera el ID,
-activa las mermas y calcula la conversión de cada fila.
+**Alta:** capture nombre, mínimo, costo y cantidad inicial. Elija un material de referencia; Nexus guarda su ID y calcula la conversión. Puede escribir observaciones comunes en **Instrucciones** (B4).
 
-**Editar datos:** cambie **Material**, **Stock mínimo**, **Costo máximo unitario** y **Activo**.
-Se conservan IDs/versiones, proveedor, material de origen, medidas, pesos y existencia.
+**Editar datos:** permite cambiar material, mínimo, costo máximo y estado activo. Se conservan proveedor, medidas, pesos y existencias.
 <!-- manual:end -->
 
 <!-- manual:any wastes:adjust-stock -->
+**Ajustar existencias:** capture **Stock contado**; las filas en blanco se omiten y cero es válido. Si cambia algún saldo, registre un solo **Motivo** (B4) y **Observaciones** (B5) para todo el ajuste.
 
-**Ajustar existencias:** capture **Stock contado** por fila en **Datos**. Si algún
-saldo cambia, registre una sola vez el **Motivo del ajuste** (B4) y las
-**Observaciones del ajuste** (B5) en **Instrucciones**. Conserve los IDs, versiones,
-medidas y pesos de la plantilla.
-La **Conversión** se muestra con dos decimales en la plantilla, la vista previa y
-el recibo.
+La plantilla vence a las 24 horas. Conserve el sello y evite movimientos durante el conteo. El folio AME incluye sólo mermas cuyo saldo cambió; si no hay cambios, se confirma sin crear documento. Use archivos separados si necesita motivos distintos.
 <!-- manual:end -->
 
 <!-- manual:all wastes:write inventory:costs-read -->
-En Alta seleccione el material de referencia de la lista; la opción ya incluye su
-ID. Para Rollo capture cono, merma con cono y rollo completo con cono, en kg; el
-sistema calcula las medidas. La edición de datos conserva el stock.
+Para una merma de rollo, capture pesos en kg: rollo completo con cono, cono de la merma y merma con cono. Nexus calcula las medidas. Cada fila representa una merma.
 <!-- manual:end -->
 
 <!-- manual:any wastes:adjust-stock -->
-Suba la plantilla de ajuste dentro de las 24 horas desde que Nexus la genera.
-Conserve el sello de emisión en **Instrucciones**. Si vence, descargue otra
-plantilla y vuelva a comprobar el conteo. El aviso aparece junto a los botones
-y permite seleccionar el archivo de reemplazo en el mismo diálogo.
-
-En ajuste capture el saldo físico final. Escriba cero si comprobó que no hay
-existencias. Deje en blanco el **Stock contado** de las filas que aún no haya contado.
-La vista previa y el recibo muestran un aviso y marcan cada fila omitida como
-**Sin conteo**. Puede confirmar con las filas que tienen conteo. Si quiere incluir
-las filas en blanco, descarte el borrador, complete el conteo en Excel y vuelva a
-validar el archivo. Evite movimientos durante
-la captura. Para cambiar datos y stock complete dos operaciones con una descarga
-actual entre ellas.
-
-Al confirmar, Nexus muestra un solo folio AME con las partidas cuyo saldo cambió.
-Si ningún saldo cambia, confirme con B4 y B5 vacías para obtener un recibo
-sin folio. Use un archivo por motivo y descargue la plantilla actual si su
-archivo tiene motivo y observaciones por fila.
+En **Activo**, use **SI** o **NO**. Capture números con punto decimal; no cambie IDs, versiones, medidas, pesos ni columnas grises. Si una fila está repetida o inválida, no se aplica ninguna.
 <!-- manual:end -->
 
-En **Editar datos**, use **SI** o **NO** en **Activo**. Capture números con punto decimal y sin símbolos
-de moneda; no cambie IDs ni versiones. Cada archivo admite hasta 500 filas. Para
-trabajar más registros, aplique filtros y evite repetir destinos entre archivos.
-
-Conserve los IDs/versiones que se descargan para cada registro existente. No es
-necesario ser administrador: se incluyen según el permiso operativo. Cambiar la
-operación retira el archivo seleccionado.
-
-Si una fila está repetida o es inválida, **no se aplica ninguna fila**. Descargue
-los errores, corrija o retire los repetidos y vuelva a validar. Un alta repetida no suma stock.
-
-Conserve **Datos**, **Instrucciones**, **Catalogos**, los encabezados y las columnas
-grises de referencia. **Catalogos** muestra sólo las opciones aplicables: en Alta,
-proveedores y materiales de referencia; en Ajustar existencias, motivos; Editar datos
-no requiere catálogos. No son registros de inventario. Elija la opción completa tal
-como aparece, incluido el ID cuando venga integrado. Complete sólo la captura de la
-operación seleccionada y retire las filas que no quiera procesar.
-
-Suba el `.xlsx` directamente, sin otro ZIP, fórmulas, macros ni enlaces externos.
-El archivo de **Exportar Excel** sirve para consultar; descargue una plantilla
-operativa para cargar cambios. Las plantillas antiguas deben sustituirse por una
-actual. **Descargar errores** genera un informe: corrija la copia de captura y vuelva
-a validarla, sin importar el informe de errores.
-
-Máximo: 500 filas y 2 MiB. Actualizar sólo cambia nombre, mínimo, costo y activo;
-conserva stock, medidas y pesos. Para entradas posteriores use **Agregar stock**.
-Si se pierde la respuesta, pulse **Revisar y reintentar confirmación** desde la
-misma opción de importación. No cargue otro archivo para repetir una confirmación
-incierta. El archivo subido se descarta tras el análisis; el borrador y los errores
-vencen en 24 h y se eliminan al confirmar o descartar. El recibo confirmado se conserva.
-El original y las descargas de su equipo permanecen bajo su control: guarde una copia
-hasta comprobar el resultado y siga el [manejo de archivos locales](02-navigation-and-controls.md#archivos-en-su-equipo).
+Descargue siempre una plantilla actual. El reporte de **Exportar Excel** es de consulta. El archivo subido se descarta tras validarlo; vista previa y errores se eliminan al confirmar, descartar o vencer el borrador. Si se pierde la respuesta, use **Revisar y reintentar confirmación**; no vuelva a cargar el archivo.
 <!-- manual:end -->
 <!-- manual:end -->
 <!-- manual:end -->
-
 ## Consultar una merma
 
 Abra **Almacén → Mermas**. Identifique la merma por su nombre y proveedor.
-Después aparecen **Medidas**, **Presentación** y **Pesos por unidad (kg)**.
+Después aparecen **Medidas**, **Presentación** y **Pesos de la merma (kg/unidad)**:
+cono de la merma, merma con cono y neto de la merma.
 **Existencias** reúne el stock actual y el mínimo. **Conversión** muestra la
 cantidad y su unidad. El costo, estado y acciones aparecen al final según su permiso.
 
 <!-- manual:any wastes:write wastes:adjust-stock wastes:add-stock -->
-**Detalles de peso** muestra las referencias guardadas cuando están disponibles;
-**Cerrar detalles** termina esa consulta.
+**Referencia del material de origen** muestra el peso del rollo completo con cono;
+no es el peso por unidad de merma. Los registros históricos también pueden mostrar
+el largo y el peso neto de referencia. El botón aparece cuando esos datos están
+disponibles; **Cerrar detalles** termina esa consulta.
 <!-- manual:end -->
 
 ![Tabla de mermas con sus medidas y existencias.](images/08-wastes-list.png)
@@ -119,13 +59,14 @@ cantidad y su unidad. El costo, estado y acciones aparecen al final según su pe
 <!-- manual:any wastes:write -->
 ## Registrar una merma
 
-**Antes de empezar.** Debe existir el material de referencia del proveedor. Para
-un rollo necesita el peso del rollo completo con cono y los pesos de la merma.
+**Antes de empezar.** Debe existir el material de referencia del proveedor. Para un
+rollo, el peso completo de origen con cono pertenece al material de referencia;
+el peso de la merma con cono y el cono corresponden a una unidad del sobrante.
 Tome los pesos en kilogramos y las medidas en metros.
 
 1. Pulse **Nueva merma** para abrir **Registrar merma**.
 2. Seleccione **Proveedor** y después **Material de referencia del proveedor**.
-3. Escriba **Nombre de la merma**. Revise presentación y unidad heredadas.
+3. Revise presentación y unidad heredadas; el nombre de la merma será el del material de referencia.
 4. Complete los pesos o las medidas habilitadas según la presentación.
 5. Revise la vista previa de las medidas calculadas.
 6. Capture **Stock mínimo**, **Costo máximo unitario**, **Activo**,
@@ -134,7 +75,7 @@ Tome los pesos en kilogramos y las medidas en metros.
 
 | Campo para rollos | Significado |
 | --- | --- |
-| Peso del rollo completo con cono (kg) | Peso de la muestra completa del material de origen. Incluye el cono. |
+| Peso del rollo completo de origen con cono (kg) | Peso de referencia del material de origen. No es el peso de la unidad de merma. |
 | Peso del cono de la merma (kg) | Peso del cono que se descuenta para obtener el peso neto. |
 | Peso de la merma con cono (kg) | Peso total de una unidad de la merma, incluido su cono. |
 | Peso neto de la merma (kg) | Resultado de consulta; no se captura como un total independiente. |
@@ -175,9 +116,10 @@ avise al responsable del inventario.
 <!-- manual:any wastes:write -->
 ## Editar datos
 
-Use **Editar** para cambiar **Nombre de la merma**, **Stock mínimo**, **Costo máximo
-unitario** y **Activo**. Proveedor, presentación, unidad, medidas y pesos permanecen
-de consulta. El material de origen y la existencia se conservan. **Referencia histórica**
+Use **Editar** para cambiar **Stock mínimo**, **Costo máximo unitario** y **Activo**.
+El nombre procede del material de referencia y no se edita. Proveedor, presentación,
+unidad, medidas y pesos permanecen de consulta. El material de origen y la existencia
+se conservan. **Referencia histórica**
 muestra la muestra guardada; no debe recapturarla. Guarde y compruebe los datos actualizados.
 <!-- manual:end -->
 
