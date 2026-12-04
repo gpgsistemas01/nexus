@@ -100,7 +100,7 @@ pulsar **Agregar** y guardar la compra. El alta auxiliar guarda sólo la identid
 
 - Desde **Consultar compra**, pulse **Editar compra** para modificar los datos autorizados del encabezado o agregar partidas. Guarde con **Actualizar**.
 - **Agregar detalles:** prepare las nuevas partidas y confirme; compruebe la existencia recibida.
-- Para corregir el costo, abra **Consultar compra** y pulse **Corregir detalle** en la partida activa. Mantenga la cantidad precargada y capture el importe sin IVA en **Costo por presentación correcto** o **Costo total correcto sin IVA**, según el modo registrado. Revise los nuevos totales y confirme.
+- Para corregir una partida activa, abra **Consultar compra** y pulse **Corregir detalle**. Puede cambiar la cantidad, el costo sin IVA o ambos; al menos uno debe cambiar. La cantidad debe ser positiva y no puede superar la recibida; el costo sin IVA debe ser positivo. Capture el costo en **Costo por presentación correcto** o **Costo total correcto sin IVA**, según el modo registrado. Revise los nuevos totales y confirme. Si sólo corrige el costo, conserve la cantidad original.
 - **Cancelar detalle:** compruebe la partida y confirme la reversión de su existencia.
 
 | Operación | Campos habilitados | Datos de consulta o conservados |

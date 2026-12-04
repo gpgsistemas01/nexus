@@ -193,7 +193,12 @@ si cambia un dato del encabezado.
 **Consultar salida** es la acción de cada fila del listado. Muestra estado,
 cantidades surtidas y devueltas, pendiente
 de surtir y saldo entregado de cada partida. **Regresar** cierra sin cambios.
-Al registrar una salida nueva, el selector ofrece existencias mayores que cero.
+En **Materiales**, al registrar o editar, el selector incluye las ofertas
+material-proveedor registradas aunque su stock sea 0; las inactivas permanecen
+deshabilitadas y un artículo sin oferta asociada no se puede agregar. La solicitud
+puede guardarse pendiente sin stock. Si se selecciona **Surtir al guardar**, Nexus
+valida las existencias y revierte la operación si no alcanzan. En **Consumibles**
+y **Mermas**, el selector conserva el filtro de existencias mayores que cero.
 
 <!-- manual:any inventory:costs-read -->
 

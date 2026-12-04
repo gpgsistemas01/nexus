@@ -59,7 +59,6 @@ it('refresca el stock de la búsqueda abierta sin solapar consultas ni borrar la
       canRead: () => true,
       isDisabled: () => false,
       isWarehouse: () => true,
-      onlyInStock: true,
       onAdd: vi.fn(),
     }),
   );
@@ -277,6 +276,7 @@ describe('salidas Vue: contratos y modos', () => {
   );
   it.each([
     ['materials', 'ROLLO', '1', 'Stock: 1 rollo'],
+    ['materials', 'ROLLO', '0', 'Stock: 0 rollos'],
     ['materials', 'METRO LINEAL', '12.5', 'Stock: 12.5 m lineales'],
     ['consumables', 'PIEZA', 15, 'Stock: 15 piezas'],
     ['consumables', 'KILOGRAMOS', '3.25', 'Stock: 3.25 kg'],

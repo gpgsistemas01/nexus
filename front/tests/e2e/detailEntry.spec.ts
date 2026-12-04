@@ -75,7 +75,7 @@ test(
   },
 );
 
-test('una salida nueva muestra el stock y lo refresca mientras el selector está abierto', async ({
+test('una salida nueva agrega materiales sin stock y refresca el selector', async ({
   page,
 }) => {
   await mockIssues(page);
@@ -87,7 +87,11 @@ test('una salida nueva muestra el stock y lo refresca mientras el selector está
       ...material,
       id: '99999999-9999-4999-8999-999999999997',
       currentStock: '0',
-      material: { ...material.material, name: 'Lona agotada' },
+      material: {
+        ...material.material,
+        id: '99999999-9999-4999-8999-999999999996',
+        name: 'Lona agotada',
+      },
     };
     const offer = { ...material, currentStock };
     return route.fulfill({ json: pageOf(onlyInStock ? [offer] : [offer, exhausted]) });
@@ -100,14 +104,15 @@ test('una salida nueva muestra el stock y lo refresca mientras el selector está
   const dialog = page.getByRole('dialog', { name: 'Registrar salida', exact: true });
   const field = dialog.getByRole('combobox', { name: 'Material', exact: true });
   await field.click();
-  expect(new URL((await lookup).url()).searchParams.get('onlyInStock')).toBe('true');
+  expect(new URL((await lookup).url()).searchParams.get('onlyInStock')).toBeNull();
   const options = page.getByRole('listbox', { name: 'Material' }).getByRole('option');
-  const lona = options.filter({ hasText: 'Proveedor Central' });
+  const lona = options.filter({ hasText: 'Lona · 2 × 50 · ROLLO' });
+  const exhausted = options.filter({ hasText: 'Lona agotada' });
   await expect(lona.getByText('Proveedor: Proveedor Central', { exact: false })).toBeVisible();
   await expect(lona.getByText('Stock: 10 rollos', { exact: true })).toBeVisible();
+  await expect(exhausted.getByText('Stock: 0 rollos', { exact: true })).toBeVisible();
   await expect(lona.locator('.issue-stock-option__row')).toHaveCSS('display', 'flex');
   await expect(lona.locator('.v-list-item-subtitle')).toHaveCount(0);
-  await expect(options.filter({ hasText: 'Lona agotada' })).toHaveCount(0);
   currentStock = '7';
   await page.clock.fastForward(30_000);
   await expect(lona.getByText('Stock: 7 rollos', { exact: true })).toBeVisible();
@@ -122,22 +127,29 @@ test('una salida nueva muestra el stock y lo refresca mientras el selector está
   await field.click();
   await expect(lona.getByText('Stock: 3 rollos', { exact: true })).toBeVisible();
   await expect(dialog.getByRole('cell', { name: /^Lona/ }).filter({ visible: true })).toBeVisible();
+  await expect(exhausted.getByText('Stock: 0 rollos', { exact: true })).toBeVisible();
+  await exhausted.click();
+  await dialog.getByLabel('Cantidad', { exact: true }).fill('1');
+  await dialog.getByRole('button', { name: 'Agregar', exact: true }).click();
+  await expect(
+    dialog.getByRole('cell', { name: /^Lona agotada/ }).filter({ visible: true }),
+  ).toBeVisible();
 });
 
-test('detalles: salidas distingue proveedores del mismo material en tabla y fichas', async ({
+test('edición agrega materiales sin stock y distingue proveedores', async ({
   page,
 }, info) => {
   await mockIssues(page);
   const otherSupplier = '99999999-9999-4999-8999-999999999998';
   await page.route('**/api/warehouse/materials?**', (route) => {
-    expect(new URL(route.request().url()).searchParams.get('onlyInStock')).toBe('true');
+    expect(new URL(route.request().url()).searchParams.get('onlyInStock')).toBeNull();
     return route.fulfill({
       json: pageOf([
         material,
         {
           ...material,
           id: '99999999-9999-4999-8999-999999999997',
-          currentStock: '3',
+          currentStock: '0',
           supplier: { id: otherSupplier, tradeName: 'Proveedor Alterno' },
         },
       ]),
@@ -152,7 +164,7 @@ test('detalles: salidas distingue proveedores del mismo material en tabla y fich
   ).toBeVisible();
   await dialog.getByRole('combobox', { name: 'Material', exact: true }).click();
   const alternate = page.getByRole('option', { name: /Lona.*Proveedor Alterno/ });
-  await expect(alternate.getByText('Stock: 3 rollos', { exact: true })).toBeVisible();
+  await expect(alternate.getByText('Stock: 0 rollos', { exact: true })).toBeVisible();
   await alternate.click();
   await dialog.getByLabel('Cantidad', { exact: true }).fill('1');
   await dialog.getByRole('button', { name: 'Agregar', exact: true }).click();
