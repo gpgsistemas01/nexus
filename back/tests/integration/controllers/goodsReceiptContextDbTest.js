@@ -472,6 +472,39 @@ describe('compras con contexto coherente en cabecera y detalles', () => {
             .toEqual(expect.arrayContaining([[undefined, '50'], ['QUANTITY_AND_COST', '50'], ['CANCELLATION', '80']]));
     });
 
+    it.each(['material', 'consumable'])('corregir solo el costo de %s conserva las existencias y no agrega movimientos', async resource => {
+        const { body: { goodsReceipt } } = await request(app).post(path(resource)).send({
+            ...purchaseBody(resource),
+            details: [{ materialId: ids[resource], quantity: 2, costPerUnitType: 10 }]
+        }).expect(200);
+        const detail = await prisma.goodsReceiptDetail.findFirstOrThrow({ where: { goodsReceiptId: goodsReceipt.id } });
+        const offerWhere = { supplierId_materialId: { supplierId: ids.supplier, materialId: ids[resource] } };
+        const beforeOffer = await prisma.supplierMaterial.findUniqueOrThrow({ where: offerWhere });
+        const beforeMovements = await prisma.inventoryMovement.count({ where: { goodsReceiptId: goodsReceipt.id } });
+        const beforeMovementDetails = await prisma.movementDetail.count({ where: { goodsReceiptDetailId: detail.id } });
+
+        await request(app).patch(`${path(resource)}/${goodsReceipt.id}/details/${detail.id}/corrections`)
+            .send({ quantity: 2, costPerUnitType: 20 }).expect(200);
+
+        const corrected = await prisma.goodsReceiptDetail.findUniqueOrThrow({ where: { id: detail.id } });
+        const updatedReceipt = await prisma.goodsReceipt.findUniqueOrThrow({ where: { id: goodsReceipt.id } });
+        const afterOffer = await prisma.supplierMaterial.findUniqueOrThrow({ where: offerWhere });
+        const change = await prisma.goodsReceiptDetailChange.findFirstOrThrow({
+            where: { goodsReceiptDetailId: detail.id }
+        });
+        expect(Number(corrected.quantity)).toBe(2);
+        expect(Number(corrected.costPerUnitType)).toBe(20);
+        expect(Number(corrected.netPurchaseAmount)).toBe(40);
+        expect(Number(corrected.grossPurchaseAmount)).toBe(46.4);
+        expect(Number(updatedReceipt.totalNetPurchaseAmount)).toBe(40);
+        expect(Number(updatedReceipt.totalGrossPurchaseAmount)).toBe(46.4);
+        expect(Number(afterOffer.currentStock)).toBe(Number(beforeOffer.currentStock));
+        expect(Number(afterOffer.convertedQuantity)).toBe(Number(beforeOffer.convertedQuantity));
+        expect(await prisma.inventoryMovement.count({ where: { goodsReceiptId: goodsReceipt.id } })).toBe(beforeMovements);
+        expect(await prisma.movementDetail.count({ where: { goodsReceiptDetailId: detail.id } })).toBe(beforeMovementDetails);
+        expect(change).toMatchObject({ changeType: 'COST', inventoryMovementId: null });
+    });
+
     it('emite CMA y CCO concurrentes con contadores independientes e inventario del contexto correcto', async () => {
         const before = {
             material: (await getCounter('CMA'))?.counter ?? 0,

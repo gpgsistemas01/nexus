@@ -250,7 +250,7 @@ const openReturnDialog = (line: IssueDetail) => {
                 :resource="resource"
                 :is-disabled="editor.isSubmitting.value"
                 :can-read="canReadItems"
-                :only-in-stock="editor.canEditDetails"
+                :only-in-stock="resource !== 'materials' && editor.canEditDetails"
                 :is-warehouse="session.user.value?.organization?.isWarehouse === true"
                 @add="editor.addDetail"
             />

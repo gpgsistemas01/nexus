@@ -106,6 +106,34 @@ it('una corrección sin cambios no pide confirmación ni escribe; cancelar conse
   expect(request).toHaveBeenCalledOnce();
   expect(saved).toHaveBeenCalledWith(confirmation);
 });
+
+it('corregir sólo el costo conserva la cantidad y envía el costo capturado', async () => {
+  const doc = document();
+  const detail = doc.details[0]!;
+  const request = vi.spyOn(purchaseService, 'changeDetail').mockResolvedValue(confirmation);
+  const { state } = harness(() =>
+    usePurchaseCorrection({
+      resource: 'materials',
+      document: doc,
+      detail,
+      onSaved: vi.fn(),
+      onDenied: vi.fn(),
+    }),
+  );
+  state.update('costPerUnitType', '50');
+  expect(state.totals.value).toEqual({ quantity: 2, net: 100, gross: 116 });
+
+  await state.submit();
+
+  expect(request).toHaveBeenCalledWith({
+    resource: 'materials',
+    documentId: doc.id,
+    detailId: detail.id,
+    change: { action: 'correct', quantity: 2, costPerUnitType: 50 },
+    signal: expect.any(AbortSignal),
+  });
+});
+
 const document = () => normalizePurchaseDocument(purchase, 'materials');
 const signal = () => new AbortController().signal;
 it.each([
