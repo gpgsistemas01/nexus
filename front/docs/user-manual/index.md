@@ -35,7 +35,8 @@ Empiece por [Primera jornada: recorrido de inducción](00-induction.md).
 | [7. Personas](07-persons.md) | Personas y sus responsabilidades por área. |
 | [8. Usuarios](08-users.md) | Cuentas, asignaciones y contraseñas. |
 | [9. Clientes](09-clients.md) | Datos y disponibilidad del cliente. |
-| [10. Proveedores](10-suppliers.md) | Razón social, nombre comercial y disponibilidad. |
+| [10. Proveedores](10-suppliers.md) | Proveedores de compras: razón social, nombre comercial y disponibilidad. |
+| [Proveedores externos](10-suppliers.md#gestionar-proveedores-externos) | Catálogo independiente, áreas y disponibilidad para salidas. |
 | [11. Compras](11-purchases.md) | Recepciones, detalles, correcciones y cancelaciones. |
 | [12. Salidas](12-issues.md) | Solicitudes, surtido y devoluciones. |
 | [13. Movimientos](13-movements.md) | Historial de entradas y salidas de existencias. |

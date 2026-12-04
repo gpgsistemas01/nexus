@@ -17,6 +17,7 @@ import {
   filterManualModule,
   MANUAL_MODULES,
   selectedChapters,
+  selectedManualModules,
 } from '../../../scripts/manual/model.mjs';
 import { parseManualBaseUrl } from '../../../scripts/manual/environment.mjs';
 import {
@@ -239,7 +240,9 @@ it('ordena el acceso antes de la navegación y los tres cortes de Mermas antes d
   const manifest = await prepareManual(root, profile, demoSession(profile));
   expect(manifest.images.slice(0, 2)).toEqual(['01-login.png', '02-navigation.png']);
   expect(
-    manifest.images.filter((name: string) => name.startsWith('09') || name.startsWith('10')),
+    manifest.images.filter(
+      (name: string) => name.startsWith('09') || name === '10-waste-add-stock.png',
+    ),
   ).toEqual([
     '09-waste-create.png',
     '09a-waste-measurements.png',
@@ -521,6 +524,20 @@ it('el reporte de Proveedores se incluye con permiso de reporte sin conceder alt
   ]);
   expect(creator).toContain('## Registrar un proveedor');
   expect(creator).not.toContain('## Exportar proveedores');
+});
+
+it('la gestión de proveedores externos tiene un capítulo y módulo independiente', async () => {
+  const permissions = ['issues:external-providers-manage'];
+  expect(selectedChapters(permissions).map(({ file }) => file)).toContain('10-suppliers.md');
+  expect(selectedManualModules(permissions).map(({ id }) => id)).toContain('proveedores-externos');
+  const source = await readFile(path.resolve('docs/user-manual/10-suppliers.md'), 'utf8');
+  const filtered = filterManualContent(source, permissions);
+  const module = MANUAL_MODULES.find(({ id }) => id === 'proveedores-externos')!;
+  expect(filterManualModule(filtered, module)).toContain('10a-external-providers-list.png');
+  expect(filterManualModule(filtered, module)).toContain('10b-external-providers-edit.png');
+  expect(filterManualContent(source, ['suppliers:page-view'])).not.toContain(
+    '## Gestionar proveedores externos',
+  );
 });
 
 it.each(['almacen-auxiliar', 'almacen-coordinador'])(

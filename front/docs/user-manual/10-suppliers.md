@@ -81,3 +81,29 @@ sustituya por los de otro proveedor. Ante un conflicto, siga
 Revise la búsqueda y pulse **Exportar Excel**. Consulte [Reportes](14-reports.md)
 para revisar el alcance o recuperar una descarga.
 <!-- manual:end -->
+
+<!-- manual:any issues:external-providers-manage -->
+<!-- module:any external-providers -->
+## Gestionar proveedores externos
+
+Esta sección es independiente de **Proveedores** de compras. Abra **Directorio comercial → Proveedores externos** para buscar el catálogo.
+
+- Para registrar uno, pulse **Nuevo proveedor externo**, capture **Nombre** y **Área**, y guarde.
+- Para corregirlo, pulse **Editar proveedor externo**. Puede cambiar nombre, área o disponibilidad.
+- Asigne un área a los registros **Sin área asignada** antes de usarlos en una salida.
+- Desactive los registros que ya no deban aparecer en nuevas solicitudes. El historial de salidas se conserva.
+
+En una salida, Almacén o Sistemas también pueden registrar un proveedor externo desde el selector. Ese alta queda vinculada al área seleccionada.
+
+<!-- module:any reference proveedores-externos -->
+
+![Directorio de proveedores externos vinculados a un área.](images/10a-external-providers-list.png)
+
+<!-- module:end -->
+<!-- module:any reference proveedores-externos -->
+
+![Edición del nombre, área y disponibilidad de un proveedor externo.](images/10b-external-providers-edit.png)
+
+<!-- module:end -->
+<!-- module:end -->
+<!-- manual:end -->

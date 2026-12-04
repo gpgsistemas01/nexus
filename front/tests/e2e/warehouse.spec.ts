@@ -207,6 +207,7 @@ test('almacén: encabezados originales, navegación Vue, recarga y móvil', asyn
     'Pesos de la merma (kg/unidad)',
     'Existencias',
     'Conversión',
+    'Pesos por unidad (kg)',
     'Costo máximo unitario',
     'Activo',
     'Acciones',
@@ -221,6 +222,9 @@ test('almacén: encabezados originales, navegación Vue, recarga y móvil', asyn
     'Stock mínimo',
     'Cantidad',
     'Unidad',
+    'Cono',
+    'Total con cono',
+    'Neto',
   ]);
   await page
     .getByRole('button', { name: 'Referencia del material de origen', exact: true })
