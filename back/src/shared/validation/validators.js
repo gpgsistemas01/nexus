@@ -133,7 +133,6 @@ const wasteSecondaryDataValidation = {
 };
 
 export const wasteEditValidation = {
-    name: value => validateName(value, FORM_FIELD_LIMITS.MATERIAL_NAME),
     ...wasteSecondaryDataValidation,
     maxUnitCost: value => validatePositiveNumber(value, 'El costo máximo de la merma', { format: MONEY_INPUT_FORMAT })
 };
@@ -158,7 +157,6 @@ export const wasteValidation = {
         : null,
     coneWeightKg: (value, data) => validateWasteWeightCapture(value, data, 'coneWeightKg'),
     totalWeightKg: (value, data) => validateWasteWeightCapture(value, data, 'totalWeightKg'),
-    name: value => validateName(value, FORM_FIELD_LIMITS.MATERIAL_NAME),
     materialId: (value) => validateUUID(value, 'El material'),
     supplierId: (value) => validateUUID(value, 'El proveedor'),
     base: value => validatePositiveNumber(value, 'La base de la merma'),

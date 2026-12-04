@@ -8,9 +8,9 @@ import {
 } from '../../../src/dtos/wasteDTO.js';
 
 describe('wasteDTO', () => {
-  it('trata el nombre como identidad editable y no como dato secundario', () => {
+  it('ignora el nombre enviado al editar porque procede del material vinculado', () => {
     expect(createWasteDtoForEdit({
-      name: '  Recorte corregido  ',
+      name: 'Nombre no confiable',
       minStock: 2,
       maxUnitCost: 15.5,
       isActive: true,
@@ -18,16 +18,15 @@ describe('wasteDTO', () => {
       coneWeightKg: 1,
       totalWeightKg: 10
     })).toEqual({
-      name: 'Recorte corregido',
       minStock: 2,
       maxUnitCost: 15.5,
       isActive: true
     });
   });
 
-  it('incluye y normaliza el nombre confirmado al registrar', () => {
+  it('omite el nombre enviado al registrar; el servicio lo deriva del material vinculado', () => {
     expect(createWasteDtoForRegister({
-      name: '  Recorte confirmado  ',
+      name: 'Nombre no confiable',
       materialId: 'material-1',
       supplierId: 'supplier-1',
       base: 2,
@@ -46,7 +45,7 @@ describe('wasteDTO', () => {
       quantity: 999,
       reasonId: 'reason-1'
     })).toEqual({
-      name: 'Recorte confirmado', materialId: 'material-1', supplierId: 'supplier-1',
+      materialId: 'material-1', supplierId: 'supplier-1',
       base: 2, height: 3, minStock: 1, maxUnitCost: 10, isActive: true, initialQuantity: 4,
       coneWeightKg: 0.25, totalWeightKg: 1.5, referenceRollTotalWeightKg: 2.25
     });

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { DEMO_PROFILES, demoSession } from '../../scripts/manual/profiles.mjs';
-import { material, waste } from '../fixtures/inventory.js';
+import { material, pageOf, waste } from '../fixtures/inventory.js';
 import { clientData } from '../fixtures/records.js';
 import { mockIssues } from './issueFixtures.js';
 import { chooseOption, mockWarehouse } from './warehouseFixtures.js';
@@ -44,7 +44,7 @@ for (const profileId of ['impresion-coordinador', 'instalaciones-instalador']) {
         await expect(page.getByRole('columnheader', { name: /Costo/ })).toHaveCount(0);
         await expect(
           page.getByRole('button', {
-            name: /^(Nueva existencia|Nueva merma|Editar(?: existencia| merma)?|Eliminar|Ajustar stock|Agregar stock|Importar Excel|Exportar Excel|Detalles de peso)$/,
+            name: /^(Nueva existencia|Nueva merma|Editar(?: existencia| merma)?|Eliminar|Ajustar stock|Agregar stock|Importar Excel|Exportar Excel|Referencia del material de origen)$/,
           }),
         ).toHaveCount(0);
         const supplierLookup = page.waitForResponse((response) => {
@@ -138,12 +138,31 @@ for (const profileId of ['impresion-coordinador', 'instalaciones-instalador']) {
   }
 }
 
-test('Almacén con gestión conserva la consulta adicional de pesos de merma', async ({ page }) => {
+test('Almacén con gestión consulta el peso de referencia del material de origen', async ({ page }) => {
   await mockWarehouse(page);
+  await page.route('**/api/warehouse/wastes?**', (route) =>
+    route.fulfill({
+      json: pageOf([
+        {
+          ...waste,
+          referenceRollTotalWeightKg: 10.25,
+          sampleLengthM: null,
+          sampleNetWeightKg: null,
+        },
+      ]),
+    }),
+  );
   await page.goto('/almacen/mermas');
-  await page.getByRole('button', { name: 'Detalles de peso', exact: true }).click();
-  const details = page.getByRole('dialog', { name: `Pesos de ${waste.name}`, exact: true });
-  await expect(details.getByText('Rollo completo con cono (kg)', { exact: true })).toBeVisible();
+  await page
+    .getByRole('button', { name: 'Referencia del material de origen', exact: true })
+    .click();
+  const details = page.getByRole('dialog', {
+    name: `Referencia del material de origen: ${waste.name}`,
+    exact: true,
+  });
+  await expect(
+    details.getByText('Peso del rollo completo de origen con cono (kg)', { exact: true }),
+  ).toBeVisible();
   await details.getByRole('button', { name: 'Cerrar detalles', exact: true }).click();
   await expect(details).toBeHidden();
 });

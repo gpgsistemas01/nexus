@@ -15,7 +15,7 @@ completitud de los artefactos. Es una prueba de la herramienta documental.
 
 Los doce perfiles operativos deben seleccionar sólo Materiales, Consumibles,
 Mermas y Salidas como capítulos de tareas, sin procedimientos de altas comerciales
-ni Detalles de peso. La interfaz se comprueba por separado en
+ni Referencia del material de origen. La interfaz se comprueba por separado en
 `operationalAccess.spec.ts`: navegación, tablas y selectores sin acciones ajenas.
 La integración HTTP/Prisma del servidor verifica el rechazo de escrituras; las
 capturas y los dobles del navegador no sustituyen esa evidencia persistente.

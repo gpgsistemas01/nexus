@@ -114,7 +114,7 @@ describe('captura Vue de inventario: contratos y reintentos (DP-VUE-WH-002/003)'
     async (resource) => {
       const { editor, request } = openEditor(resource, { action: 'create' });
       await flushPromises();
-      const field = resource === 'wastes' ? 'name' : 'materialId';
+      const field = 'materialId';
       await editor.blur(field);
       await editor.blur('supplierId');
       expect(editor.errors.value).toEqual({});
@@ -268,7 +268,6 @@ describe('captura Vue de inventario: contratos y reintentos (DP-VUE-WH-002/003)'
     await flushPromises();
     editor.update('materialId', ids.material);
     await flushPromises();
-    expect(editor.values.name).toBe('Lona');
     editor.update('referenceRollTotalWeightKg', '10.25');
     editor.update('coneWeightKg', '0.25');
     editor.update('totalWeightKg', '2.75');
@@ -276,7 +275,6 @@ describe('captura Vue de inventario: contratos y reintentos (DP-VUE-WH-002/003)'
     await flushPromises();
     for (const field of [
       'materialId',
-      'name',
       'maxUnitCost',
       'referenceRollTotalWeightKg',
       'coneWeightKg',
@@ -288,14 +286,38 @@ describe('captura Vue de inventario: contratos y reintentos (DP-VUE-WH-002/003)'
     expect(request).not.toHaveBeenCalled();
   });
 
-  it('editar merma envía sólo sus metadatos y la versión, sin pesos ni medidas', async () => {
-    const { editor, request } = openEditor('wastes', {
+  it('crear merma no envía nombre y editarla conserva el derivado del material', async () => {
+    const lookup = vi.fn(async ({ path }: { path: string }) =>
+      pageOf(path === 'wastes/material-templates' ? [{ id: ids.material, title: 'Lona', data: template }] : []),
+    );
+    const created = openEditor('wastes', { action: 'create' }, lookup);
+    created.editor.update('supplierId', ids.supplier);
+    await flushPromises();
+    created.editor.searchLookup('materialId', '');
+    await flushPromises();
+    created.editor.update('materialId', ids.material);
+    await flushPromises();
+    created.editor.update('referenceRollTotalWeightKg', '10.25');
+    created.editor.update('coneWeightKg', '0.25');
+    created.editor.update('totalWeightKg', '2.75');
+    created.editor.update('initialQuantity', '1');
+    await created.editor.submit();
+    expect(created.request.mock.calls[0]?.[2]).toMatchObject({
+      materialId: ids.material,
+      supplierId: ids.supplier,
+      base: 2,
+      height: 12.5,
+      initialQuantity: 1,
+    });
+    expect(created.request.mock.calls[0]?.[2]).not.toHaveProperty('name');
+    created.wrapper.unmount();
+
+    const edited = openEditor('wastes', {
       action: 'edit',
       row: normalizeInventoryRow(waste),
     });
-    await editor.submit();
-    expect(request.mock.calls[0]?.[2]).toEqual({
-      name: waste.name,
+    await edited.editor.submit();
+    expect(edited.request.mock.calls.at(-1)?.[2]).toEqual({
       minStock: 1,
       maxUnitCost: 40,
       isActive: true,

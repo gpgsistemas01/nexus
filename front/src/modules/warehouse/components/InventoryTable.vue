@@ -53,6 +53,11 @@ const canViewWeightDetails = computed(
         (props.permissions.canWrite || props.permissions.canAdjust || props.permissions.canAdd),
 );
 
+const hasWeightReferences = (row: InventoryRow) =>
+    row.referenceRollTotalWeightKg != null ||
+    row.sampleLengthM != null ||
+    row.sampleNetWeightKg != null;
+
 const cardValue = (row: InventoryRow, key: string) => {
     if (['base', 'height', 'currentStock', 'minStock'].includes(key))
         return numberText(row[key as 'base' | 'height' | 'currentStock' | 'minStock']);
@@ -101,12 +106,12 @@ const rowProps = ({ item }: { item: InventoryRow }) => ({
                     <span>{{ item.supplierName }}</span>
                 </div>
                 <VBtn
-                    v-if="canViewWeightDetails"
+                    v-if="canViewWeightDetails && hasWeightReferences(item)"
                     size="x-small"
                     variant="text"
                     @click="details = item"
                 >
-                    Detalles de peso
+                    Referencia del material de origen
                 </VBtn>
             </template>
             <template
@@ -161,16 +166,26 @@ const rowProps = ({ item }: { item: InventoryRow }) => ({
                 role="dialog"
                 aria-labelledby="weight-details-title"
             >
-                <VCardTitle id="weight-details-title">Pesos de {{ details.name }}</VCardTitle>
+                <VCardTitle id="weight-details-title">
+                    Referencia del material de origen: {{ details.name }}
+                </VCardTitle>
                 <VCardText>
                     <dl>
-                        <dt>Rollo completo con cono (kg)</dt>
-                        <dd>{{ numberText(details.referenceRollTotalWeightKg) }}</dd>
-                        <dt>Referencia histórica: largo / peso neto</dt>
-                        <dd>
-                            {{ numberText(details.sampleLengthM) }} m /
-                            {{ numberText(details.sampleNetWeightKg) }} kg
-                        </dd>
+                        <template v-if="details.referenceRollTotalWeightKg != null">
+                            <dt>Peso del rollo completo de origen con cono (kg)</dt>
+                            <dd>{{ numberText(details.referenceRollTotalWeightKg) }}</dd>
+                        </template>
+                        <template
+                            v-if="
+                                details.sampleLengthM != null || details.sampleNetWeightKg != null
+                            "
+                        >
+                            <dt>Referencia histórica del material de origen</dt>
+                            <dd>
+                                Largo: {{ numberText(details.sampleLengthM) }} m ·
+                                Peso neto: {{ numberText(details.sampleNetWeightKg) }} kg
+                            </dd>
+                        </template>
                     </dl>
                 </VCardText>
                 <VCardActions><VBtn @click="details = null">Cerrar detalles</VBtn></VCardActions>

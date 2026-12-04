@@ -43,7 +43,6 @@ const app = createControllerTestApp({
 
 const validBody = {
   operationId: '00000000-0000-4000-8000-000000000004',
-  name: 'Recorte de prueba',
   materialId,
   supplierId,
   base: '1',
@@ -99,7 +98,6 @@ describe('wasteController registration boundaries', () => {
 
   it.each([
     ['partición de equivalencia', 'cantidad inicial ausente aunque se envíe un saldo final', { initialQuantity: undefined, newStock: 3 }, 'initialQuantity'],
-    ['partición de equivalencia', 'nombre vacío', { name: '' }, 'name'],
     ['partición de equivalencia', 'UUID de material inválido', { materialId: 'not-a-uuid' }, 'materialId'],
     ['partición de equivalencia', 'UUID de proveedor inválido', { supplierId: 'not-a-uuid' }, 'supplierId'],
     ['valor límite', 'dimensión en cero', { base: '0' }, 'base'],

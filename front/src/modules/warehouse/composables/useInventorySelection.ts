@@ -156,7 +156,6 @@ export const useInventorySelection = (options: {
             const template = selectedTemplate.value;
             if (isPending.value) return;
 
-            options.setValue('name', String(template?.data.name ?? ''));
             options.setValue('maxUnitCost', String(template?.data.maxUnitCost ?? ''));
 
             for (const field of [

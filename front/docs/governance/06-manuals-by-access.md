@@ -45,7 +45,7 @@ La configuración, ejecución y recuperación se explican en el
 Los perfiles operativos, incluidos sus coordinadores, sólo acceden a los grupos
 Almacén y Salidas. En Almacén consultan la tabla con búsqueda, filtros, orden,
 paginación y actualización, sin botones de gestión, importación, exportación,
-costos ni Detalles de peso. En Salidas consultan y registran solicitudes para sus
+costos ni Referencia del material de origen. En Salidas consultan y registran solicitudes para sus
 áreas autorizadas; no crean clientes ni proveedores ni realizan surtidos o
 devoluciones. Su manual indica solicitar los registros faltantes a Almacén.
 El recorrido comprueba también una salida surtida para verificar la ausencia de devolución.

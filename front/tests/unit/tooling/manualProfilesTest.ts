@@ -441,7 +441,7 @@ it.each(
       expect(content).not.toContain('25-issue-return.png');
       expect(content).not.toContain('utilice la devolución');
       expect(content).not.toContain('**Registrar cliente «Cliente nuevo»**');
-      expect(content).not.toContain('**Detalles de peso**');
+      expect(content).not.toContain('**Referencia del material de origen**');
     }
   },
 );

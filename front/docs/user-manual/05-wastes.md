@@ -105,13 +105,16 @@ hasta comprobar el resultado y siga el [manejo de archivos locales](02-navigatio
 ## Consultar una merma
 
 Abra **Almacén → Mermas**. Identifique la merma por su nombre y proveedor.
-Después aparecen **Medidas**, **Presentación** y **Pesos por unidad (kg)**.
+Después aparecen **Medidas**, **Presentación** y **Pesos de la merma (kg/unidad)**:
+cono de la merma, merma con cono y neto de la merma.
 **Existencias** reúne el stock actual y el mínimo. **Conversión** muestra la
 cantidad y su unidad. El costo, estado y acciones aparecen al final según su permiso.
 
 <!-- manual:any wastes:write wastes:adjust-stock wastes:add-stock -->
-**Detalles de peso** muestra las referencias guardadas cuando están disponibles;
-**Cerrar detalles** termina esa consulta.
+**Referencia del material de origen** muestra el peso del rollo completo con cono;
+no es el peso por unidad de merma. Los registros históricos también pueden mostrar
+el largo y el peso neto de referencia. El botón aparece cuando esos datos están
+disponibles; **Cerrar detalles** termina esa consulta.
 <!-- manual:end -->
 
 ![Tabla de mermas con sus medidas y existencias.](images/08-wastes-list.png)
@@ -119,13 +122,14 @@ cantidad y su unidad. El costo, estado y acciones aparecen al final según su pe
 <!-- manual:any wastes:write -->
 ## Registrar una merma
 
-**Antes de empezar.** Debe existir el material de referencia del proveedor. Para
-un rollo necesita el peso del rollo completo con cono y los pesos de la merma.
+**Antes de empezar.** Debe existir el material de referencia del proveedor. Para un
+rollo, el peso completo de origen con cono pertenece al material de referencia;
+el peso de la merma con cono y el cono corresponden a una unidad del sobrante.
 Tome los pesos en kilogramos y las medidas en metros.
 
 1. Pulse **Nueva merma** para abrir **Registrar merma**.
 2. Seleccione **Proveedor** y después **Material de referencia del proveedor**.
-3. Escriba **Nombre de la merma**. Revise presentación y unidad heredadas.
+3. Revise presentación y unidad heredadas; el nombre de la merma será el del material de referencia.
 4. Complete los pesos o las medidas habilitadas según la presentación.
 5. Revise la vista previa de las medidas calculadas.
 6. Capture **Stock mínimo**, **Costo máximo unitario**, **Activo**,
@@ -134,7 +138,7 @@ Tome los pesos en kilogramos y las medidas en metros.
 
 | Campo para rollos | Significado |
 | --- | --- |
-| Peso del rollo completo con cono (kg) | Peso de la muestra completa del material de origen. Incluye el cono. |
+| Peso del rollo completo de origen con cono (kg) | Peso de referencia del material de origen. No es el peso de la unidad de merma. |
 | Peso del cono de la merma (kg) | Peso del cono que se descuenta para obtener el peso neto. |
 | Peso de la merma con cono (kg) | Peso total de una unidad de la merma, incluido su cono. |
 | Peso neto de la merma (kg) | Resultado de consulta; no se captura como un total independiente. |
@@ -175,9 +179,10 @@ avise al responsable del inventario.
 <!-- manual:any wastes:write -->
 ## Editar datos
 
-Use **Editar** para cambiar **Nombre de la merma**, **Stock mínimo**, **Costo máximo
-unitario** y **Activo**. Proveedor, presentación, unidad, medidas y pesos permanecen
-de consulta. El material de origen y la existencia se conservan. **Referencia histórica**
+Use **Editar** para cambiar **Stock mínimo**, **Costo máximo unitario** y **Activo**.
+El nombre procede del material de referencia y no se edita. Proveedor, presentación,
+unidad, medidas y pesos permanecen de consulta. El material de origen y la existencia
+se conservan. **Referencia histórica**
 muestra la muestra guardada; no debe recapturarla. Guarde y compruebe los datos actualizados.
 <!-- manual:end -->
 

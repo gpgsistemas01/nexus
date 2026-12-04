@@ -46,12 +46,12 @@ export const inventoryHeaders = (
 
     if (isWaste)
         headers.push({
-            title: 'Pesos por unidad (kg)',
+            title: 'Pesos de la merma (kg/unidad)',
             align: 'center',
             children: [
-                quantity('Cono', 'coneWeightKg'),
-                quantity('Total con cono', 'totalWeightKg'),
-                quantity('Neto', 'weightKg'),
+                quantity('Cono de merma', 'coneWeightKg'),
+                quantity('Merma con cono', 'totalWeightKg'),
+                quantity('Neto de merma', 'weightKg'),
             ],
         });
 

@@ -36,7 +36,7 @@ no concede las funciones de Almacén.
 
 En Almacén no hay acciones de alta, edición, eliminación, entrada o ajuste de
 existencias, importación ni exportación. Tampoco se muestran costos ni el botón
-**Detalles de peso** de Mermas.
+**Referencia del material de origen** de Mermas.
 
 En Salidas se seleccionan clientes y artículos con proveedores existentes. Las áreas
 operativas no registran clientes ni proveedores, no surten ni registran devoluciones.

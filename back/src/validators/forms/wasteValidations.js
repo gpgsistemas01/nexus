@@ -1,9 +1,8 @@
-import { FORM_FIELD_LIMITS, MONEY_INPUT_FORMAT } from '../../shared/constants/inputValidation.js';
+import { MONEY_INPUT_FORMAT } from '../../shared/constants/inputValidation.js';
 import { body } from 'express-validator';
 import { errorMap } from '../../messages/codeMessages.js';
 import {
     validateWeightCapture,
-    validateText,
     validateNumber,
     validatePositiveNumber,
     validatePositiveNumberOptional,
@@ -40,7 +39,6 @@ const wasteSecondaryDataValidation = [
 
 export const wasteEditValidation = [
     ...WASTE_IMMUTABLE_FIELDS.map(field => body(field).not().exists({ values: 'undefined' }).withMessage(errorMap.weightKg.READ_ONLY)),
-    validateText({ fieldName: 'name', maxLength: FORM_FIELD_LIMITS.MATERIAL_NAME }),
     ...createInventoryStateValidation(),
     validatePositiveNumber('maxUnitCost', { format: MONEY_INPUT_FORMAT }),
     validateRecordVersion()
@@ -55,7 +53,6 @@ export const wasteValidation = [
         totalFieldName: fieldName === 'referenceRollTotalWeightKg' ? fieldName : 'totalWeightKg',
         requiredWhen: hasRollWeightCapture
     })),
-    validateText({ fieldName: 'name', maxLength: FORM_FIELD_LIMITS.MATERIAL_NAME }),
     validateUUID('materialId'),
     validateUUID('supplierId'),
     validatePositiveNumberOptional('base'),

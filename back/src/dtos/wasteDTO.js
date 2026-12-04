@@ -10,10 +10,6 @@ const buildWasteRegistrationDataDto = (body = {}) => ({
         .map(field => [field, body[field]]))
 });
 
-const buildWasteIdentityDto = (body = {}) => ({
-    ...(Object.prototype.hasOwnProperty.call(body, 'name') ? { name: body.name.trim() } : {})
-});
-
 const buildWasteSecondaryDataDto = (body = {}) => ({
     ...body.minStock !== undefined && body.minStock !== null ? { minStock: body.minStock } : {},
     ...(Object.prototype.hasOwnProperty.call(body, 'isActive') ? { isActive: body.isActive } : {}),
@@ -28,7 +24,6 @@ const buildWasteObservationsDto = (body = {}) => (
 
 export const createWasteDtoForRegister = (body = {}) => ({
     ...buildWasteRegistrationDataDto(body),
-    ...buildWasteIdentityDto(body),
     ...buildWasteSecondaryDataDto(body),
     initialQuantity: body.initialQuantity,
     ...buildWasteObservationsDto(body)
@@ -36,7 +31,6 @@ export const createWasteDtoForRegister = (body = {}) => ({
 
 export const createWasteDtoForEdit = (body = {}) => ({
     ...createVersionDto(body),
-    ...buildWasteIdentityDto(body),
     ...buildWasteSecondaryDataDto(body)
 });
 

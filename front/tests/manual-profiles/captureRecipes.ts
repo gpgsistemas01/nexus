@@ -305,11 +305,8 @@ export const captureRecipe = async (
       if (isOfferEdit) await expect(dialog).toHaveAccessibleName(/^Editar existencia/);
       if (number === 9) {
         await selectWasteReference(page, dialog);
-        await dialog
-          .getByLabel('Nombre de la merma', { exact: true })
-          .fill('Ejemplo de captura sin guardar');
         for (const [label, value] of [
-          ['Peso del rollo completo con cono (kg)', '21'],
+          ['Peso del rollo completo de origen con cono (kg)', '21'],
           ['Peso del cono de la merma (kg)', '1'],
           ['Peso de la merma con cono (kg)', '5'],
           ['Cantidad inicial', '2'],
@@ -317,7 +314,10 @@ export const captureRecipe = async (
           await dialog.getByLabel(label!, { exact: true }).fill(value!);
         if (filename.startsWith('09a'))
           await dialog
-            .getByRole('heading', { name: 'Rollo completo (muestra)', exact: true })
+            .getByRole('heading', {
+              name: 'Referencia del rollo completo de origen',
+              exact: true,
+            })
             .evaluate((element) => element.scrollIntoView({ block: 'start' }));
         else if (filename.startsWith('09b'))
           await dialog.getByLabel('Observaciones', { exact: true }).scrollIntoViewIfNeeded();

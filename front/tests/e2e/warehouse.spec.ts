@@ -183,6 +183,18 @@ test('almacén: encabezados originales, navegación Vue, recarga y móvil', asyn
   ])
     await expect(page.getByRole('columnheader', { name: label, exact: true })).toBeVisible();
   await expect(page.getByRole('columnheader', { name: 'Medidas', exact: true })).toBeVisible();
+  await page.route('**/api/warehouse/wastes?**', (route) =>
+    route.fulfill({
+      json: pageOf([
+        {
+          ...waste,
+          referenceRollTotalWeightKg: 10.25,
+          sampleLengthM: null,
+          sampleNetWeightKg: null,
+        },
+      ]),
+    }),
+  );
   await navigation.getByRole('button', { name: 'Almacén', exact: true }).click();
   await page.getByRole('link', { name: 'Mermas', exact: true }).click();
   await expect(
@@ -192,7 +204,7 @@ test('almacén: encabezados originales, navegación Vue, recarga y móvil', asyn
     'Merma',
     'Medidas',
     'Presentación',
-    'Pesos por unidad (kg)',
+    'Pesos de la merma (kg/unidad)',
     'Existencias',
     'Conversión',
     'Costo máximo unitario',
@@ -202,16 +214,20 @@ test('almacén: encabezados originales, navegación Vue, recarga y móvil', asyn
   await expect(page.locator('thead tr').nth(1).getByRole('columnheader')).toHaveText([
     'Base',
     'Altura',
-    'Cono',
-    'Total con cono',
-    'Neto',
+    'Cono de merma',
+    'Merma con cono',
+    'Neto de merma',
     'Stock actual',
     'Stock mínimo',
     'Cantidad',
     'Unidad',
   ]);
-  await page.getByRole('button', { name: 'Detalles de peso', exact: true }).click();
-  await expect(page.getByText('Rollo completo con cono (kg)', { exact: true })).toBeVisible();
+  await page
+    .getByRole('button', { name: 'Referencia del material de origen', exact: true })
+    .click();
+  await expect(
+    page.getByText('Peso del rollo completo de origen con cono (kg)', { exact: true }),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Cerrar detalles', exact: true }).click();
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
@@ -232,6 +248,29 @@ test('almacén: encabezados originales, navegación Vue, recarga y móvil', asyn
     );
   }
   expect(errors).toEqual([]);
+});
+
+test('mermas: no ofrece referencia de origen cuando la fila no tiene datos de peso', async ({
+  page,
+}) => {
+  await mockWarehouse(page);
+  await page.route('**/api/warehouse/wastes?**', (route) =>
+    route.fulfill({
+      json: pageOf([
+        {
+          ...waste,
+          referenceRollTotalWeightKg: null,
+          sampleLengthM: null,
+          sampleNetWeightKg: null,
+        },
+      ]),
+    }),
+  );
+  await page.goto('/almacen/mermas');
+  await expect(page.getByRole('cell', { name: 'Sobrante de lona Proveedor Central' })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Referencia del material de origen', exact: true }),
+  ).toHaveCount(0);
 });
 
 test('almacén: sesión vencida y acceso directo sin permiso', async ({ page }) => {
@@ -547,11 +586,9 @@ for (const initialQuantity of ['3', '0']) {
     const creating = page.getByRole('dialog', { name: 'Registrar merma', exact: true });
     await chooseOption(page, 'Proveedor', 'Proveedor Central');
     await chooseOption(page, 'Material de referencia del proveedor', 'Lona · ROLLO · 2 × 50');
+    await expect(creating.getByRole('textbox', { name: 'Nombre de la merma' })).toHaveCount(0);
     await creating
-      .getByRole('textbox', { name: 'Nombre de la merma', exact: true })
-      .fill(waste.name);
-    await creating
-      .getByLabel('Peso del rollo completo con cono (kg)', { exact: true })
+      .getByLabel('Peso del rollo completo de origen con cono (kg)', { exact: true })
       .fill('10.25');
     await creating.getByLabel('Peso del cono de la merma (kg)', { exact: true }).fill('0.25');
     await creating.getByLabel('Peso de la merma con cono (kg)', { exact: true }).fill('2.75');
@@ -616,9 +653,8 @@ test(
     ).toBeDisabled();
     await chooseOption(page, 'Proveedor', 'Proveedor Central');
     await chooseOption(page, 'Material de referencia del proveedor', 'Lona · ROLLO · 2 × 50');
-    await dialog.getByRole('textbox', { name: 'Nombre de la merma' }).fill('Sobrante nuevo');
     await dialog
-      .getByRole('spinbutton', { name: 'Peso del rollo completo con cono (kg)' })
+      .getByRole('spinbutton', { name: 'Peso del rollo completo de origen con cono (kg)' })
       .fill('10.25');
     await dialog.getByRole('spinbutton', { name: 'Peso del cono de la merma (kg)' }).fill('0.25');
     await dialog.getByRole('spinbutton', { name: 'Peso de la merma con cono (kg)' }).fill('2.75');
@@ -637,7 +673,6 @@ test(
     await expect(dialog.getByRole('button', { name: 'Recuperar captura' })).toBeVisible();
     const sent = writes[0]!;
     expect(sent).toMatchObject({
-      name: 'Sobrante nuevo',
       base: 2,
       height: 12.5,
       coneWeightKg: 0.25,
@@ -646,12 +681,13 @@ test(
       initialQuantity: 3,
     });
     expect(sent).not.toHaveProperty('weightKg');
+    expect(sent).not.toHaveProperty('name');
     expect(sent).not.toHaveProperty('sampleLengthM');
     expect(sent.operationId).toMatch(/^[\da-f-]{36}$/);
     await page.reload();
     await page.getByRole('button', { name: 'Nueva merma' }).click();
     dialog = page.getByRole('dialog', { name: 'Registrar merma', exact: true });
-    await expect(dialog).toContainText('Sobrante nuevo');
+    await expect(dialog.getByRole('textbox', { name: 'Nombre de la merma' })).toHaveCount(0);
     await dialog.getByRole('button', { name: 'Recuperar captura' }).click();
     await expect(dialog).toBeHidden();
     expect(writes).toHaveLength(2);
@@ -684,13 +720,12 @@ test('mermas: agregar stock y editar datos usan contratos independientes', async
   expect(writes[0]?.body.operationId).toMatch(/^[\da-f-]{36}$/);
   await page.getByRole('button', { name: 'Editar merma', exact: true }).click();
   dialog = page.getByRole('dialog', { name: 'Editar merma', exact: true });
-  await dialog.getByRole('textbox', { name: 'Nombre de la merma' }).fill('Sobrante revisado');
+  await expect(dialog.getByRole('textbox', { name: 'Nombre de la merma' })).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Guardar', exact: true }).click();
   await expect(dialog).toBeHidden();
   expect(writes[1]).toEqual({
     method: 'PATCH',
     body: {
-      name: 'Sobrante revisado',
       minStock: 1,
       maxUnitCost: 40,
       isActive: true,

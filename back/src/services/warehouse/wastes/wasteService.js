@@ -181,13 +181,13 @@ export const createWaste = async ({
                 assertPieceQuantity({ quantity: wasteDto.initialQuantity, item: material });
                 const coneWeightKg = wasteDto.coneWeightKg;
                 const { base, height, weightKg } = prepareWasteMeasurements({ wasteDto, offer });
-                identity = { supplierId: wasteDto.supplierId, name: wasteDto.name, base, height, coneWeightKg: coneWeightKg ?? null, totalWeightKg: wasteDto.totalWeightKg ?? null };
+                identity = { supplierId: wasteDto.supplierId, name: material.name, base, height, coneWeightKg: coneWeightKg ?? null, totalWeightKg: wasteDto.totalWeightKg ?? null };
                 const existingWaste = await findWasteByIdentity({ tx, ...identity });
                 if (existingWaste) throw new WasteAlreadyExists({ waste: existingWaste });
 
                 const waste = await tx.waste.create({
                     data: {
-                        name: wasteDto.name,
+                        name: material.name,
                         supplier: { connect: { id: wasteDto.supplierId } },
                         presentation: { connect: { id: material.presentation.id } },
                         unitMeasure: { connect: { id: material.unitMeasure.id } },
@@ -256,19 +256,6 @@ export const updateWaste = async ({
             assertPieceQuantity({ quantity: wasteDto.minStock, item: currentWaste });
 
             if (WASTE_IMMUTABLE_FIELDS.some(field => Object.prototype.hasOwnProperty.call(wasteDto, field))) throw new WasteWeightReadOnly();
-
-            if (wasteDto.name && wasteDto.name !== currentWaste.name) {
-                const existingWaste = await findWasteByIdentity({
-                    tx,
-                    supplierId: currentWaste.supplierId,
-                    name: wasteDto.name,
-                    base: currentWaste.base,
-                    height: currentWaste.height, coneWeightKg: currentWaste.coneWeightKg ?? null, totalWeightKg: currentWaste.totalWeightKg ?? null,
-                    excludeId: id
-                });
-
-                if (existingWaste) throw new WasteAlreadyExists();
-            }
 
             const { expectedVersion, ...data } = wasteDto;
             return updateVersionedRecord({ model: tx.waste, where: { id }, expectedVersion, data });
