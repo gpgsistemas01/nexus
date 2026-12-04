@@ -19,8 +19,7 @@ se mantienen separados, sin convertir cada helper en una capa.
 
 La aplicación comparte módulos puros desde `src/shared` con el consumidor Vue, pero
 esa distribución no traslada validación ni autorización al cliente. Los workers Excel
-son temporales del proceso API. Socket.IO publica avisos después de completar
-operaciones y no reemplaza la respuesta HTTP.
+son temporales del proceso API.
 
 El recorrido concreto se verifica en las [secuencias API](../../processes/index.md)
 y las [colaboraciones por módulo](../code-structure/03-backend-domains-and-dependencies.md).

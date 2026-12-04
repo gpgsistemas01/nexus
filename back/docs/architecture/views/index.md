@@ -13,7 +13,6 @@ la API. Se usa como referencia; no se declara conformidad integral.
 | Monolito modular por dominio y capas | Rutas, controladores, servicios y persistencia colaboran en una aplicación Node. | Componentes y dependencias; las capas no son servicios desplegables. |
 | Persistencia relacional | Repositories y Prisma consultan PostgreSQL; las escrituras compuestas usan transacciones. | Modelo ER y secuencias de confirmación, conflicto y rollback. |
 | Procesamiento de archivos | El análisis de Excel crea workers temporales `worker_threads` dentro del backend. | Secuencia de la operación; el worker no es un servicio independiente. |
-| Notificación complementaria | La API publica eventos Socket.IO después de operaciones; el cliente Vue actual no se suscribe a ese canal. | Contrato de tiempo real separado de HTTP y mostrado sólo donde sea relevante. |
 
 ## Métodos de descripción
 
@@ -49,7 +48,7 @@ estructura interna, ejecución y dependencias de persistencia.
   autorización y formato de error en el nivel que corresponda.
 - Distinguir el proceso API de módulos, workers temporales, PostgreSQL y el cliente.
 - En escrituras, identificar validación, transacción, respuesta y resultado ante
-  conflicto o fallo. Los eventos posteriores no confirman la solicitud.
+  conflicto o fallo.
 - Vincular cada figura con rutas, código o contratos vigentes; marcar como propuesta
   cualquier topología que no esté desplegada.
 - Mantener requisitos y navegación en `front/`, contratos HTTP en OpenAPI y comandos

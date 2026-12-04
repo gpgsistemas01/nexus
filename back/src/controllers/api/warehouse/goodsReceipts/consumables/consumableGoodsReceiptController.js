@@ -4,18 +4,14 @@ import { buildReadHandler, buildListHandler, buildRegisterHandler, buildEditHand
 export const getConsumableGoodsReceipt = buildReadHandler(findAllConsumableGoodsReceipts);
 export const getAllConsumableGoodsReceipts = buildListHandler(findAllConsumableGoodsReceipts);
 export const registerConsumableGoodsReceipt = buildRegisterHandler({
-    createGoodsReceipt: createConsumableGoodsReceipt,
-    inventoryContext: 'consumable'
+    createGoodsReceipt: createConsumableGoodsReceipt
 });
 export const editConsumableGoodsReceipt = buildEditHandler({
-    updateGoodsReceipt: updateConsumableGoodsReceipt,
-    inventoryContext: 'consumable'
+    updateGoodsReceipt: updateConsumableGoodsReceipt
 });
 export const correctConsumableGoodsReceiptDetail = buildCorrectionHandler({
-    correctGoodsReceiptDetail: correctConsumableGoodsReceiptDetailLine,
-    inventoryContext: 'consumable'
+    correctGoodsReceiptDetail: correctConsumableGoodsReceiptDetailLine
 });
 export const cancelConsumableGoodsReceiptDetail = buildCancellationHandler({
-    cancelGoodsReceiptDetail: cancelConsumableGoodsReceiptDetailLine,
-    inventoryContext: 'consumable'
+    cancelGoodsReceiptDetail: cancelConsumableGoodsReceiptDetailLine
 });

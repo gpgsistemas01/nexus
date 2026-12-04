@@ -4,8 +4,6 @@ import { readInventoryImportUpload } from '../../../middleware/inventoryImportUp
 import { createInventoryImportTemplate } from '../../../services/warehouse/imports/inventoryImportTemplateService.js';
 import { previewInventoryImport, confirmInventoryImport, getInventoryImport, cancelInventoryImport,
     getInventoryImportErrors } from '../../../services/warehouse/imports/inventoryImportService.js';
-import { emitInventoryUpdated } from '../../../utils/socketUtils.js';
-import { logger } from '../../../utils/logger.js';
 import { InventoryImportError } from '../../../errors/warehouse/inventoryImportError.js';
 
 let preparing = false;
@@ -50,10 +48,6 @@ export const prepareInventoryImport = async (req, res) => {
 export const applyInventoryImport = async (req, res) => {
     const result = await confirmInventoryImport({ user: req.user, id: req.params.id,
         expectedVersion: req.body.expectedVersion, operationId: req.body.operationId });
-    if (!result.replayed && (result.batch.mode !== INVENTORY_IMPORT_MODES.ADJUST || result.batch.result.adjustment)) {
-        try { emitInventoryUpdated({ context: result.batch.resource === 'wastes' ? 'waste' : 'material', source: 'inventory-import-completed' }); }
-        catch (error) { logger.warn({ err: error, importId: req.params.id }, 'La importación se confirmó pero no se pudo notificar el inventario'); }
-    }
     res.set('Cache-Control', 'no-store');
     res.json({ code: successCodeMessages.INVENTORY_IMPORT_COMPLETED, batch: result.batch });
 };

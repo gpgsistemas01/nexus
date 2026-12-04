@@ -1,7 +1,6 @@
 import { createGoodsReceiptDtoForCorrection, createGoodsReceiptDtoForEdit, createGoodsReceiptDtoForRegister } from '../../../../../dtos/goodsReceiptDTO.js';
 import { successCodeMessages } from '../../../../../shared/constants/apiSuccessCodes.js';
 import { getDataTableOrder, getDataTablePaging, getDataTableSearch, getDocumentItemId } from '../../../../../utils/requestQueryUtils.js';
-import { emitInventoryUpdated } from '../../../../../utils/socketUtils.js';
 import { sanitizeEmptyStrings } from '../../../../../utils/formattersUtils.js';
 
 import { buildDocumentReadHandler } from '../../documentReadHandler.js';
@@ -33,11 +32,9 @@ export const buildListHandler = findGoodsReceipts => async (req, res) => {
     return res.status(200).json(result);
 };
 
-export const buildRegisterHandler = ({ createGoodsReceipt, inventoryContext }) => async (req, res) => {
+export const buildRegisterHandler = ({ createGoodsReceipt }) => async (req, res) => {
     const goodsReceiptDto = sanitizeEmptyStrings(createGoodsReceiptDtoForRegister(req.body));
     const goodsReceipt = await createGoodsReceipt({ goodsReceiptDto });
-
-    emitInventoryUpdated({ context: inventoryContext, source: 'goods-receipt-created' });
 
     return res.status(200).json({
         goodsReceipt,
@@ -45,7 +42,7 @@ export const buildRegisterHandler = ({ createGoodsReceipt, inventoryContext }) =
     });
 };
 
-export const buildEditHandler = ({ updateGoodsReceipt, inventoryContext }) => async (req, res) => {
+export const buildEditHandler = ({ updateGoodsReceipt }) => async (req, res) => {
     const goodsReceiptDto = sanitizeEmptyStrings(createGoodsReceiptDtoForEdit(req.body));
     const goodsReceipt = await updateGoodsReceipt({
         id: req.params.id,
@@ -55,15 +52,13 @@ export const buildEditHandler = ({ updateGoodsReceipt, inventoryContext }) => as
         }
     });
 
-    emitInventoryUpdated({ context: inventoryContext, source: 'goods-receipt-updated' });
-
     return res.status(200).json({
         goodsReceipt,
         code: successCodeMessages.UPDATED_GOODS_RECEIPT
     });
 };
 
-export const buildCorrectionHandler = ({ correctGoodsReceiptDetail, inventoryContext }) => async (req, res) => {
+export const buildCorrectionHandler = ({ correctGoodsReceiptDetail }) => async (req, res) => {
     const correctionDto = sanitizeEmptyStrings(createGoodsReceiptDtoForCorrection(req.body));
     const correction = await correctGoodsReceiptDetail({
         id: req.params.id,
@@ -72,22 +67,18 @@ export const buildCorrectionHandler = ({ correctGoodsReceiptDetail, inventoryCon
         userId: req.user.id
     });
 
-    emitInventoryUpdated({ context: inventoryContext, source: 'goods-receipt-detail-corrected' });
-
     return res.status(200).json({
         correction,
         code: successCodeMessages.UPDATED_GOODS_RECEIPT
     });
 };
 
-export const buildCancellationHandler = ({ cancelGoodsReceiptDetail, inventoryContext }) => async (req, res) => {
+export const buildCancellationHandler = ({ cancelGoodsReceiptDetail }) => async (req, res) => {
     const correction = await cancelGoodsReceiptDetail({
         id: req.params.id,
         detailId: req.params.detailId,
         userId: req.user.id
     });
-
-    emitInventoryUpdated({ context: inventoryContext, source: 'goods-receipt-detail-cancelled' });
 
     return res.status(200).json({
         correction,

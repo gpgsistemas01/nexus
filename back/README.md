@@ -29,8 +29,7 @@ docs/         Arquitectura, pruebas y desarrollo
 Las rutas componen los controladores; éstos coordinan entrada, validación y
 respuestas. Los servicios aplican reglas de negocio y coordinan persistencia y
 recursos compartidos. Prisma se instancia desde `src/lib/prisma.js`; el proceso
-HTTP y Socket.IO se inicia en `src/server.js`, separado de la composición de
-`src/app.js`.
+HTTP se inicia en `src/server.js`, separado de la composición de `src/app.js`.
 
 Los contratos HTTP se mantienen en OpenAPI. Las reglas funcionales pertenecen a
 requisitos y casos de uso; la arquitectura describe su realización técnica.

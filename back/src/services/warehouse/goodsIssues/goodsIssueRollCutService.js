@@ -163,7 +163,6 @@ export const applyGoodsIssueRollCuts = async ({ tx, issue, strips, movements, us
         });
         if (count !== group.strips.length) throw new GoodsIssueDetailNotFound();
     }
-    return groups.some(group => group.remaining > 0);
 };
 
 export const returnGoodsIssueStrip = async ({ tx, detail, goodsIssueId, sourceMovementDetailId }) => {

@@ -1,7 +1,7 @@
 <a id="cu-alm-13"></a>
 # `CU-ALM-13` — Agregar existencia de merma
 
-**Patrones:** `[BE-P01](../../../development/design-and-construction-patterns/03-patterns-in-code.md#pipeline-dto-y-políticas-declarativas)`, `[BE-P03](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`, `[BE-P04](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`, `[BE-P05](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`.
+**Patrones:** `[BE-P01](../../../development/design-and-construction-patterns/03-patterns-in-code.md#pipeline-dto-y-políticas-declarativas)`, `[BE-P03](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`, `[BE-P04](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`.
 
 ## Participantes y trazabilidad
 
@@ -22,7 +22,6 @@ uno tiene un nodo propio, aunque no ejecute una delegación durante la petición
 | `Service` | control | [`wasteService.js`](../../../../../../src/services/warehouse/wastes/wasteService.js) |
 | `Entry` | control | [`wasteStockEntryService.js`](../../../../../../src/services/warehouse/wastes/wasteStockEntryService.js) |
 | `Movement` | control | [`wasteMovementService.js`](../../../../../../src/services/warehouse/wastes/wasteMovementService.js) |
-| `Socket` | control | [`socketUtils.js`](../../../../../../src/utils/socketUtils.js) |
 | `ValidationRules` | control | [`wasteValidations.js`](../../../../../../src/validators/forms/wasteValidations.js) |
 | `Reference` | control | [`referenceNumberService.js`](../../../../../../src/services/document/referenceNumberService.js) |
 | `Stock` | control | [`wasteInventoryService.js`](../../../../../../src/services/warehouse/wastes/wasteInventoryService.js) |
@@ -102,7 +101,6 @@ sequenceDiagram
     participant StockUpdateRepo@{ "type": "control" } as stockUpdateRepository.js
     participant Stock@{ "type": "control" } as wasteInventoryService.js
     participant Prisma@{ "type": "database" } as Prisma / PostgreSQL
-    participant Socket@{ "type": "control" } as socketUtils.js
 
     participant FileBaseRepository@{ "type": "control" } as baseRepository.js
 
@@ -133,7 +131,6 @@ sequenceDiagram
     alt Commit confirmado
         Prisma-->>Service: $transaction(): Promise[Waste]
         Service-->>Controller: addWasteStock(): Promise[Waste]
-        Controller->>Socket: emitInventoryUpdated()
         Controller-->>Client: 200 { waste, code }
     else Cantidad o persistencia rechazada
         Prisma-->>Service: error Prisma

@@ -1,7 +1,7 @@
 <a id="cu-sal-20"></a>
 # `CU-SAL-20` — Devolver consumible surtido
 
-**Patrones:** `[BE-P01](../../../development/design-and-construction-patterns/03-patterns-in-code.md#pipeline-dto-y-políticas-declarativas)`, `[BE-P03](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`, `[BE-P04](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`, `[BE-P05](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`.
+**Patrones:** `[BE-P01](../../../development/design-and-construction-patterns/03-patterns-in-code.md#pipeline-dto-y-políticas-declarativas)`, `[BE-P03](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`, `[BE-P04](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`.
 
 ## Participantes y trazabilidad
 
@@ -21,7 +21,6 @@ uno tiene un nodo propio, aunque no ejecute una delegación durante la petición
 | `Facade` | control | [`consumableGoodsIssueService.js`](../../../../../../src/services/warehouse/goodsIssues/consumables/consumableGoodsIssueService.js) |
 | `Core` | control | [`goodsIssueReturnService.js`](../../../../../../src/services/warehouse/goodsIssues/detailReturns/goodsIssueReturnService.js) |
 | `Inventory` | control | [`movementService.js`](../../../../../../src/services/inventory/movementService.js) |
-| `Socket` | control | [`socketUtils.js`](../../../../../../src/utils/socketUtils.js) |
 | `DTO` | control | [`goodsIssueDTO.js`](../../../../../../src/dtos/goodsIssueDTO.js) |
 | `ErrorHandler` | control | [`errorMiddleware.js`](../../../../../../src/middleware/errorMiddleware.js) |
 | `ValidationRules` | control | [`issueReturnValidations.js`](../../../../../../src/validators/forms/issueReturnValidations.js) |
@@ -124,7 +123,6 @@ sequenceDiagram
     participant Formatter@{ "type": "control" } as formattersUtils.js
     participant Facade@{ "type": "control" } as consumableGoodsIssueService.js
     participant Core@{ "type": "control" } as goodsIssueReturnService.js
-    participant Socket@{ "type": "control" } as socketUtils.js
     participant DTO@{ "type": "control" } as DTO funcional<br/>goodsIssueDTO.js
     participant ErrorHandler@{ "type": "control" } as errorMiddleware.js
 
@@ -144,7 +142,6 @@ sequenceDiagram
     end
         Core-->>Facade: returnGoodsIssueDetail(): Promise[{ ...goodsIssueReturn, detail: updatedDetail }]
         Facade-->>Controller: returnConsumableGoodsIssueDetail(): Promise[{ ...goodsIssueReturn, detail: updatedDetail }]
-        Controller->>Socket: emitInventoryUpdated({ context: 'consumable', source: 'goods-issue-return-created' })
         Controller-->>Client: HTTP 200 { goodsIssueReturn, code }
     else Error de dominio o persistencia
         Core-->>Facade: error — rollback si falló la transacción

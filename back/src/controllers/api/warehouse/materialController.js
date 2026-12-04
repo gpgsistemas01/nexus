@@ -15,7 +15,6 @@ import {
 } from "../../../services/warehouse/materials/materialService.js";
 import { sanitizeEmptyStrings } from '../../../utils/formattersUtils.js';
 import { getDataTableOrder, getDataTablePaging, getDataTableSearch } from "../../../utils/requestQueryUtils.js";
-import { emitInventoryUpdated } from "../../../utils/socketUtils.js";
 import { PERMISSIONS } from '../../../shared/constants/permissions.js';
 import { toInventoryStockView } from '../../../dtos/inventoryStockDTO.js';
 
@@ -86,8 +85,6 @@ export const editMaterialStock = async (req, res) => {
         userId: req.user.id,
         id: req.params.id
     });
-
-    emitInventoryUpdated({ context: 'material', source: 'stock-adjustment-created' });
 
     return res.status(200).json({
         material: toInventoryStockView(material),

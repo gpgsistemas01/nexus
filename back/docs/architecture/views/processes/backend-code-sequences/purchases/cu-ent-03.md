@@ -1,7 +1,7 @@
 <a id="cu-ent-03"></a>
 # `CU-ENT-03` — Editar compra de material
 
-**Patrones:** `[BE-P01](../../../development/design-and-construction-patterns/03-patterns-in-code.md#pipeline-dto-y-políticas-declarativas)`, `[BE-P03](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`, `[BE-P04](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`, `[BE-P05](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`.
+**Patrones:** `[BE-P01](../../../development/design-and-construction-patterns/03-patterns-in-code.md#pipeline-dto-y-políticas-declarativas)`, `[BE-P03](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`, `[BE-P04](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`.
 
 ## Participantes y trazabilidad
 
@@ -23,7 +23,6 @@ uno tiene un nodo propio, aunque no ejecute una delegación durante la petición
 | `Offers` | control | [`supplierMaterialService.js`](../../../../../../src/services/warehouse/materials/supplierMaterialService.js) |
 | `Helpers` | control | [`goodsReceiptHelpers.js`](../../../../../../src/services/warehouse/goodsReceipts/goodsReceiptHelpers.js) |
 | `Inventory` | control | [`movementService.js`](../../../../../../src/services/inventory/movementService.js) |
-| `Socket` | control | [`socketUtils.js`](../../../../../../src/utils/socketUtils.js) |
 | `DTO` | control | [`goodsReceiptDTO.js`](../../../../../../src/dtos/goodsReceiptDTO.js) |
 | `ErrorHandler` | control | [`errorMiddleware.js`](../../../../../../src/middleware/errorMiddleware.js) |
 | `Invoice` | control | [`goodsReceiptInvoiceService.js`](../../../../../../src/services/warehouse/goodsReceipts/goodsReceiptInvoiceService.js) |
@@ -128,7 +127,6 @@ sequenceDiagram
     participant Formatter@{ "type": "control" } as formattersUtils.js
     participant Facade@{ "type": "control" } as materialGoodsReceiptService.js
     participant Core@{ "type": "control" } as goodsReceiptService.js
-    participant Socket@{ "type": "control" } as socketUtils.js
     participant DTO@{ "type": "control" } as DTO funcional<br/>goodsReceiptDTO.js
     participant ErrorHandler@{ "type": "control" } as errorMiddleware.js
 
@@ -144,7 +142,6 @@ sequenceDiagram
     alt Servicio resuelto
         Core-->>Facade: updateGoodsReceipt(): Promise[GoodsReceipt]
         Facade-->>Controller: updateMaterialGoodsReceipt(): Promise[GoodsReceipt]
-        Controller->>Socket: emitInventoryUpdated({ context: 'material', source: 'goods-receipt-updated' })
         Controller-->>Client: HTTP 200 { goodsReceipt, code }
     else Error de dominio o persistencia
         Core-->>Facade: error — rollback si falló la transacción

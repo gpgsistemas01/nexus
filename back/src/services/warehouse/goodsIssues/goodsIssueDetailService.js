@@ -117,9 +117,8 @@ export const supplyGoodsIssue = async ({ id, goodsIssueDto, type, tx, userId }) 
     const updatedCount = await persistGoodsIssueDetails({ tx, id, details: updates });
     if (updatedCount !== updates.length) throw new GoodsIssueDetailNotFound();
 
-    let wasteStockUpdated = false;
     if (strips.length) {
-        wasteStockUpdated = await applyGoodsIssueRollCuts({ tx, issue, strips, movements, userId });
+        await applyGoodsIssueRollCuts({ tx, issue, strips, movements, userId });
     } else if (movements.length) {
         await applyInventoryMovement({
             tx,
@@ -143,7 +142,7 @@ export const supplyGoodsIssue = async ({ id, goodsIssueDto, type, tx, userId }) 
             details: { select: GOODS_ISSUE_DETAIL_SELECT }
         }
     });
-    return { ...updatedIssue, wasteStockUpdated };
+    return updatedIssue;
 };
 
 export const updateGoodsIssueDetails = ({ id, goodsIssueDto, type = MATERIAL_TYPES.MATERIAL, userId }) => executeServiceOperation({

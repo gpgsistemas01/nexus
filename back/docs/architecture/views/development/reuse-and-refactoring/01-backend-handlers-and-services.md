@@ -25,10 +25,11 @@ flowchart TB
     roles["admin/roleController · departmentController<br/>findAll + columns"] --> list["createDataTableListController.js<br/>query → consulta → JSON"]
 ```
 
-El controller configura funciones de servicio e `inventoryContext` cuando el handler lo
-requiere. El handler compartido adapta HTTP, DTO, respuesta y publicación; el servicio
-por contexto fija `type` y delega las reglas/persistencia en el núcleo compartido. La factory tabular concentra parsing y respuesta, y recibe consulta y
-columnas permitidas. Esto evita reconstruir la misma coordinación para cada variante.
+El controller configura las funciones de servicio que requiere cada handler. El
+handler compartido adapta HTTP, DTO y respuesta; el servicio por contexto fija `type`
+y delega las reglas/persistencia en el núcleo compartido. La factory tabular concentra
+parsing y respuesta, y recibe consulta y columnas permitidas. Esto evita reconstruir
+la misma coordinación para cada variante.
 
 
 ## Servicios y reglas compartidos por salidas
@@ -66,10 +67,9 @@ transiciones de negocio se consultan en requisitos y el orden temporal en proces
 ## Configuración y comportamiento de los handlers
 
 En `materialGoodsReceiptController.js`, `registerMaterialGoodsReceipt` es el resultado
-de `buildRegisterHandler({ createGoodsReceipt: createMaterialGoodsReceipt,
-inventoryContext: 'material' })`. El handler captura la función y el contexto al
-cargar el módulo. Durante la petición construye/sanea el DTO, espera el servicio,
-publica el evento y devuelve `{ goodsReceipt, code }`. El adaptador de servicio fija
+de `buildRegisterHandler({ createGoodsReceipt: createMaterialGoodsReceipt })`. El handler
+captura la función al cargar el módulo. Durante la petición construye/sanea el DTO,
+espera el servicio y devuelve `{ goodsReceipt, code }`. El adaptador de servicio fija
 `MATERIAL_TYPES.MATERIAL` y delega en `goodsReceiptService.js`; consumibles fija su
 propio tipo y reutiliza el mismo núcleo. La persistencia no es una implementación
 independiente para cada variante.
@@ -77,15 +77,14 @@ independiente para cada variante.
 | Handler compartido | Contrato conservado y variación relevante |
 | --- | --- |
 | Entradas: `buildListHandler` | Extrae paginación, filtros y orden; invoca la consulta inyectada y devuelve su resultado tabular. |
-| Entradas: register/edit/correction/cancellation | DTO y respuesta comunes; contexto de inventario configurado. Edit agrega `req.user.id` al DTO; corrección/cancelación lo pasan como `userId`. Register no añade ese actor en el handler. |
-| Salidas: list/register/edit/header | Función específica inyectada; listado incorpora `req.user.accesses`; mutaciones adaptan DTO y respuesta. No todas publican inventario. |
-| Salidas: details/return | Configuran `inventoryContext` y publican tras resolver el servicio. Return envía `id`, `detailId`, DTO y `req.user.id`; details no añade ese actor. |
+| Entradas: register/edit/correction/cancellation | DTO y respuesta comunes; se configura la función de servicio. Edit agrega `req.user.id` al DTO; corrección/cancelación lo pasan como `userId`. Register no añade ese actor en el handler. |
+| Salidas: list/register/edit/header | Función específica inyectada; listado incorpora `req.user.accesses`; mutaciones adaptan DTO y respuesta. |
+| Salidas: details/return | Se configura la función de servicio. Return envía `id`, `detailId`, DTO y `req.user.id`; details no añade ese actor. |
 | `createDataTableListController` | Captura `findAll`, `columns` y `defaultDirection`; adapta query y responde JSON 200. No decide permisos, DTO de escritura ni modelo Prisma. |
 
 Los routers conservan autenticación, autorización y validación. Los handlers no abren
-transacciones: ese límite pertenece al servicio coordinador. La publicación depende
-de la operación; no se atribuye un evento ni un `userId` común a todos los handlers.
-Las firmas exactas y los endpoints están en el código y el contrato OpenAPI.
+transacciones: ese límite pertenece al servicio coordinador. Las firmas exactas y los
+endpoints están en el código y el contrato OpenAPI.
 
 ## Validadores comunes y condiciones de captura
 

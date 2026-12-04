@@ -45,7 +45,7 @@ comprueban filas reales, orden y conservación al cruzar lotes.
 
 El [catálogo confirmado](02-confirmed-patterns.md) sigue siendo el inventario de
 patrones: pipeline de middleware, DTO funcional, factory, registro con lista blanca,
-contexto transaccional, publicación de eventos y composición visual. SOLID explica
+contexto transaccional y composición visual. SOLID explica
 por qué se conservan sus límites; no renombra todo el código como un patrón GoF.
 La [frontera de datos](../../../coding-standards/09-errors-security-audit-and-logging.md#fronteras-de-una-escritura-de-formulario)
 ubica validación, normalización, autorización, persistencia y escape de salida.
@@ -55,7 +55,7 @@ ubica validación, normalización, autorización, persistencia y escape de salid
 - Identificar cambios independientes y consumidores reales antes de extraer.
 - Mantener parámetros y resultados pequeños, errores estables y cancelación cuando aplique.
 - Inyectar la operación variable; conservar sus reglas específicas en el módulo.
-- Preservar transacciones, `expectedVersion`, `operationId` y emisión posterior al commit.
+- Preservar transacciones, `expectedVersion` y `operationId`.
 - No convertir helpers triviales en capas ni trasladar política de negocio al componente visual.
 
 El objetivo es reducir acoplamiento con contratos verificables. Esta revisión no

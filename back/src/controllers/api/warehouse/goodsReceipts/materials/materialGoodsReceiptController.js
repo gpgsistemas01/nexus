@@ -4,18 +4,14 @@ import { buildReadHandler, buildListHandler, buildRegisterHandler, buildEditHand
 export const getMaterialGoodsReceipt = buildReadHandler(findAllMaterialGoodsReceipts);
 export const getAllMaterialGoodsReceipts = buildListHandler(findAllMaterialGoodsReceipts);
 export const registerMaterialGoodsReceipt = buildRegisterHandler({
-    createGoodsReceipt: createMaterialGoodsReceipt,
-    inventoryContext: 'material'
+    createGoodsReceipt: createMaterialGoodsReceipt
 });
 export const editMaterialGoodsReceipt = buildEditHandler({
-    updateGoodsReceipt: updateMaterialGoodsReceipt,
-    inventoryContext: 'material'
+    updateGoodsReceipt: updateMaterialGoodsReceipt
 });
 export const correctMaterialGoodsReceiptDetail = buildCorrectionHandler({
-    correctGoodsReceiptDetail: correctMaterialGoodsReceiptDetailLine,
-    inventoryContext: 'material'
+    correctGoodsReceiptDetail: correctMaterialGoodsReceiptDetailLine
 });
 export const cancelMaterialGoodsReceiptDetail = buildCancellationHandler({
-    cancelGoodsReceiptDetail: cancelMaterialGoodsReceiptDetailLine,
-    inventoryContext: 'material'
+    cancelGoodsReceiptDetail: cancelMaterialGoodsReceiptDetailLine
 });

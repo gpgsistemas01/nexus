@@ -1,7 +1,7 @@
 <a id="cu-alm-05"></a>
 # `CU-ALM-05` — Ajustar existencia de material
 
-**Patrones:** `[BE-P01](../../../development/design-and-construction-patterns/03-patterns-in-code.md#pipeline-dto-y-políticas-declarativas)`, `[BE-P03](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`, `[BE-P04](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`, `[BE-P05](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`.
+**Patrones:** `[BE-P01](../../../development/design-and-construction-patterns/03-patterns-in-code.md#pipeline-dto-y-políticas-declarativas)`, `[BE-P03](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`, `[BE-P04](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`.
 
 ## Participantes y trazabilidad
 
@@ -27,7 +27,6 @@ uno tiene un nodo propio, aunque no ejecute una delegación durante la petición
 | `Movement` | control | [`movementService.js`](../../../../../../src/services/inventory/movementService.js) |
 | `Offers` | control | [`supplierMaterialService.js`](../../../../../../src/services/warehouse/materials/supplierMaterialService.js) |
 | `SupplierMaterial` | control | [`supplierMaterialStockService.js`](../../../../../../src/services/warehouse/materials/supplierMaterialStockService.js) |
-| `Socket` | control | [`socketUtils.js`](../../../../../../src/utils/socketUtils.js) |
 | `ValidationRules` | control | [`materialValidations.js`](../../../../../../src/validators/forms/materialValidations.js) |
 | `FileBaseRepository` | control | [`baseRepository.js`](../../../../../../src/repository/baseRepository.js) |
 | `FileDatabaseUrl` | control | [`databaseUrl.js`](../../../../../../src/lib/databaseUrl.js) |
@@ -108,7 +107,6 @@ sequenceDiagram
     participant Movement@{ "type": "control" } as movementService.js
     participant SupplierMaterial@{ "type": "control" } as supplierMaterialStockService.js
     participant Prisma@{ "type": "database" } as Prisma / PostgreSQL
-    participant Socket@{ "type": "control" } as socketUtils.js
 
     participant FileBaseRepository@{ "type": "control" } as baseRepository.js
 
@@ -141,7 +139,6 @@ sequenceDiagram
         Prisma-->>Adjustment: $transaction(): Promise[SupplierMaterial]
         Adjustment-->>Service: createStockAdjustment(): Promise[SupplierMaterial]
         Service-->>Controller: updateMaterialStock(): Promise[SupplierMaterial]
-        Controller->>Socket: emitInventoryUpdated()
         Controller-->>Client: 200 { material, code }
     else Regla de stock o persistencia rechazada
         Prisma-->>Adjustment: error Prisma

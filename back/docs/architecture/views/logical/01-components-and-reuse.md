@@ -52,49 +52,15 @@ classDiagram
     SharedServices ..> Persistence : persiste
 ```
 
-### Canal de eventos
-
-Esta figura separa Socket.IO de las peticiones HTTP para conservar legibilidad.
-`OperationalAPI` es el mismo componente de la figura anterior. El servidor expone
-Socket.IO; el cliente Vue actual no implementa una suscripción a ese canal.
-
-```mermaid
----
-config:
-  class:
-    hideEmptyMembersBox: true
----
-classDiagram
-    direction TB
-    class OperationalAPI { <<component>> }
-    class EventPublisher { <<component>> }
-    class SocketServer { <<component>> }
-    class SocketEvents { <<interface>> }
-    OperationalAPI ..> EventPublisher : notifica después de confirmar
-    EventPublisher ..> SocketServer : publica a conexiones autorizadas
-    SocketEvents <|.. SocketServer : provee
-```
-
-`<<component>>` identifica componentes y `<<interface>>` contratos. `<|..` indica
-realización y `..>` dependencia. Mermaid aproxima esta vista con clasificadores;
-no dibuja puertos ni conectores de componente UML nativos. El cliente Vue actual
-consume el contrato HTTP; su alojamiento y composición visual quedan fuera del
-proceso Express.
-
 | Componente | Responsabilidad |
 | --- | --- |
 | `HttpClient` | Cliente Axios de Vue; consume la API y gestiona renovación de sesión y reintento ante 401. |
 | `OperationalAPI` | Express registra rutas HTTP, aplica middleware y entrega JSON y descargas; no renderiza las pantallas Vue. |
 | `DomainServices`, `SharedServices` | Aplican reglas del dominio y colaboraciones reutilizables; las escrituras compuestas conservan una transacción. |
 | `Persistence` | Repositories y Prisma; la estructura de tablas pertenece al modelo persistente. |
-| `EventPublisher`, `SocketServer` | `socketUtils.js` autentica conexiones y revalida identidad/permisos antes de publicar avisos. |
 
 Las fuentes son `src/app.js`, `src/routes/api/index.js`, `src/routes/system/index.js`,
-`src/server.js` y `src/utils/socketUtils.js`; Vue usa `front/src/shared/http/apiClient.ts`.
-
-HTTP y Socket.IO son contratos separados de la misma aplicación. Los avisos se emiten
-tras completar la operación correspondiente; no sustituyen la respuesta HTTP ni la
-consulta de datos del listado.
+`src/server.js`; Vue usa `front/src/shared/http/apiClient.ts`.
 
 ## Reutilización y mantenimiento
 
@@ -121,8 +87,3 @@ acciones de cada consulta, aunque sus routers estén agrupados por dominio en
 
 La persistencia y el recorrido del peso se consultan en
 [datos de merma](data-and-persistence/index.md#peso-unitario-de-merma-de-rollo).
-
-La autenticación y autorización del canal de avisos se definen en
-[identidad y acceso](02-identity-access-and-audit.md#cookies-y-canal-de-notificaciones).
-El [publicador de inventario](../development/design-and-construction-patterns/10-publication-of-events-of-inventory.md)
-explica la selección por permiso, su ejecución asíncrona y sus límites de entrega.

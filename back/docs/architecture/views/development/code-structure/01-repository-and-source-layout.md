@@ -1,6 +1,6 @@
 # 1. Repositorio y estructura de fuentes
 
-`back/` implementa la API Express, Socket.IO y persistencia Prisma. `front/` contiene
+`back/` implementa la API Express y la persistencia Prisma. `front/` contiene
 la aplicación Vue 3 con TypeScript y Vite. Cada aplicación instala sus dependencias
 y ejecuta sus propios comandos desde su carpeta.
 

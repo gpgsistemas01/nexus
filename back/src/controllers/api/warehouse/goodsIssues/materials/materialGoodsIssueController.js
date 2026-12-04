@@ -11,15 +11,13 @@ import { buildReadHandler, buildListHandler, buildRegisterHandler, buildEditHand
 
 export const getMaterialGoodsIssue = buildReadHandler(findAllMaterialGoodsIssues);
 export const getAllMaterialGoodsIssues = buildListHandler(findAllMaterialGoodsIssues);
-export const registerMaterialGoodsIssue = buildRegisterHandler(createMaterialGoodsIssue, 'material');
+export const registerMaterialGoodsIssue = buildRegisterHandler(createMaterialGoodsIssue);
 export const editMaterialGoodsIssue = buildEditHandler(updateMaterialGoodsIssue);
 export const editMaterialGoodsIssueHeader = buildHeaderHandler(updateMaterialGoodsIssueHeader);
 export const registerMaterialGoodsIssueDetails = buildAppendHandler(appendMaterialGoodsIssueDetails);
 export const editMaterialGoodsIssueDetails = buildDetailsHandler({
-    updateGoodsIssueDetails: updateMaterialGoodsIssueDetails,
-    inventoryContext: 'material'
+    updateGoodsIssueDetails: updateMaterialGoodsIssueDetails
 });
 export const registerMaterialGoodsIssueDetailReturn = buildReturnHandler({
-    returnGoodsIssueDetail: returnMaterialGoodsIssueDetail,
-    inventoryContext: 'material'
+    returnGoodsIssueDetail: returnMaterialGoodsIssueDetail
 });

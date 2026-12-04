@@ -8,9 +8,7 @@ coordina documento, partidas, stock e historia en una transacción. La API cierr
 recorrido con una respuesta HTTP pública o un error con código.
 
 Las cargas y descargas son operaciones HTTP de la API; en el cliente, una descarga
-se recibe como archivo. Las notificaciones Socket.IO se publican después de confirmar
-escrituras y no sustituyen la respuesta HTTP. La auditoría observa la finalización
-de la respuesta.
+se recibe como archivo. La auditoría observa la finalización de la respuesta.
 
 Los recorridos exactos se muestran en las [secuencias de la API](backend-code-sequences/index.md).
 La coordinación de pantalla y estado cliente se describe en los

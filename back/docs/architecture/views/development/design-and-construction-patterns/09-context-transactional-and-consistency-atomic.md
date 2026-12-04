@@ -108,5 +108,5 @@ Referencias: [API de Prisma 7](https://www.prisma.io/docs/orm/v7/reference/prism
 y [discusión de la comunidad sobre valores distintos por fila](https://github.com/prisma/prisma/discussions/12389).
 
 La [secuencia del caso de entrada](../../processes/backend-code-sequences/purchases/cu-ent-02.md)
-completa el recorrido HTTP. [`DIA-PAT-DIN-001`](03-patterns-in-code.md#transacción-eventos-y-auditoría)
-resume la posición de eventos y auditoría respecto del commit.
+completa el recorrido HTTP. [`DIA-PAT-DIN-001`](03-patterns-in-code.md#transacción-y-auditoría)
+resume la relación entre la transacción y la auditoría posterior al commit.

@@ -17,8 +17,6 @@ import {
 import { returnWasteIssueDetail } from '../../../services/warehouse/wasteIssues/detailReturns/wasteIssueReturnService.js';
 import { sanitizeEmptyStrings } from '../../../utils/formattersUtils.js';
 import { successCodeMessages } from '../../../shared/constants/apiSuccessCodes.js';
-import { FULFILLMENT_STATUS_NAMES } from '../../../shared/constants/fulfillmentStatuses.js';
-import { emitInventoryUpdated } from '../../../utils/socketUtils.js';
 import { getIssueDataTableQuery } from '../../../utils/issueQueryUtils.js';
 
 import { buildDocumentReadHandler } from './documentReadHandler.js';
@@ -61,10 +59,6 @@ export const registerWasteIssue = async (req, res) => {
         wasteIssueDto: sanitizedWasteIssueDto,
         userId: req.user.id
     });
-
-    if (wasteIssue.fulfillmentStatus?.name === FULFILLMENT_STATUS_NAMES.COMPLETE) {
-        emitInventoryUpdated({ context: 'waste', source: 'waste-issue-supplied' });
-    }
 
     return res.status(201).json({
         wasteIssue: presentIssueDocument(wasteIssue, req.user),
@@ -125,8 +119,6 @@ export const editWasteIssueDetails = async (req, res) => {
         wasteIssueDto: sanitizedWasteIssueDto
     });
 
-    emitInventoryUpdated({ context: 'waste', source: 'waste-issue-supplied' });
-
     return res.status(200).json({
         wasteIssue: presentIssueDocument(wasteIssue, req.user),
         code: successCodeMessages.UPDATED_WASTE_ISSUE
@@ -142,8 +134,6 @@ export const registerWasteIssueDetailReturn = async (req, res) => {
         returnDto,
         userId: req.user.id
     });
-
-    emitInventoryUpdated({ context: 'waste', source: 'waste-issue-return-created' });
 
     return res.status(200).json({
         wasteIssueReturn: presentIssueReturn(wasteIssueReturn, req.user),

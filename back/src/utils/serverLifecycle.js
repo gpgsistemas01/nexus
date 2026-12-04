@@ -1,5 +1,5 @@
 export const registerServerLifecycle = ({
-    server, io, prisma, logger, setReady, processRef = process, timeoutMs = 10000, beforeDisconnect = async () => {}
+    server, prisma, logger, setReady, processRef = process, timeoutMs = 10000, beforeDisconnect = async () => {}
 }) => {
     let shutdownPromise;
 
@@ -10,7 +10,6 @@ export const registerServerLifecycle = ({
 
         const deadline = setTimeout(() => {
             logger.error({ event: 'shutdown_timeout' }, 'El cierre del servidor excedió el plazo');
-            io.disconnectSockets(true);
             server.closeAllConnections();
             processRef.exit(1);
         }, timeoutMs);
@@ -23,8 +22,7 @@ export const registerServerLifecycle = ({
                         resolve();
                     });
                 });
-                const socketsClosed = new Promise(resolve => io.close(resolve));
-                await Promise.all([httpClosed, socketsClosed]);
+                await httpClosed;
                 await beforeDisconnect();
                 await prisma.$disconnect();
                 logger.info({ event: 'shutdown_completed' }, 'Cierre del servidor completado');

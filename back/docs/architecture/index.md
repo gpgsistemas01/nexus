@@ -36,11 +36,9 @@ flowchart TB
         persistence["Repositories · Prisma"]
         system["Rutas de sistema<br/>salud · Swagger de desarrollo · sesión"]
         worker["Worker temporal<br/>análisis de Excel"]
-        socket["Publicación Socket.IO"]
         ingress --> routes --> controllers --> services --> persistence
         ingress --> system
         services -. "procesamiento Excel" .-> worker
-        controllers -. "tras confirmar operación" .-> socket
     end
 
     postgres[("PostgreSQL")]
@@ -48,9 +46,8 @@ flowchart TB
     persistence -->|"consultas y transacciones"| postgres
 ```
 
-OpenAPI define las operaciones HTTP y sus esquemas; el componente `socket` es un
-canal complementario del mismo servidor y Vue actualmente no se suscribe. El worker
-se crea dentro del backend para una operación, no es otro servicio. La
+OpenAPI define las operaciones HTTP y sus esquemas. El worker se crea dentro del
+backend para una operación, no es otro servicio. La
 [vista lógica](views/logical/01-components-and-reuse.md) detalla dependencias y capas;
 la [vista física](views/physical/01-system-runtime-and-deployment.md) se limita a
 ejecución, conexiones y despliegue de la API. El contexto de Vue y del sistema completo

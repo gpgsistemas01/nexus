@@ -9,7 +9,7 @@ es su única entrada de navegación.
 
 | Capacidad | Entrada, adaptación y salida | Colaboradores, efectos y persistencia | Mapa de código propietario |
 | --- | --- | --- | --- |
-| Arranque Express | `src/app.js` exporta `createApp()` y configura cuerpo, rutas API/proceso, 404 y error final. `registerSystemRoutes` y `registerApiRoutes` montan sus registros. | `src/server.js` crea HTTP y Socket.IO y coordina el cierre; logging y auditoría rodean el transporte; el manejador final traduce `AppError` y registra fallos desconocidos. | [Código compartido](03-shared-code-and-coverage.md) |
+| Arranque Express | `src/app.js` exporta `createApp()` y configura cuerpo, rutas API/proceso, 404 y error final. `registerSystemRoutes` y `registerApiRoutes` montan sus registros. | `src/server.js` crea HTTP y coordina el cierre; logging y auditoría rodean el transporte; el manejador final traduce `AppError` y registra fallos desconocidos. | [Código compartido](03-shared-code-and-coverage.md) |
 | Validación y errores | Validadores de formularios escriben errores de `express-validator`; `validate` corta la cadena antes del controlador. | `serviceErrorHandler.js` y clases de `src/errors` conservan errores de dominio; no abren transacciones. | [Código compartido](03-shared-code-and-coverage.md) |
 | Auditoría | `auditService.js` identifica escrituras y persiste la evidencia producida por middleware. | Usa los datos de solicitud/respuesta definidos por el middleware y Prisma fuera del servicio funcional. | [Código compartido](03-shared-code-and-coverage.md) |
 
