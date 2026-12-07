@@ -28,7 +28,7 @@ Abra **Compras → Consumibles**. Busque por folio, factura, proveedor, persona,
 <!-- manual:any goods:receipts-manage -->
 ## Registrar una compra
 
-1. Pulse **Nueva compra**. Seleccione primero el proveedor para habilitar los detalles y después la persona que recibe.
+1. Pulse **Nueva compra**. Seleccione primero un proveedor activo para habilitar los detalles y después la persona que recibe.
 2. Elija **Factura** o **Remisión**, capture el número cuando corresponda y revise la fecha.
 3. En el último renglón, seleccione un **Material** o **Consumible** para habilitar la captura. Ingrese **Cantidad** y **Costo por presentación**, y pulse **Agregar**.
 4. Repita para las demás partidas y revise cantidades e importes estimados.

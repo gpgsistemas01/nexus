@@ -33,7 +33,7 @@ router: el índice de registro determina su montaje efectivo.
 
 `src/app.js` exporta `createApp({ isReady })`: configura middleware, routers,
 estáticos, vistas y errores, sin abrir puertos. `src/server.js` crea el servidor
-HTTP y Socket.IO sobre esa aplicación y coordina el cierre. Construir la fábrica
+HTTP sobre esa aplicación y coordina el cierre. Construir la fábrica
 en pruebas no inicia el proceso de producción.
 
 El registro web también monta `healthWebRoute.js` bajo `/health`. Sus respuestas

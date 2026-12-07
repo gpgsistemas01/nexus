@@ -21,5 +21,5 @@ La colaboración detallada tiene una sola fuente en
 `src/app.js` monta `auditWrites` antes de registrar los routers. El middleware instala
 `res.once('finish')`, llama `next()` y, al terminar la respuesta, decide si delega a
 `persistWriteAudit`. El servicio sanea y persiste; un rechazo no recorre la misma rama
-que una respuesta exitosa con actor. La figura conjunta `DIA-PAT-DIN-001` sólo resume
-su posición respecto del commit y la publicación, y remite aquí para su política de fallo.
+que una respuesta exitosa con actor. La figura conjunta `DIA-PAT-DIN-001` resume su
+posición respecto del commit y remite aquí para su política de fallo.

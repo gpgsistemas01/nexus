@@ -11,15 +11,13 @@ import { buildReadHandler, buildListHandler, buildRegisterHandler, buildEditHand
 
 export const getConsumableGoodsIssue = buildReadHandler(findAllConsumableGoodsIssues);
 export const getAllConsumableGoodsIssues = buildListHandler(findAllConsumableGoodsIssues);
-export const registerConsumableGoodsIssue = buildRegisterHandler(createConsumableGoodsIssue, 'consumable');
+export const registerConsumableGoodsIssue = buildRegisterHandler(createConsumableGoodsIssue);
 export const editConsumableGoodsIssue = buildEditHandler(updateConsumableGoodsIssue);
 export const editConsumableGoodsIssueHeader = buildHeaderHandler(updateConsumableGoodsIssueHeader);
 export const registerConsumableGoodsIssueDetails = buildAppendHandler(appendConsumableGoodsIssueDetails);
 export const editConsumableGoodsIssueDetails = buildDetailsHandler({
-    updateGoodsIssueDetails: updateConsumableGoodsIssueDetails,
-    inventoryContext: 'consumable'
+    updateGoodsIssueDetails: updateConsumableGoodsIssueDetails
 });
 export const registerConsumableGoodsIssueDetailReturn = buildReturnHandler({
-    returnGoodsIssueDetail: returnConsumableGoodsIssueDetail,
-    inventoryContext: 'consumable'
+    returnGoodsIssueDetail: returnConsumableGoodsIssueDetail
 });

@@ -16,7 +16,7 @@ en la [vista lógica](../logical/01-components-and-reuse.md).
 | Render y Supabase | Decisión operativa registrada en el `README.md` | Es la topología vigente documentada; el repositorio no verifica la configuración activa del proveedor. |
 | Imagen de aplicación | `../Dockerfile` (raíz del repositorio) | Node.js 24, generación de Prisma durante la construcción y ejecución con el usuario `node`. |
 | Arranque del contenedor | `docker-entrypoint.sh` | Fuerza producción y, por defecto, aplica migraciones antes de iniciar la aplicación. |
-| Servidor y puerto | `src/server.js`; fábrica Express en `src/app.js` | Express y Socket.IO comparten un servidor HTTP que escucha en `0.0.0.0`, con `PORT` o 3000 por defecto. |
+| Servidor y puerto | `src/server.js`; fábrica Express en `src/app.js` | Express atiende HTTP en `0.0.0.0`, con `PORT` o 3000 por defecto. |
 | Conexiones a PostgreSQL | `src/lib/prisma.js`, `src/lib/databaseUrl.js` y `prisma.config.ts` | La aplicación usa `DATABASE_URL`; el CLI prefiere `DIRECT_URL`. |
 | Ejecución en un host | `../docker-compose.yml` (raíz del repositorio) | Reproduce el contenedor de aplicación; no crea PostgreSQL ni configura Render. |
 
@@ -42,13 +42,13 @@ el consumidor web vigente. No se documentan integraciones externas activas.
 
 «Contenedor» identifica aquí una unidad que ejecuta o almacena información. Sólo la
 aplicación se empaqueta como imagen Docker; el navegador y PostgreSQL son unidades
-externas a esa imagen. Express, Socket.IO y Prisma colaboran en la misma
-aplicación y no son servicios desplegados por separado.
+externas a esa imagen. Express y Prisma colaboran en la misma aplicación y no son
+servicios desplegados por separado.
 
 ```mermaid
 flowchart TB
     browser["Navegador<br/>Vue se ejecuta en el cliente"]
-    application["Proceso API Node.js<br/>HTTP · Express · Socket.IO · Prisma"]
+    application["Proceso API Node.js<br/>HTTP · Express · Prisma"]
     database[("PostgreSQL<br/>Datos operativos")]
     browser -->|"Solicitudes API<br/>HTTP(S) · JSON y archivos"| application
     application -->|"Respuestas API<br/>JSON, errores y archivos"| browser
@@ -58,10 +58,10 @@ flowchart TB
 | Unidad | Responsabilidad y límite |
 | --- | --- |
 | Cliente | Ejecuta Vue y llama la API; los assets y su alojamiento son externos al proceso Express. |
-| Proceso API | Recibe HTTP, aplica autenticación, autorización y reglas, responde con JSON o archivos y coordina transacciones mediante Prisma. Socket.IO comparte el servidor, pero Vue no está suscrito actualmente. |
+| Proceso API | Recibe HTTP, aplica autenticación, autorización y reglas, responde con JSON o archivos y coordina transacciones mediante Prisma. |
 | PostgreSQL | Persiste los datos operativos; las cuentas de base de datos son identidades de infraestructura y no roles de la API. |
 
-La API es quien posee este proceso y escucha HTTP y Socket.IO. La figura no atribuye
+La API es quien posee este proceso y escucha HTTP. La figura no atribuye
 al backend la entrega de los assets de Vue ni presupone un servicio de mensajería separado.
 
 ## Despliegue actual: Render y Supabase
@@ -77,7 +77,7 @@ flowchart TB
     subgraph render["«node» Render · servicio web"]
         endpoint["Acceso público HTTPS"]
         subgraph container["«executionEnvironment»<br/>Contenedor Nexus"]
-            application["Node.js 24<br/>Express y Socket.IO<br/>PORT o 3000"]
+            application["Node.js 24<br/>Express<br/>PORT o 3000"]
         end
         endpoint -->|"Tráfico al puerto de la aplicación"| application
     end
@@ -193,7 +193,7 @@ flowchart TB
     subgraph vps["«node» VPS · propuesto"]
         proxy["Proxy inverso y TLS<br/>Por definir"]
         application["«executionEnvironment» Contenedor Nexus<br/>Puerto interno configurado"]
-        proxy -.->|"HTTP interno y Socket.IO"| application
+        proxy -.->|"HTTP interno"| application
     end
     migrator["Proceso de migración<br/>Ubicación por decidir"]
     database[("Persistencia por decidir<br/>Supabase o PostgreSQL propio")]
@@ -204,7 +204,7 @@ flowchart TB
 
 | Decisión pendiente | Qué debe quedar definido antes del traslado |
 | --- | --- |
-| Publicación del servicio | Dominio, certificados, proxy inverso, puerto interno y soporte de Socket.IO. |
+| Publicación del servicio | Dominio, certificados, proxy inverso y puerto interno. |
 | Persistencia | Continuidad en Supabase o administración propia de PostgreSQL, conectividad y cifrado. |
 | Despliegue y migraciones | Construcción de la imagen, suministro de secretos, orden de migración y arranque, y recuperación ante fallos. |
 | Operación | Copias de seguridad y restauración comprobada, registros, monitoreo y recuperación del servicio. |
@@ -218,7 +218,7 @@ es necesaria para convertir la topología objetivo en vigente.
 ## Disponibilidad y ciclo de vida
 
 `src/server.js` es el punto de entrada de npm y de la imagen Docker (Node directo).
-`createApp()` construye Express sin escuchar ni crear Socket.IO. Las rutas públicas
+`createApp()` construye Express sin escuchar. Las rutas públicas
 `/health/live` y `/health/ready`, registradas por el router web de salud, comprueban
 respectivamente el proceso y la disponibilidad de PostgreSQL. Readiness usa `SELECT 1`,
 espera hasta dos segundos y comparte una consulta pendiente para evitar acumulación.
@@ -227,17 +227,11 @@ Ambas respuestas evitan caché y no revelan detalles internos; readiness devuelv
 cuando la base no responde o el proceso está cerrando.
 
 SIGTERM/SIGINT inician un cierre idempotente: retirar disponibilidad, cerrar la escucha
-y Socket.IO, drenar HTTP y desconectar Prisma. El límite de diez segundos fuerza
+HTTP y desconectar Prisma. El límite de diez segundos fuerza
 salida con código 1 si no termina; Compose concede quince segundos. Las conexiones
-de tiempo real deben reconectar después de un despliegue. La configuración remota
-del proveedor debe apuntar su health check a `/health/ready`; no se cambia desde aquí.
-
-Los avisos de inventario dejan de ser globales: se autentica la cookie de acceso al
-conectar y se consulta nuevamente la cuenta y sus permisos antes de emitir a cada
-socket local. Inventario exige el permiso de lectura de su contexto y movimientos
-exige `movements:read`. Un fallo de notificación se registra sin convertir una
-escritura confirmada en error. Esta distribución es de una sola instancia y añade
-una lectura de permisos por conexión y aviso; debe medirse antes de escalar.
+HTTP pendientes deben finalizar antes de desconectar Prisma. La configuración
+remota del proveedor debe apuntar su health check a `/health/ready`; no se cambia
+desde aquí.
 
 ## Logs técnicos hacia Grafana Cloud
 

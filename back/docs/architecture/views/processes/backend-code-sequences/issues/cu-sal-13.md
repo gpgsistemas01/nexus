@@ -1,7 +1,7 @@
 <a id="cu-sal-13"></a>
 # `CU-SAL-13` — Devolver merma surtida
 
-**Patrones:** `[BE-P01](../../../development/design-and-construction-patterns/03-patterns-in-code.md#pipeline-dto-y-políticas-declarativas)`, `[BE-P03](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`, `[BE-P04](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`, `[BE-P05](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`.
+**Patrones:** `[BE-P01](../../../development/design-and-construction-patterns/03-patterns-in-code.md#pipeline-dto-y-políticas-declarativas)`, `[BE-P03](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`, `[BE-P04](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`.
 
 ## Participantes y trazabilidad
 
@@ -21,7 +21,6 @@ uno tiene un nodo propio, aunque no ejecute una delegación durante la petición
 | `ReturnDto` | control | [`wasteIssueDTO.js`](../../../../../../src/dtos/wasteIssueDTO.js) |
 | `Service` | control | [`wasteIssueReturnService.js`](../../../../../../src/services/warehouse/wasteIssues/detailReturns/wasteIssueReturnService.js) |
 | `Movement` | control | [`wasteMovementService.js`](../../../../../../src/services/warehouse/wastes/wasteMovementService.js) |
-| `Socket` | control | [`socketUtils.js`](../../../../../../src/utils/socketUtils.js) |
 | `ValidationRules` | control | [`issueReturnValidations.js`](../../../../../../src/validators/forms/issueReturnValidations.js) |
 | `FileBaseRepository` | control | [`baseRepository.js`](../../../../../../src/repository/baseRepository.js) |
 | `FileDatabaseUrl` | control | [`databaseUrl.js`](../../../../../../src/lib/databaseUrl.js) |
@@ -90,7 +89,6 @@ sequenceDiagram
     participant Service@{ "type": "control" } as wasteIssueReturnService.js
     participant Movement@{ "type": "control" } as wasteMovementService.js
     participant Prisma@{ "type": "database" } as Prisma / PostgreSQL
-    participant Socket@{ "type": "control" } as socketUtils.js
 
     participant FileBaseRepository@{ "type": "control" } as baseRepository.js
 
@@ -116,7 +114,6 @@ sequenceDiagram
         Prisma-->>Service: salida de merma actualizada y commit
         deactivate Prisma
         Service-->>Controller: returnWasteIssueDetail(): Promise[{ ...wasteIssueReturn, detail: updatedDetail }]
-        Controller->>Socket: emitInventoryUpdated({ context: 'waste', source: 'waste-issue-return-created' })
         Controller-->>Client: 200 { wasteIssueReturn, code }
     end
 ```

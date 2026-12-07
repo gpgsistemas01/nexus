@@ -5,9 +5,8 @@ Las figuras localizan dependencias, configuración y contratos internos; los rec
 temporales están en procesos. Las vistas de la interfaz Vue pertenecen a la
 documentación del frontend.
 
-Los capítulos de detalle completan [políticas y adaptación de datos](06-dtos-adapters-and-policies.md),
-[publicación de eventos](10-publication-of-events-of-inventory.md) y
-[refactorización](../reuse-and-refactoring/04-refactoring-and-extension.md). Los códigos **Patrones** de los casos
+Los capítulos de detalle completan [políticas y adaptación de datos](06-dtos-adapters-and-policies.md)
+y [refactorización](../reuse-and-refactoring/04-refactoring-and-extension.md). Los códigos **Patrones** de los casos
 son enlaces a estas colaboraciones; no sustituyen su evidencia de aplicación.
 
 ### Estructura por dominio, capas y fronteras
@@ -78,9 +77,11 @@ flowchart TB
 Los controllers inyectan las funciones del contexto en handlers compartidos. Las
 fachadas fijan el tipo y delegan en el servicio común, conservando reglas y transacciones.
 
-### Transacción, eventos y auditoría
+<span id="transacción-eventos-y-auditoría"></span>
 
-**Identificador:** `DIA-PAT-DIN-001`. **Pregunta:** ¿qué módulos implementan transacción, eventos y auditoría?
+### Transacción y auditoría
+
+**Identificador:** `DIA-PAT-DIN-001`. **Pregunta:** ¿qué módulos implementan transacción y auditoría?
 **Leyenda:** flechas = uso; el handler recibe el servicio por configuración.
 **Fuente:** imports de los archivos nombrados.
 
@@ -90,16 +91,14 @@ flowchart TB
     adapter --> service["goodsReceiptService.js"]
     service --> persistence["baseRepository.getDb<br/>cliente y callback tx"]
     service --> writes["referenceNumberService<br/>movementService<br/>tx recibido"]
-    handler --> events["utils/socketUtils.js<br/>emitInventoryUpdated"]
     app["src/app.js"] --> audit["middleware/auditMiddleware.js"]
     audit --> auditService["services/audit/auditService.js"]
     auditService --> persistence
 ```
 
-La traza parte del controller propietario y permite distinguir código ejecutado dentro
-del callback de Prisma de efectos posteriores. `getDb(tx)` está implementado en
-[`baseRepository.js`](../../../../../src/repository/baseRepository.js), el publicador en
-[`socketUtils.js`](../../../../../src/utils/socketUtils.js) y la auditoría transversal en
+La traza permite distinguir código ejecutado dentro del callback de Prisma de la
+auditoría posterior a la respuesta. `getDb(tx)` está implementado en
+[`baseRepository.js`](../../../../../src/repository/baseRepository.js) y la auditoría transversal en
 [`auditMiddleware.js`](../../../../../src/middleware/auditMiddleware.js). Los diagramas técnicos
 de cada mutación sustituyen los comodines por los servicios y escrituras exactos.
 

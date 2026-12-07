@@ -33,10 +33,8 @@ flowchart LR
         domain["Servicios<br/>por dominio"]
         persistence["Persistencia<br/>repositories y Prisma"]
         excel["Worker temporal<br/>para archivos Excel"]
-        events["Publicación Socket.IO<br/>notificaciones"]
         routes --> controllers --> domain --> persistence
         domain -. "análisis de Excel" .-> excel
-        controllers -. "después de completar operación" .-> events
     end
 
     database[("PostgreSQL")]
@@ -47,8 +45,7 @@ flowchart LR
 
 Las capas de la API son responsabilidades dentro de la aplicación, no servicios
 desplegados por separado. El worker se crea durante el procesamiento de Excel y no
-es otro servicio. Socket.IO se muestra como publicación del backend; la versión actual
-de Vue no se suscribe a ese canal. Para la distribución de procesos y alojamiento,
+es otro servicio. Para la distribución de procesos y alojamiento,
 consulte la [vista física](physical/index.md); para detalles de la API, su
  [arquitectura backend](../../../../back/docs/architecture/index.md#arquitectura-aplicada-a-la-api).
 

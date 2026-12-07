@@ -128,9 +128,6 @@ La evidencia actual está en `formValidationParityTest`, `scriptDataTest`,
 `catalogControllersDbTest` y `apiWriteValidationDbTest`; los recorridos Vue están
 en su [guía de pruebas](../../../../front/docs/testing/design/07-shared.md#seguridad-de-texto-y-avisos).
 
-Las notificaciones de inventario se emiten después de completar la operación
-correspondiente. Un error posterior al commit no debe presentarse como un rollback
-de datos ya confirmados; los contratos y pruebas distinguen ambos resultados.
 
 La auditoría actual posterior a la respuesta no garantiza atomicidad con la escritura.
 Si el caso exige esa garantía, su registro debe incorporarse a la transacción; las

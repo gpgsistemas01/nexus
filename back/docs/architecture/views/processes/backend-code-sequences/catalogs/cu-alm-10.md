@@ -1,7 +1,7 @@
 <a id="cu-alm-10"></a>
 # `CU-ALM-10` — Registrar merma
 
-**Patrones:** `[BE-P01](../../../development/design-and-construction-patterns/03-patterns-in-code.md#pipeline-dto-y-políticas-declarativas)`, `[BE-P03](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`, `[BE-P04](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`, `[BE-P05](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`.
+**Patrones:** `[BE-P01](../../../development/design-and-construction-patterns/03-patterns-in-code.md#pipeline-dto-y-políticas-declarativas)`, `[BE-P03](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`, `[BE-P04](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`.
 
 ## Participantes y trazabilidad
 
@@ -23,7 +23,6 @@ uno tiene un nodo propio, aunque no ejecute una delegación durante la petición
 | `Domain` | control | [`wasteService.js`](../../../../../../src/services/warehouse/wastes/wasteService.js) |
 | `Measurements` | control | [`wasteHelpers.js`](../../../../../../src/services/warehouse/wastes/wasteHelpers.js) |
 | `Entry` | control | [`wasteStockEntryService.js`](../../../../../../src/services/warehouse/wastes/wasteStockEntryService.js) |
-| `Socket` | control | [`socketUtils.js`](../../../../../../src/utils/socketUtils.js) |
 | `ErrorHandler` | control | [`errorMiddleware.js`](../../../../../../src/middleware/errorMiddleware.js) |
 | `ValidationRules` | control | [`wasteValidations.js`](../../../../../../src/validators/forms/wasteValidations.js) |
 | `Templates` | control | [`wasteMaterialService.js`](../../../../../../src/services/warehouse/wastes/wasteMaterialService.js) |
@@ -89,7 +88,6 @@ sequenceDiagram
     participant Templates@{ "type": "control" } as wasteMaterialService.js
     participant Measurements@{ "type": "control" } as wasteHelpers.js
     participant Entry@{ "type": "control" } as wasteStockEntryService.js
-    participant Socket@{ "type": "control" } as socketUtils.js
     participant ErrorHandler@{ "type": "control" } as errorMiddleware.js
 
     Controller->>Templates: findWasteMaterialTemplates({ search, skip, take, supplierId })
@@ -123,7 +121,6 @@ sequenceDiagram
     end
     alt Registro confirmado
         Domain-->>Controller: createWaste(): Promise[Waste]
-        Controller->>Socket: emitInventoryUpdated({ context: 'waste', source: 'waste-created' })
         Controller-->>Client: HTTP 200 { waste, code: CREATED_WASTE }
     else AppError propagado
         Domain-->>Controller: throw AppError { code, message, meta, statusCode }

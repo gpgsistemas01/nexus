@@ -98,6 +98,12 @@ const chooseFirst = async (page: Page, scope: Locator, label: string, matching?:
   await options.first().click();
 };
 
+const externalProviderRow = (page: Page) =>
+  page
+    .getByRole('row')
+    .filter({ has: page.getByRole('cell', { name: /^(ROUTER|INSTALACIONES)$/i }) })
+    .filter({ has: page.getByRole('cell', { name: 'Sí', exact: true }) });
+
 const go = async (page: Page, route: string) => {
   await page.goto(route);
   await expect(page.locator('main h1')).toBeVisible({ timeout: 30_000 });
@@ -131,20 +137,26 @@ const chooseSelect = async (page: Page, dialog: Locator, label: string, name?: s
 const captureWorkflow = async (page: Page, filename: string, user: SessionUser) => {
   if (filename === '10a-external-providers-list.png') {
     await go(page, '/directorio/proveedores-externos');
-    await expect(
-      page.getByRole('cell', { name: 'Proveedor externo de ejemplo', exact: true }),
-    ).toBeVisible();
+    const row = await findInTablePages(
+      page,
+      externalProviderRow(page).first(),
+      'un proveedor externo de Router o Instalaciones',
+    );
+    await expect(row).toBeVisible();
     return;
   }
   if (filename === '10b-external-providers-edit.png') {
     await go(page, '/directorio/proveedores-externos');
-    await page.getByRole('button', { name: 'Editar proveedor externo', exact: true }).click();
-    const dialog = page.getByRole('dialog', { name: 'Editar proveedor externo', exact: true });
-    await expect(dialog.getByRole('textbox', { name: 'Nombre', exact: true })).toHaveValue(
-      'Proveedor externo de ejemplo',
+    const row = await findInTablePages(
+      page,
+      externalProviderRow(page).first(),
+      'un proveedor externo de Router o Instalaciones',
     );
+    await row.getByRole('button', { name: 'Editar proveedor externo', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Editar proveedor externo', exact: true });
+    await expect(dialog.getByRole('textbox', { name: 'Nombre', exact: true })).not.toHaveValue('');
     await expect(dialog.getByRole('combobox', { name: 'Área', exact: true })).toHaveValue(
-      'SISTEMAS',
+      /^(ROUTER|INSTALACIONES)$/i,
     );
     return;
   }
@@ -199,7 +211,10 @@ const captureWorkflow = async (page: Page, filename: string, user: SessionUser) 
   await openAction(page, 'Nueva salida');
   const issue = page.getByRole('dialog', { name: /Registrar salida/ });
   if (filename === '23c-issue-external-provider.png') {
-    await chooseFirst(page, issue, 'Área');
+    await chooseFirst(page, issue, 'Área', /^(ROUTER|INSTALACIONES)$/i);
+    await expect(issue.getByRole('combobox', { name: 'Área', exact: true })).toHaveValue(
+      /^(ROUTER|INSTALACIONES)$/i,
+    );
     await chooseSelect(page, issue, 'Tipo de solicitante', 'Proveedor externo');
     await expect(issue.getByRole('combobox', { name: 'Solicitante', exact: true })).toHaveCount(0);
     const provider = issue.getByRole('combobox', { name: 'Proveedor externo', exact: true });
@@ -209,10 +224,11 @@ const captureWorkflow = async (page: Page, filename: string, user: SessionUser) 
       .getByRole('listbox', { name: 'Proveedor externo' })
       .getByRole('option', { disabled: false })
       .first();
-    const empty = page.getByText('No hay resultados.', { exact: true }).filter({ visible: true });
-    await expect(available.or(empty).first()).toBeVisible();
-    if (await available.isVisible()) await available.click();
-    else await provider.press('Escape');
+    await expect(
+      available,
+      'Se necesita un proveedor externo activo para Router o Instalaciones.',
+    ).toBeVisible();
+    await available.click();
     return;
   }
   if (filename === '23d-issue-roll-strip.png') {

@@ -73,11 +73,16 @@ en la tabla y en las fichas móviles.
 ### Salidas a proveedores externos
 
 En Materiales, Consumibles y Mermas, Almacén y Sistemas pueden elegir **Proveedor
-externo** en **Tipo de solicitante** cuando el proveedor pide la salida. Después
-seleccione un proveedor activo del área elegida. El formulario pide un solo
-solicitante. Si cambia el tipo o el área, vuelva a seleccionar el solicitante.
-Desde el mismo selector, **Registrar proveedor externo** guarda el proveedor
-con el área de la salida y lo selecciona al volver al formulario.
+externo** en **Tipo de solicitante** cuando el proveedor pide la salida. Seleccione
+primero el área y después el tipo: el selector muestra proveedores activos asociados
+a esa área. Actualmente, hay proveedores para Router e Instalaciones; en otras áreas
+la lista puede estar vacía. Si cambia el tipo o el área, vuelva a seleccionar el
+solicitante. El formulario admite sólo un solicitante.
+
+Con permiso y el encabezado editable, **Registrar proveedor externo** permite darlo
+de alta desde el selector y lo vincula al área de la salida. A diferencia de los
+otros registros desde selectores, esta acción puede aparecer sin escribir primero
+un nombre. El nuevo proveedor queda seleccionado al volver al formulario.
 
 Abra **Directorio comercial → Proveedores externos** para buscar, editar, reasignar el área
 o desactivar proveedores. Asigne un área a los registros **Sin área asignada**

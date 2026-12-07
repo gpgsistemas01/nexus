@@ -14,7 +14,6 @@ import {
 } from '../../../dtos/wasteDTO.js';
 import { sanitizeEmptyStrings } from '../../../utils/formattersUtils.js';
 import { getDataTableOrder, getDataTablePaging, getDataTableSearch } from '../../../utils/requestQueryUtils.js';
-import { emitInventoryUpdated } from '../../../utils/socketUtils.js';
 import { PERMISSIONS } from '../../../shared/constants/permissions.js';
 import { findWasteMaterialTemplates } from '../../../services/warehouse/wastes/wasteMaterialService.js';
 import { toInventoryStockView } from '../../../dtos/inventoryStockDTO.js';
@@ -67,8 +66,6 @@ export const registerWaste = async (req, res) => {
         operationId: req.body.operationId
     });
 
-    emitInventoryUpdated({ context: 'waste', source: 'waste-created' });
-
     return res.status(200).json({
         waste: toInventoryStockView(waste),
         code: successCodeMessages.CREATED_WASTE
@@ -102,8 +99,6 @@ export const editWasteStock = async (req, res) => {
         userId: req.user.id
     });
 
-    emitInventoryUpdated({ context: 'waste', source: 'waste-stock-adjustment-created' });
-
     return res.status(200).json({
         waste: toInventoryStockView(waste),
         code: successCodeMessages.UPDATED_WASTE
@@ -113,8 +108,6 @@ export const editWasteStock = async (req, res) => {
 export const registerWasteStockAddition = async (req, res) => {
     const stockEntryDto = createWasteDtoForStockAddition(req.body);
     const waste = await addWasteStock({ id: req.params.id, stockEntryDto, userId: req.user.id, operationId: req.body.operationId });
-
-    emitInventoryUpdated({ context: 'waste', source: 'waste-stock-added' });
 
     return res.status(200).json({ waste: toInventoryStockView(waste), code: successCodeMessages.UPDATED_WASTE });
 };

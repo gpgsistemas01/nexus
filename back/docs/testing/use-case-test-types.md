@@ -265,12 +265,11 @@ rechaza fracciones con la presentación persistida, comprueba ausencia de efecto
 parciales y admite enteros con costos decimales. El diseño y los datos están en
 [el registro selectivo](automated-test-case-index.md#cantidades-enteras-por-presentación).
 
-### Seguridad del canal de avisos
+### Seguridad de sesión
 
-`socketUtilsTest.js` (`CP-UNIT-RUN-002`) complementa los casos de consulta de
-inventario y movimientos: verifica sesión al conectar y permisos actuales antes
-de cada aviso. Es evidencia unitaria del canal, sin demostrar persistencia ni
-recorrido de navegador. `cookiesUtilsTest.js` mantiene la cobertura existente de
-cookies de alta y borrado en producción y desarrollo.
+`cookiesUtilsTest.js` mantiene la cobertura de emisión y borrado de cookies en
+producción y desarrollo. La cobertura de Socket.IO (`CP-UNIT-RUN-002`) se retiró
+con el transporte; si se implementan notificaciones, deberá restablecerse con sus
+requisitos de autenticación, permisos y consumidores definidos.
 
 `CP-INT-QTY-002` cubre compras y salidas de KILOGRAMOS/METRO LINEAL: medidas `1 × 1`, compra fraccionaria con costo total y surtidos parciales que actualizan stock y conversión por la cantidad efectiva.

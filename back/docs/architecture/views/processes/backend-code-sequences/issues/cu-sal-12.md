@@ -1,7 +1,7 @@
 <a id="cu-sal-12"></a>
 # `CU-SAL-12` — Surtir merma
 
-**Patrones:** `[BE-P01](../../../development/design-and-construction-patterns/03-patterns-in-code.md#pipeline-dto-y-políticas-declarativas)`, `[BE-P03](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`, `[BE-P04](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`, `[BE-P05](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`.
+**Patrones:** `[BE-P01](../../../development/design-and-construction-patterns/03-patterns-in-code.md#pipeline-dto-y-políticas-declarativas)`, `[BE-P03](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`, `[BE-P04](../../../development/design-and-construction-patterns/03-patterns-in-code.md#transacción-eventos-y-auditoría)`.
 
 ## Participantes y trazabilidad
 
@@ -26,7 +26,6 @@ uno tiene un nodo propio, aunque no ejecute una delegación durante la petición
 | `Movement` | control | [`wasteMovementService.js`](../../../../../../src/services/warehouse/wastes/wasteMovementService.js) |
 | `Stock` | control | [`wasteInventoryService.js`](../../../../../../src/services/warehouse/wastes/wasteInventoryService.js) |
 | `StockUpdateRepo` | control | [`stockUpdateRepository.js`](../../../../../../src/repository/warehouse/stockUpdateRepository.js) |
-| `Socket` | control | [`socketUtils.js`](../../../../../../src/utils/socketUtils.js) |
 | `ValidationRules` | control | [`wasteIssueValidations.js`](../../../../../../src/validators/forms/wasteIssueValidations.js) |
 | `FileBaseRepository` | control | [`baseRepository.js`](../../../../../../src/repository/baseRepository.js) |
 | `FileDatabaseUrl` | control | [`databaseUrl.js`](../../../../../../src/lib/databaseUrl.js) |
@@ -104,7 +103,6 @@ sequenceDiagram
     participant StockUpdateRepo@{ "type": "control" } as stockUpdateRepository.js
     participant Stock@{ "type": "control" } as wasteInventoryService.js
     participant Prisma@{ "type": "database" } as Prisma / PostgreSQL
-    participant Socket@{ "type": "control" } as socketUtils.js
 
     participant FileBaseRepository@{ "type": "control" } as baseRepository.js
 
@@ -139,7 +137,6 @@ sequenceDiagram
     Service->>Prisma: tx.wasteIssue.update({ where, data })
     alt Commit confirmado
         Service-->>Controller: updateWasteIssueDetails(): Promise[WasteIssue]
-        Controller->>Socket: emitInventoryUpdated({ context: 'waste', source: 'waste-issue-supplied' })
         Controller-->>Client: 200 { wasteIssue, code }
     else Stock insuficiente, estado inválido o error Prisma
         Prisma-->>Service: error de dominio o persistencia
