@@ -61,7 +61,21 @@ La búsqueda carga después de una breve pausa. Desplácese al final para ver m�
 3. Complete el formulario secundario y pulse **Guardar**.
 4. Confirme que el nuevo registro quedó seleccionado en el formulario principal.
 
-El botón aparece sólo con texto, permiso y búsqueda válida. Si el dato ya existe, selecciónelo. Un registro guardado permanece aunque cierre el formulario principal; cerrar el formulario secundario sin guardar conserva la captura principal.
+En los selectores de materiales, consumibles, proveedores de compras y clientes, el
+botón aparece después de escribir texto, cuando termina la búsqueda sin error y no
+hay una opción coincidente; también se requiere el permiso correspondiente. Si el
+dato ya existe, selecciónelo en lugar de duplicarlo. Un registro guardado permanece
+aunque cierre el formulario principal; cerrar el formulario secundario sin guardar
+conserva la captura principal.
+<!-- manual:end -->
+
+<!-- manual:any issues:external-providers-manage -->
+**Excepción: proveedor externo en Salidas.** Al elegir **Proveedor externo** como
+tipo de solicitante y seleccionar un área, el selector consulta los proveedores
+activos asociados a esa área. Al cambiar el área, hay que volver a elegir el
+proveedor. Almacén o Sistemas pueden registrar uno desde ese selector si el
+encabezado es editable; en este caso la acción puede aparecer sin escribir primero
+un nombre.
 <!-- manual:end -->
 
 ## Usar formularios
