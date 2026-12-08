@@ -27,6 +27,8 @@ export type CaptureFamily =
   'warehouse' | 'records' | 'catalogs' | 'purchases' | 'issues' | 'movements';
 
 export const WORKFLOW_CAPTURES: Record<string, CaptureFamily> = {
+  '08b-waste-edit.png': 'warehouse',
+  '08c-waste-adjust.png': 'warehouse',
   '10a-external-providers-list.png': 'issues',
   '10b-external-providers-edit.png': 'issues',
   '14a-user-person-edit.png': 'records',
@@ -135,6 +137,12 @@ const chooseSelect = async (page: Page, dialog: Locator, label: string, name?: s
 };
 
 const captureWorkflow = async (page: Page, filename: string, user: SessionUser) => {
+  if (filename === '08b-waste-edit.png' || filename === '08c-waste-adjust.png') {
+    await go(page, '/almacen/mermas');
+    await openAction(page, filename === '08b-waste-edit.png' ? 'Editar merma' : 'Ajustar stock');
+    await expect(page.getByRole('dialog').last()).toBeVisible();
+    return;
+  }
   if (filename === '10a-external-providers-list.png') {
     await go(page, '/directorio/proveedores-externos');
     const row = await findInTablePages(
@@ -302,7 +310,18 @@ export const captureRecipe = async (
   } else if (MOVEMENT_CAPTURES[filename]) {
     await go(page, `/movimientos/${MOVEMENT_CAPTURES[filename]}`);
   } else if (documentState) {
-    await openDocumentCapture(page, documentState);
+    const issueResourceOverride =
+      documentState.family === 'issues' && documentState.state === 'edit'
+        ? user.permissions.includes(P.GOODS_ISSUES_MANAGE)
+          ? 'materials'
+          : 'wastes'
+        : undefined;
+    await openDocumentCapture(page, documentState, { issueResourceOverride });
+    if (documentState.family === 'issues' && documentState.state === 'edit') {
+      const consultation = page.getByRole('dialog').last();
+      await consultation.getByRole('button', { name: 'Editar', exact: true }).click();
+      await expect(page.getByRole('dialog', { name: /^Editar salida/ })).toBeVisible();
+    }
   } else if (number === 1) {
     await page.goto('/inicio-sesion');
     await expect(page.getByRole('heading', { name: 'Iniciar sesión', exact: true })).toBeVisible();

@@ -2,20 +2,8 @@
 
 <!-- module:any reference -->
 
-Abra **Compras → Materiales** o **Consumibles**. Busque por folio, factura,
-proveedor, persona, artículo o fecha y pulse **Buscar**.
-
-<!-- module:end -->
-
-<!-- module:any compras-materiales -->
-
-Abra **Compras → Materiales**. Busque por folio, factura, proveedor, persona, artículo o fecha y pulse **Buscar**.
-
-<!-- module:end -->
-
-<!-- module:any compras-consumibles -->
-
-Abra **Compras → Consumibles**. Busque por folio, factura, proveedor, persona, artículo o fecha y pulse **Buscar**.
+Abra **Compras** y elija **Materiales** o **Consumibles**. Busque por folio,
+factura, proveedor, persona, artículo o fecha y pulse **Buscar**.
 
 <!-- module:end -->
 

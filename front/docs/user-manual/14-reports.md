@@ -42,30 +42,10 @@ Los alcances mensuales omiten los filtros de la tabla.
 
 <!-- module:any reference -->
 
-En Compras y Salidas, el Excel separa los registros en hojas por mes y año, por
-ejemplo **2026-01** y **2026-02**, en orden cronológico. Compras usa la fecha de
-recepción; Salidas de materiales, consumibles y mermas usa la fecha de solicitud,
-según el horario de Ciudad de México. Cada hoja de Compras calcula sus propios
-totales y resúmenes, sin incluir registros de otros meses. Los filtros siguen
-delimitando qué registros se exportan. Si no hay registros, se conserva una hoja
-con los encabezados del reporte.
-
-
-<!-- module:end -->
-
-<!-- module:any compras-materiales compras-consumibles -->
-
-El Excel separa las compras en hojas por mes y año (por ejemplo, **2026-01**),
-según la fecha de recepción en Ciudad de México. Cada hoja calcula sus propios
-totales y resúmenes. Los filtros delimitan qué registros se exportan.
-
-<!-- module:end -->
-
-<!-- module:any salidas-materiales salidas-consumibles salidas-mermas -->
-
-El Excel separa las salidas en hojas por mes y año (por ejemplo, **2026-01**),
-según la fecha de solicitud en Ciudad de México. Los filtros delimitan qué
-registros se exportan. Sin registros se conserva una hoja con los encabezados.
+Compras y Salidas separan los registros por mes y año, según el horario de
+Ciudad de México y en orden cronológico. Compras usa la fecha de recepción;
+Salidas, la fecha de solicitud. Cada hoja de Compras calcula sus propios totales.
+Si no hay registros, se conserva una hoja con los encabezados del reporte.
 
 <!-- module:end -->
 

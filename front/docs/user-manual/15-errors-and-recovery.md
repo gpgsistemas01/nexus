@@ -1,8 +1,7 @@
 # 15. Errores y recuperación
 
-Si aparece un aviso de error al enviar un formulario, lea el mensaje y pulse
-**Volver al formulario**. Se conservan sus datos; cerrar el aviso no repite el envío.
-Los errores junto a un campo se corrigen directamente en ese campo.
+Use la tabla para elegir una acción según el mensaje o estado. Antes de reenviar,
+compruebe si la operación ya se registró.
 
 ## Elegir la acción adecuada
 
