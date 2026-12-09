@@ -8,7 +8,7 @@
 flowchart TB
     R["routes/api<br/>materialApiRoute.js"]
     C["controllers/api<br/>materialController.js"]
-    S["services<br/>materialService.js<br/>supplierMaterialService.js"]
+    S["services<br/>materialService.js<br/>supplierMaterialService.js<br/>supplierMaterialStockService.js"]
     D["DTO<br/>materialDTO.js"]
     X["Colaboradores de dominio<br/>referenceNumberService.js<br/>movementHelpers.js<br/>y colaboradores"]
     V["Validadores<br/>materialValidations.js"]
@@ -27,7 +27,7 @@ flowchart TB
 | --- | --- |
 | routes/api · materialApiRoute.js | `src/routes/api/warehouse/`<br/>`materialApiRoute.js` |
 | controllers/api · materialController.js | `src/controllers/api/warehouse/`<br/>`materialController.js` |
-| services · adjustmentService.js · materialHelpers.js · y colaboradores | `src/services/warehouse/`<br/>`adjustmentService.js`<br/>`src/services/warehouse/materials/`<br/>`materialHelpers.js`<br/>`src/services/warehouse/materials/`<br/>`materialService.js`<br/>`src/services/warehouse/materials/`<br/>`supplierMaterialService.js` |
+| services · adjustmentService.js · materialHelpers.js · y colaboradores | `src/services/warehouse/`<br/>`adjustmentService.js`<br/>`src/services/warehouse/materials/`<br/>`materialHelpers.js`<br/>`src/services/warehouse/materials/`<br/>`materialService.js`<br/>`src/services/warehouse/materials/`<br/>`supplierMaterialService.js`<br/>`src/services/warehouse/materials/`<br/>`supplierMaterialStockService.js` |
 | DTO · materialDTO.js | `src/dtos/materialDTO.js` |
 | Colaboradores de dominio · referenceNumberService.js · movementHelpers.js · y colaboradores | `src/services/document/`<br/>`referenceNumberService.js`<br/>`src/services/inventory/movementHelpers.js`<br/>`src/services/inventory/movementService.js`<br/>`src/services/inventory/stockHelpers.js`<br/>`src/services/warehouse/`<br/>`presentationService.js`<br/>`src/services/warehouse/reasonService.js`<br/>`src/services/warehouse/supplierService.js`<br/>`src/services/warehouse/`<br/>`unitMeasureService.js` |
 | Validadores · materialValidations.js | `src/validators/forms/`<br/>`materialValidations.js` |

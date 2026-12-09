@@ -10,7 +10,7 @@ flowchart TB
     C["Controllers de salida<br/>material / consumable<br/>y reportes"]
     H["Handlers compartidos<br/>goodsIssueHandlers.js"]
     A["Adaptadores por tipo<br/>material / consumable"]
-    S["services<br/>goodsIssueService.js<br/>detailReturns/"]
+    S["services<br/>goodsIssueService.js<br/>goodsIssueDetailService.js<br/>goodsIssueRollCutService.js<br/>detailReturns/"]
     D["DTO<br/>goodsIssueDTO.js<br/>issueDTO.js"]
     X["Colaboradores de dominio<br/>referenceNumberService.js<br/>movementService.js<br/>y colaboradores"]
     P["baseRepository.js<br/>getDb(tx)"]
@@ -30,9 +30,9 @@ flowchart TB
 | controllers/api · consumableGoodsIssueController.js · consumableGoodsIssueReportController.js · y colaboradores | `src/controllers/api/warehouse/goodsIssues/`<br/>`consumables/`<br/>`consumableGoodsIssueController.js`<br/>`src/controllers/api/warehouse/goodsIssues/`<br/>`consumables/`<br/>`consumableGoodsIssueReportController.js`<br/>`src/controllers/api/warehouse/goodsIssues/`<br/>`materials/materialGoodsIssueController.js`<br/>`src/controllers/api/warehouse/goodsIssues/`<br/>`materials/`<br/>`materialGoodsIssueReportController.js` |
 | Handlers compartidos · goodsIssueHandlers.js | `src/controllers/api/warehouse/goodsIssues/`<br/>`shared/goodsIssueHandlers.js` |
 | Adaptadores por tipo · material / consumable | `src/services/warehouse/goodsIssues/`<br/>`consumables/consumableGoodsIssueService.js`<br/>`src/services/warehouse/goodsIssues/`<br/>`materials/materialGoodsIssueService.js` |
-| services · goodsIssueReturnService.js · goodsIssueDetailSelect.js · y colaboradores | `src/services/warehouse/goodsIssues/`<br/>`detailReturns/goodsIssueReturnService.js`<br/>`src/services/warehouse/goodsIssues/`<br/>`goodsIssueDetailSelect.js`<br/>`src/services/warehouse/goodsIssues/`<br/>`goodsIssueFulfillmentRules.js`<br/>`src/services/warehouse/goodsIssues/`<br/>`goodsIssueHelpers.js`<br/>`src/services/warehouse/goodsIssues/`<br/>`goodsIssueService.js` |
+| services · goodsIssueReturnService.js · goodsIssueDetailSelect.js · y colaboradores | `src/services/warehouse/goodsIssues/`<br/>`detailReturns/goodsIssueReturnService.js`<br/>`src/services/warehouse/goodsIssues/`<br/>`goodsIssueDetailSelect.js`<br/>`src/services/warehouse/goodsIssues/`<br/>`goodsIssueDetailService.js`<br/>`src/services/warehouse/goodsIssues/`<br/>`goodsIssueFulfillmentRules.js`<br/>`src/services/warehouse/goodsIssues/`<br/>`goodsIssueHelpers.js`<br/>`src/services/warehouse/goodsIssues/`<br/>`goodsIssueRollCutService.js`<br/>`src/services/warehouse/goodsIssues/`<br/>`goodsIssueService.js` |
 | DTO · goodsIssueDTO.js · issueDTO.js | `src/dtos/goodsIssueDTO.js`, `src/dtos/issueDTO.js` |
-| Colaboradores de dominio · referenceNumberService.js · movementService.js · y colaboradores | `src/services/document/`<br/>`referenceNumberService.js`<br/>`src/services/inventory/movementService.js`<br/>`src/services/inventory/stockHelpers.js`<br/>`src/services/warehouse/`<br/>`fulfillmentStatusService.js`<br/>`src/services/warehouse/issues/`<br/>`issueFulfillmentRules.js`<br/>`src/services/warehouse/issues/`<br/>`issueHeaderService.js`<br/>`src/services/warehouse/materials/`<br/>`supplierMaterialService.js` |
+| Colaboradores de dominio · referenceNumberService.js · movementService.js · y colaboradores | `src/services/document/`<br/>`referenceNumberService.js`<br/>`src/services/inventory/movementService.js`<br/>`src/services/inventory/stockHelpers.js`<br/>`src/services/warehouse/`<br/>`fulfillmentStatusService.js`<br/>`src/services/warehouse/issues/`<br/>`issueFulfillmentRules.js`<br/>`src/services/warehouse/issues/`<br/>`issueHeaderService.js`<br/>`src/services/warehouse/materials/`<br/>`supplierMaterialService.js`<br/>`src/services/warehouse/materials/`<br/>`supplierMaterialStockService.js` |
 | baseRepository.js · getDb(tx) | `src/repository/baseRepository.js` |
 
 

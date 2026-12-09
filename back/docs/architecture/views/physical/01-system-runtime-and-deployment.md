@@ -105,19 +105,20 @@ sano. Publicar Vue no requiere cambiar sus rutas, secretos ni base de datos.
 | Root Directory | Vacío. |
 | Dockerfile Path | `./Dockerfile`. |
 | Docker Build Context Directory | `.`. |
-| Docker Command | Sin sobrescribir; ejecuta el entrypoint y `npm start`. |
+| Docker Command | Sin sobrescribir; ejecuta el entrypoint y el comando de imagen `node src/server.js` (equivalente a `npm start`). |
 | Rama | La elegida para publicar; debe contener la versión de API compatible con el contrato consumido por Vue. |
-| Build Filters, si se usan | `back/**`, `Dockerfile` y `.dockerignore`. |
-| Health Check Path | Vacío usa la comprobación TCP de Render. `/api/auth/me` puede responder 401 y no sirve como health check. |
+| Build Filters, si se usan | Incluya `back/**`, `ops/**`, `Dockerfile` y `.dockerignore` para reconstruir cuando cambie el código o la configuración que usa la imagen. |
+| Health Check Path | Recomendado: `/health/ready`, que comprueba el estado del proceso y PostgreSQL. Vacío conserva la comprobación TCP de Render; `/api/auth/me` puede responder 401 y no sirve como health check. |
 
 La imagen usa el `PORT` de Render y fuerza `NODE_ENV=production`. Mantén
 `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET_ACCESS` y `JWT_SECRET_REFRESH` en las
 variables del servicio. Cambiar los secretos JWT invalida sesiones; no es un paso
 necesario para conectar Vue.
 
-Esta imagen usa Node 24. Si conservas un servicio con runtime Node, configura
-`NODE_VERSION=24.19.0` o una versión compatible con `back/package.json`; Node 22
-no ejecuta el motor SheetKit. Instalar Node localmente no modifica Render.
+Esta imagen usa Node 24. `back/package.json` admite `^24.14.1 || ^26.12.1`;
+Node 22 queda fuera de ese rango. Si conservas un servicio con runtime Node,
+configura `NODE_VERSION=24.19.0` o una versión admitida. Instalar Node localmente
+no modifica Render.
 
 El entrypoint aplica migraciones con `DIRECT_URL` por defecto. Si Render ya tiene
 un **Pre-Deploy Command** para migrar, utiliza una sola fase de migración y arranca
@@ -144,7 +145,7 @@ del mismo contenedor, no dos servicios permanentes.
 flowchart TB
     start["Iniciar contenedor<br/>NODE_ENV=production"] --> mode{"RUN_MIGRATIONS"}
     mode -->|"true · valor predeterminado"| direct{"¿DIRECT_URL disponible?"}
-    mode -->|"false"| application["Ejecutar npm start<br/>Node.js atiende solicitudes"]
+    mode -->|"false"| application["Ejecutar CMD<br/>node src/server.js"]
     mode -->|"Otro valor"| stop["Terminar con error<br/>Aplicación sin iniciar"]
     direct -->|"No"| stop
     direct -->|"Sí"| migrations["Prisma migrate deploy<br/>Conexión DIRECT_URL"]
