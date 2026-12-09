@@ -426,12 +426,14 @@ El catálogo cubre edición completa sin proveedor, bloqueo al vincularlo y vers
 
 | Diseño | Riesgo y requisitos | Nivel y técnica | Resultado esperado | Caso |
 | --- | --- | --- | --- | --- |
-| `DP-ISS-010` | `RF-ISS-004`, `RF-WST-002`: alta sin descuento, descuento parcial o surtido desde área operativa. | HTTP/Prisma; decisiones por permiso, opción y existencia suficiente/insuficiente; fracción de merma. | Alta y surtido completos en una transacción. Falta de stock revierte documento y movimientos. Permiso insuficiente devuelve 403 sin escrituras. Sin opción conserva pendiente. | `CP-INT-ISS-010` |
+| `DP-ISS-010` | `RF-ISS-004`, `RF-WST-002`: alta sin descuento, descuento parcial o surtido desde área operativa. | HTTP/Prisma; decisiones por permiso, opción y existencia suficiente/insuficiente; fracción de merma y conversión con más de dos decimales. | Alta y surtido completos en una transacción. Si se omite Cantidad de proyecto, persiste la conversión redondeada a dos decimales. Falta de stock revierte documento y movimientos. Permiso insuficiente devuelve 403 sin escrituras. Sin opción conserva pendiente. | `CP-INT-ISS-010` |
 
 `CP-INT-ISS-010` usa las fixtures privadas de `goodsIssueControllerDbTest.js` y
 `wasteIssueControllerDbTest.js`: Almacén y Sistemas surten al crear; un área
 operativa no puede forzarlo. Comprueba documento, saldo, cantidad entregada y
 movimientos en PostgreSQL; restaura stock y limpia sus documentos al finalizar.
+También comprueba que una conversión calculada de `10.615` se persiste como
+Cantidad de proyecto `10.62` cuando se omite ese campo.
 
 `CP-INT-CAT-MAT-002` (`RF-CAT-030`): `catalogControllersDbTest.js` combina nombre, tipo, presentación y unidad. Comprueba conteos y segunda página, selección de una presentación inactiva y rechazo con `CATALOG_FILTER_INVALID`.
 

@@ -1,7 +1,10 @@
 import { RecordVersionConflictError } from '../../../errors/concurrencyError.js';
 import { IssueSupplyQuantityConflict } from '../../../errors/warehouse/issueSupplyError.js';
 import { normalizeDecimal } from '../../../shared/utils/numberUtils.js';
-import { convertedQuantityDifference } from '../../../shared/inventory/stockQuantity.js';
+import {
+    convertedQuantityDifference,
+    roundConvertedQuantity
+} from '../../../shared/inventory/stockQuantity.js';
 import { assertPieceQuantity } from '../../inventory/stockHelpers.js';
 
 const FLOAT_EPSILON = 0.000001;
@@ -49,5 +52,7 @@ export const buildInitialIssueSupplyDetails = details => details.map(detail => (
     isSupplied: true,
     quantityToSupply: Number(detail.quantity),
     expectedSuppliedQuantity: 0,
-    projectConvertedQuantity: Number(detail.projectConvertedQuantity ?? detail.convertedQuantity)
+    projectConvertedQuantity: Number(
+        detail.projectConvertedQuantity ?? roundConvertedQuantity(detail.convertedQuantity)
+    )
 }));

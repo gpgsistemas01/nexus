@@ -113,7 +113,8 @@ permiso de surtido. Desmárquela para dejar la salida pendiente. Al marcarla, el
 alta y el descuento de existencias se confirman juntos. Si falta stock, el sistema
 revierte toda la operación.
 Antes de guardar, capture **Cantidad de proyecto** por partida en su unidad de
-conversión. Si deja el campo vacío, se usa la cantidad convertida.
+conversión. Si deja el campo vacío, se usa la cantidad convertida redondeada a dos
+decimales.
 <!-- manual:end -->
 
 Seleccione un cliente y artículos con una oferta de proveedor de compras ya registrada.

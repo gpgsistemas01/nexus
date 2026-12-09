@@ -533,10 +533,26 @@ describe('waste issue controller database integration', () => {
       expect(Number(saved.projectConvertedQuantity)).toBe(1.25);
       expect(Number(saved.convertedQuantityDifference)).toBe(Number(saved.convertedQuantity) - 1.25);
       expect(Number((await prisma.waste.findUniqueOrThrow({ where: { id: ids.waste } })).currentStock)).toBe(0.5);
+
+      await prisma.waste.update({
+        where: { id: ids.waste },
+        data: { base: 1.5, height: 14.153333 }
+      });
+      const defaultProjectIssue = await request(app).post('/waste-issues').send({
+        ...body,
+        details: [{ wasteId: ids.waste, quantity: 0.5 }]
+      }).expect(201);
+      const defaultProjectDetail = await prisma.wasteIssueDetail.findFirstOrThrow({
+        where: { wasteIssueId: defaultProjectIssue.body.wasteIssue.id }
+      });
+      expect(Number(defaultProjectDetail.convertedQuantity)).toBe(10.615);
+      expect(Number(defaultProjectDetail.projectConvertedQuantity)).toBe(10.62);
+      expect(Number(defaultProjectDetail.convertedQuantityDifference)).toBe(0);
+
       const count = await prisma.wasteIssue.count({ where: { createdById: ids.user } });
       await request(app).post('/waste-issues').send({ ...body, details: [{ wasteId: ids.waste, quantity: 1 }] }).expect(409);
       expect(await prisma.wasteIssue.count({ where: { createdById: ids.user } })).toBe(count);
-      expect(Number((await prisma.waste.findUniqueOrThrow({ where: { id: ids.waste } })).currentStock)).toBe(0.5);
+      expect(Number((await prisma.waste.findUniqueOrThrow({ where: { id: ids.waste } })).currentStock)).toBe(0);
       const path = `/waste-issues/${created.body.wasteIssue.id}/details`;
       await request(app).post(path).send({ details: [{ wasteId: ids.waste, quantity: 1 }] }).expect(409);
       const available = await prisma.waste.findUniqueOrThrow({ where: { id: ids.secondWaste } });
@@ -562,7 +578,12 @@ describe('waste issue controller database integration', () => {
       });
       expect(await prisma.wasteIssueDetail.findMany({ where: { wasteIssueId: expanded.id } })).toEqual([saved]);
       expect(await prisma.waste.findUniqueOrThrow({ where: { id: ids.secondWaste } })).toEqual(available);
-    } finally { await prisma.waste.update({ where: { id: ids.waste }, data: { currentStock: before.currentStock } }); }
+    } finally {
+      await prisma.waste.update({
+        where: { id: ids.waste },
+        data: { currentStock: before.currentStock, base: before.base, height: before.height }
+      });
+    }
   });
 
 });
