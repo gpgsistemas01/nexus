@@ -40,11 +40,11 @@ la construcción del cliente se detalla en [Prisma](06-prisma-and-persistence.md
 | --- | --- |
 | `admin` | Usuarios usan personas; catálogos administrables seleccionan modelos desde `constants/catalogs.js`; movimientos/reportes de administración delegan en `services/inventory`. Los dos primeros están bajo `services/admin`; los últimos tienen allí su transporte, no un servicio duplicado. |
 | `sales` | `clientService.js` mantiene clientes. `issueHeaderService.js` consulta clientes al construir encabezados de salidas. |
-| `warehouse/materials`, `consumables` | `consumableService.js` fija `MATERIAL_TYPES.CONSUMABLE` y delega en material/supplierMaterial. La relación proveedor–material y su stock viven en `supplierMaterialService.js`. |
+| `warehouse/materials`, `consumables` | `consumableService.js` fija `MATERIAL_TYPES.CONSUMABLE` y delega en material/supplierMaterial. `supplierMaterialService.js` conserva las consultas y operaciones de la oferta; las consultas y escrituras de existencias viven en `supplierMaterialStockService.js`. |
 | `warehouse/wastes` | Mermas conservan servicio, inventario, movimientos, ajustes y entrada de stock propios. Usan helpers de conversión/identidad de `inventory`, sin reutilizar toda la persistencia de materiales. |
 | `warehouse/goodsReceipts` | Adaptadores material/consumable configuran `type`; el núcleo coordina documento, detalles y movimiento. Corrección/cancelación tienen servicios separados. |
 | `warehouse/goodsIssues`, `wasteIssues`, `issues` | Salidas comparten encabezado/cumplimiento; los movimientos de merma usan `wastes/wasteMovementService.js`. Devoluciones y reglas específicas conservan sus propios módulos. |
-| `inventory`, `document` | Movimientos de material y consultas/reportes; folios anuales mediante el `tx` recibido directamente. `movementService.js` también importa `warehouse/materials/supplierMaterialService.js`: existe colaboración en ambos sentidos entre esos grupos, no una jerarquía estricta. |
+| `inventory`, `document` | Movimientos de material y consultas/reportes; folios anuales mediante el `tx` recibido directamente. `movementService.js` importa `warehouse/materials/supplierMaterialStockService.js`, mientras `materials/materialService.js` importa `inventory/stockHelpers.js`; existe colaboración en ambos sentidos entre esos grupos, no una jerarquía estricta. |
 | `authService`, `jwtService`, `roleService`, `audit` | Sesión/JWT, consulta de accesos y auditoría. `authMiddleware.js` y `auditMiddleware.js` invocan estos servicios desde la entrada HTTP. |
 
 ## Detalle por módulo

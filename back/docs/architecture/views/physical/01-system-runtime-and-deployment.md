@@ -105,19 +105,20 @@ sano. Publicar Vue no requiere cambiar sus rutas, secretos ni base de datos.
 | Root Directory | Vacío. |
 | Dockerfile Path | `./Dockerfile`. |
 | Docker Build Context Directory | `.`. |
-| Docker Command | Sin sobrescribir; ejecuta el entrypoint y `npm start`. |
+| Docker Command | Sin sobrescribir; ejecuta el entrypoint y el comando de imagen `node src/server.js` (equivalente a `npm start`). |
 | Rama | La elegida para publicar; debe contener la versión de API compatible con el contrato consumido por Vue. |
-| Build Filters, si se usan | `back/**`, `Dockerfile` y `.dockerignore`. |
-| Health Check Path | Vacío usa la comprobación TCP de Render. `/api/auth/me` puede responder 401 y no sirve como health check. |
+| Build Filters, si se usan | Incluya `back/**`, `ops/**`, `Dockerfile` y `.dockerignore` para reconstruir cuando cambie el código o la configuración que usa la imagen. |
+| Health Check Path | Recomendado: `/health/ready`, que comprueba el estado del proceso y PostgreSQL. Vacío conserva la comprobación TCP de Render; `/api/auth/me` puede responder 401 y no sirve como health check. |
 
 La imagen usa el `PORT` de Render y fuerza `NODE_ENV=production`. Mantén
 `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET_ACCESS` y `JWT_SECRET_REFRESH` en las
 variables del servicio. Cambiar los secretos JWT invalida sesiones; no es un paso
 necesario para conectar Vue.
 
-Esta imagen usa Node 24. Si conservas un servicio con runtime Node, configura
-`NODE_VERSION=24.19.0` o una versión compatible con `back/package.json`; Node 22
-no ejecuta el motor SheetKit. Instalar Node localmente no modifica Render.
+Esta imagen usa Node 24. `back/package.json` admite `^24.14.1 || ^26.12.1`;
+Node 22 queda fuera de ese rango. Si conservas un servicio con runtime Node,
+configura `NODE_VERSION=24.19.0` o una versión admitida. Instalar Node localmente
+no modifica Render.
 
 El entrypoint aplica migraciones con `DIRECT_URL` por defecto. Si Render ya tiene
 un **Pre-Deploy Command** para migrar, utiliza una sola fase de migración y arranca
@@ -144,7 +145,7 @@ del mismo contenedor, no dos servicios permanentes.
 flowchart TB
     start["Iniciar contenedor<br/>NODE_ENV=production"] --> mode{"RUN_MIGRATIONS"}
     mode -->|"true · valor predeterminado"| direct{"¿DIRECT_URL disponible?"}
-    mode -->|"false"| application["Ejecutar npm start<br/>Node.js atiende solicitudes"]
+    mode -->|"false"| application["Ejecutar CMD<br/>node src/server.js"]
     mode -->|"Otro valor"| stop["Terminar con error<br/>Aplicación sin iniciar"]
     direct -->|"No"| stop
     direct -->|"Sí"| migrations["Prisma migrate deploy<br/>Conexión DIRECT_URL"]
@@ -233,80 +234,92 @@ HTTP pendientes deben finalizar antes de desconectar Prisma. La configuración
 remota del proveedor debe apuntar su health check a `/health/ready`; no se cambia
 desde aquí.
 
-## Logs técnicos hacia Grafana Cloud
+## Enviar logs de Nexus a Grafana Cloud (Loki)
 
-El destino es el endpoint público de ingestión de Loki del stack. Copia el host
-y el ID de instancia de Loki desde **Grafana Cloud Portal → Loki → Details**.
+La API escribe sus logs en la salida del servicio (visible en **Render → Logs**).
+Grafana Alloy recoge esos logs y los reenvía a Loki, donde se consultan desde Explore.
 
-La API emite JSON Pino por stdout. En producción, el nivel predeterminado es
-`info` para conservar el arranque, el cierre y los resúmenes de importación.
-El perfil HTTP de producción omite éxitos rutinarios y conserva errores
-inesperados, eventos de seguridad y respuestas exitosas excepcionalmente lentas.
+### Consultar logs
 
-| Variable de la API | Valor y efecto |
+1. Abra **Explore** desde el menú lateral y seleccione **Loki**.
+2. En el selector de tiempo de la barra superior, elija **Last 7 days**.
+3. En el editor de la consulta A del panel central —no en **Outline**—
+   escriba `{job="nexus-api"}` y presione **Shift+Enter**.
+4. Para confirmar el evento de inicio de Render, use
+   `{job="nexus-api", environment="production"} | json | event="server_started"`.
+
+Si la página aparece completamente en blanco, Grafana no está mostrando su
+interfaz; todavía no se ha ejecutado una búsqueda. Recargue la página. Si el
+editor aparece pero la búsqueda no devuelve resultados, revise el rango y los logs
+del entorno donde corre la API.
+
+Para una prueba local, siga el procedimiento
+[Arrancar Node con logs en Grafana Cloud](../../../development/local-development.md#arrancar-node-con-logs-en-grafana-cloud).
+Ejecutar `npm run dev` por sí solo no inicia Alloy.
+
+### Configurar Render
+
+Agregue estas variables al **servicio web de la API**, no al sitio estático de Vue:
+
+| Variable | Qué debe contener |
 | --- | --- |
-| `LOG_LEVEL` | `info` en producción y `warn` en los demás ambientes. Configura el nivel mínimo de Pino. |
-| `LOG_SLOW_HTTP_MS` | Umbral positivo en milisegundos. El valor predeterminado es 1000. |
-| `LOG_HTTP_ROUTINE` | En producción, `true` habilita temporalmente los accesos rutinarios. Se registran a nivel `info`, o `debug` para rechazos esperados. En desarrollo, `false` los omite. |
+| `GRAFANA_LOKI_HOST` | Host de escritura que aparece en **Grafana Cloud Portal → Loki → Details**, sin `https://` ni rutas. |
+| `GRAFANA_LOKI_USERNAME` | ID de instancia de Loki que aparece en la misma sección. |
+| `GRAFANA_LOKI_TOKEN` o `GRAFANA_LOKI_TOKEN_FILE` | Token con permiso `logs:write`, como variable secreta o en un archivo legible por el proceso `node`. Use una sola opción. |
+| `NEXUS_ALLOY_ENABLED` | `true` para iniciar Alloy junto con la API. |
+| `NEXUS_LOG_ENVIRONMENT` | Etiqueta del ambiente; use `production` en Render. Si se omite, Render usa ese valor por defecto. |
 
-### VPS con Docker y systemd
+Si el token se guarda como archivo, Render lo monta como `nexus-loki-token`.
+La ruta predeterminada es `/etc/secrets/nexus-loki-token`; el proceso `node`
+debe poder leerlo. Después de guardar cambios, confirme que el nuevo despliegue
+terminó correctamente.
 
-`compose.logs.yml` es una sobreescritura para un host Linux con systemd y Docker.
-Valida la combinación desde la raíz con `docker compose -f docker-compose.yml
--f compose.logs.yml config --quiet`, usando la configuración del ambiente.
-Aplica ambos archivos en el siguiente arranque autorizado o recreación de la API.
-Docker etiqueta sus entradas del journal con `CONTAINER_TAG=nexus-api`.
-Configura en journald límites de espacio y retención acordes a los demás servicios
-del host. Usa este perfil para un solo ambiente de Nexus por host y journal.
+La API conserva sus logs en Render aunque Alloy no pueda enviarlos a Loki. Por eso,
+si un evento aparece en **Render → Logs** pero no en Explore, revise los mensajes de
+inicio de Alloy y las variables anteriores. La API puede seguir disponible aunque
+Alloy haya fallado; desactivar `NEXUS_ALLOY_ENABLED` y volver a desplegar permite
+desactivar este envío. Revise también el consumo de memoria antes de mantenerlo activo.
 
-Instala Grafana Alloy como servicio con acceso de lectura al journal de
-Docker, sin grupo `docker` ni acceso al socket. Copia los archivos de
-`ops/alloy/` a un directorio dedicado (por ejemplo `/etc/alloy/nexus/`) y apunta
-el servicio de Alloy a ese directorio. Deja su interfaz HTTP en loopback.
-Configura estas variables en el entorno de Alloy. Si usas systemd, puedes leerlas
-desde un `EnvironmentFile` exclusivo de Alloy con permisos restringidos.
-Para el servicio de Alloy configura sólo una de las dos opciones de token.
+En producción se registra el inicio, el cierre, los errores y las solicitudes
+excepcionalmente lentas; las solicitudes rutinarias exitosas se omiten. Por eso,
+no ver una línea por cada solicitud es esperado.
 
-| Variable de Alloy | Contenido |
-| --- | --- |
-| `NEXUS_LOG_ENVIRONMENT` | Nombre estable del ambiente, por ejemplo `staging`. |
-| `GRAFANA_LOKI_HOST` | Host de escritura de Loki que muestra Grafana Cloud, sin protocolo ni ruta. Alloy forma la URL HTTPS y añade `/loki/api/v1/push`. |
-| `GRAFANA_LOKI_USERNAME` | Identificador de usuario de Loki del stack. |
-| `GRAFANA_LOKI_TOKEN` | Token `logs:write` cargado desde el entorno. |
-| `GRAFANA_LOKI_TOKEN_FILE` | Ruta absoluta de un archivo con el token `logs:write`, legible sólo por Alloy y el administrador. |
+### Usar Grafana Cloud desde un VPS
 
-Antes de iniciar Alloy, ejecuta `alloy validate /etc/alloy/nexus` con las
-variables del servicio. Alloy filtra la etiqueta Docker y acepta sólo el esquema
-Pino `nexus.v1` y eventos de hasta 16 KB. El primer arranque limita la lectura del
-journal a una hora. En Grafana Explore selecciona Loki y consulta
-`{job="nexus-api",environment="staging"} | json | event="server_started"` después de
-un arranque de ensayo. Si no aparece, compara con
-`journalctl CONTAINER_TAG=nexus-api --since "15 min ago"` y revisa los logs de
-Alloy, sus permisos de lectura y la respuesta del destino. `requestId` es un campo
-del JSON que se puede consultar en Explore. Las etiquetas identifican el servicio
-y el ambiente. La auditoría y el historial de movimientos se consultan en PostgreSQL.
+Esta alternativa aplica sólo si la API corre en un VPS Linux con Docker y systemd.
+Si usa Render, siga la sección anterior.
 
-### Render
+1. Combine `docker-compose.yml` y `compose.logs.yml` y valide la configuración
+   desde la raíz del repositorio:
 
-Activa el recolector sólo en el servicio Docker de la API. El sitio estático Vue
-mantiene su configuración. Configura las variables anteriores y
-`NEXUS_ALLOY_ENABLED=true` en el servicio Docker. Guarda el token de escritura
-Loki como archivo secreto `nexus-loki-token`. El proceso usa
-`/etc/secrets/nexus-loki-token` si se omite `GRAFANA_LOKI_TOKEN_FILE`. El usuario
-`node` de la imagen debe poder leer ese archivo. El token queda fuera de las
-capas de la imagen y del contexto de build.
+   ```sh
+   docker compose -f docker-compose.yml -f compose.logs.yml config --quiet
+   ```
 
-Con la opción activada, el entrypoint inicia Alloy y la API dentro de la misma
-instancia. La API mantiene su salida stdout para Render. El recolector recibe
-sólo líneas JSON de hasta 16 KB por syslog UDP en loopback y comparte con el
-VPS el filtro Pino y la configuración de escritura TLS. El envío local tiene
-una cola acotada y puede perder eventos si Alloy está caído o el buffer se
-satura. Render conserva stdout como fuente operativa en esos casos. Alloy no
-es parte de la comprobación de disponibilidad de la API. Para una reversión
-operativa se puede desactivar la opción y volver a desplegar la API.
+2. Instale Alloy como servicio con acceso de sólo lectura al journal de Docker.
+   No le dé acceso al socket de Docker. Guarde la configuración en
+   `/etc/alloy/nexus/` y deje la interfaz web de Alloy accesible sólo desde el host.
+3. Configure `GRAFANA_LOKI_HOST`, `GRAFANA_LOKI_USERNAME`,
+   `NEXUS_LOG_ENVIRONMENT` y una sola opción de token. Si usa systemd, proteja el
+   archivo de variables para que sólo lo lean Alloy y el administrador.
+4. Valide la configuración antes de iniciar Alloy:
 
-Comprueba la presencia de `server_started` en Explore con el ambiente configurado
-y revisa el consumo de memoria de la instancia antes de mantener esta opción
-activa. El nombre del archivo, el ID de Loki y el host se configuran en la API,
-aunque los logs se consulten desde el panel de Grafana. Conserva el esquema y el
-flujo de migraciones existentes al cambiar la telemetría.
+   ```sh
+   alloy validate /etc/alloy/nexus
+   ```
+
+Alloy sólo envía logs de Nexus en formato JSON `nexus.v1` y de hasta 16 KB; los
+más grandes se descartan. En el primer inicio lee como máximo una hora del journal.
+Para comprobar `staging`, consulte
+`{job="nexus-api",environment="staging"} | json | event="server_started"`.
+Si no aparece, revise primero el journal de Nexus y después los logs y permisos
+del servicio Alloy:
+
+```sh
+journalctl CONTAINER_TAG=nexus-api --since "15 min ago"
+```
+
+La API establece el nivel de detalle: `LOG_LEVEL` es `info` en producción y
+`warn` en otros ambientes; `LOG_SLOW_HTTP_MS` establece el umbral de solicitudes
+lentas (1000 ms por defecto). En producción, `LOG_HTTP_ROUTINE=true` agrega
+temporalmente las solicitudes rutinarias y aumenta el volumen de logs.

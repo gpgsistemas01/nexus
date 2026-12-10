@@ -18,6 +18,7 @@ flowchart TB
     service["inventoryService"]
     selection["useInventorySelection"]
     catalog["materialCatalogService"]
+    pageRequest["pageRequest.ts"]
     http["apiClient.ts"]
     workspace --> page
     workspace --> auxiliary
@@ -31,7 +32,8 @@ flowchart TB
     editor --> service
     editor --> selection
     selection --> catalog
-    catalog --> http
+    catalog --> pageRequest
+    pageRequest --> http
     service --> http
 ```
 

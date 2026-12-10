@@ -2564,7 +2564,7 @@
     "exclusiveMaximum": 100000000,
     "multipleOf": 0.01,
     "pattern": "^\\d{1,8}(\\.\\d{1,2})?$",
-    "description": "Cantidad de proyecto por partida en la unidad de conversión. Sólo se aplica en el alta con surtido inmediato. Si se omite, se usa la conversión de la partida calculada por el servidor."
+    "description": "Cantidad de proyecto por partida en la unidad de conversión. Sólo se aplica en el alta con surtido inmediato. Si se omite, se usa la conversión de la partida calculada por el servidor y redondeada a dos decimales."
   },
   "GoodsIssueCreateRequest": {
     "type": "object",

@@ -59,7 +59,8 @@ el artículo. Los efectos persistidos remiten a
 
 `DP-VUE-ISS-002` verifica que las salidas parciales y surtidas muestran el proyecto
 registrado y permiten editar sólo el encabezado. El alta con surtido envía la
-cantidad de proyecto capturada. [Recorridos de Salidas](../../../tests/e2e/issues.spec.ts).
+cantidad de proyecto capturada; si se deja vacía, usa la conversión redondeada a
+dos decimales (`CP-INT-ISS-010`). [Recorridos de Salidas](../../../tests/e2e/issues.spec.ts).
 
 `CA-RF-ISS-006-2` verifica **Agregar detalles** en un documento surtido, con
 encabezado de sólo lectura y envío exclusivo de partidas nuevas. Tras el alta

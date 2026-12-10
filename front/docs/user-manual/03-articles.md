@@ -1,23 +1,17 @@
 # Artículos
 
-Abra **Almacén → Artículos**. La **Tabla de Artículos** reúne materiales y consumibles
-sin duplicarlos por proveedor. En **Filtros de búsqueda**, combine el nombre con
-**Tipo**, **Presentación** y **Unidad de medida**. Las presentaciones y
-unidades inactivas también se pueden buscar. Para consultar por proveedor, abra
-**Existencias de materiales** o **Existencias de consumibles**.
+Abra **Almacén → Artículos**. La tabla muestra materiales y consumibles una sola
+vez por identidad; no incluye proveedor, stock, costo ni estado activo. Combine
+**Nombre**, **Tipo**, **Presentación** y **Unidad de medida** en los filtros; las
+opciones inactivas también se pueden buscar. Para consultar stock por proveedor,
+abra **Existencias de materiales** o **Existencias de consumibles**.
 
 Pulse **Buscar** para ver las coincidencias desde la primera página y use
 **Limpiar filtros** para volver a la consulta general.
 
-La **existencia** reúne el saldo, el mínimo, el costo y el estado de un material o consumible con
-un proveedor específico. Una merma tiene su propio saldo. Al registrarla, seleccione
-el material de origen.
-
 ![Listado de artículos sin proveedor ni existencia.](images/11a-articles-list.png)
 
 ## Registrar y editar artículos
-
-La tabla incluye materiales y consumibles una vez por identidad, con tipo, presentación, unidad y medidas. No muestra proveedor, stock, costo ni Activo.
 
 1. Busque el nombre antes de registrar. Pulse **Nuevo artículo**.
 2. Capture **Nombre**, seleccione **Tipo**, **Presentación** y **Unidad de medida**.

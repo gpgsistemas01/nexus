@@ -1,4 +1,4 @@
-/** @typedef {{family: 'purchases'|'issues', resource: 'materiales'|'consumibles'|'mermas', state: 'canceled'|'partial'|'returned'|'correct'|'supply'|'return'}} DocumentCapture */
+/** @typedef {{family: 'purchases'|'issues', resource: 'materiales'|'consumibles'|'mermas', state: 'canceled'|'edit'|'partial'|'returned'|'correct'|'supply'|'return'}} DocumentCapture */
 
 /** @type {Record<string, DocumentCapture>} */
 export const DOCUMENT_STATE_CAPTURES = {};
@@ -31,6 +31,11 @@ for (const [index, resource] of /** @type {const} */ ([
         state: 'canceled',
     };
 }
+DOCUMENT_STATE_CAPTURES['23e-issue-edit.png'] = {
+    family: 'issues',
+    resource: 'materiales',
+    state: 'edit',
+};
 
 export class ManualExampleUnavailable extends Error {
     constructor(message) {

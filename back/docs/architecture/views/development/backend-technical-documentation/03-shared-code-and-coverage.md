@@ -150,7 +150,8 @@ import; la discontinua = contexto recibido y usado, no import de `baseRepository
 
 ```mermaid
 flowchart TB
-    movement["inventory/movementService.js"] --> supplier["materials/supplierMaterialService.js"]
+    supplier["materials/supplierMaterialService.js"] --> db
+    movement["inventory/movementService.js"] --> supplierStock["materials/supplierMaterialStockService.js"]
     movement --> helpers["inventory/stockHelpers.js<br/>movementHelpers.js"]
     movement --> db["repository/baseRepository.js<br/>getDb(tx)"]
     supplier --> db
@@ -174,7 +175,7 @@ El orden de escritura/rollback pertenece a las secuencias de procesos.
 | JWT/cookies | `services/jwtService.js`, `utils/cookiesUtils.js` y controllers de autenticación. No son estados del módulo funcional. |
 | Auditoría | `app.js` importa `auditMiddleware`; éste importa `auditService`, que usa `getDb` y `CriticalWriteAudit`. Su comportamiento asíncrono tiene una [secuencia única en procesos](../../processes/shared-runtime-behavior/01-write-audit.md). |
 | Prisma | `repository/baseRepository.js` selecciona cliente/tx; `lib/prisma.js` construye la instancia compartida con el cliente generado y `PrismaPg`. [Integración de Prisma](../code-structure/06-prisma-and-persistence.md). |
-| Errores/logging | `errors`, `messages`, `serviceErrorHandler` y `utils/logger.js`; se importan desde sus propietarios y el middleware final. |
+| Errores/logging | `errors`, `messages`, `serviceErrorHandler` y `utils/logger.js`; se importan desde sus propietarios y el middleware final. El logger emite JSON Pino con `log_schema=nexus.v1` y `server.js` marca el arranque con `event=server_started`. `ops/render/source.alloy` y `ops/alloy/config.alloy` asignan `job=nexus-api` y `environment=NEXUS_LOG_ENVIRONMENT`; `ops/alloy/pipeline.alloy` filtra por esquema. La consulta LogQL y la operación están en la [vista de ejecución](../../physical/01-system-runtime-and-deployment.md#enviar-logs-de-nexus-a-grafana-cloud-loki). |
 
 Las tablas son evidencia de composición: no contienen un orden de llamadas ni estados
 funcionales. Cambiar un import exige revisar los mapas afectados y su contrato; cambiar

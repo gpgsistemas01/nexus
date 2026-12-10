@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { resolveIssueSupplyChange } from '../../../../../src/services/warehouse/issues/issueSupplyRules.js';
+import {
+    buildInitialIssueSupplyDetails,
+    resolveIssueSupplyChange
+} from '../../../../../src/services/warehouse/issues/issueSupplyRules.js';
 import { resolveGoodsIssueDetailFulfillmentStatusName } from '../../../../../src/services/warehouse/goodsIssues/goodsIssueFulfillmentRules.js';
 import { recordedConvertedQuantityDifference } from '../../../../../src/shared/inventory/stockQuantity.js';
 
@@ -7,6 +10,16 @@ const current = { quantity: 2, convertedQuantity: 200, suppliedQuantity: null, i
 const requested = { isSupplied: true, projectConvertedQuantity: 250, quantityToSupply: 0.5, expectedSuppliedQuantity: 0 };
 
 describe('surtido por entregas y cantidad de proyecto independiente', () => {
+    it('usa la conversión redondeada como proyecto por defecto al surtir en el alta', () => {
+        expect(buildInitialIssueSupplyDetails([
+            { id: 'default-project', quantity: 2, convertedQuantity: 10.615 },
+            { id: 'entered-project', quantity: 2, convertedQuantity: 10.615, projectConvertedQuantity: 10.7 }
+        ])).toMatchObject([
+            { projectConvertedQuantity: 10.62 },
+            { projectConvertedQuantity: 10.7 }
+        ]);
+    });
+
     it('reconcilia diferencias calculadas y conserva las que no resultan de la fórmula anterior', () => {
         expect(recordedConvertedQuantityDifference(10.615, 10.62, -0.005)).toBe(0);
         expect(recordedConvertedQuantityDifference(10.615, 10.62, -1)).toBe(-1);

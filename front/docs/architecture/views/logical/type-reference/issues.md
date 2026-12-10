@@ -288,7 +288,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## IssueSupplyField.defineProps
 
-**Fuente:** [src/modules/issues/components/IssueSupplyField.vue](../../../../../src/modules/issues/components/IssueSupplyField.vue) · línea 10, columna 27. **Declaración:** SFC contract.
+**Fuente:** [src/modules/issues/components/IssueSupplyField.vue](../../../../../src/modules/issues/components/IssueSupplyField.vue) · línea 11, columna 27. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -303,7 +303,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## IssueSupplyField.defineEmits
 
-**Fuente:** [src/modules/issues/components/IssueSupplyField.vue](../../../../../src/modules/issues/components/IssueSupplyField.vue) · línea 16, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/issues/components/IssueSupplyField.vue](../../../../../src/modules/issues/components/IssueSupplyField.vue) · línea 17, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |

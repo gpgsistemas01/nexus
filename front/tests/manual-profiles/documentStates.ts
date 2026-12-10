@@ -18,12 +18,13 @@ import {
   normalizeIssueDocument,
 } from '../../src/modules/issues/mappers/issueResponseMapper.js';
 import {
+  canEditIssue,
   canSupplyIssue,
   canReturnIssue,
   getIssuePendingQuantity,
   getIssueReturnableQuantity,
 } from '../../src/modules/issues/issueRules.js';
-import type { IssueDetail } from '../../src/modules/issues/issue.js';
+import type { IssueDetail, IssueResource } from '../../src/modules/issues/issue.js';
 import { findPreparedDocument } from '../../scripts/manual/preparation.mjs';
 
 export { DOCUMENT_STATE_CAPTURES };
@@ -40,7 +41,7 @@ export const mockDocumentCapture = (
     : mockIssues(
         page,
         [...permissions],
-        capture.state === 'supply'
+        capture.state === 'supply' || capture.state === 'edit'
           ? 'Pendiente'
           : capture.state === 'partial'
             ? 'Surtido parcial'
@@ -59,9 +60,22 @@ const canReturnDetail = (detail: IssueDetail) =>
 export const openDocumentCapture = async (
   page: Page,
   capture: DocumentCapture,
-  { exampleLookupTimeout = 30_000 }: { exampleLookupTimeout?: number } = {},
+  {
+    exampleLookupTimeout = 30_000,
+    issueResourceOverride,
+  }: { exampleLookupTimeout?: number; issueResourceOverride?: IssueResource } = {},
 ) => {
-  const route = `/${capture.family === 'purchases' ? 'compras' : 'salidas'}/${capture.resource}`;
+  const resource =
+    capture.family === 'issues' && issueResourceOverride
+      ? issueResourceOverride
+      : capture.resource === 'materiales'
+        ? 'materials'
+        : capture.resource === 'consumibles'
+          ? 'consumables'
+          : 'wastes';
+  const routeResource =
+    resource === 'materials' ? 'materiales' : resource === 'consumables' ? 'consumibles' : 'mermas';
+  const route = `/${capture.family === 'purchases' ? 'compras' : 'salidas'}/${routeResource}`;
   await page.goto(route);
   await expect(page.locator('main h1')).toBeVisible({ timeout: 30_000 });
   const example = ['canceled', 'partial', 'returned'].includes(capture.state);
@@ -72,12 +86,6 @@ export const openDocumentCapture = async (
         'No se encontró un ejemplo dentro del tiempo de búsqueda. Se conserva la explicación del estado en el manual.',
       );
   };
-  const resource =
-    capture.resource === 'materiales'
-      ? 'materials'
-      : capture.resource === 'consumibles'
-        ? 'consumables'
-        : 'wastes';
   const purchaseResource = resource === 'consumables' ? 'consumables' : 'materials';
   const endpoint = `/api/warehouse/${
     capture.family === 'purchases'
@@ -94,6 +102,7 @@ export const openDocumentCapture = async (
         : canEditPurchase(purchase);
     }
     const issue = normalizeIssueRow(row, resource);
+    if (capture.state === 'edit') return canEditIssue(issue);
     if (capture.state === 'canceled') return issue.fulfillmentStatus === 'Cancelado';
     if (capture.state === 'partial')
       return canSupplyIssue(issue) && issue.fulfillmentStatus === 'Surtido parcial';
@@ -140,6 +149,7 @@ export const openDocumentCapture = async (
   if (!selected) {
     const descriptions = {
       canceled: 'documento cancelado',
+      edit: 'salida activa editable',
       partial: 'salida con surtido parcial',
       returned: 'salida con devolución registrada y saldo entregado',
       correct: 'compra editable con una partida activa para corregir',

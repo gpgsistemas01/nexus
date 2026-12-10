@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { VCheckbox } from 'vuetify/components/VCheckbox';
 import { VTextField } from 'vuetify/components/VTextField';
 import { isPiecePresentation } from '@nexus/piece-quantity';
+import { roundConvertedQuantity } from '@nexus/stock-quantity';
 import { getIssuePendingQuantity } from '../issueRules.js';
 import type { IssueDetail, IssueSupplyChanges } from '../issue.js';
 import { numberText } from '../../../shared/utils/formatNumbers.js';
@@ -46,7 +47,9 @@ const pendingQuantity = computed(() => getIssuePendingQuantity(props.item));
         min="0.01"
         step="0.01"
         :model-value="item.projectConvertedQuantity"
-        :placeholder="isInitial ? String(item.convertedQuantity) : undefined"
+        :placeholder="
+            isInitial ? String(roundConvertedQuantity(item.convertedQuantity)) : undefined
+        "
         :suffix="item.unitMeasure"
         :disabled="
             isDisabled ||

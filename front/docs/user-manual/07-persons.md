@@ -3,9 +3,8 @@
 ## Consultar personas
 
 Abra **Identidad y acceso → Personas**. La **Tabla de Personas** muestra el nombre
-y las responsabilidades de cada persona. Registrar una persona no crea una cuenta de ingreso.
-Use **Filtrar por columna** para localizar por nombre o por el texto de sus responsabilidades;
-puede combinarlo con los filtros de área y rol.
+y las responsabilidades de cada persona. Registrar una persona no crea una cuenta
+de ingreso.
 
 <!-- manual:any persons:write -->
 ## Registrar una persona
@@ -48,8 +47,9 @@ Los accesos de una cuenta se administran por separado en **Usuarios**.
 
 ## Filtrar la consulta
 
-Utilice **Filtrar por área** y **Filtrar por rol**, seleccione sus opciones y
-pulse **Buscar**. Si no aparece una persona, limpie los filtros y revise su nombre.
+Use **Filtrar por columna** para buscar por nombre o responsabilidad. Combine esos
+filtros con **Filtrar por área** o **Filtrar por rol** y pulse **Buscar**. Si no
+aparece una persona, limpie los filtros y revise su nombre.
 
 <!-- manual:any person:reports-read -->
 ## Exportar personas

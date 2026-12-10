@@ -4,41 +4,20 @@
 
 <!-- module:any reference -->
 
-Abra **Movimientos → Materiales**, **Consumibles** o **Mermas**. El historial
-explica los cambios de existencia. Esta tabla es de consulta.
+Abra **Movimientos** y elija **Materiales**, **Consumibles** o **Mermas**. El
+historial es de consulta; no modifica existencias.
 
 <!-- module:end -->
 
-<!-- module:any movimientos-materiales -->
-
-Abra **Movimientos → Materiales**. El historial explica los cambios de existencia. Esta tabla es de consulta.
-
-<!-- module:end -->
-
-<!-- module:any movimientos-consumibles -->
-
-Abra **Movimientos → Consumibles**. El historial explica los cambios de existencia. Esta tabla es de consulta.
-
-<!-- module:end -->
-
-<!-- module:any movimientos-mermas -->
-
-Abra **Movimientos → Mermas**. La fecha, el tipo y el folio identifican el
-movimiento. Después aparecen la merma, su proveedor y sus medidas. **Cambio de
-existencia** muestra el stock anterior, la cantidad del movimiento y el nuevo saldo.
-
-<!-- module:end -->
-
-1. Abra el contexto que corresponde al artículo.
-2. Si necesita un artículo concreto, seleccione primero **Proveedor** y después
+1. Si necesita un artículo concreto, seleccione primero **Proveedor** y después
    **Material**, **Consumible** o **Merma**.
-3. Complete **Fecha de inicio**, **Fecha de fin**, tipo o texto de búsqueda cuando
+2. Complete **Fecha de inicio**, **Fecha de fin**, tipo o texto de búsqueda cuando
    correspondan.
-4. Abra **Filtrar por columna** para limitar por fecha, tipo, folio, artículo,
+3. Abra **Filtrar por columna** para limitar por fecha, tipo, folio, artículo,
    medidas, proveedor o saldos; pulse **Aplicar filtros**.
-5. Pulse **Buscar** y recorra los resultados. Ambos filtros se combinan y abarcan
+4. Pulse **Buscar** y recorra los resultados. Ambos filtros se combinan y abarcan
    todas las páginas.
-6. Ordene por los encabezados disponibles o use **Limpiar filtros** para regresar
+5. Ordene por los encabezados disponibles o use **Limpiar filtros** para regresar
    a la consulta general.
 
 <!-- module:any reference movimientos-materiales -->

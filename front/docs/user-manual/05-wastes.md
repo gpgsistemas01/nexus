@@ -59,19 +59,17 @@ disponibles; **Cerrar detalles** termina esa consulta.
 <!-- manual:any wastes:write -->
 ## Registrar una merma
 
-**Antes de empezar.** Debe existir el material de referencia del proveedor. Para un
-rollo, el peso completo de origen con cono pertenece al material de referencia;
-el peso de la merma con cono y el cono corresponden a una unidad del sobrante.
-Tome los pesos en kilogramos y las medidas en metros.
+**Antes de empezar:** debe existir el material de referencia del proveedor. Para
+rollos, capture pesos en kg y medidas en metros; el peso del rollo es de referencia
+y los otros pesos corresponden a una unidad de merma.
 
-1. Pulse **Nueva merma** para abrir **Registrar merma**.
-2. Seleccione **Proveedor** y después **Material de referencia del proveedor**.
-3. Revise presentación y unidad heredadas; el nombre de la merma será el del material de referencia.
-4. Complete los pesos o las medidas habilitadas según la presentación.
-5. Revise la vista previa de las medidas calculadas.
-6. Capture **Stock mínimo**, **Costo máximo unitario**, **Activo**,
-   **Cantidad inicial** y **Observaciones**, según corresponda.
-7. Pulse **Guardar** una sola vez y compruebe el registro y su existencia.
+1. Pulse **Nueva merma**.
+2. Seleccione **Proveedor** y luego **Material de referencia del proveedor**.
+3. Confirme presentación y unidad; el nombre se toma del material de referencia.
+4. Capture los pesos o las medidas habilitadas y revise la vista previa.
+5. Capture **Stock mínimo**, **Costo máximo unitario**, **Activo**,
+   **Cantidad inicial** y **Observaciones**, según corresponda. Pulse **Guardar**
+   una vez y confirme el registro y su existencia.
 
 | Campo para rollos | Significado |
 | --- | --- |
@@ -88,8 +86,8 @@ Tome los pesos en kilogramos y las medidas en metros.
 
 ![Existencia inicial y observaciones de la merma antes de guardar.](images/09b-waste-stock.png)
 
-Capture el peso de una sola merma. Los pesos con cono deben superar el peso del
-cono. Revise las medidas calculadas antes de guardar.
+Capture los pesos de una unidad. Los pesos con cono deben superar el peso del cono;
+revise las medidas calculadas antes de guardar.
 <!-- manual:end -->
 
 <!-- manual:any wastes:add-stock -->
@@ -121,6 +119,8 @@ El nombre procede del material de referencia y no se edita. Proveedor, presentac
 unidad, medidas y pesos permanecen de consulta. El material de origen y la existencia
 se conservan. **Referencia histórica**
 muestra la muestra guardada; no debe recapturarla. Guarde y compruebe los datos actualizados.
+
+![Edición de una merma y sus campos modificables.](images/08b-waste-edit.png)
 <!-- manual:end -->
 
 <!-- manual:any wastes:adjust-stock -->
@@ -136,6 +136,8 @@ use **Agregar stock**.
    no escriba la diferencia que desea sumar o restar.
 5. Explique la corrección en **Observaciones** y pulse **Guardar**.
 6. Espere la confirmación, compruebe el saldo y consulte su movimiento cuando tenga acceso.
+
+![Formulario de ajuste con el saldo actual y el nuevo stock.](images/08c-waste-adjust.png)
 
 El ajuste conserva identidad y pesos. Ante un conflicto, siga
 [Errores y recuperación](15-errors-and-recovery.md#conflictos-de-edición).

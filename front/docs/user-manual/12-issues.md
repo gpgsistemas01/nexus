@@ -2,40 +2,14 @@
 
 <!-- module:any reference -->
 
-Abra **Salidas → Materiales**, **Consumibles** o **Mermas**. Aplique búsqueda,
-fechas, área o cumplimiento y pulse **Buscar**. Su cuenta sólo muestra las áreas autorizadas.
+Abra **Salidas** y elija **Materiales**, **Consumibles** o **Mermas**. Use búsqueda
+y filtros de artículo, fecha, área o cumplimiento. El listado se limita a las áreas
+autorizadas para su cuenta.
 
 <!-- module:end -->
 
-<!-- module:any salidas-materiales -->
-
-Abra **Salidas → Materiales**. Aplique búsqueda, artículo, fechas, área o cumplimiento y pulse **Buscar**. Su cuenta sólo muestra las áreas autorizadas.
-
-<!-- module:end -->
-
-<!-- module:any salidas-consumibles -->
-
-Abra **Salidas → Consumibles**. Aplique búsqueda, artículo, fechas, área o cumplimiento y pulse **Buscar**. Su cuenta sólo muestra las áreas autorizadas.
-
-<!-- module:end -->
-
-<!-- module:any salidas-mermas -->
-
-Abra **Salidas → Mermas**. Aplique búsqueda, artículo, fechas, área o cumplimiento y pulse
-**Buscar**. Su cuenta sólo muestra las áreas autorizadas. En las partidas,
-identifique la merma por nombre y proveedor, y revise medidas, presentación,
-cantidad solicitada y conversión. Los grupos **Surtido registrado**, **Captura de
-surtido** y **Devolución** muestran las cantidades de cada operación cuando
-corresponden.
-
-<!-- module:end -->
-
-Las cuentas operativas consultan las salidas de las áreas que tienen asignadas.
-Su tabla omite la columna **Área**. Si dispone de una sola área, permanece
+En cuentas operativas, la tabla omite **Área**. Si sólo tiene una asignada, queda
 seleccionada al limpiar filtros.
-
-El proveedor externo figura en **Solicitud** en el listado y en **Solicitante**
-en Excel. La columna **Área** muestra el área responsable.
 
 <!-- module:any reference salidas-materiales -->
 
@@ -139,7 +113,8 @@ permiso de surtido. Desmárquela para dejar la salida pendiente. Al marcarla, el
 alta y el descuento de existencias se confirman juntos. Si falta stock, el sistema
 revierte toda la operación.
 Antes de guardar, capture **Cantidad de proyecto** por partida en su unidad de
-conversión. Si deja el campo vacío, se usa la cantidad convertida.
+conversión. Si deja el campo vacío, se usa la cantidad convertida redondeada a dos
+decimales.
 <!-- manual:end -->
 
 Seleccione un cliente y artículos con una oferta de proveedor de compras ya registrada.
@@ -191,6 +166,8 @@ INTERNO**, el sistema propone el proyecto del área; conserve ese valor, ya que
 la validación exige que corresponda al área elegida. Cliente, área
 y permisos delimitan los selectores de asesor y solicitante; revise esas selecciones
 si cambia un dato del encabezado.
+
+![Edición de una solicitud de salida activa.](images/23e-issue-edit.png)
 <!-- manual:end -->
 
 ## Consultar y distinguir estados
@@ -198,6 +175,16 @@ si cambia un dato del encabezado.
 **Consultar salida** es la acción de cada fila del listado. Muestra estado,
 cantidades surtidas y devueltas, pendiente
 de surtir y saldo entregado de cada partida. **Regresar** cierra sin cambios.
+Si hay un proveedor externo, el listado lo muestra en **Solicitud** y Excel en
+**Solicitante**; **Área** identifica a la responsable.
+
+<!-- module:any salidas-mermas -->
+En Mermas, identifique cada partida por nombre y proveedor. Medidas, presentación,
+cantidad solicitada y conversión aparecen con el artículo. **Surtido registrado**,
+**Captura de surtido** y **Devolución** muestran las cantidades correspondientes
+cuando aplican.
+<!-- module:end -->
+
 En **Materiales**, al registrar o editar, el selector incluye las ofertas
 material-proveedor registradas aunque su stock sea 0; las inactivas permanecen
 deshabilitadas y un artículo sin oferta asociada no se puede agregar. La solicitud
