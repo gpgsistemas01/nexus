@@ -39,6 +39,20 @@ export const canReturnIssueDetail = (row: IssueDetail) =>
 export const getIssuePendingQuantity = (row: IssueDetail) =>
     roundTo(row.quantity - row.suppliedQuantity);
 
+export const getIssueDetailDeliveryState = (row: IssueDetail) => {
+    if (row.isCanceled || row.suppliedQuantity <= 0) return '';
+
+    if (
+        row.fulfillmentStatus === FULFILLMENT_STATUS_NAMES.COMPLETE ||
+        row.isOriginallySupplied ||
+        getIssuePendingQuantity(row) <= 0
+    ) {
+        return FULFILLMENT_STATUS_NAMES.COMPLETE;
+    }
+
+    return FULFILLMENT_STATUS_NAMES.PARTIAL;
+};
+
 export const getIssueQuantityUnit = (row: IssueDetail, quantity: number) => {
     if (row.rollGroup != null) return 'm lineales';
 

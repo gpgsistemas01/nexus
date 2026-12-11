@@ -175,10 +175,13 @@ si cambia un dato del encabezado.
 **Consultar salida** es la acción de cada fila del listado. Muestra estado,
 cantidades surtidas y devueltas, pendiente
 de surtir y saldo entregado de cada partida. **Regresar** cierra sin cambios.
+Una partida completamente surtida se distingue con fondo verde en la tabla y en
+su ficha móvil; una partida parcialmente surtida conserva su indicador propio.
 Si hay un proveedor externo, el listado lo muestra en **Solicitud** y Excel en
 **Solicitante**; **Área** identifica a la responsable.
 
 <!-- module:any salidas-mermas -->
+
 En Mermas, identifique cada partida por nombre y proveedor. Medidas, presentación,
 cantidad solicitada y conversión aparecen con el artículo. **Surtido registrado**,
 **Captura de surtido** y **Devolución** muestran las cantidades correspondientes
