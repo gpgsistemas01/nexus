@@ -3,6 +3,114 @@ import { catalogs, entryId, mockCatalogs } from './catalogFixtures.js';
 import { chooseOption } from './warehouseFixtures.js';
 import { acknowledgeFormError } from '../helpers/formFeedback.js';
 
+test('artículos: la unificación manual requiere el permiso específico', async ({ page }) => {
+  await mockCatalogs(page, ['material-catalogs:manage']);
+  await page.goto('/catalogos/materials');
+  await expect(page.getByRole('button', { name: 'Unificar artículos', exact: true })).toHaveCount(
+    0,
+  );
+});
+
+test('artículos: selecciona manualmente, revisa y confirma la unificación', async ({ page }) => {
+  const { store } = await mockCatalogs(page, ['material-catalogs:manage', 'materials:merge']);
+  const source = {
+    id: '11111111-1111-4111-8111-111111111111',
+    name: 'Artículo origen',
+    version: 2,
+    type: 'MATERIAL',
+    presentationId: 'presentation-1',
+    unitMeasureId: 'unit-1',
+    presentation: { name: 'ROLLO' },
+    unitMeasure: { name: 'METRO', symbol: 'm' },
+    base: 2,
+    height: 3,
+    _count: { supplierMaterials: 1 },
+  };
+  const target = {
+    ...source,
+    id: '22222222-2222-4222-8222-222222222222',
+    name: 'Artículo destino',
+    version: 4,
+  };
+  store.set('materials', [source, target]);
+  const revision = 'a'.repeat(64);
+  await page.route(`**/api/admin/catalogs/materials/${source.id}/merge-preview?**`, (route) =>
+    route.fulfill({
+      json: {
+        source: { ...source, sku: null },
+        target: { ...target, sku: null },
+        revision,
+        skuToRetain: null,
+        offers: {
+          moved: 1,
+          combined: 1,
+          combinations: [
+            {
+              supplierName: 'Proveedor Central',
+              sourceStock: '2',
+              targetStock: '5',
+              resultingStock: '7',
+            },
+          ],
+        },
+        references: {
+          goodsReceiptDetails: 1,
+          goodsIssueDetails: 0,
+          movementDetails: 0,
+          stockAdjustmentDetails: 0,
+          goodsReceiptDetailChanges: 0,
+          goodsIssueReturns: 0,
+          wasteRolls: 0,
+        },
+        affectedReferences: 1,
+      },
+    }),
+  );
+  let submitted: Record<string, unknown> | undefined;
+  await page.route(`**/api/admin/catalogs/materials/${source.id}/merge`, (route) => {
+    submitted = route.request().postDataJSON();
+    store.set('materials', [target]);
+    return route.fulfill({
+      json: {
+        code: 'MERGED_MATERIAL',
+        movedOffers: 2,
+        movedReferences: 1,
+        combinedOffers: 1,
+      },
+    });
+  });
+
+  await page.goto('/catalogos/materials');
+  await page.getByRole('button', { name: 'Unificar artículos', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Unificar artículos', exact: true });
+  const select = async (label: string, search: string) => {
+    const combobox = dialog.getByRole('combobox', { name: label, exact: true });
+    await combobox.click();
+    await combobox.fill(search);
+    await page.getByRole('option', { name: new RegExp(search) }).click();
+  };
+  await select('Artículo que se retirará', source.name);
+  await select('Artículo que se conservará', target.name);
+  await dialog.getByRole('button', { name: 'Revisar unificación', exact: true }).click();
+  await expect(dialog.getByText('2 + 5 = 7', { exact: false })).toBeVisible();
+  await expect(dialog.getByText(/1 referencias al artículo conservado/)).toBeVisible();
+  await expect(
+    dialog.getByRole('button', { name: 'Confirmar unificación', exact: true }),
+  ).toBeDisabled();
+  await dialog
+    .getByRole('textbox', { name: 'Motivo de la unificación' })
+    .fill('Unificación manual');
+  await dialog.getByRole('button', { name: 'Confirmar unificación', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('cell', { name: target.name, exact: true })).toBeVisible();
+  await expect(page.getByRole('cell', { name: source.name, exact: true })).toHaveCount(0);
+  expect(submitted).toEqual({
+    targetId: target.id,
+    expectedRevision: revision,
+    reason: 'Unificación manual',
+  });
+});
+
 test('catálogos: los nombres recibidos se muestran como texto sin crear HTML', async ({ page }) => {
   const { store } = await mockCatalogs(page);
   const name = '<img data-injected src=x onerror="window.__nexusInjected=true">';

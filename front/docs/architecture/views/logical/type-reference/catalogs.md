@@ -238,7 +238,7 @@ Required<CatalogValues>
 
 ## CatalogPage.defineProps
 
-**Fuente:** [src/modules/catalogs/pages/CatalogPage.vue](../../../../../src/modules/catalogs/pages/CatalogPage.vue) · línea 20, columna 27. **Declaración:** SFC contract.
+**Fuente:** [src/modules/catalogs/pages/CatalogPage.vue](../../../../../src/modules/catalogs/pages/CatalogPage.vue) · línea 21, columna 27. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -247,3 +247,48 @@ Required<CatalogValues>
 | Relación | Destino | Origen de la referencia |
 | --- | --- | --- |
 | dependency | [CatalogName](../../../../../src/modules/catalogs/catalog.ts) | `catalog` |
+
+## MaterialMergeDialog.defineEmits
+
+**Fuente:** [src/modules/catalogs/pages/MaterialMergeDialog.vue](../../../../../src/modules/catalogs/pages/MaterialMergeDialog.vue) · línea 17, columna 26. **Declaración:** SFC contract.
+
+| Miembro | Firma completa |
+| --- | --- |
+| `close` | `close: [];` |
+| `merged` | `merged: [message: string]` |
+
+## MergeMaterial
+
+**Fuente:** [src/modules/catalogs/services/materialMergeService.ts](../../../../../src/modules/catalogs/services/materialMergeService.ts) · línea 8, columna 1. **Declaración:** interface.
+
+| Miembro | Firma completa |
+| --- | --- |
+| `id` | `id: string;` |
+| `version` | `version: number;` |
+| `name` | `name: string;` |
+| `sku` | `sku: string \| null;` |
+| `type` | `type: string;` |
+| `base` | `base: string \| null;` |
+| `height` | `height: string \| null;` |
+| `presentationName` | `presentationName: string;` |
+| `unitMeasureName` | `unitMeasureName: string;` |
+| `unitMeasureSymbol` | `unitMeasureSymbol: string;` |
+
+## MaterialMergePreview
+
+**Fuente:** [src/modules/catalogs/services/materialMergeService.ts](../../../../../src/modules/catalogs/services/materialMergeService.ts) · línea 21, columna 1. **Declaración:** interface.
+
+| Miembro | Firma completa |
+| --- | --- |
+| `source` | `source: MergeMaterial;` |
+| `target` | `target: MergeMaterial;` |
+| `revision` | `revision: string;` |
+| `skuToRetain` | `skuToRetain: string \| null;` |
+| `offers` | `offers: { moved: number; combined: number; combinations: { supplierName: string; sourceStock: string; targetStock: string; resultingStock: string; }[]; };` |
+| `references` | `references: Record<string, number>;` |
+| `affectedReferences` | `affectedReferences: number;` |
+
+| Relación | Destino | Origen de la referencia |
+| --- | --- | --- |
+| association | [MergeMaterial](../../../../../src/modules/catalogs/services/materialMergeService.ts) | `source` |
+| association | [MergeMaterial](../../../../../src/modules/catalogs/services/materialMergeService.ts) | `target` |

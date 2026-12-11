@@ -68,10 +68,10 @@ construyen handlers, mediante componentes separados de las líneas de ejecución
 | Autenticación | `CU-AUT-01..02` | 2 | Completo |
 | Identidad y acceso | `CU-IDA-01..09` | 9 | Completo |
 | Almacén | `CU-ALM-01..27` | 27 | Completo |
-| Catálogos | `CU-CAT-01..26` | 26 | Completo |
+| Catálogos | `CU-CAT-01..27` | 27 | Completo |
 | Entradas | `CU-ENT-01..12` | 12 | Completo |
 | Salidas | `CU-SAL-01..21` | 21 | Completo |
-| **Total** | Seis grupos propietarios | **97** | **97 de 97** |
+| **Total** | Seis grupos propietarios | **98** | **98 de 98** |
 
 Los casos `CU-AUT-01` y `CU-AUT-02` se conservan aquí porque iniciar y cerrar sesión son
 objetivos funcionales con código propio, no para repetir la autenticación dentro de cada

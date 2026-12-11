@@ -5,6 +5,7 @@ import {
     registerCatalogEntry,
     removeMaterialCatalogEntry
 } from '../../../controllers/api/admin/catalogController.js';
+import { confirmMaterialMerge, getMaterialMergePreview } from '../../../controllers/api/admin/materialMergeController.js';
 import { PERMISSIONS } from '../../../shared/constants/permissions.js';
 import { authorizeUserApi, verifyApiTokenRequired } from '../../../middleware/authMiddleware.js';
 import { validate } from '../../../middleware/validatorMiddleware.js';
@@ -39,5 +40,17 @@ router.put(
 );
 
 router.delete('/materials/:id', removeMaterialCatalogEntry);
+
+router.get(
+    '/materials/:id/merge-preview',
+    authorizeUserApi(PERMISSIONS.MATERIALS_MERGE),
+    getMaterialMergePreview
+);
+
+router.post(
+    '/materials/:id/merge',
+    authorizeUserApi(PERMISSIONS.MATERIALS_MERGE),
+    confirmMaterialMerge
+);
 
 export default router;

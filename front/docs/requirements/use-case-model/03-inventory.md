@@ -54,7 +54,7 @@ direction LR
 
 **Identificador:** `DIA-VUE-CU-013`. **Pregunta:** ¿quién consulta y mantiene las identidades de artículos?
 
-**Fuente:** `APP_NAVIGATION`, permisos de catálogo y fichas `CU-ALM-25` a `CU-ALM-27`.
+**Fuente:** `APP_NAVIGATION`, permisos de catálogo y fichas `CU-ALM-25` a `CU-ALM-27` y `CU-CAT-27`.
 
 ```mermaid
 usecase-beta
@@ -68,6 +68,7 @@ direction LR
         articlesQuery("CU-ALM-25 Consultar artículos")
         articleCreate("CU-ALM-26 Crear artículo")
         articleEdit("CU-ALM-27 Editar artículo")
+        articleMerge("CU-CAT-27 Unificar artículos")
         materialOffer("CU-ALM-02 Crear existencia de material")
         consumableOffer("CU-ALM-18 Crear existencia de consumible")
     end
@@ -75,6 +76,7 @@ direction LR
     warehouse -- articlesQuery
     articlesQuery -- articleCreate
     articlesQuery -- articleEdit
+    warehouse -- articleMerge
     articleCreate ..>:extend materialOffer
     articleCreate ..>:extend consumableOffer
 ```

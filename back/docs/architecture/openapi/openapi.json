@@ -198,6 +198,12 @@
     "/api/admin/catalogs/materials/{id}": {
       "$ref": "./paths/admin.json#/~1api~1admin~1catalogs~1materials~1{id}"
     },
+    "/api/admin/catalogs/materials/{id}/merge-preview": {
+      "$ref": "./paths/admin.json#/~1api~1admin~1catalogs~1materials~1{id}~1merge-preview"
+    },
+    "/api/admin/catalogs/materials/{id}/merge": {
+      "$ref": "./paths/admin.json#/~1api~1admin~1catalogs~1materials~1{id}~1merge"
+    },
     "/api/warehouse/wastes/{id}/stock-additions": {
       "$ref": "./paths/warehouse.json#/~1api~1warehouse~1wastes~1{id}~1stock-additions"
     },
@@ -479,6 +485,84 @@
       },
       "MaterialResponse": {
         "$ref": "./components/warehouse-schemas.json#/MaterialResponse"
+      },
+      "MaterialMergeArticle": {
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "name",
+          "sku",
+          "type",
+          "presentation",
+          "unitMeasure",
+          "base",
+          "height"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "name": {
+            "type": "string"
+          },
+          "sku": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "MATERIAL",
+              "CONSUMABLE"
+            ]
+          },
+          "presentation": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "unitMeasure": {
+            "type": "object",
+            "required": [
+              "name",
+              "symbol"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "symbol": {
+                "type": "string"
+              }
+            }
+          },
+          "base": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "height": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
       },
       "WasteResponse": {
         "$ref": "./components/warehouse-schemas.json#/WasteResponse"
