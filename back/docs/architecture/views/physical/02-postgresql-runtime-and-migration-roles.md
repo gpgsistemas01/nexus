@@ -171,6 +171,13 @@ los comportamientos completos:
 
 ## Recuperación de una migración fallida por una tabla legada ausente
 
+La migración `20261210143000_merge_number_unit_material_names` consolida automáticamente
+artículos cuyos nombres difieren únicamente por el espacio entre un número y la unidad
+siguiente. Sólo crea grupos con la misma clasificación, presentación, unidad y medidas;
+conserva el nombre con espacio como identidad preferida, suma las ofertas compartidas
+por proveedor y redirige las referencias operativas e históricas. También impide nuevas
+identidades equivalentes mediante un índice único normalizado.
+
 La migración `20260805232000_merge_duplicate_materials` todavía consolida referencias
 históricas de `PurchaseRequisitionDetail`. Por eso, la tabla legada debe existir cuando
 esa migración se ejecuta, aunque el módulo de requisiciones ya no forme parte del
