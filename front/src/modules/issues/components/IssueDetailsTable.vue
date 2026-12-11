@@ -24,6 +24,7 @@ import {
     canRemoveIssueDetail,
     getIssuePendingQuantity,
     getIssueQuantityUnit,
+    getIssueDetailDeliveryState,
 } from '../issueRules.js';
 import { getIssueDetailAmounts, getIssueTotals } from '../issueDetails.js';
 import { ISSUE_CONFIG } from '../issueConfig.js';
@@ -199,13 +200,7 @@ const headers = computed<DataTableHeader<IssueDetail>[]>(() => {
 const numeric = ['base', 'height', 'quantity', 'suppliedQuantity', 'returnedQuantity'] as const;
 const sortBy = ref<DataTableSortItem[]>([]);
 
-const deliveryState = (item: IssueDetail) => {
-    if (item.isCanceled || item.suppliedQuantity <= 0) return '';
-
-    return item.isOriginallySupplied || getIssuePendingQuantity(item) <= 0
-        ? 'Surtido'
-        : 'Surtido parcial';
-};
+const deliveryState = (item: IssueDetail) => getIssueDetailDeliveryState(item);
 
 const deliveryClass = (item: IssueDetail) => {
     const state = deliveryState(item);
@@ -534,9 +529,12 @@ const sortValue = (item: IssueDetail, key: string): unknown => {
 :deep(.issue-detail--supplied > td) {
     background-color: color-mix(
         in srgb,
-        rgb(var(--v-theme-success)) 10%,
+        rgb(var(--v-theme-success)) 18%,
         rgb(var(--v-theme-surface))
     );
+}
+:deep(.issue-detail--supplied) {
+    box-shadow: inset 4px 0 rgb(var(--v-theme-success));
 }
 :deep(.issue-detail--partial),
 :deep(.issue-detail--partial > td) {

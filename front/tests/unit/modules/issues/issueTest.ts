@@ -26,6 +26,7 @@ import {
   resolveIssueEditMode,
   canSupplyIssue,
   canReturnIssue,
+  getIssueDetailDeliveryState,
 } from '../../../../src/modules/issues/issueRules.js';
 import { initialRecordQuery } from '../../../../src/shared/list.js';
 import { useIssueEditor } from '../../../../src/modules/issues/composables/useIssueEditor.js';
@@ -475,6 +476,23 @@ describe('salidas Vue: contratos y modos', () => {
     expect(canSupplyIssue(row)).toBe(supply);
     expect(canReturnIssue(row)).toBe(returns);
   });
+  it.each([
+    ['Pendiente', 0, 2, ''],
+    ['Surtido parcial', 1, 2, 'Surtido parcial'],
+    ['Surtido', 2, 2, 'Surtido'],
+  ] as const)(
+    'el estado visual del detalle %s usa el estado de entrega correspondiente',
+    (fulfillmentStatus, suppliedQuantity, quantity, expected) => {
+      const detail = {
+        ...document().details[0]!,
+        fulfillmentStatus,
+        suppliedQuantity,
+        quantity,
+      };
+
+      expect(getIssueDetailDeliveryState(detail)).toBe(expected);
+    },
+  );
   it('la selección distingue proveedor y material; agrupa sólo el mismo par', () => {
     const option = mapIssueItemOption(material, 'materials');
     const line = createIssueDetailDraft(option, 2, 'materials');
