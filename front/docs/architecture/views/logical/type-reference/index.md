@@ -2,13 +2,13 @@
 
 Generado desde `src/` con `npm run docs:generate`. No editar manualmente.
 
-Se inspeccionan 217 archivos TS/SFC y se describen 279 contratos declarados.
+Se inspeccionan 219 archivos TS/SFC y se describen 282 contratos declarados.
 
 | Ámbito | Contratos | Miembros directos |
 | --- | --- | --- |
 | [app](app.md) | 11 | 26 |
 | [auth](auth.md) | 11 | 22 |
-| [catalogs](catalogs.md) | 15 | 64 |
+| [catalogs](catalogs.md) | 18 | 83 |
 | [directory](directory.md) | 13 | 37 |
 | [identity](identity.md) | 21 | 89 |
 | [issues](issues.md) | 58 | 286 |

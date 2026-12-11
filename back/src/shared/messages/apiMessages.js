@@ -396,6 +396,7 @@ const successMessages = {
     [successCodeMessages.UPDATED_USER_PASSWORD]: '¡Contraseña actualizada exitosamente!',
     [successCodeMessages.UPDATED_CLIENT]: '¡Cliente actualizado exitosamente!',
     [successCodeMessages.MERGED_CLIENT]: 'Clientes unificados.',
+    [successCodeMessages.MERGED_MATERIAL]: 'Artículos unificados.',
     [successCodeMessages.UPDATED_CATALOG_ENTRY]: '¡Entrada de catálogo actualizada exitosamente!',
     [successCodeMessages.DELETED_CATALOG_ENTRY]: 'El artículo se eliminó correctamente.',
     [successCodeMessages.CREATED_WASTE]: '¡Merma registrada exitosamente!',

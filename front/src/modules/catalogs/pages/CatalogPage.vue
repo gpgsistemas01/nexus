@@ -10,10 +10,11 @@ import RecordListPanel from '../../../shared/components/RecordListPanel.vue';
 import CatalogTable from '../components/CatalogTable.vue';
 import ArticleCatalogFilters from '../components/ArticleCatalogFilters.vue';
 import CatalogEditorPage from './CatalogEditorPage.vue';
+import MaterialMergeDialog from './MaterialMergeDialog.vue';
 import { catalogDefinition, EMPTY_ARTICLE_FILTERS } from '../catalog.js';
 import { useCatalogList } from '../composables/useCatalogList.js';
 import { catalogService } from '../services/catalogService.js';
-import { confirmAction } from '../../../shared/ui/feedback.js';
+import { confirmAction, showSuccess } from '../../../shared/ui/feedback.js';
 import { ApiError } from '../../../shared/http/apiError.js';
 import type { ArticleFilters, CatalogEntry, CatalogName, CatalogTarget } from '../catalog.js';
 
@@ -36,6 +37,8 @@ const definition = catalogDefinition(props.catalog);
 const list = useCatalogList(props.catalog, onDenied);
 const { query, rows, total, isLoading, error } = list;
 const isArticleCatalog = props.catalog === 'materials';
+const canMerge = computed(() => isArticleCatalog && has(PERMISSIONS.MATERIALS_MERGE));
+const isMergeOpen = ref(false);
 const filters = ref<ArticleFilters>({ ...EMPTY_ARTICLE_FILTERS });
 const { search, applySearch, clearSearch } = useListSearch(list, () =>
     isArticleCatalog ? filters.value : {},
@@ -94,6 +97,12 @@ const removeArticle = async (entry: CatalogEntry) => {
     }
 };
 
+const merged = (message: string) => {
+    isMergeOpen.value = false;
+    void list.load();
+    void showSuccess(message);
+};
+
 onBeforeUnmount(() => removal.abort());
 
 onMounted(() => {
@@ -123,6 +132,13 @@ onMounted(() => {
         </template>
         <template #actions>
             <VBtn
+                v-if="canMerge"
+                variant="outlined"
+                @click="isMergeOpen = true"
+            >
+                Unificar artículos
+            </VBtn>
+            <VBtn
                 v-if="isArticleCatalog && canManage"
                 variant="outlined"
                 @click="isImportOpen = true"
@@ -151,6 +167,11 @@ onMounted(() => {
             @remove="removeArticle"
         />
     </RecordListPanel>
+    <MaterialMergeDialog
+        v-if="canMerge && isMergeOpen"
+        @close="isMergeOpen = false"
+        @merged="merged"
+    />
     <InventoryImportPage
         v-if="isImportOpen && session.user.value"
         :resource="ARTICLE_IMPORT_RESOURCE"

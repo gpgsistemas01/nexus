@@ -97,6 +97,19 @@ describe('políticas funcionales de acceso', () => {
         expect(permissions).toEqual([]);
     });
 
+    it.each([
+        [ROLE_KEYS.SYSTEM_ADMIN, DEPARTMENT_KEYS.SYSTEMS, true],
+        [ROLE_KEYS.WAREHOUSE_KEEPER, DEPARTMENT_KEYS.WAREHOUSE_AND_SUPPLY, true],
+        [ROLE_KEYS.COORDINATOR, DEPARTMENT_KEYS.WAREHOUSE_AND_SUPPLY, true],
+        [ROLE_KEYS.AUXILIARY, DEPARTMENT_KEYS.WAREHOUSE_AND_SUPPLY, false],
+        [ROLE_KEYS.WAREHOUSE_KEEPER, DEPARTMENT_KEYS.SYSTEMS, false],
+        [ROLE_KEYS.COORDINATOR, DEPARTMENT_KEYS.SYSTEMS, false],
+        [ROLE_KEYS.SYSTEM_ADMIN, DEPARTMENT_KEYS.WAREHOUSE_AND_SUPPLY, false]
+    ])('permite unificar artículos sólo para %s / %s = %s', (roleKey, departmentKey, expected) => {
+        const permissions = getGrantedPermissions([{ roleKey, departmentKey }]);
+        expect(permissions.includes(PERMISSIONS.MATERIALS_MERGE)).toBe(expected);
+    });
+
     describe('políticas de alcance de datos', () => {
         it.each([
             [{ roleKey: ROLE_KEYS.DIRECTOR, departmentKey: DEPARTMENT_KEYS.PRINTING }],

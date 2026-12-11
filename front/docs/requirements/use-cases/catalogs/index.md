@@ -22,6 +22,7 @@
 | [CU-CAT-24](cu-cat-24.md) | Consultar estado de cumplimiento. |
 | [CU-CAT-25](cu-cat-25.md) | Crear estado de cumplimiento. |
 | [CU-CAT-26](cu-cat-26.md) | Editar estado de cumplimiento. |
+| [CU-CAT-27](cu-cat-27.md) | Unificar artículos seleccionados manualmente. |
 
 ## Realización y verificación del cliente
 

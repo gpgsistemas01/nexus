@@ -58,3 +58,4 @@ Este capítulo forma parte del [catálogo de secuencias del código backend](../
 - [`CU-CAT-24` — Consultar estado de cumplimiento](cu-cat-24.md)
 - [`CU-CAT-25` — Crear estado de cumplimiento](cu-cat-25.md)
 - [`CU-CAT-26` — Editar estado de cumplimiento](cu-cat-26.md)
+- [`CU-CAT-27` — Unificar artículos seleccionados manualmente](cu-cat-27.md)

@@ -2149,5 +2149,262 @@
       "summary": "Eliminar artículo",
       "description": "Permite eliminar un artículo sin proveedores vinculados ni referencias de inventario. Requiere material-catalogs:manage o catalogs:manage."
     }
+  },
+  "/api/admin/catalogs/materials/{id}/merge-preview": {
+    "get": {
+      "operationId": "getMaterialMergePreview",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "targetId",
+          "in": "query",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Artículo que se conservará."
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Vista previa manual de compatibilidad, ofertas, referencias y revisión vigente.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "source",
+                  "target",
+                  "revision",
+                  "skuToRetain",
+                  "offers",
+                  "references",
+                  "affectedReferences"
+                ],
+                "properties": {
+                  "source": {
+                    "$ref": "#/components/schemas/MaterialMergeArticle"
+                  },
+                  "target": {
+                    "$ref": "#/components/schemas/MaterialMergeArticle"
+                  },
+                  "revision": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "skuToRetain": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "offers": {
+                    "type": "object",
+                    "required": [
+                      "moved",
+                      "combined",
+                      "combinations"
+                    ],
+                    "properties": {
+                      "moved": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "combined": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "combinations": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "supplierName",
+                            "sourceStock",
+                            "targetStock",
+                            "resultingStock"
+                          ],
+                          "properties": {
+                            "supplierName": {
+                              "type": "string"
+                            },
+                            "sourceStock": {
+                              "type": "string"
+                            },
+                            "targetStock": {
+                              "type": "string"
+                            },
+                            "resultingStock": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "references": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "affectedReferences": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "$ref": "../openapi.json#/components/responses/ValidationError"
+        },
+        "401": {
+          "$ref": "../openapi.json#/components/responses/Unauthorized"
+        },
+        "403": {
+          "$ref": "../openapi.json#/components/responses/Forbidden"
+        },
+        "409": {
+          "$ref": "../openapi.json#/components/responses/WriteConflict"
+        },
+        "500": {
+          "$ref": "../openapi.json#/components/responses/ServerError"
+        },
+        "503": {
+          "$ref": "../openapi.json#/components/responses/DatabaseSchemaUnavailable"
+        }
+      },
+      "tags": [
+        "Catálogos"
+      ],
+      "summary": "Revisar unificación manual de artículos",
+      "description": "Requiere material-catalogs:manage y el permiso específico materials:merge. Los artículos deben coincidir en tipo, presentación, unidad y medidas."
+    }
+  },
+  "/api/admin/catalogs/materials/{id}/merge": {
+    "post": {
+      "operationId": "confirmMaterialMerge",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "targetId",
+                "expectedRevision",
+                "reason"
+              ],
+              "properties": {
+                "targetId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "expectedRevision": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Unificación confirmada y auditada.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "code",
+                  "movedOffers",
+                  "movedReferences",
+                  "combinedOffers"
+                ],
+                "properties": {
+                  "code": {
+                    "const": "MERGED_MATERIAL"
+                  },
+                  "movedOffers": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "movedReferences": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "combinedOffers": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "$ref": "../openapi.json#/components/responses/ValidationError"
+        },
+        "401": {
+          "$ref": "../openapi.json#/components/responses/Unauthorized"
+        },
+        "403": {
+          "$ref": "../openapi.json#/components/responses/Forbidden"
+        },
+        "409": {
+          "$ref": "../openapi.json#/components/responses/WriteConflict"
+        },
+        "500": {
+          "$ref": "../openapi.json#/components/responses/ServerError"
+        },
+        "503": {
+          "$ref": "../openapi.json#/components/responses/DatabaseSchemaUnavailable"
+        }
+      },
+      "tags": [
+        "Catálogos"
+      ],
+      "summary": "Unificar artículos",
+      "description": "Requiere material-catalogs:manage y materials:merge. Consolida ofertas, traslada referencias y retira el origen en una transacción con auditoría."
+    }
   }
 }
