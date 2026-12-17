@@ -73,6 +73,11 @@ aporta id final o no avanza, falla antes de emitirlo. Así no repite filas sin l
 ni completa silenciosamente una exportación incompleta. Conserva memoria por bloque,
 orden estable y cancelación; no mantiene una colección de todos los ids exportados.
 
+En el Excel de Salidas, `reportController` deriva el acceso a costos de la sesión.
+`reportService` prepara el costo unitario y el importe de proyecto por partida
+autorizada. `warehouseReportExcel` escribe los encabezados, la fórmula y el importe
+calculado para lectores que no recalculan fórmulas.
+
 En cada petición protegida, el middleware de token llama una sola vez a
 `getLoggedUser` y conserva el resultado en `req.user` para autorización y controllers,
 incluido `/api/auth/me`. No se cachean permisos entre peticiones; la consulta carga

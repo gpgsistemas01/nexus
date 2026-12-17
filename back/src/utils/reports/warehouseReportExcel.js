@@ -1,4 +1,5 @@
 import { createFormulaCell } from '../reportExcelUtils.js';
+import { spreadsheetColumn } from '../spreadsheetUtils.js';
 import { INVENTORY_SPREADSHEET_COLUMNS } from '../../constants/inventorySpreadsheet.js';
 import { VAT_RATE, VAT_MULTIPLIER } from '../../shared/inventory/goodsReceiptCalculations.js';
 import { createWasteReportSummary } from '../../services/warehouse/wastes/wasteReportSummary.js';
@@ -35,10 +36,22 @@ const ISSUE_REPORT_HEADERS = [
     'Verificación histórica'
 ];
 
-export const buildIssueReportData = async function* (rows, { baseHeader = 'Base', heightHeader = 'Altura' } = {}) {
+export const buildIssueReportData = async function* (rows, {
+    baseHeader = 'Base',
+    heightHeader = 'Altura',
+    includeCosts = false
+} = {}) {
     let index = 0;
-    yield ISSUE_REPORT_HEADERS.map(header => ({ Base: baseHeader, Altura: heightHeader })[header] || header);
+    const costColumn = spreadsheetColumn(ISSUE_REPORT_HEADERS.length + 1);
+    yield [
+        ...ISSUE_REPORT_HEADERS.map(header => ({ Base: baseHeader, Altura: heightHeader })[header] || header),
+        ...(includeCosts ? ['Costo unitario de conversión', 'Costo de proyecto'] : [])
+    ];
     for await (const row of rows) {
+        const excelRow = index++ + 2;
+        const projectCost = includeCosts && row.projectCost != null
+            ? createFormulaCell(`ROUND(Q${ excelRow }*${ costColumn }${ excelRow },2)`, row.projectCost)
+            : null;
         yield [
             row.referenceNumber,
             row.requestDate,
@@ -59,15 +72,15 @@ export const buildIssueReportData = async function* (rows, { baseHeader = 'Base'
             row.projectConvertedQuantity,
             row.convertedQuantityDifference == null ? ''
                 : row.convertedQuantityDifference === convertedQuantityDifference(row.convertedQuantity, row.projectConvertedQuantity)
-                    ? createFormulaCell(`ROUND(ROUND(O${ index + 2 },2)-ROUND(Q${ index + 2 },2),2)`, row.convertedQuantityDifference)
+                    ? createFormulaCell(`ROUND(ROUND(O${ excelRow },2)-ROUND(Q${ excelRow },2),2)`, row.convertedQuantityDifference)
                     : row.convertedQuantityDifference,
             row.detailFulfillmentStatusName,
             row.historicalDeliveryReference ?? '',
             row.historicalDeliveryReason ?? '',
             row.historicalDeliveryRegisteredAt ?? '',
-            row.historicalDeliveryNote ?? ''
+            row.historicalDeliveryNote ?? '',
+            ...(includeCosts ? [row.maxUnitCost, projectCost] : [])
         ];
-        index++;
     }
 };
 

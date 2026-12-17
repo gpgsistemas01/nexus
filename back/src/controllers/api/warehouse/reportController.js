@@ -16,6 +16,7 @@ import { getDataTableOrder, getDataTableSearch, getDocumentItemId, isMonthlyRepo
 import { getReportMonthDateRange } from '../../../utils/formattersUtils.js';
 import { sendExcelReport, buildMonthlyReportSheets } from "../../../utils/reportExcelUtils.js";
 import { MATERIAL_TYPES } from '../../../shared/constants/inventory.js';
+import { hasPermission, PERMISSIONS } from '../../../shared/constants/permissions.js';
 
 const SHEET_NAME = 'Inventario';
 const FILENAME = 'reporte_inventario_materiales';
@@ -59,6 +60,8 @@ const buildIssueReportQuery = (req) => {
         departmentId: monthlyReport ? '' : req.query.departmentId || '',
         personId: monthlyReport ? '' : req.query.personId || '',
         itemId: monthlyReport ? '' : getDocumentItemId(req.query),
+        accesses: req.user?.accesses || [],
+        includeCosts: hasPermission(req.user, PERMISSIONS.INVENTORY_COSTS_READ),
         orderBy,
         orderDir
     };
@@ -88,14 +91,15 @@ export const exportWarehouseReportExcel = async (req, res) => {
 };
 
 export const buildGoodsIssueReportHandler = ({ findGoodsIssueReportRows, filename }) => async (req, res) => {
-    const rows = await findGoodsIssueReportRows({
-        ...buildIssueReportQuery(req),
-        accesses: req.user?.accesses || [],
-    });
+    const query = buildIssueReportQuery(req);
+    const rows = await findGoodsIssueReportRows(query);
 
     return sendExcelReport({
         res,
-        sheets: signal => buildMonthlyReportSheets(rows, { signal, buildData: buildIssueReportData, sheetName: GOODS_ISSUE_SHEET_NAME }),
+        sheets: signal => buildMonthlyReportSheets(rows, {
+            signal, sheetName: GOODS_ISSUE_SHEET_NAME,
+            buildData: monthRows => buildIssueReportData(monthRows, { includeCosts: query.includeCosts })
+        }),
         sheetName: GOODS_ISSUE_SHEET_NAME,
         reportMonth: isMonthlyReportQuery(req.query) ? req.query.reportMonth : undefined,
         filename
@@ -103,13 +107,17 @@ export const buildGoodsIssueReportHandler = ({ findGoodsIssueReportRows, filenam
 };
 
 export const exportWasteIssueReportExcel = async (req, res) => {
-    const rows = await findWasteIssueReportRows({ ...buildIssueReportQuery(req), accesses: req.user?.accesses || [] });
+    const query = buildIssueReportQuery(req);
+    const rows = await findWasteIssueReportRows(query);
 
     return sendExcelReport({
         res,
-        sheets: signal => buildMonthlyReportSheets(rows, { signal, sheetName: WASTE_ISSUE_SHEET_NAME, buildData: monthRows => buildIssueReportData(monthRows, {
-            baseHeader: 'Base de merma', heightHeader: 'Altura de merma'
-        }) }),
+        sheets: signal => buildMonthlyReportSheets(rows, {
+            signal, sheetName: WASTE_ISSUE_SHEET_NAME,
+            buildData: monthRows => buildIssueReportData(monthRows, {
+                baseHeader: 'Base de merma', heightHeader: 'Altura de merma', includeCosts: query.includeCosts
+            })
+        }),
         sheetName: WASTE_ISSUE_SHEET_NAME,
         reportMonth: isMonthlyReportQuery(req.query) ? req.query.reportMonth : undefined,
         filename: WASTE_ISSUE_FILENAME

@@ -3006,6 +3006,7 @@
   "/api/warehouse/reports/goods-issues/materials/excel": {
     "get": {
       "operationId": "getWarehouseReportsMaterialGoodsIssuesExcel",
+      "description": "Con inventory:costs-read, el Excel incluye el costo unitario guardado por partida y el costo calculado a partir de su cantidad de proyecto.",
       "security": [
         {
           "cookieAuth": []
@@ -3105,6 +3106,7 @@
   "/api/warehouse/reports/goods-issues/consumables/excel": {
     "get": {
       "operationId": "getWarehouseReportsConsumableGoodsIssuesExcel",
+      "description": "Con inventory:costs-read, el Excel incluye el costo unitario guardado por partida y el costo calculado a partir de su cantidad de proyecto.",
       "security": [
         {
           "cookieAuth": []
@@ -3204,6 +3206,7 @@
   "/api/warehouse/reports/waste-issues/excel": {
     "get": {
       "operationId": "getWarehouseReportsWasteIssuesExcel",
+      "description": "Con inventory:costs-read, el Excel incluye el costo unitario guardado por partida de merma y el costo calculado a partir de su cantidad de proyecto.",
       "security": [
         {
           "cookieAuth": []

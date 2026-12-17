@@ -30,6 +30,10 @@
 
 ## Condiciones de consulta y reporte
 
+- **Costos en Salidas (`RF-REP-002`):** cada hoja incluye el costo unitario guardado
+  por partida y el costo de proyecto con `inventory:costs-read`. El importe usa la
+  cantidad de proyecto mostrada, se redondea a dos decimales y queda vacío si falta
+  cantidad o costo unitario.
 - `RF-REP-003`, `RF-REP-006`, `RF-REP-007`, `RF-REP-009` y `RF-REP-012` son condiciones del
   reporte de mermas de `RF-REP-002`, no objetivos adicionales del actor.
 - **CA-RF-REP-008-1:** **Activos o con stock** aplica la unión de ambas condiciones;

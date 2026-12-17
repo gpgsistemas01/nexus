@@ -19,7 +19,7 @@ factura, proveedor, persona, artículo o fecha y pulse **Buscar**.
 1. Pulse **Nueva compra**. Seleccione primero un proveedor activo para habilitar los detalles y después la persona que recibe.
 2. Elija **Factura** o **Remisión**, capture el número cuando corresponda y revise la fecha.
 3. En el último renglón, seleccione un **Material** o **Consumible** para habilitar la captura. Ingrese **Cantidad** y **Costo por presentación**, y pulse **Agregar**.
-4. Repita para las demás partidas y revise cantidades e importes estimados.
+4. El foco vuelve al selector de artículo. Repita para las demás partidas y revise cantidades e importes estimados.
 5. Pulse **Guardar** y compruebe el folio y la existencia recibida.
 
 El nombre, las medidas, la presentación y la unidad de los artículos se muestran desde el catálogo de Materiales. Los importes conservan los valores de la compra.

@@ -1,13 +1,46 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const wasteFindMany = vi.fn();
+const goodsIssueFindMany = vi.fn();
+const wasteIssueFindMany = vi.fn();
 
 vi.mock('../../../../src/repository/baseRepository.js', () => ({
-  getDb: () => ({ waste: { findMany: wasteFindMany } })
+  getDb: () => ({
+    waste: { findMany: wasteFindMany },
+    goodsIssue: { findMany: goodsIssueFindMany },
+    wasteIssue: { findMany: wasteIssueFindMany }
+  })
 }));
 
 import { buildWasteReportSummary } from '../../../../src/services/warehouse/wastes/wasteReportSummary.js';
-import { findWasteReportRows } from '../../../../src/services/warehouse/reportService.js';
+import { findGoodsIssueReportRows, findWasteIssueReportRows, findWasteReportRows } from '../../../../src/services/warehouse/reportService.js';
+
+describe('costos del reporte de salidas', () => {
+  it.each([
+    ['materiales', findGoodsIssueReportRows, goodsIssueFindMany, { maxUnitCost: '2.015' }],
+    ['mermas', findWasteIssueReportRows, wasteIssueFindMany, { maxUnitCost: '2.015', waste: { maxUnitCost: '999' } }]
+  ])('usa el costo de %s, redondea al centavo y protege los importes', async (_, findRows, findMany, costSource) => {
+    const detail = { materialName: 'Lona', ...costSource };
+    findMany.mockResolvedValue([{ id: 'issue-1', requestDate: new Date('2026-10-02T10:00:00Z'), details: [
+      { ...detail, projectConvertedQuantity: '5' },
+      { ...detail, projectConvertedQuantity: '5.005' },
+      { ...detail, projectConvertedQuantity: null },
+      { materialName: 'Sin costo', projectConvertedQuantity: '5' },
+      { ...detail, projectConvertedQuantity: '0' }
+    ] }]);
+
+    const authorized = await Array.fromAsync(findRows({ includeCosts: true }));
+    expect(authorized.map(({ maxUnitCost, projectCost }) => [maxUnitCost, projectCost])).toEqual([
+      [2.015, 10.08], [2.015, 10.1], [2.015, null], [null, null], [2.015, 0]
+    ]);
+
+    const restricted = await Array.fromAsync(findRows());
+    for (const row of restricted) {
+      expect(row).not.toHaveProperty('maxUnitCost');
+      expect(row).not.toHaveProperty('projectCost');
+    }
+  });
+});
 
 describe('consulta del reporte de mermas', () => {
   beforeEach(() => vi.clearAllMocks());

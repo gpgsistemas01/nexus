@@ -11,6 +11,7 @@ import { createControllerTestApp } from '../../helpers/controllerTestHarness.js'
 import { readExcelReport } from '../../helpers/readExcelReport.js';
 import { DatabaseTableMissing } from '../../../src/errors/databaseError.js';
 import { createFormulaCell, sendExcelReport, buildMonthlyReportSheets } from '../../../src/utils/reportExcelUtils.js';
+import { buildIssueReportData } from '../../../src/utils/reports/warehouseReportExcel.js';
 
 const paths = vi.hoisted(() => ({ root: null }));
 vi.mock('node:os', () => ({ tmpdir: () => paths.root }));
@@ -81,6 +82,26 @@ describe('generación progresiva de reportes Excel', () => {
     const { rows } = await readExcelReport(response.body, 'Reporte');
     expect(rows).toEqual([['Proveedor', 'Material']]);
     expect(await readdir(paths.root)).toEqual([]);
+  });
+
+  it('escribe costos numéricos y deja vacío el costo de proyecto cuando falta cantidad o costo', async () => {
+    const data = buildIssueReportData([
+      { projectConvertedQuantity: 10, maxUnitCost: 1.234567, projectCost: 12.35 },
+      { projectConvertedQuantity: null, maxUnitCost: 1.234567 },
+      { projectConvertedQuantity: 10, maxUnitCost: null },
+      { projectConvertedQuantity: 5, maxUnitCost: 2.015, projectCost: 10.08 }
+    ], { includeCosts: true });
+    const { response, operation } = await exportData(data);
+    await operation;
+    const { sheet } = await readExcelReport(response.body, 'Reporte');
+
+    expect(sheet.getCell('X1').value).toBe('Costo unitario de conversión');
+    expect(sheet.getCell('Y1').value).toBe('Costo de proyecto');
+    expect(sheet.getCell('X2').value).toBe(1.234567);
+    expect(sheet.getCell('Y2').value).toEqual({ formula: 'ROUND(Q2*X2,2)', result: 12.35 });
+    expect(sheet.getCell('Y3').value).toBeNull();
+    expect(sheet.getCell('Y4').value).toBeNull();
+    expect(sheet.getCell('Y5').value).toEqual({ formula: 'ROUND(Q5*X5,2)', result: 10.08 });
   });
 
   it('aísla dos descargas simultáneas con el mismo nombre de archivo', async () => {
@@ -186,14 +207,21 @@ describe('totales mensuales de compras', () => {
     expect(await readdir(paths.root)).toEqual([]);
   });
   it('reinicia las fórmulas de Salidas en cada mes y conserva todas las filas', async () => {
-    const { buildIssueReportData } = await import('../../../src/utils/reports/warehouseReportExcel.js');
-    const rows = ['2026-01', '2026-02', '2026-01'].map((reportMonth, index) => ({ reportMonth, referenceNumber: `SAL-${index}`, convertedQuantity: 10, projectConvertedQuantity: 8, convertedQuantityDifference: 2 }));
-    const { response, operation } = await exportData(undefined, signal => buildMonthlyReportSheets(rows, { signal, sheetName: 'Salidas', buildData: buildIssueReportData }));
+    const rows = ['2026-01', '2026-02', '2026-01'].map((reportMonth, index) => ({
+      reportMonth, referenceNumber: `SAL-${index}`, convertedQuantity: 10,
+      projectConvertedQuantity: 8, convertedQuantityDifference: 2, maxUnitCost: 3, projectCost: 24
+    }));
+    const { response, operation } = await exportData(undefined, signal => buildMonthlyReportSheets(rows, {
+      signal, sheetName: 'Salidas', buildData: data => buildIssueReportData(data, { includeCosts: true })
+    }));
     await operation;
     const { workbook } = await readExcelReport(response.body);
     expect(workbook.getWorksheet('2026-01').rowCount).toBe(3);
     expect(workbook.getWorksheet('2026-02').rowCount).toBe(2);
-    for (const sheet of workbook.worksheets) expect(sheet.getCell('R2').formula).toBe('ROUND(ROUND(O2,2)-ROUND(Q2,2),2)');
+    for (const sheet of workbook.worksheets) {
+      expect(sheet.getCell('R2').formula).toBe('ROUND(ROUND(O2,2)-ROUND(Q2,2),2)');
+      expect(sheet.getCell('Y2').value).toEqual({ formula: 'ROUND(Q2*X2,2)', result: 24 });
+    }
     expect(workbook.getWorksheet('2026-01').getCell('R3').formula).toBe('ROUND(ROUND(O3,2)-ROUND(Q3,2),2)');
     expect(await readdir(paths.root)).toEqual([]);
   });

@@ -16,6 +16,8 @@ en ambas variantes.
 y que las activas conservan corrección/cancelación en Materiales y Consumibles.
 La transición de cancelación en Materiales vuelve a leer el documento y retira
 los botones de la partida cancelada.
+El alta con teclado comprueba que agregar una partida devuelve el foco al selector
+de artículo en Materiales y Consumibles.
 
 En Materiales y Consumibles, la fila nueva habilita cantidad, costo y **Agregar**
 al seleccionar un artículo. Si se limpia la selección o se agrega la partida,

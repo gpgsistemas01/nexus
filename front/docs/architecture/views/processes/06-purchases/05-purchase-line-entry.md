@@ -34,6 +34,7 @@ sequenceDiagram
             Editor->>Editor: nowrap: interaction.update('details',<br/>[...form.values.details, line])
             Line->>Line: nowrap: form.resetForm()
             Line->>Line: nowrap: items.updateSearch('')
+            Page->>Form: nowrap: focusArticle() después de nextTick()
         end
     end
 ```
@@ -46,3 +47,6 @@ sequenceDiagram
 [usePurchaseLineEntry.ts](../../../../../src/modules/purchases/composables/usePurchaseLineEntry.ts),
 [usePurchaseEditor.ts](../../../../../src/modules/purchases/composables/usePurchaseEditor.ts),
 [purchaseDetails.ts](../../../../../src/modules/purchases/purchaseDetails.ts).
+
+El formulario devuelve el foco al [selector compartido](../../../../../src/shared/components/RemoteSelect.vue)
+después de un agregado válido.
