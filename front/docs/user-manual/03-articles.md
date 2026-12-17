@@ -32,6 +32,7 @@ Almacén y Sistemas acceden a esta sección según su rol. El proveedor se vincu
 
 ![Formulario de alta de un artículo.](images/12a-article-form.png)
 
+<!-- manual:all materials:merge -->
 ## Unificar artículos similares
 
 1. En **Almacén → Artículos**, pulse **Unificar artículos**.
@@ -41,6 +42,7 @@ Almacén y Sistemas acceden a esta sección según su rol. El proveedor se vincu
 5. Escriba el motivo y pulse **Confirmar unificación**. El artículo destino permanece; las referencias operativas se trasladan y el nombre capturado en documentos históricos no cambia.
 
 Si los datos cambiaron desde la vista previa, genere otra revisión antes de confirmar. Si ocurre un error, no se aplica una parte de la unificación.
+<!-- manual:end -->
 
 ## Importar artículos desde Excel
 

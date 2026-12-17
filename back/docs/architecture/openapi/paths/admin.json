@@ -2295,7 +2295,7 @@
         "Catálogos"
       ],
       "summary": "Revisar unificación manual de artículos",
-      "description": "Requiere material-catalogs:manage y el permiso específico materials:merge. Los artículos deben coincidir en tipo, presentación, unidad y medidas."
+      "description": "Requiere materials:merge y acceso al catálogo mediante catalogs:manage o material-catalogs:manage. Los artículos deben coincidir en tipo, presentación, unidad y medidas."
     }
   },
   "/api/admin/catalogs/materials/{id}/merge": {
@@ -2404,7 +2404,7 @@
         "Catálogos"
       ],
       "summary": "Unificar artículos",
-      "description": "Requiere material-catalogs:manage y materials:merge. Consolida ofertas, traslada referencias y retira el origen en una transacción con auditoría."
+      "description": "Requiere materials:merge y acceso al catálogo mediante catalogs:manage o material-catalogs:manage. Consolida ofertas, traslada referencias y retira el origen en una transacción con auditoría."
     }
   }
 }
