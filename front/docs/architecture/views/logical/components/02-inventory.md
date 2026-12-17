@@ -70,7 +70,7 @@ precisa eventos y callbacks entre dominios.
 | Recurso | Encabezados y celdas |
 | --- | --- |
 | Materiales | Material, Medidas (Base/Altura), Stock actual, Stock Mínimo, Presentación y Conversión (Cantidad/Unidad). Costo/Activo según permiso. |
-| Mermas | Merma y proveedor, Medidas, Presentación, Pesos por unidad (Cono/Total con cono/Neto), Existencias (Stock actual/Stock mínimo) y Conversión (Cantidad/Unidad). Costo, estado y acciones según permiso. |
+| Mermas | Merma y proveedor, Medidas, Presentación, Pesos de la merma (cono, merma con cono y neto), Existencias (Stock actual/Stock mínimo) y Conversión (Cantidad/Unidad). La referencia del rollo completo se consulta aparte. Costo, estado y acciones según permiso. |
 | Consumibles | Consumible, Existencia, Stock Mínimo, Presentación y Unidad; costo/estado según permiso. |
 
 `inventoryTable` declara las columnas y el orden admitido. `formFields` elige las

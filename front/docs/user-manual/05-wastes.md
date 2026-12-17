@@ -43,7 +43,8 @@ Descargue siempre una plantilla actual. El reporte de **Exportar Excel** es de c
 
 Abra **Almacén → Mermas**. Identifique la merma por su nombre y proveedor.
 Después aparecen **Medidas**, **Presentación** y **Pesos de la merma (kg/unidad)**:
-cono de la merma, merma con cono y neto de la merma.
+cono de la merma, merma con cono y neto de la merma. El neto es el peso del
+sobrante sin el cono.
 **Existencias** reúne el stock actual y el mínimo. **Conversión** muestra la
 cantidad y su unidad. El costo, estado y acciones aparecen al final según su permiso.
 

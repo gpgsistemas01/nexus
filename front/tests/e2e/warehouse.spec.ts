@@ -207,7 +207,6 @@ test('almacén: encabezados originales, navegación Vue, recarga y móvil', asyn
     'Pesos de la merma (kg/unidad)',
     'Existencias',
     'Conversión',
-    'Pesos por unidad (kg)',
     'Costo máximo unitario',
     'Activo',
     'Acciones',
@@ -222,9 +221,6 @@ test('almacén: encabezados originales, navegación Vue, recarga y móvil', asyn
     'Stock mínimo',
     'Cantidad',
     'Unidad',
-    'Cono',
-    'Total con cono',
-    'Neto',
   ]);
   await page
     .getByRole('button', { name: 'Referencia del material de origen', exact: true })
@@ -271,7 +267,9 @@ test('mermas: no ofrece referencia de origen cuando la fila no tiene datos de pe
     }),
   );
   await page.goto('/almacen/mermas');
-  await expect(page.getByRole('cell', { name: 'Sobrante de lona Proveedor Central' })).toBeVisible();
+  await expect(
+    page.getByRole('cell', { name: 'Sobrante de lona Proveedor Central' }),
+  ).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'Referencia del material de origen', exact: true }),
   ).toHaveCount(0);
