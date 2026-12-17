@@ -244,6 +244,11 @@ Los registros anteriores conservan su peso neto; cono y total permanecen `NULL`.
 | `Material` | Tipo MATERIAL, unidad m². Para Rollo aporta ancho menor, orientación y largo del rollo completo. |
 | `Waste` | Conserva `sourceMaterialId`, dimensiones, cono, total y neto del sobrante, total del rollo completo. Los valores derivados `sampleLengthM` y `sampleNetWeightKg` sólo conservan datos históricos. Pesos y dimensiones son inmutables tras el alta. |
 
+Las altas manuales, las altas por Excel y los sobrantes de corte guardan `sourceMaterialId`
+y toman el nombre del artículo al registrar la merma. El vínculo identifica la
+referencia del catálogo. La columna admite `NULL` para registros históricos. Queda
+pendiente completar esos vínculos y exigirlos en la base.
+
 La muestra es el rollo completo, incluyendo el mismo cono de la merma:
 
 ```text

@@ -47,10 +47,14 @@ Ciudad de México y en orden cronológico. Compras usa la fecha de recepción;
 Salidas, la fecha de solicitud. Cada hoja de Compras calcula sus propios totales.
 Si no hay registros, se conserva una hoja con los encabezados del reporte.
 
+<!-- module:end -->
+
+<!-- module:any reference salidas-materiales salidas-consumibles salidas-mermas -->
+<!-- manual:all inventory:costs-read -->
 En Salidas, las cuentas con permiso para consultar costos ven el costo unitario
 guardado por partida. **Costo de proyecto** multiplica ese costo por la cantidad de
 proyecto mostrada y redondea a dos decimales. Si falta un valor, la celda queda vacía.
-
+<!-- manual:end -->
 <!-- module:end -->
 
 <!-- module:any reference movements -->
