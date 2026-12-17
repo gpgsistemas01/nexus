@@ -226,6 +226,7 @@ for (const [path, title, item] of [
         dialog.getByRole('combobox', { name: 'Persona que recibe', exact: true }),
       ).toHaveValue(personData.fullName);
       await add.click();
+      await expect(article).toBeFocused();
       await expect(presentation).toHaveValue('');
       for (const control of detailControls) await expect(control).toBeDisabled();
       await expect(dialog.getByRole('cell', { name: 'Lona', exact: true })).toBeVisible();

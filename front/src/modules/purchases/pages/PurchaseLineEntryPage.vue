@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { nextTick, useTemplateRef } from 'vue';
 import { usePurchaseLineEntry } from '../composables/usePurchaseLineEntry.js';
 import { PURCHASE_CONFIG } from '../purchaseConfig.js';
 import { getLookupPresentation } from '../../../shared/utils/articleOptions.js';
@@ -16,17 +17,22 @@ const props = defineProps<{
     canCreate: boolean;
 }>();
 const emit = defineEmits<{ add: [line: PurchaseDetail]; create: [request: ItemCreation] }>();
+const form = useTemplateRef<InstanceType<typeof PurchaseLineEntryForm>>('form');
 const line = usePurchaseLineEntry({
     resource: props.resource,
     canRead: props.canRead,
     isDisabled: () => props.isDisabled,
-    onAdded: (value) => emit('add', value),
+    onAdded: (value) => {
+        emit('add', value);
+        void nextTick(() => form.value?.focusArticle());
+    },
 });
 const { values, errors, items, item } = line;
 </script>
 
 <template>
     <PurchaseLineEntryForm
+        ref="form"
         :columns="columns"
         :item-label="PURCHASE_CONFIG[resource].item"
         :values="values"

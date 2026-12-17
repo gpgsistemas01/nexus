@@ -11,6 +11,7 @@ const {
   findConsumableGoodsReceiptReportRows,
   findGoodsIssueReportRows,
   findMaterialGoodsReceiptReportRows,
+  findWasteIssueReportRows,
   findWasteReportRows,
   readInventorySnapshot,
   buildWasteReportSummary,
@@ -22,10 +23,11 @@ const {
   findConsumableGoodsReceiptReportRows: vi.fn(),
   findGoodsIssueReportRows: vi.fn(),
   findMaterialGoodsReceiptReportRows: vi.fn(),
+  findWasteIssueReportRows: vi.fn(),
   findWasteReportRows: vi.fn(),
   readInventorySnapshot: vi.fn(read => read('transaction', new Date('2026-12-02T10:00:00Z'))),
   buildWasteReportSummary: vi.fn(),
-  createFormulaCell: vi.fn((formula, value) => ({ formula: formula, result: value })),
+  createFormulaCell: vi.fn((formula, value) => ({ formula, result: Number(value) || 0 })),
   sendExcelReport: vi.fn(async options => {
     if (options.prepareData) await options.prepareData(async (data, docProps) => {
       options.data = await Array.fromAsync(data);
@@ -41,7 +43,7 @@ vi.mock('../../../../../src/services/warehouse/reportService.js', () => ({
   findGoodsIssueReportRows,
   findSupplierReportRows: vi.fn(),
   findWarehouseReportRows: vi.fn(),
-  findWasteIssueReportRows: vi.fn(),
+  findWasteIssueReportRows,
   findWasteReportRows,
   readInventorySnapshot
 }));
@@ -59,7 +61,7 @@ vi.mock('../../../../../src/services/warehouse/goodsIssues/materials/materialGoo
 }));
 
 vi.mock('../../../../../src/services/warehouse/goodsIssues/consumables/consumableGoodsIssueService.js', () => ({
-  findConsumableGoodsIssueReportRows: vi.fn()
+  findConsumableGoodsIssueReportRows: findGoodsIssueReportRows
 }));
 
 vi.mock('../../../../../src/utils/requestQueryUtils.js', () => ({
@@ -76,10 +78,13 @@ vi.mock('../../../../../src/utils/formattersUtils.js', () => ({
 vi.mock('../../../../../src/utils/reportExcelUtils.js', async importOriginal => ({ ...await importOriginal(), createFormulaCell, sendExcelReport }));
 
 import {
+  exportWasteIssueReportExcel,
   exportWasteReportExcel
 } from '../../../../../src/controllers/api/warehouse/reportController.js';
 
+import { PERMISSIONS } from '../../../../../src/shared/constants/permissions.js';
 import { exportMaterialGoodsIssueReportExcel } from '../../../../../src/controllers/api/warehouse/goodsIssues/materials/materialGoodsIssueReportController.js';
+import { exportConsumableGoodsIssueReportExcel } from '../../../../../src/controllers/api/warehouse/goodsIssues/consumables/consumableGoodsIssueReportController.js';
 
 describe('exportación del reporte de mermas', () => {
   beforeEach(() => vi.clearAllMocks());
@@ -130,17 +135,41 @@ describe('exportación del reporte de mermas', () => {
 describe('fórmulas de datos dependientes en reportes operativos', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('exporta la diferencia de conversión de una salida como fórmula', async () => {
-    findGoodsIssueReportRows.mockResolvedValue([{
+  it.each([
+    ['materiales', exportMaterialGoodsIssueReportExcel, findGoodsIssueReportRows],
+    ['consumibles', exportConsumableGoodsIssueReportExcel, findGoodsIssueReportRows],
+    ['mermas', exportWasteIssueReportExcel, findWasteIssueReportRows]
+  ])('exporta costos autorizados y conserva la fórmula de diferencia en salidas de %s', async (_, handler, findRows) => {
+    findRows.mockResolvedValue([{
       convertedQuantity: 12,
       projectConvertedQuantity: 10,
-      convertedQuantityDifference: 2
-    }]);
+      convertedQuantityDifference: 2,
+      maxUnitCost: 1.234567,
+      projectCost: 12.35
+    }, { maxUnitCost: null }]);
 
-    await exportMaterialGoodsIssueReportExcel({ query: {}, user: { accesses: [] } }, {});
+    await handler({ query: {}, user: { permissions: [PERMISSIONS.INVENTORY_COSTS_READ] } }, {});
 
     const { data } = sendExcelReport.mock.calls[0][0];
+    expect(findRows).toHaveBeenCalledWith(expect.objectContaining({ includeCosts: true }));
     expect(data[1][17]).toEqual({ formula: 'ROUND(ROUND(O2,2)-ROUND(Q2,2),2)', result: 2 });
+    expect(data[0].slice(-2)).toEqual(['Costo unitario de conversión', 'Costo de proyecto']);
+    expect(data[1].slice(-2)).toEqual([1.234567, { formula: 'ROUND(Q2*X2,2)', result: 12.35 }]);
+    expect(data[2].slice(-2)).toEqual([null, null]);
+  });
+
+  it('omite la columna de costo cuando la cuenta sólo tiene permiso de reportes', async () => {
+    findGoodsIssueReportRows.mockResolvedValue([{ maxUnitCost: 1.234567 }]);
+
+    await exportMaterialGoodsIssueReportExcel({
+      query: { includeCosts: true },
+      user: { permissions: [PERMISSIONS.WAREHOUSE_REPORTS_READ] }
+    }, {});
+
+    const { data } = sendExcelReport.mock.calls[0][0];
+    expect(findGoodsIssueReportRows).toHaveBeenCalledWith(expect.objectContaining({ includeCosts: false }));
+    expect(data[0]).not.toContain('Costo de proyecto');
+    expect(data[1]).not.toContain(1.234567);
   });
 
   it('exporta importes de compra y sus resúmenes como fórmulas', async () => {

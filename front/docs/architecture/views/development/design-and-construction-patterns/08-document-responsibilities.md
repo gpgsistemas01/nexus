@@ -66,6 +66,7 @@ define los argumentos y resultados del guardado compartido.
 | Adaptación de respuesta | [issueResponseMapper](../../../../../src/modules/issues/mappers/issueResponseMapper.ts), consumido por [issueService](../../../../../src/modules/issues/services/issueService.ts). | [purchaseResponseMapper](../../../../../src/modules/purchases/mappers/purchaseResponseMapper.ts), consumido por [purchaseService](../../../../../src/modules/purchases/services/purchaseService.ts). |
 | Lectura por callback | [useIssueActions](../../../../../src/modules/issues/composables/useIssueActions.ts) configura [useDocumentRead](../../../../../src/shared/composables/useDocumentRead.ts) con `issueService.get`. | [usePurchaseActions](../../../../../src/modules/purchases/composables/usePurchaseActions.ts) configura el mismo lector con `purchaseService.get`. |
 | Formulario de registro | Ambos editores configuran [useRecordForm](../../../../../src/shared/composables/useRecordForm.ts). | Compone interacción y guardado con `AbortSignal`, errores y confirmación. |
+| Captura de partida | [Salidas](../../processes/07-issues/06-issue-line-entry.md) agrega al borrador, limpia la captura y devuelve el foco al artículo. | [Compras](../../processes/06-purchases/05-purchase-line-entry.md) usa la misma interacción con `RemoteSelect`. |
 
 Los contratos de [Salidas](../../logical/class-and-type-models/08-issues.md#modos-y-contrato-de-escritura)
 y [Compras](../../logical/class-and-type-models/07-purchases.md#datos-y-modos)

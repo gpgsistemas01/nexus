@@ -2,6 +2,9 @@
 
 **Casos relacionados:** CU-SAL-05/12/19.
 
+La tabla resalta en verde las partidas con surtido completo confirmado. Usa el
+estado leído del documento, independiente de la selección para surtir.
+
 ## Secuencia aplicada
 
 **Identificador:** `DIA-VUE-SEQ-016`.

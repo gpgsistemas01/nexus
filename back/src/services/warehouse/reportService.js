@@ -1,3 +1,4 @@
+import { Prisma } from '../../../generated/prisma/client.ts';
 import { getMaterialDetailSpecification } from './materials/materialDocumentSnapshot.js';
 import { formatDateLongWithTime, toNumber, getReportMonthKey } from '../../utils/formattersUtils.js';
 import { findAllGoodsIssues } from "./goodsIssues/goodsIssueService.js";
@@ -72,36 +73,50 @@ const mapWasteRows = (wastes = []) => wastes.map((item) => ({
     maxUnitCost: toNumber(item.maxUnitCost)
 }));
 
-const mapIssueDetailRow = ({ issue, detail, material, requestDate }) => ({
-    referenceNumber: issue.referenceNumber,
-    requestDate,
-    reportMonth: getReportMonthKey(issue.requestDate),
-    departmentName: issue.departmentName,
-    requesterName: issue.externalIssueProviderName ?? issue.requesterName,
-    clientName: issue.clientName,
-    projectNumber: issue.projectNumber,
-    fulfillmentStatusName: issue.fulfillmentStatus?.name,
-    materialName: detail.materialName,
-    supplierName: detail.supplierName,
-    materialBase: toNumber(material?.base),
-    materialHeight: toNumber(detail.rollGroup == null ? material?.height : detail.quantity),
-    requestedQuantity: toNumber(detail.quantity),
-    suppliedQuantity: toNumber(detail.suppliedQuantity),
-    presentationName: detail.rollGroup == null ? material?.presentation?.name : 'METRO LINEAL (TIRA)',
-    convertedQuantity: toNumber(detail.convertedQuantityRounded ?? detail.convertedQuantity),
-    convertedUnitMeasureName: material?.unitMeasure?.symbol || material?.unitMeasure?.name,
-    projectConvertedQuantity: detail.projectConvertedQuantity == null ? null : roundConvertedQuantity(detail.projectConvertedQuantity),
-    convertedQuantityDifference: recordedConvertedQuantityDifference(
-        detail.convertedQuantity, detail.projectConvertedQuantity, detail.convertedQuantityDifference
-    ),
-    detailFulfillmentStatusName: detail.fulfillmentStatus?.name,
-    historicalDeliveryReference: issue.historicalDeliveryBatch?.id ?? '',
-    historicalDeliveryReason: issue.historicalDeliveryBatch?.reason ?? '',
-    historicalDeliveryRegisteredAt: issue.historicalDeliveryBatch ? formatDateLongWithTime(issue.historicalDeliveryBatch.createdAt) : '',
-    historicalDeliveryNote: issue.historicalDeliveryBatch ? 'Entrega histórica sin descuento de stock. Monto entregado y cantidad de proyecto sin verificar.' : ''
+const mapIssueCosts = (projectQuantity, maxUnitCost) => ({
+    maxUnitCost: toNumber(maxUnitCost),
+    projectCost: projectQuantity == null || maxUnitCost == null
+        ? null
+        : new Prisma.Decimal(projectQuantity)
+            .times(maxUnitCost)
+            .toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP)
+            .toNumber()
 });
 
-const mapGoodsIssueDetailRows = function* (goodsIssues = [], { supplierId = '', materialId = '' } = {}) {
+const mapIssueDetailRow = ({ issue, detail, material, requestDate, includeCosts }) => {
+    const projectQuantity = detail.projectConvertedQuantity == null ? null : roundConvertedQuantity(detail.projectConvertedQuantity);
+    return {
+        referenceNumber: issue.referenceNumber,
+        requestDate,
+        reportMonth: getReportMonthKey(issue.requestDate),
+        departmentName: issue.departmentName,
+        requesterName: issue.externalIssueProviderName ?? issue.requesterName,
+        clientName: issue.clientName,
+        projectNumber: issue.projectNumber,
+        fulfillmentStatusName: issue.fulfillmentStatus?.name,
+        materialName: detail.materialName,
+        supplierName: detail.supplierName,
+        materialBase: toNumber(material?.base),
+        materialHeight: toNumber(detail.rollGroup == null ? material?.height : detail.quantity),
+        requestedQuantity: toNumber(detail.quantity),
+        suppliedQuantity: toNumber(detail.suppliedQuantity),
+        presentationName: detail.rollGroup == null ? material?.presentation?.name : 'METRO LINEAL (TIRA)',
+        convertedQuantity: toNumber(detail.convertedQuantityRounded ?? detail.convertedQuantity),
+        convertedUnitMeasureName: material?.unitMeasure?.symbol || material?.unitMeasure?.name,
+        projectConvertedQuantity: projectQuantity,
+        convertedQuantityDifference: recordedConvertedQuantityDifference(
+            detail.convertedQuantity, detail.projectConvertedQuantity, detail.convertedQuantityDifference
+        ),
+        detailFulfillmentStatusName: detail.fulfillmentStatus?.name,
+        historicalDeliveryReference: issue.historicalDeliveryBatch?.id ?? '',
+        historicalDeliveryReason: issue.historicalDeliveryBatch?.reason ?? '',
+        historicalDeliveryRegisteredAt: issue.historicalDeliveryBatch ? formatDateLongWithTime(issue.historicalDeliveryBatch.createdAt) : '',
+        historicalDeliveryNote: issue.historicalDeliveryBatch ? 'Entrega histórica sin descuento de stock. Monto entregado y cantidad de proyecto sin verificar.' : '',
+        ...(includeCosts && mapIssueCosts(projectQuantity, detail.maxUnitCost))
+    };
+};
+
+const mapGoodsIssueDetailRows = function* (goodsIssues, { supplierId = '', materialId = '', includeCosts = false } = {}) {
     for (const issue of goodsIssues) {
         const requestDate = formatDateLongWithTime(issue.requestDate);
         for (const detail of issue.details || []) {
@@ -109,12 +124,12 @@ const mapGoodsIssueDetailRows = function* (goodsIssues = [], { supplierId = '', 
                 || (supplierId && detail.supplierId !== supplierId)
                 || (materialId && detail.materialId !== materialId)) continue;
 
-            yield mapIssueDetailRow({ issue, detail, material: getMaterialDetailSpecification(detail), requestDate });
+            yield mapIssueDetailRow({ issue, detail, material: getMaterialDetailSpecification(detail), requestDate, includeCosts });
         }
     }
 };
 
-const mapWasteIssueDetailRows = function* (wasteIssues = []) {
+const mapWasteIssueDetailRows = function* (wasteIssues, includeCosts) {
     for (const issue of wasteIssues) {
         const requestDate = formatDateLongWithTime(issue.requestDate);
         for (const detail of issue.details || []) {
@@ -124,7 +139,8 @@ const mapWasteIssueDetailRows = function* (wasteIssues = []) {
                 issue,
                 detail,
                 material: detail.waste,
-                requestDate
+                requestDate,
+                includeCosts
             });
         }
     }
@@ -174,6 +190,7 @@ export const findGoodsIssueReportRows = async function* ({
     personId = '',
     itemId = '',
     accesses = [],
+    includeCosts = false,
     orderBy = 'referenceNumber',
     orderDir = 'desc'
 } = {}) {
@@ -195,7 +212,7 @@ export const findGoodsIssueReportRows = async function* ({
             orderDir,
             accesses
         }
-    })) yield* mapGoodsIssueDetailRows(page);
+    })) yield* mapGoodsIssueDetailRows(page, { includeCosts });
 };
 
 export const findWasteIssueReportRows = async function* ({
@@ -209,6 +226,7 @@ export const findWasteIssueReportRows = async function* ({
     personId = '',
     itemId = '',
     accesses = [],
+    includeCosts = false,
     orderBy = 'referenceNumber',
     orderDir = 'desc'
 } = {}) {
@@ -229,7 +247,7 @@ export const findWasteIssueReportRows = async function* ({
             orderBy,
             orderDir
         }
-    })) yield* mapWasteIssueDetailRows(page);
+    })) yield* mapWasteIssueDetailRows(page, includeCosts);
 };
 
 export const findSupplierReportRows = async function* ({ search = '', orderBy = 'tradeName', orderDir = 'asc' } = {}) {

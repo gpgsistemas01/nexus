@@ -1,6 +1,8 @@
 <a id="cu-cat-27"></a>
 # `CU-CAT-27` — Unificar artículos seleccionados manualmente
 
+**Patrones:** [Contexto transaccional](../../../development/design-and-construction-patterns/09-context-transactional-and-consistency-atomic.md) y [auditoría transversal](../../../development/design-and-construction-patterns/11-audit-trail-cross-cutting.md).
+
 ## Participantes y trazabilidad
 
 | Alias | Rol visual | Archivo de implementación |
@@ -27,45 +29,50 @@ sequenceDiagram
     participant ErrorHandler@{ "type": "control" } as errorMiddleware.js
 
     Client->>Route: GET /api/admin/catalogs/materials/:id/merge-preview?targetId
-    Route->>Auth: verifyApiTokenRequired y autorización de catálogo
+    Route->>Auth: verifyApiTokenRequired(req, res, next)
     Route->>Auth: authorizeUserApi(PERMISSIONS.MATERIALS_MERGE)
     break Autenticación o permiso rechazado
         Auth-->>Client: HTTP 401 INVALID_AUTH o HTTP 403 FORBIDDEN
     end
     Route->>Controller: getMaterialMergePreview(req, res)
     Controller->>Domain: previewMaterialMerge({ sourceId, targetId })
-    Domain->>Prisma: Leer artículos, ofertas y conteos de referencias
-    Prisma-->>Domain: Datos de ambos artículos y sus referencias
+    Domain->>Prisma: material.findMany(query)
+    Prisma-->>Domain: findMany(): Promise[Object[]]
+    Domain->>Prisma: supplierMaterial.findMany(query)
+    Prisma-->>Domain: findMany(): Promise[Object[]]
     alt Artículos inexistentes, incompatibles o IDs inválidos
         Domain-->>Controller: throw AppError
         Controller->>ErrorHandler: next(error)
         ErrorHandler-->>Client: HTTP 400 o HTTP 409
     else Vista previa calculada
-        Domain-->>Controller: Identidades, ofertas, referencias y revisión
+        Domain-->>Controller: previewMaterialMerge(): Promise[Object]
         Controller-->>Client: HTTP 200 { source, target, revision, offers, references }
     end
 
     Client->>Route: POST /api/admin/catalogs/materials/:id/merge
-    Route->>Auth: verifyApiTokenRequired y autorización de catálogo
+    Route->>Auth: verifyApiTokenRequired(req, res, next)
     Route->>Auth: authorizeUserApi(PERMISSIONS.MATERIALS_MERGE)
     Route->>Controller: confirmMaterialMerge(req, res)
     Controller->>Domain: mergeMaterials({ sourceId, targetId, expectedRevision, reason, audit })
     activate Domain
-    Domain->>Prisma: BEGIN; bloquear artículos y ofertas; comprobar revisión
+    Domain->>Prisma: $transaction(callback, options)
+    Note over Domain,Prisma: Bloquea artículos y ofertas con consultas FOR UPDATE y comprueba la revisión
     alt Datos obsoletos, no compatibles o entrada inválida
         Prisma-->>Domain: Error o revisión distinta
-        Domain->>Prisma: ROLLBACK
+        Note over Domain,Prisma: La transacción revierte al propagar el error
         Domain-->>Controller: throw AppError
         Controller->>ErrorHandler: next(error)
         ErrorHandler-->>Client: HTTP 400 o HTTP 409
     else Revisión vigente
-        Domain->>Prisma: Consolidar ofertas, reasignar referencias y retirar origen
+        Domain->>Domain: mergeOffers(tx, plan)
+        Domain->>Domain: moveReferences(tx, source, target, references)
+        Domain->>Prisma: material.delete(query)
         Domain->>Audit: persistWriteAudit({ req, db: tx, changes })
-        Audit->>Prisma: Registrar auditoría dentro de tx
-        Prisma-->>Audit: Auditoría persistida
-        Audit-->>Domain: Auditoría registrada
-        Domain->>Prisma: COMMIT
-        Domain-->>Controller: { movedOffers, movedReferences, combinedOffers }
+        Audit->>Prisma: criticalWriteAudit.create(query)
+        Prisma-->>Audit: create(): Promise[Object]
+        Audit-->>Domain: persistWriteAudit(): Promise[Object]
+        Prisma-->>Domain: $transaction(): Promise[Object]
+        Domain-->>Controller: mergeMaterials(): Promise[Object]
         Controller-->>Client: HTTP 200 { code: MERGED_MATERIAL, ...result }
     end
     deactivate Domain

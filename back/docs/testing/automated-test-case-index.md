@@ -163,7 +163,7 @@ Decisiones relevantes de `DP-MER-003` (todas parten de `WASTE_ALREADY_EXISTS`):
 
 | ID de diseño | Requisito / riesgo | Nivel y técnica | Condición y resultado esperado | Evidencia |
 | --- | --- | --- | --- | --- |
-| `DP-EXP-002` | Diferencias entre constructores Excel de las áreas. | Unitario e integración; particiones por contexto, sin filas, accesos múltiples y saldo cero. | Filas asíncronas, encabezados, fórmulas, tipos y nombre común `reporte_<recurso>_MM_AAAA.xlsx` conservados. | `adminReportExcelTest.js`, `salesReportExcelTest.js`, `reportControllerTest.js`, `inventoryReportControllerDbTest.js`, `movementContextDbTest.js`. |
+| `DP-EXP-002` | Diferencias entre constructores Excel de las áreas. | Unitario e integración; particiones por contexto, sin filas, accesos múltiples, saldo cero y costos disponibles. | Se conservan encabezados, fórmulas, tipos y nombre común `reporte_<recurso>_MM_AAAA.xlsx`. En Salidas, los costos requieren permiso y el importe usa cantidad y costo unitario con redondeo al centavo. | `adminReportExcelTest.js`, `salesReportExcelTest.js`, `reportControllerTest.js`, `reportServiceTest.js`, `reportExcelUtilsTest.js`, `inventoryReportControllerDbTest.js`, `movementContextDbTest.js`. |
 
 Las variaciones de la matriz de acceso se agrupan porque prueban la misma política con
 roles, áreas y operaciones distintas. El mismo criterio se usa para fronteras y

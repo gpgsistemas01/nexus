@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import { PURCHASE_DETAIL_LABELS } from '../purchaseConfig.js';
 import DetailEntryRow from '../../../shared/components/DetailEntryRow.vue';
 import { VTextField } from 'vuetify/components/VTextField';
@@ -47,6 +47,8 @@ const isDetailDisabled = computed(
         props.selected.id !== props.values.materialId ||
         props.selected.isDisabled === true,
 );
+const articleSelect = useTemplateRef<InstanceType<typeof RemoteSelect>>('articleSelect');
+defineExpose({ focusArticle: () => articleSelect.value?.focus() });
 </script>
 
 <template>
@@ -57,6 +59,7 @@ const isDetailDisabled = computed(
     >
         <template #name="{ article }">
             <RemoteSelect
+                ref="articleSelect"
                 :label="itemLabel"
                 :model-value="values.materialId"
                 :state="items"
