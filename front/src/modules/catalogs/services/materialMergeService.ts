@@ -39,24 +39,29 @@ export interface MaterialMergePreview {
 
 const invalid = () =>
     new ResponseContractError('El servidor devolvió una vista previa incompleta.');
+
 const count = (value: unknown) => {
     if (!Number.isSafeInteger(value) || Number(value) < 0) throw invalid();
 
     return Number(value);
 };
+
 const nullableDecimal = (value: unknown) => {
     if (value === null || value === '') return null;
+
     if ((typeof value !== 'number' && typeof value !== 'string') || !Number.isFinite(Number(value)))
         throw invalid();
 
     return String(value);
 };
+
 const decimal = (record: Record<string, unknown>, field: string) => {
     const value = record[field];
     if (typeof value !== 'string' || !Number.isFinite(Number(value))) throw invalid();
 
     return value;
 };
+
 const readMaterial = (value: unknown): MergeMaterial => {
     const row = readRecord(value);
     if (!isRecord(row.presentation) || !isRecord(row.unitMeasure)) throw invalid();
@@ -77,6 +82,7 @@ const readMaterial = (value: unknown): MergeMaterial => {
         unitMeasureSymbol: readText(row.unitMeasure, 'symbol'),
     };
 };
+
 const pairPath = (sourceId: string) =>
     `${API_PATHS.catalogs}/materials/${encodeURIComponent(sourceId)}`;
 
@@ -97,6 +103,7 @@ export const materialMergeService = {
             signal,
         });
         if (!isRecord(result)) throw invalid();
+
         const offers = result.offers;
         const referencesRecord = result.references;
         if (!isRecord(offers) || !Array.isArray(offers.combinations) || !isRecord(referencesRecord))
@@ -108,6 +115,7 @@ export const materialMergeService = {
         const skuToRetain = result.skuToRetain;
         if (source.id !== sourceId || target.id !== targetId || !/^[a-f0-9]{64}$/.test(revision))
             throw invalid();
+
         if (skuToRetain !== null && typeof skuToRetain !== 'string') throw invalid();
 
         const references = Object.fromEntries(
@@ -175,8 +183,11 @@ export const materialMergeService = {
 export const readMaterialMergeOption = (value: unknown) => {
     if (!isRecord(value) || typeof value.id !== 'string' || typeof value.name !== 'string')
         throw new ResponseContractError('El servidor devolvió un artículo incompleto.');
+
     if (
         typeof value.type !== 'string' ||
+        typeof value.presentationId !== 'string' ||
+        typeof value.unitMeasureId !== 'string' ||
         typeof value.presentation !== 'string' ||
         typeof value.unitMeasure !== 'string' ||
         typeof value.unitSymbol !== 'string'
@@ -185,10 +196,20 @@ export const readMaterialMergeOption = (value: unknown) => {
 
     const base = nullableDecimal(value.base);
     const height = nullableDecimal(value.height);
+    const dimensions = [base, height].some((size) => size !== null)
+        ? `${base ?? '—'} × ${height ?? '—'} ${value.unitSymbol}`
+        : value.unitMeasure;
 
     return {
         id: value.id,
-        title: `${value.name} · ${value.type === 'CONSUMABLE' ? 'Consumible' : 'Material'} · ${value.presentation} · ${base ?? '—'} x ${height ?? '—'} ${value.unitSymbol} · ${value.id}`,
-        data: value,
+        title: value.name,
+        subtitle: `${value.type === 'CONSUMABLE' ? 'Consumible' : 'Material'} · ${value.presentation} · ${dimensions} · ID …${value.id.slice(-8)}`,
+        data: {
+            type: value.type,
+            presentationId: value.presentationId,
+            unitMeasureId: value.unitMeasureId,
+            base,
+            height,
+        },
     };
 };

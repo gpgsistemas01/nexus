@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { mdiCloudOffOutline, mdiLockOutline } from '@mdi/js';
 import AppStatusPage from '../components/AppStatusPage.vue';
 import { protectedDestination } from '../router/protectedDestination.js';
+import { useVisibleRefresh } from '../../shared/composables/useVisibleRefresh.js';
 
 defineProps<{ isUnavailable?: boolean }>();
 const route = useRoute();
@@ -11,18 +12,19 @@ const router = useRouter();
 const isChecking = ref(false);
 const message = ref('');
 const destination = computed(() => protectedDestination(router, route.query.returnTo));
+const isSessionUnavailable = computed(() => route.name === 'session-unavailable');
+let lastAttemptAt = Date.now();
 
 const checkAccess = async () => {
     if (isChecking.value) return;
 
     isChecking.value = true;
-    message.value = '';
+    lastAttemptAt = Date.now();
 
     try {
         await router.replace(destination.value);
         if (router.currentRoute.value.name === 'session-unavailable')
-            message.value =
-                'El servidor sigue sin estar disponible. Vuelve a intentarlo cuando se restablezca la conexión.';
+            message.value = 'El servidor sigue sin estar disponible.';
         else if (router.currentRoute.value.name === 'forbidden')
             message.value = 'Tu cuenta todavía no tiene permiso para abrir este módulo.';
     } catch {
@@ -31,6 +33,26 @@ const checkAccess = async () => {
         isChecking.value = false;
     }
 };
+
+const canCheckConnection = () => navigator.onLine && !isChecking.value;
+
+const onReconnected = () => {
+    if (
+        isSessionUnavailable.value &&
+        document.visibilityState === 'visible' &&
+        canCheckConnection()
+    )
+        void checkAccess();
+};
+
+useVisibleRefresh({
+    active: isSessionUnavailable,
+    refresh: checkAccess,
+    canRefresh: canCheckConnection,
+    lastAttemptAt: () => lastAttemptAt,
+});
+onMounted(() => window.addEventListener('online', onReconnected));
+onBeforeUnmount(() => window.removeEventListener('online', onReconnected));
 </script>
 
 <template>
@@ -40,7 +62,7 @@ const checkAccess = async () => {
         :title="isUnavailable ? 'No se pudo comprobar la sesión' : 'Acceso no permitido'"
         :description="
             isUnavailable
-                ? 'No fue posible conectar con el servidor o comprobar tu sesión. Puedes volver a intentarlo sin cerrar tu sesión.'
+                ? 'Nexus volverá a comprobar el acceso automáticamente. También puedes reintentar ahora.'
                 : 'Tu cuenta no tiene permiso para abrir este módulo. Solicita acceso al responsable del sistema o inicia sesión con tu cuenta autorizada.'
         "
         :notice="message"

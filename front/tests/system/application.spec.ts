@@ -4,6 +4,39 @@ import { loginInBrowser, readSystemFixture } from './fixture.js';
 
 const backendRequire = createRequire(new URL('../../../back/package.json', import.meta.url));
 
+test('sistema: recupera la ruta protegida tras perder la conexión y la cookie de acceso', async ({
+  page,
+  context,
+}) => {
+  await loginInBrowser(page);
+  await expect(page.getByRole('button', { name: 'Cerrar sesión', exact: true })).toBeVisible();
+  await page.goto('/directorio/clientes');
+  await expect(page.getByRole('heading', { name: 'Tabla de Clientes', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Menú', exact: true }).click();
+  const navigation = page.getByRole('navigation', { name: 'Navegación principal' });
+  const suppliers = navigation.getByRole('link', { name: 'Proveedores', exact: true });
+  await expect(suppliers).toBeVisible();
+
+  await context.clearCookies({ name: 'accessToken' });
+  await context.setOffline(true);
+  await suppliers.click();
+  await expect(page.getByRole('heading', { name: 'No se pudo comprobar la sesión' })).toBeVisible();
+
+  const renewal = page.waitForResponse(
+    (response) =>
+      response.url().endsWith('/api/auth/refresh') && response.request().method() === 'POST',
+  );
+  await context.setOffline(false);
+  expect((await renewal).status()).toBe(200);
+  await expect(page).toHaveURL(/\/directorio\/proveedores$/);
+  await expect(
+    page.getByRole('heading', { name: 'Tabla de Proveedores', exact: true }),
+  ).toBeVisible();
+  const cookies = await context.cookies();
+  for (const name of ['accessToken', 'refreshToken'])
+    expect(cookies.find((cookie) => cookie.name === name)).toMatchObject({ httpOnly: true });
+});
+
 test('sistema: login, alta persistida, reportes reales, renovación y cierre con rutas protegidas', async ({
   page,
 }) => {

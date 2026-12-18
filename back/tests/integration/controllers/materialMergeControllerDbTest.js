@@ -32,7 +32,7 @@ describe('materialMergeController database integration', () => {
         });
         const supplier = await prisma.supplier.create({
             data: {
-                codeNumber: Number.parseInt(suffix, 16),
+                codeNumber: Number.parseInt(suffix.slice(0, 7), 16),
                 code: `M${suffix}`,
                 legalName: `IT Merge Supplier ${suffix}`,
                 tradeName: `IT Merge ${suffix}`

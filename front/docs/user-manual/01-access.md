@@ -33,10 +33,12 @@ recupera contraseñas por correo.
 Durante el uso, Nexus intenta mantener el acceso automáticamente mientras la
 sesión pueda renovarse. Ante un corte breve, reintenta automáticamente y continúa
 en la página solicitada. Si necesita volver a identificarse, muestra el ingreso.
-La pantalla de sesión no disponible aparece si no logra recuperar el servicio.
+Si aparece **No se pudo comprobar la sesión**, mantenga la pestaña visible.
+Nexus vuelve a comprobar el acceso al reconectarse y periódicamente hasta
+recuperar la página o pedirle que ingrese de nuevo.
 
 1. Compruebe la conexión y espere a que el servicio esté disponible.
-2. Pulse **Volver a comprobar el acceso** cuando esa opción aparezca.
+2. Para reintentar de inmediato, pulse **Volver a comprobar el acceso**.
 3. Si vuelve al ingreso, identifíquese de nuevo.
 4. Antes de repetir una operación que estaba guardando, consulte su resultado.
 

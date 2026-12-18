@@ -68,7 +68,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## AccessErrorPage.defineProps
 
-**Fuente:** [src/app/pages/AccessErrorPage.vue](../../../../../src/app/pages/AccessErrorPage.vue) · línea 8, columna 13. **Declaración:** SFC contract.
+**Fuente:** [src/app/pages/AccessErrorPage.vue](../../../../../src/app/pages/AccessErrorPage.vue) · línea 9, columna 13. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |

@@ -207,6 +207,32 @@ test('un fallo al cargar la página muestra recuperación y permite reintentar',
   expect(unhandledErrors).toEqual([]);
 });
 
+test('el arranque permite recargar si el módulo principal tarda o falla', async ({ page }) => {
+  await page.clock.install();
+  const entryModule = (url: URL) => url.pathname === '/src/main.ts';
+  let finish!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  await page.route(entryModule, async (route) => {
+    await pending;
+    await route.abort('failed');
+  });
+
+  await page.goto('/inicio-sesion', { waitUntil: 'commit' });
+  await expect(page.getByRole('status')).toHaveText('Cargando Nexus…');
+  await page.clock.fastForward(8000);
+  await expect(page.getByRole('status')).toContainText('Nexus está tardando en cargar');
+  const reload = page.getByRole('link', { name: 'Volver a cargar' });
+  await expect(reload).toBeVisible();
+  finish();
+  await expect(page.getByRole('status')).toContainText('No se pudo cargar Nexus');
+
+  await page.unroute(entryModule);
+  await reload.click();
+  await expect(page.getByRole('heading', { name: 'Iniciar sesión' })).toBeVisible();
+});
+
 test('login confirmado recupera una carga diferida fallida sin repetir credenciales', async ({
   page,
 }) => {

@@ -63,7 +63,19 @@ sequenceDiagram
 responde correctamente, o fallo cuyo presupuesto de recuperación ya terminó.
 La [política HTTP](../../../contracts/client-contracts.md#sesión-y-errores) fija
 los errores admitidos y el límite. Durante el arranque, `index.html` presenta
-**Cargando Nexus…** hasta que el router resuelve el acceso.
+**Cargando Nexus…** con un indicador de actividad que respeta la preferencia
+de movimiento reducido. Si pasan ocho segundos, ofrece recargar mientras
+continúa la espera. Si falla la descarga del módulo inicial, retira el
+indicador y ofrece recargar de inmediato. Los fallos al resolver la primera
+pantalla usan `StartupErrorPage`.
+
+La pantalla de recuperación se carga con el router para estar disponible si se
+interrumpe la conexión después del arranque. En **No se pudo comprobar la
+sesión**, Nexus revalida la ruta
+protegida al detectar una reconexión y cada 30 segundos mientras la pestaña
+está visible y el navegador tiene conexión. La misma acción admite el reintento
+manual. Si se recupera el acceso, se restaura el destino con su consulta y
+fragmento. Una renovación rechazada lleva al ingreso.
 
 ```mermaid
 sequenceDiagram

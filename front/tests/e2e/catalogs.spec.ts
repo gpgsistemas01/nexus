@@ -32,7 +32,13 @@ test('artículos: selecciona manualmente, revisa y confirma la unificación', as
     name: 'Artículo destino',
     version: 4,
   };
-  store.set('materials', [source, target]);
+  const differentSize = {
+    ...source,
+    id: '33333333-3333-4333-8333-333333333333',
+    name: 'Artículo de otra medida',
+    height: 4,
+  };
+  store.set('materials', [source, target, differentSize]);
   const revision = 'a'.repeat(64);
   await page.route(`**/api/admin/catalogs/materials/${source.id}/merge-preview?**`, (route) =>
     route.fulfill({
@@ -83,6 +89,8 @@ test('artículos: selecciona manualmente, revisa y confirma la unificación', as
   await page.goto('/catalogos/materials');
   await page.getByRole('button', { name: 'Unificar artículos', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Unificar artículos', exact: true });
+  const destination = dialog.getByRole('combobox', { name: 'Artículo que se conservará' });
+  await expect(destination).toBeDisabled();
   const select = async (label: string, search: string) => {
     const combobox = dialog.getByRole('combobox', { name: label, exact: true });
     await combobox.click();
@@ -90,8 +98,26 @@ test('artículos: selecciona manualmente, revisa y confirma la unificación', as
     await page.getByRole('option', { name: new RegExp(search) }).click();
   };
   await select('Artículo que se retirará', source.name);
+  const matchingArticles = page.waitForRequest((request) => {
+    const url = new URL(request.url());
+    return (
+      url.pathname.endsWith('/catalogs/materials') &&
+      url.searchParams.get('type') === source.type &&
+      url.searchParams.get('presentationId') === source.presentationId &&
+      url.searchParams.get('unitMeasureId') === source.unitMeasureId
+    );
+  });
+  await destination.click();
+  await matchingArticles;
+  await expect(page.getByRole('option', { name: /Artículo de otra medida/ })).toHaveAttribute(
+    'aria-disabled',
+    'true',
+  );
+  await destination.press('Escape');
   await select('Artículo que se conservará', target.name);
   await dialog.getByRole('button', { name: 'Revisar unificación', exact: true }).click();
+  await expect(dialog.getByText('Se retira', { exact: true })).toBeVisible();
+  await expect(dialog.getByText('Se conserva', { exact: true })).toBeVisible();
   await expect(dialog.getByText('2 + 5 = 7', { exact: false })).toBeVisible();
   await expect(dialog.getByText(/1 referencias al artículo conservado/)).toBeVisible();
   await expect(
@@ -485,8 +511,8 @@ for (const type of ['Material', 'Consumible']) {
         .getByRole('button', { name: 'Editar registro', exact: true })
         .click();
       const edit = page.getByRole('dialog', { name: 'Editar artículo', exact: true });
-      await expect(edit.getByText(/^Puede editar el nombre\./)).toBeVisible();
-      for (const label of ['Tipo', 'Presentación', 'Unidad de medida'])
+      await expect(edit.getByRole('combobox', { name: 'Tipo', exact: true })).toBeEnabled();
+      for (const label of ['Presentación', 'Unidad de medida'])
         await expect(edit.getByRole('combobox', { name: label, exact: true })).toBeDisabled();
       await expect(edit.getByLabel('Base', { exact: true })).toHaveAttribute('readonly', '');
       await edit.getByLabel('Nombre', { exact: true }).fill('Material editado');

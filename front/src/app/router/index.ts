@@ -9,6 +9,7 @@ import { ApiError } from '../../shared/http/apiError.js';
 import { MOVEMENT_CONFIG } from '../../modules/movements/movement.js';
 import { ISSUE_CONFIG } from '../../modules/issues/issueConfig.js';
 import { PURCHASE_CONFIG } from '../../modules/purchases/purchaseConfig.js';
+import AccessErrorPage from '../pages/AccessErrorPage.vue';
 
 export const createAppRouter = (
     history: RouterHistory = createWebHistory(import.meta.env.BASE_URL),
@@ -228,13 +229,13 @@ export const createAppRouter = (
             {
                 path: '/sin-permiso',
                 name: 'forbidden',
-                component: () => import('../pages/AccessErrorPage.vue'),
+                component: AccessErrorPage,
             },
             {
                 path: '/sesion-no-disponible',
                 name: 'session-unavailable',
                 props: { isUnavailable: true },
-                component: () => import('../pages/AccessErrorPage.vue'),
+                component: AccessErrorPage,
             },
             {
                 path: '/:pathMatch(.*)*',

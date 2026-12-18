@@ -64,6 +64,9 @@ los reportes de usuarios, clientes y proveedores con búsqueda; ExcelJS comprueb
 que el archivo real contiene el representante y excluye otra fixture. Eliminar
 la cookie de acceso conserva la de renovación y provoca un refresh real. Cerrar
 sesión borra ambas cookies; `/me`, refresh y el acceso protegido vuelven a rechazarse.
+El recorrido de reconexión pone Chromium sin red al navegar a otro módulo.
+Comprueba que aparece la recuperación, que el refresh real renueva las cookies
+HttpOnly al reconectarse y que se abre el módulo solicitado.
 
 El teardown borra sólo clientes, proveedores, auditoría, cuentas, asignaciones y catálogos
 creados por la prueba. Elimina `front/build/test-results/system-fixture.json`, que

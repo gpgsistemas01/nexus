@@ -8,7 +8,7 @@
 
 | ID de caso | Precondiciones y estado inicial | Datos de prueba | Acción / pasos | Resultado esperado | Limpieza |
 | --- | --- | --- | --- | --- | --- |
-| `CP-VUE-CAT-005-01` | Chromium con Artículos disponible y estado aislado por prueba. Ejecutar una sesión sin `materials:merge` y otra con `material-catalogs:manage` más `materials:merge`. | Artículo origen y destino con tipo, presentación, unidad y medidas; vista previa con una oferta combinada, otra transferida y una referencia; motivo `Unificación manual`. Revisión hexadecimal de 64 caracteres. | Comprobar la acción sin permiso; con permiso, buscar y seleccionar cada artículo, revisar la vista previa, escribir motivo y confirmar. | Sin el permiso específico no aparece la acción. Con permiso la API recibe el ID destino y, al confirmar, la misma revisión y motivo; muestra existencias y referencias recibidas sin calcularlas en el navegador. El listado se actualiza al finalizar. | Estado Playwright simulado y adaptadores se descartan con la página; sin escrituras SQL. |
+| `CP-VUE-CAT-005-01` | Chromium con Artículos disponible. Ejecutar con y sin `materials:merge`, además de `material-catalogs:manage`. | Dos artículos compatibles y uno de otra medida. Vista previa con ofertas, referencias y revisión de 64 caracteres. | Elegir primero el origen. Revisar los filtros y la opción deshabilitada, elegir destino, revisar y confirmar con motivo. | Sólo la sesión autorizada ve la acción. El navegador muestra qué artículo se retira y cuál se conserva, y envía el destino, el motivo y la revisión. El listado se actualiza al finalizar. | Estado simulado en Playwright. |
 
 ## Fuente ejecutable y alcance
 

@@ -250,7 +250,7 @@ Required<CatalogValues>
 
 ## MaterialMergeDialog.defineEmits
 
-**Fuente:** [src/modules/catalogs/pages/MaterialMergeDialog.vue](../../../../../src/modules/catalogs/pages/MaterialMergeDialog.vue) · línea 17, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/catalogs/pages/MaterialMergeDialog.vue](../../../../../src/modules/catalogs/pages/MaterialMergeDialog.vue) · línea 18, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
