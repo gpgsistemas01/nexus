@@ -21,7 +21,7 @@ const snapshot = item => ({
     name: item.name, minStock: Number(item.minStock),
     maxUnitCost: item.maxUnitCost == null ? null : Number(item.maxUnitCost), isActive: item.isActive
 });
-const editable = dto => ({ name: dto.name, minStock: dto.minStock ?? 0, maxUnitCost: dto.maxUnitCost, isActive: dto.isActive });
+const editable = (dto, name) => ({ name, minStock: dto.minStock ?? 0, maxUnitCost: dto.maxUnitCost, isActive: dto.isActive });
 const offerSnapshot = item => ({ minStock: Number(item.minStock), maxUnitCost: item.maxUnitCost == null ? null : Number(item.maxUnitCost), isActive: item.isActive });
 const offerEditable = dto => ({ minStock: dto.minStock, maxUnitCost: dto.maxUnitCost, isActive: dto.isActive });
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -38,6 +38,7 @@ export const validateInventoryImportRows = async ({ db, config, rows }) => {
         const articles = await validateArticleImportRows({ db, config, rows });
         return { ...articles, summary: summarize(articles.rows) };
     }
+    const isWaste = config.resource === 'wastes';
     // Las columnas de consulta no se convierten en captura.
     const captureRows = config.mode === modes.CREATE ? rows.map(input => ({ ...input,
         values: Object.fromEntries(Object.entries(input.values).filter(([key]) => !config.readonlyFields.includes(key)))
@@ -52,6 +53,7 @@ export const validateInventoryImportRows = async ({ db, config, rows }) => {
     const shared = new Map();
     for (const input of captureRows) {
         const body = { ...input.values };
+        let name = String(body.name ?? '');
         const errors = [];
         const warnings = [];
         const add = (field, message) => errors.push(issue(field, message));
@@ -69,7 +71,9 @@ export const validateInventoryImportRows = async ({ db, config, rows }) => {
             }
         } else {
             if (!UUID_V4_PATTERN.test(String(body.id ?? ''))) add('id', 'El identificador del registro no es válido.');
-            for (const field of ['name', 'minStock', 'maxUnitCost', 'isActive']) {
+            const fields = ['minStock', 'maxUnitCost', 'isActive'];
+            if (!isWaste) fields.push('name');
+            for (const field of fields) {
                 if (body[field] === '' || body[field] == null) add(field, 'Conserva un valor válido en la columna de actualización.');
             }
         }
@@ -107,6 +111,7 @@ export const validateInventoryImportRows = async ({ db, config, rows }) => {
                         add('expectedVersion', 'El registro cambió desde que se descargó la plantilla.');
                     }
                     before = config.type ? offerSnapshot(target) : snapshot(target);
+                    if (isWaste) name = target.name;
                     identity = config.type ? `${body.id}:${body.supplierId}` : body.id;
                     if (config.type) {
                         if (dto.name !== target.material.name) add('name', 'El nombre se modifica en Almacén → Artículos.');
@@ -119,6 +124,7 @@ export const validateInventoryImportRows = async ({ db, config, rows }) => {
                         add('materialId', 'Selecciona un material activo del proveedor con unidad de m².');
                     } else {
                         assertWasteMaterialReference(offer);
+                        name = offer.material.name;
                         domainField = dto.coneWeightKg == null ? 'base' : 'totalWeightKg';
                         const measurements = prepareWasteMeasurements({ wasteDto: dto, offer });
                         domainField = 'minStock';
@@ -126,7 +132,7 @@ export const validateInventoryImportRows = async ({ db, config, rows }) => {
                         domainField = 'initialQuantity';
                         assertPieceQuantity({ quantity: dto.initialQuantity, item: offer.material });
                         reference = { materialVersion: offer.material.version, supplierVersion: offer.version, ...measurements };
-                        identity = wasteImportIdentity({ ...dto, ...measurements });
+                        identity = wasteImportIdentity({ ...dto, ...measurements, name });
                     }
                 } else {
                     const presentation = context.presentations.get(dto.presentationId);
@@ -160,9 +166,8 @@ export const validateInventoryImportRows = async ({ db, config, rows }) => {
             else if (identity) targets.set(identity, input.row);
             if (config.mode === modes.CREATE && dto.maxUnitCost === 0) warnings.push('Alta sin costo: no podrá usarse en salidas hasta configurar un costo mayor que cero en Almacén.');
         }
-        const after = dto ? config.mode === modes.UPDATE && config.type ? offerEditable(dto) : editable(dto) : null;
+        const after = dto ? config.mode === modes.UPDATE && config.type ? offerEditable(dto) : editable(dto, isWaste ? name : dto.name) : null;
         if (config.mode === modes.CREATE && after && !errors.length) {
-            const isWaste = config.resource === 'wastes';
             const stock = isWaste ? dto.initialQuantity : dto.newStock;
             const dimensions = isWaste ? reference : dto;
             after.convertedQuantity = calculateConvertedQuantity({
@@ -180,17 +185,17 @@ export const validateInventoryImportRows = async ({ db, config, rows }) => {
             observations: dto.observations ?? ''
         } : config.mode === modes.UPDATE && target ? { supplier: target.supplier?.tradeName ?? '', supplierCode: target.supplier?.code ?? '' } : {};
         const action = errors.length ? actions.ERROR : config.mode === modes.CREATE ? actions.CREATE : same(before, after) ? actions.UNCHANGED : actions.UPDATE;
-        results.push({ row: input.row, id: body.id ?? null, name: String(body.name ?? ''), before, after, details,
+        results.push({ row: input.row, id: body.id ?? null, name, before, after, details,
             action, errors: errors.map(error => ({ ...error, column: inventoryImportColumnLabel(config, error.field) })),
             warnings, ...(dto && { dto }), reference });
         if (results.length % 5 === 0) await setImmediate();
     }
     // Consultas por identidad exacta y acotadas al archivo; nunca cargar todo un inventario por nombre.
-    const candidates = results.filter(row => row.dto && !row.errors.length);
+    const candidates = isWaste && config.mode === modes.UPDATE ? [] : results.filter(row => row.dto && !row.errors.length);
     const probes = candidates.map(row => {
-        if (config.resource === 'wastes') {
-            const source = config.mode === modes.CREATE ? { ...row.dto, ...row.reference } : context.wastes.get(row.id);
-            return { supplierId: source.supplierId, name: row.dto.name, base: source.base, height: source.height,
+        if (isWaste) {
+            const source = { ...row.dto, ...row.reference };
+            return { supplierId: source.supplierId, name: row.name, base: source.base, height: source.height,
                 coneWeightKg: source.coneWeightKg ?? null, totalWeightKg: source.totalWeightKg ?? null };
         }
         const source = config.mode === modes.CREATE ? row.dto : context.offers.get(`${row.id}:${row.dto.supplierId}`).material;

@@ -14,9 +14,10 @@ let app;
 const ids = {};
 const suffix = randomUUID().slice(0, 8);
 const materialIds = [];
+let nextWasteHeight = 2;
 const wasteBody = (extra = {}) => ({
-  operationId: randomUUID(), name: `IT Write Waste ${randomUUID()}`, materialId: ids.material,
-  supplierId: ids.supplier, base: 1.5, height: 2, maxUnitCost: 10,
+  operationId: randomUUID(), materialId: ids.material,
+  supplierId: ids.supplier, base: 1.5, height: nextWasteHeight++, maxUnitCost: 10,
   initialQuantity: 3, minStock: 0, isActive: true, ...extra
 });
 const entry = (id, body) => request(app).post(`/wastes/${id}/stock-additions`).send(body);
@@ -136,7 +137,9 @@ describe('recibos de operaciones de merma (DP-CON-001)', () => {
     const body = wasteBody();
     delete body.operationId;
     await request(app).post('/wastes').send(body).expect(400);
-    expect(await prisma.waste.count({ where: { name: body.name } })).toBe(0);
+    expect(await prisma.waste.count({ where: {
+      sourceMaterialId: body.materialId, supplierId: body.supplierId, base: body.base, height: body.height
+    } })).toBe(0);
   });
 });
 

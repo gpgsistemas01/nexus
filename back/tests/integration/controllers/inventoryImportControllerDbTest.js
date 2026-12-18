@@ -44,7 +44,7 @@ const updateRow = offer => ({ id: offer.materialId, supplierId: offer.supplierId
 const newRow = async (resource, name) => {
     if (resource !== 'wastes') return fixture.row(name);
     const source = await seedOffer(`Fuente ${name}`);
-    return { name: fixture.row(name).name, supplierCode: fixture.suppliers[0].code, materialId: source.materialId,
+    return { name: source.material.name, supplierCode: fixture.suppliers[0].code, materialId: source.materialId,
         base: 1.5, height: 2, minStock: 1, maxUnitCost: 10, isActive: 'SI', initialQuantity: 3 };
 };
 
@@ -314,7 +314,7 @@ describe('importación XLSX: permisos, estados y persistencia atómica', () => {
             expect(uploaded.body.batch.preview.summary.errors).toBe(0);
             await confirm(uploaded.body.batch).expect(200);
             const saved = await prisma.waste.findUnique({ where: { id } });
-            expect(saved.name).toBe(`${row.name} corregida`); expect(Number(saved.maxUnitCost)).toBe(19);
+            expect(saved.name).toBe(row.name); expect(Number(saved.maxUnitCost)).toBe(19);
             expect(Number(saved.currentStock)).toBe(mode === 'update' ? 3 : 2);
             expect(saved.base).toEqual(original.base); expect(saved.height).toEqual(original.height);
         }
@@ -600,15 +600,16 @@ describe('importación XLSX: permisos, estados y persistencia atómica', () => {
         const source = await seedOffer('Fuente de merma');
         const row = { name: fixture.row('Merma').name, supplierCode: fixture.suppliers[0].code, materialId: source.materialId,
             base: 1, height: 2, minStock: 0, maxUnitCost: 10, isActive: 'NO', convertedQuantity: 999, initialQuantity: 4 };
-        const batch = await preview([row, { ...row, name: `${row.name} cero`, initialQuantity: 0 }], 'wastes');
+        const batch = await preview([row, { ...row, height: 3, initialQuantity: 0 }], 'wastes');
         expect(batch.preview.summary).toMatchObject({ creates: 2, errors: 0 });
         expect(batch.preview.rows.map(item => item.after)).toMatchObject([
-            { isActive: true, convertedQuantity: 8 },
-            { isActive: true, convertedQuantity: 0 }
+            { name: source.material.name, isActive: true, convertedQuantity: 8 },
+            { name: source.material.name, isActive: true, convertedQuantity: 0 }
         ]);
         const response = await confirm(batch).expect(200);
         const id = response.body.batch.result.rows[0].id;
         let waste = await prisma.waste.findUnique({ where: { id } });
+        expect(waste.name).toBe(source.material.name);
         expect(waste.isActive).toBe(true);
         expect(Number(waste.currentStock)).toBe(4);
         expect(Number(waste.convertedQuantity)).toBe(8);
@@ -616,6 +617,7 @@ describe('importación XLSX: permisos, estados y persistencia atómica', () => {
         const update = await preview([{ id, expectedVersion: waste.version, name: `${row.name} editada`, minStock: 1, maxUnitCost: 12, isActive: 'NO' }], 'wastes', 'update');
         await confirm(update).expect(200);
         waste = await prisma.waste.findUnique({ where: { id } });
+        expect(waste.name).toBe(source.material.name);
         expect(waste.isActive).toBe(false);
         expect(Number(waste.currentStock)).toBe(4);
         expect(Number(waste.maxUnitCost)).toBe(12);
@@ -749,7 +751,7 @@ describe('importación XLSX: permisos, estados y persistencia atómica', () => {
 
     it.each(['materials', 'consumables', 'wastes'])('%s: un repetido dentro del Excel bloquea también las filas nuevas válidas', async resource => {
         const row = await newRow(resource, `Duplicado interno ${resource}`);
-        const valid = { ...row, name: fixture.row(`Fila válida interna ${resource}`).name };
+        const valid = await newRow(resource, `Fila válida interna ${resource}`);
         const before = await inventorySnapshot();
         const batch = await preview([valid, row, { ...row, name: `  ${row.name}  `, newStock: 9, initialQuantity: 9 }], resource);
         expect(batch.preview.summary).toMatchObject({ total: 3, creates: 2, errors: 1 });
@@ -763,7 +765,7 @@ describe('importación XLSX: permisos, estados y persistencia atómica', () => {
         const existing = await preview([row], resource);
         expect(existing.preview.summary.errors).toBe(0);
         await confirm(existing).expect(200);
-        const valid = { ...row, name: fixture.row(`Fila válida externa ${resource}`).name };
+        const valid = await newRow(resource, `Fila válida externa ${resource}`);
         const before = await inventorySnapshot();
         const batch = await preview([valid, { ...row, newStock: 8, initialQuantity: 8 }], resource);
         expect(batch.preview.summary).toMatchObject({ creates: 1, errors: 1 });
@@ -807,7 +809,7 @@ describe('importación XLSX: permisos, estados y persistencia atómica', () => {
         expect(headers).toContain('Proveedor (código | nombre)');
         const reference = catalog.getCell(2, headers.indexOf('Material de referencia') + 1).value;
         expect(reference).toContain(`${source.materialId} | ${source.material.name}`);
-        const data = { name: fixture.row('Merma desde catálogo').name, supplierCode: catalog.getCell(2, headers.indexOf('Proveedor (código | nombre)') + 1).value,
+        const data = { supplierCode: catalog.getCell(2, headers.indexOf('Proveedor (código | nombre)') + 1).value,
             materialId: reference, base: 1.5, height: 2, minStock: 0, maxUnitCost: 10, isActive: 'SI', initialQuantity: 3 };
         const columns = getImportConfig('wastes', 'create').columns;
         expect(columns.map(([header]) => header)).not.toContain('ID merma');
@@ -818,7 +820,7 @@ describe('importación XLSX: permisos, estados y persistencia atómica', () => {
         expect(batch.preview.summary).toMatchObject({ creates: 1, errors: 0 });
         const confirmed = await confirm(batch).expect(200);
         const waste = await prisma.waste.findUnique({ where: { id: confirmed.body.batch.result.rows[0].id } });
-        expect(waste).toMatchObject({ name: data.name, sourceMaterialId: source.materialId });
+        expect(waste).toMatchObject({ name: source.material.name, sourceMaterialId: source.materialId });
         expect(Number(waste.currentStock)).toBe(3);
     });
 });

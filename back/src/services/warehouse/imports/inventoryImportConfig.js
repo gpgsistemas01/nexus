@@ -46,12 +46,10 @@ export const getImportConfig = (resource, mode = modes.CREATE) => {
         ? fullColumns.filter(([, key]) => !serverManagedCreateFields.has(key))
         : fullColumns;
     const editable = mode === modes.ADJUST ? ['newStock']
-        : mode === modes.UPDATE ? resource === resources.WASTES
-            ? ['name', 'minStock', 'maxUnitCost', 'isActive']
-            : ['minStock', 'maxUnitCost', 'isActive']
-            : ['supplierCode', 'name', 'minStock', 'maxUnitCost', 'newStock', 'initialQuantity',
+        : mode === modes.UPDATE ? ['minStock', 'maxUnitCost', 'isActive']
+            : ['supplierCode', 'minStock', 'maxUnitCost', 'newStock', 'initialQuantity',
                 ...(resource === resources.WASTES ? ['materialId', 'base', 'height', ...weights.map(([, key]) => key)]
-                    : ['presentationName', 'unitLabel', 'base', 'height'])];
+                    : ['name', 'presentationName', 'unitLabel', 'base', 'height'])];
     return { ...configs[resource], resource, mode, columns,
         ...(mode === modes.CREATE && { legacyLayouts: [
             fullColumns,

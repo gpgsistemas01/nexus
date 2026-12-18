@@ -182,7 +182,7 @@ const template = async ({ config, rows = [], catalogs, templateSeal }) => {
         ...(applicableCatalogs.some(({ key }) => key === 'presentationName' || key === 'unitLabel')
             ? ['Presentación y unidad: elige la opción completa tal como aparece.'] : []),
         ...(applicableCatalogs.some(({ key }) => key === 'materialId')
-            ? ['Material de referencia: conserva el ID incluido en la opción completa.'] : []),
+            ? ['Material de referencia: conserva el ID de la opción completa. Nexus toma el nombre de la merma del artículo seleccionado.'] : []),
         ...(applicableCatalogs.some(({ key }) => key === 'reasonId')
             ? ['Motivo: usa el valor completo con formato UUID | nombre.'] : [])
     ];
