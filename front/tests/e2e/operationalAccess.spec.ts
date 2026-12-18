@@ -138,7 +138,9 @@ for (const profileId of ['impresion-coordinador', 'instalaciones-instalador']) {
   }
 }
 
-test('Almacén con gestión consulta el peso de referencia del material de origen', async ({ page }) => {
+test('Almacén con gestión consulta el peso de referencia del material de origen', async ({
+  page,
+}) => {
   await mockWarehouse(page);
   await page.route('**/api/warehouse/wastes?**', (route) =>
     route.fulfill({

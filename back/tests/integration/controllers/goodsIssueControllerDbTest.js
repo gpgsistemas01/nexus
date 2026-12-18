@@ -1083,6 +1083,8 @@ describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles
             expect(remainders).toHaveLength(1);
             expect(remainders[0].name).toBe(origin.name);
             expect(Number(remainders[0].currentStock)).toBe(2);
+            expect(Number(remainders[0].convertedQuantity)).toBe(Number(origin.base) * 20 * 2);
+            expect(remainders[0].stockEntries.map(entry => entry.materialName)).toEqual([name, name]);
             expect(new Set(remainders[0].stockEntries.map(entry => entry.referenceNumber)).size).toBe(2);
             expect(Number((await stockOf(origin.id)).currentStock)).toBe(0);
         } finally {

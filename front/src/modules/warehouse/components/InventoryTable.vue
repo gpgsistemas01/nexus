@@ -182,8 +182,8 @@ const rowProps = ({ item }: { item: InventoryRow }) => ({
                         >
                             <dt>Referencia histórica del material de origen</dt>
                             <dd>
-                                Largo: {{ numberText(details.sampleLengthM) }} m ·
-                                Peso neto: {{ numberText(details.sampleNetWeightKg) }} kg
+                                Largo: {{ numberText(details.sampleLengthM) }} m · Peso neto:
+                                {{ numberText(details.sampleNetWeightKg) }} kg
                             </dd>
                         </template>
                     </dl>

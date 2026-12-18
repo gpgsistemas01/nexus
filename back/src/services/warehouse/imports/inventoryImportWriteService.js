@@ -47,7 +47,7 @@ const createWastes = async ({ tx, rows, context, userId }) => {
         const dto = row.dto;
         const material = context.offers.get(`${dto.materialId}:${dto.supplierId}`).material;
         const { base, height, weightKg } = row.reference;
-        return { id: randomUUID(), name: dto.name, supplierId: dto.supplierId,
+        return { id: randomUUID(), name: material.name, supplierId: dto.supplierId,
             presentationId: material.presentationId, unitMeasureId: material.unitMeasureId,
             sourceMaterialId: material.id, maxUnitCost: dto.maxUnitCost, minStock: dto.minStock, isActive: dto.isActive,
             base, height, weightKg, coneWeightKg: dto.coneWeightKg ?? null, totalWeightKg: dto.totalWeightKg ?? null,

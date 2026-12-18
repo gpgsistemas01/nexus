@@ -96,7 +96,7 @@ const registerWasteRemainder = async ({ tx, issue, group, userId }) => {
     };
     let waste = await tx.waste.findFirst({
         where: wasteLink,
-        select: { id: true }
+        select: { id: true, name: true, base: true, height: true }
     });
     if (!waste) {
         waste = await tx.waste.create({

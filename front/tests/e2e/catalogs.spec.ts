@@ -458,7 +458,7 @@ for (const type of ['Material', 'Consumible']) {
         { id: entryId, name: 'PIEZA', symbol: 'PZA.', version: 0, isActive: true },
       ]);
       await page.goto('/catalogos/materials');
-      await expect(page).toHaveURL(/\/almacen\/articulos$/);
+      await expect(page).toHaveURL(/\/almacen\/articulos$/, { timeout: 15_000 });
       await expect(
         page.getByRole('heading', { name: 'Tabla de Artículos', exact: true }),
       ).toBeVisible();

@@ -288,7 +288,11 @@ describe('captura Vue de inventario: contratos y reintentos (DP-VUE-WH-002/003)'
 
   it('crear merma no envía nombre y editarla conserva el derivado del material', async () => {
     const lookup = vi.fn(async ({ path }: { path: string }) =>
-      pageOf(path === 'wastes/material-templates' ? [{ id: ids.material, title: 'Lona', data: template }] : []),
+      pageOf(
+        path === 'wastes/material-templates'
+          ? [{ id: ids.material, title: 'Lona', data: template }]
+          : [],
+      ),
     );
     const created = openEditor('wastes', { action: 'create' }, lookup);
     created.editor.update('supplierId', ids.supplier);

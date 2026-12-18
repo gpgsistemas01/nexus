@@ -16,9 +16,9 @@ Elija una operación para todo el archivo. Las plantillas admiten hasta **500 re
 ![Importación de mermas: operación, plantilla y archivo Excel.](images/08a-waste-import.png)
 
 <!-- manual:all wastes:write inventory:costs-read -->
-**Alta:** capture nombre, mínimo, costo y cantidad inicial. Elija un material de referencia; Nexus guarda su ID y calcula la conversión. Puede escribir observaciones comunes en **Instrucciones** (B4).
+**Alta:** elija el material de referencia y capture mínimo, costo y cantidad inicial. Nexus usa el nombre del artículo y calcula la conversión. Puede escribir observaciones comunes en **Instrucciones** (B4).
 
-**Editar datos:** permite cambiar material, mínimo, costo máximo y estado activo. Se conservan proveedor, medidas, pesos y existencias.
+**Editar datos:** permite cambiar mínimo, costo máximo y estado activo. El nombre y los datos del material se muestran en las columnas de consulta.
 <!-- manual:end -->
 
 <!-- manual:any wastes:adjust-stock -->

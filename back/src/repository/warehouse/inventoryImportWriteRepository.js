@@ -81,15 +81,15 @@ export const updateImportedSupplierMaterials = async ({ tx, offers }) => {
 
 export const updateImportedWastes = async ({ tx, changes }) => {
     if (!changes.length) return;
-    const values = changes.map(row => Prisma.sql`(${row.id}::uuid, ${row.version}::int, ${row.name}::text,
+    const values = changes.map(row => Prisma.sql`(${row.id}::uuid, ${row.version}::int,
         ${row.minStock}::numeric, ${row.maxUnitCost}::numeric, ${row.isActive}::boolean)`);
     const updated = await tx.$queryRaw(Prisma.sql`
-        WITH source(id, version, name, minimum, cost, active) AS (VALUES ${Prisma.join(values)}),
+        WITH source(id, version, minimum, cost, active) AS (VALUES ${Prisma.join(values)}),
         locked AS MATERIALIZED (
             SELECT item."id" FROM "Waste" item JOIN source ON item."id" = source.id
             ORDER BY item."id" FOR UPDATE OF item
         )
-        UPDATE "Waste" item SET "name" = source.name, "minStock" = source.minimum,
+        UPDATE "Waste" item SET "minStock" = source.minimum,
             "maxUnitCost" = source.cost, "isActive" = source.active, "updatedAt" = ${new Date()}
         FROM source, locked WHERE item."id" = source.id AND item."id" = locked."id" AND item."version" = source.version
         RETURNING item."id"

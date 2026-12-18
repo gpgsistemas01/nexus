@@ -75,9 +75,7 @@ test(
   },
 );
 
-test('una salida nueva agrega materiales sin stock y refresca el selector', async ({
-  page,
-}) => {
+test('una salida nueva agrega materiales sin stock y refresca el selector', async ({ page }) => {
   await mockIssues(page);
   await page.clock.install();
   let currentStock = '10';
@@ -136,9 +134,7 @@ test('una salida nueva agrega materiales sin stock y refresca el selector', asyn
   ).toBeVisible();
 });
 
-test('edición agrega materiales sin stock y distingue proveedores', async ({
-  page,
-}, info) => {
+test('edición agrega materiales sin stock y distingue proveedores', async ({ page }, info) => {
   await mockIssues(page);
   const otherSupplier = '99999999-9999-4999-8999-999999999998';
   await page.route('**/api/warehouse/materials?**', (route) => {
