@@ -198,6 +198,9 @@
     "/api/admin/catalogs/materials/{id}": {
       "$ref": "./paths/admin.json#/~1api~1admin~1catalogs~1materials~1{id}"
     },
+    "/api/admin/catalogs/materials/{id}/merge-suggestions": {
+      "$ref": "./paths/admin.json#/~1api~1admin~1catalogs~1materials~1{id}~1merge-suggestions"
+    },
     "/api/admin/catalogs/materials/{id}/merge-preview": {
       "$ref": "./paths/admin.json#/~1api~1admin~1catalogs~1materials~1{id}~1merge-preview"
     },

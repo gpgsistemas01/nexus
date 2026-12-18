@@ -64,7 +64,7 @@ flowchart LR
 > explican en la documentación curada, porque una lista automática no describe sus
 > decisiones de diseño.
 
-## Endpoints API (114)
+## Endpoints API (115)
 
 | Método | Ruta | Definición |
 | --- | --- | --- |
@@ -180,6 +180,7 @@ flowchart LR
 | `POST` | `/api/admin/catalogs/:catalog` | [`src/routes/api/admin/catalogApiRoute.js`](../../../../src/routes/api/admin/catalogApiRoute.js) |
 | `PUT` | `/api/admin/catalogs/:catalog/:id` | [`src/routes/api/admin/catalogApiRoute.js`](../../../../src/routes/api/admin/catalogApiRoute.js) |
 | `DELETE` | `/api/admin/catalogs/materials/:id` | [`src/routes/api/admin/catalogApiRoute.js`](../../../../src/routes/api/admin/catalogApiRoute.js) |
+| `GET` | `/api/admin/catalogs/materials/:id/merge-suggestions` | [`src/routes/api/admin/catalogApiRoute.js`](../../../../src/routes/api/admin/catalogApiRoute.js) |
 | `GET` | `/api/admin/catalogs/materials/:id/merge-preview` | [`src/routes/api/admin/catalogApiRoute.js`](../../../../src/routes/api/admin/catalogApiRoute.js) |
 | `POST` | `/api/admin/catalogs/materials/:id/merge` | [`src/routes/api/admin/catalogApiRoute.js`](../../../../src/routes/api/admin/catalogApiRoute.js) |
 
@@ -205,7 +206,7 @@ cuando el flujo necesita una vista curada.
 | --- | --- |
 | [`src/controllers/api/admin/catalogController.js`](../../../../src/controllers/api/admin/catalogController.js) | `editCatalogEntry`, `getAllCatalogEntries`, `registerCatalogEntry`, `removeMaterialCatalogEntry` |
 | [`src/controllers/api/admin/departmentController.js`](../../../../src/controllers/api/admin/departmentController.js) | `getAllDepartments` |
-| [`src/controllers/api/admin/materialMergeController.js`](../../../../src/controllers/api/admin/materialMergeController.js) | `confirmMaterialMerge`, `getMaterialMergePreview` |
+| [`src/controllers/api/admin/materialMergeController.js`](../../../../src/controllers/api/admin/materialMergeController.js) | `confirmMaterialMerge`, `getMaterialMergePreview`, `getMaterialMergeSuggestions` |
 | [`src/controllers/api/admin/movementController.js`](../../../../src/controllers/api/admin/movementController.js) | `getAllConsumableMovements`, `getAllMaterialMovements`, `getAllWasteMovements` |
 | [`src/controllers/api/admin/personController.js`](../../../../src/controllers/api/admin/personController.js) | `editPerson`, `getAllPersons`, `registerPerson` |
 | [`src/controllers/api/admin/reportController.js`](../../../../src/controllers/api/admin/reportController.js) | `exportConsumableMovementReport`, `exportMovementReport`, `exportPersonReport`, `exportUserReport`, `exportWasteMovementReport` |
@@ -317,7 +318,7 @@ sólo cuando aportan información que el código no expresa por sí mismo.
 | [`src/services/warehouse/materials/materialCatalogService.js`](../../../../src/services/warehouse/materials/materialCatalogService.js) | `createMaterialCatalogEntry`, `deleteMaterialCatalogEntry`, `findMaterialCatalog`, `findMaterialCatalogEntries`, `findMaterialsWithPendingOperations`, `materialCatalogIdentityChanged`, `materialCatalogSpecificationChanged`, `updateMaterialCatalogEntry` |
 | [`src/services/warehouse/materials/materialDocumentSnapshot.js`](../../../../src/services/warehouse/materials/materialDocumentSnapshot.js) | `MATERIAL_DOCUMENT_DISPLAY_SELECT`, `MATERIAL_SPECIFICATION_SELECT`, `assertMaterialDetailMatchesInventory`, `createMaterialSpecification`, `getMaterialDetailSpecification`, `materialDetailTypeWhere`, `materialDocumentDetailsWhere` |
 | [`src/services/warehouse/materials/materialHelpers.js`](../../../../src/services/warehouse/materials/materialHelpers.js) | `DEFAULT_MATERIAL_SNAPSHOT_SELECT`, `assertMaterialRollReference`, `buildMaterialData`, `findMaterialByIdentity`, `getMaterialMeasurementError`, `prepareMaterialData`, `throwMaterialWriteError`, `withRetry` |
-| [`src/services/warehouse/materials/materialMergeService.js`](../../../../src/services/warehouse/materials/materialMergeService.js) | `mergeMaterials`, `previewMaterialMerge` |
+| [`src/services/warehouse/materials/materialMergeService.js`](../../../../src/services/warehouse/materials/materialMergeService.js) | `mergeMaterials`, `previewMaterialMerge`, `suggestMaterialMerges` |
 | [`src/services/warehouse/materials/materialService.js`](../../../../src/services/warehouse/materials/materialService.js) | `createMaterial`, `deleteMaterial`, `existsMaterial`, `findAllMaterials`, `findMaterialsSnapshot`, `updateMaterial`, `updateMaterialStock` |
 | [`src/services/warehouse/materials/supplierMaterialService.js`](../../../../src/services/warehouse/materials/supplierMaterialService.js) | `SUPPLIER_MATERIAL_DETAIL_SELECT`, `createSupplierMaterial`, `ensureSupplierMaterials`, `existsDeletableSupplierMaterial`, `findAllSupplierMaterials`, `findMaterialsWithUsage`, `findSupplierMaterialById`, `findSupplierMaterialByIds`, `findSupplierMaterialsSnapshot` |
 | [`src/services/warehouse/materials/supplierMaterialStockService.js`](../../../../src/services/warehouse/materials/supplierMaterialStockService.js) | `adjustSupplierMaterialStock`, `findSupplierMaterialsForStockMovement`, `updateSupplierMaterialStock` |

@@ -10,5 +10,7 @@ export const isValidInternalClientAdvisor = ({ client, advisor }) => {
 
     if (!isInternalClient(client)) return true;
 
-    return advisor?.accesses?.some(({ role }) => role?.key === ROLE_KEYS.COORDINATOR) || false;
+    return advisor?.accesses?.some(({ role, department }) =>
+        role?.key === ROLE_KEYS.COORDINATOR && role.isActive !== false && department?.isActive !== false
+    ) || false;
 };

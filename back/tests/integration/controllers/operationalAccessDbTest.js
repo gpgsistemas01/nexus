@@ -218,6 +218,67 @@ describe('acceso operativo a salidas e inventario con sesión y políticas reale
         expect(clients.body.data.map(row => row.id)).toContain(ids.client);
     });
 
+    it('recomienda primero al asesor activo vinculado y rechaza clientes inactivos en salidas nuevas', async () => {
+        const { cookie, departmentId } = sessions[areas[0]];
+        const access = await prisma.personRoleDepartment.findFirstOrThrow({
+            where: { personId: ids.requester, departmentId }, select: { roleId: true }
+        });
+        await prisma.personRoleDepartment.create({ data: { ...access, personId: ids.advisor, departmentId } });
+        const list = (params = {}) => request(app).get('/api/admin/persons').set('Cookie', cookie).query({
+            department: areas[0], strictDepartmentFilter: true, recommendForClientId: ids.client,
+            'order[0][dir]': 'desc', search: suffix, length: 1, ...params
+        });
+        const pending = [];
+        try {
+            const first = (await list().expect(200)).body;
+            expect(first.recordsFiltered).toBe(2);
+            expect(first.data).toMatchObject([{ id: ids.advisor, recommended: true }]);
+            const second = (await list({ start: 1 }).expect(200)).body;
+            expect(second.data.map(row => row.id)).toEqual([ids.requester]);
+            const filtered = (await list({ search: `Requester ${suffix}` }).expect(200)).body;
+            expect(filtered.data[0]).not.toHaveProperty('recommended');
+
+            await prisma.person.update({ where: { id: ids.advisor }, data: { isActive: false } });
+            const inactiveAdvisor = (await list().expect(200)).body;
+            expect(inactiveAdvisor.data.map(row => row.id)).toEqual([ids.requester]);
+            expect(inactiveAdvisor.recordsFiltered).toBe(1);
+
+            await prisma.person.update({ where: { id: ids.advisor }, data: { isActive: true } });
+            for (const resource of ['materials', 'consumables', 'wastes']) {
+                const path = issuePath(resource);
+                const payload = { ...header(departmentId), details: [detail(resource)] };
+                const created = await request(app).post(path).set('Cookie', cookie)
+                    .send(payload).expect(resource === 'wastes' ? 201 : 200);
+                pending.push({ resource, path, payload, id: readIssue(created, resource).id });
+            }
+            await prisma.client.update({ where: { id: ids.client }, data: { isActive: false } });
+            const inactiveClient = (await list().expect(200)).body;
+            expect(inactiveClient.data[0]).not.toHaveProperty('recommended');
+            const clients = await request(app).get('/api/sales/clients').set('Cookie', cookie)
+                .query({ onlyActive: true, search: suffix }).expect(200);
+            expect(clients.body.data).toEqual([]);
+            for (const { path, payload, id } of pending) {
+                await request(app).post(path).set('Cookie', cookie).send(payload).expect(404)
+                    .expect(({ body }) => expect(body.code).toBe('CLIENT_NOT_FOUND'));
+                await request(app).patch(`${path}/${id}`).set('Cookie', cookie).send(payload).expect(200);
+                await request(app).patch(`${path}/${id}/header`).set('Cookie', cookie)
+                    .send({ ...header(departmentId), observations: 'Conserva el cliente original' }).expect(200);
+            }
+        } finally {
+            await prisma.client.update({ where: { id: ids.client }, data: { isActive: true } });
+            await prisma.person.update({ where: { id: ids.advisor }, data: { isActive: true } });
+            await prisma.personRoleDepartment.deleteMany({ where: { personId: ids.advisor, departmentId } });
+            for (const { resource, id } of pending) {
+                if (resource === 'wastes') {
+                    await prisma.wasteIssue.delete({ where: { id } });
+                } else {
+                    await prisma.goodsIssueDetail.deleteMany({ where: { goodsIssueId: id } });
+                    await prisma.goodsIssue.delete({ where: { id } });
+                }
+            }
+        }
+    });
+
     it.each(['IMPRESIÓN', 'printingCoordinator'])('%s sólo consulta y registra salidas para su área, incluso con IDs o permisos manipulados', async sessionKey => {
         const { cookie } = sessions[sessionKey];
         const ownDepartmentId = sessions[areas[0]].departmentId;

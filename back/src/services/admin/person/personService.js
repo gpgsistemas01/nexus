@@ -16,6 +16,7 @@ export const findAllPersons = async ({
     cursor,
     departments = [],
     roles = [],
+    recommendForClientId,
     includeAccesses = false,
     includeCounts = true,
     skip = 0,
@@ -26,6 +27,7 @@ export const findAllPersons = async ({
 }) => {
 
     const db = getDb();
+    const activeAccess = recommendForClientId ? { isActive: true } : {};
 
     const where = {
         isActive: true,
@@ -38,18 +40,16 @@ export const findAllPersons = async ({
         ...((departments.length || roles.length) && {
             accesses: {
                 some: {
-                    ...(departments.length && {
+                    ...((departments.length || recommendForClientId) && {
                         department: {
-                            name: {
-                                in: departments
-                            }
+                            ...activeAccess,
+                            ...(departments.length && { name: { in: departments } })
                         }
                     }),
-                    ...(roles.length && {
+                    ...((roles.length || recommendForClientId) && {
                         role: {
-                            name: {
-                                in: roles
-                            }
+                            ...activeAccess,
+                            ...(roles.length && { name: { in: roles } })
                         }
                     })
                 }
@@ -57,9 +57,27 @@ export const findAllPersons = async ({
         })
     };
 
+    const fetchRecommendedPage = async query => {
+        const advisor = await db.person.findFirst({
+            where: { ...where, clients: { some: { id: recommendForClientId, isActive: true } } },
+            select: query.select
+        });
+        if (!advisor) return db.person.findMany(query);
+
+        const pageSize = take - (skip === 0 ? 1 : 0);
+        const others = pageSize > 0 ? await db.person.findMany({
+            ...query,
+            where: { ...where, id: { not: advisor.id } },
+            skip: Math.max(0, skip - 1),
+            take: pageSize
+        }) : [];
+        return skip === 0 ? [{ ...advisor, recommended: true }, ...others] : others;
+    };
+
     return findPage({
         model: db.person,
         includeCounts,
+        ...(recommendForClientId && !cursor && take > 0 && { fetchPage: fetchRecommendedPage }),
         query: {
             ...(take > 0 && { skip, take }),
             ...(cursor && { cursor }),
@@ -71,6 +89,7 @@ export const findAllPersons = async ({
                 fullName: true,
                 ...(includeAccesses && {
                     accesses: {
+                        ...(recommendForClientId && { where: { role: { isActive: true }, department: { isActive: true } } }),
                         select: {
                             department: true,
                             role: true

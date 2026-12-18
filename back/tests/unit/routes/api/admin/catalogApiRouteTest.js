@@ -20,6 +20,7 @@ vi.mock('../../../../../src/controllers/api/admin/catalogController.js', () => (
     removeMaterialCatalogEntry: (_req, res) => res.json({ ok: true })
 }));
 vi.mock('../../../../../src/controllers/api/admin/materialMergeController.js', () => ({
+    getMaterialMergeSuggestions: (_req, res) => res.json({ data: [] }),
     getMaterialMergePreview: (_req, res) => res.json({ ok: true }),
     confirmMaterialMerge: (_req, res) => res.json({ ok: true })
 }));
@@ -37,6 +38,7 @@ describe('acceso a catálogos por recurso', () => {
         [PERMISSIONS.MATERIAL_CATALOGS_MANAGE, 'post', 'materials', 200],
         [PERMISSIONS.MATERIAL_CATALOGS_MANAGE, 'put', 'materials/id', 200],
         [PERMISSIONS.MATERIAL_CATALOGS_MANAGE, 'delete', 'materials/id', 200],
+        [PERMISSIONS.MATERIAL_CATALOGS_MANAGE, 'get', 'materials/id/merge-suggestions', 403],
         [PERMISSIONS.MATERIAL_CATALOGS_MANAGE, 'get', 'materials/id/merge-preview', 403],
         [PERMISSIONS.MATERIAL_CATALOGS_MANAGE, 'post', 'materials/id/merge', 403],
         [PERMISSIONS.MATERIALS_READ, 'delete', 'materials/id', 403],
@@ -57,6 +59,7 @@ describe('acceso a catálogos por recurso', () => {
 
     it('exige el permiso específico además de administrar el catálogo de artículos', async () => {
         auth.permissions = [PERMISSIONS.MATERIAL_CATALOGS_MANAGE, PERMISSIONS.MATERIALS_MERGE];
+        await request(app).get('/catalogs/materials/id/merge-suggestions').expect(200, { data: [] });
         await request(app).get('/catalogs/materials/id/merge-preview').expect(200);
         await request(app).post('/catalogs/materials/id/merge').send({}).expect(200);
     });

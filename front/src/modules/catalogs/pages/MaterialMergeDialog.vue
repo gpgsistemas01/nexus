@@ -68,6 +68,14 @@ const targetLookup = useRemoteLookup(
     { dependency: sourceId },
 );
 const reason = ref('');
+const suggestions = useDocumentRead({
+    request: materialMergeService.suggestions,
+    onError: reportDenied,
+    errorMessage: 'No se pudieron consultar los artículos sugeridos.',
+});
+const suggestedTarget = computed(() =>
+    suggestions.document.value?.find((item) => item.id === targetId.value),
+);
 const preview = useDocumentRead({
     request: (id: string, signal: AbortSignal) =>
         materialMergeService.preview(id, targetId.value, signal),
@@ -118,8 +126,10 @@ const canPreview = computed(
     () => !!sourceId.value && !!targetId.value && sourceId.value !== targetId.value,
 );
 
-watch(sourceId, () => {
+watch(sourceId, (id) => {
     targetId.value = '';
+    suggestions.close();
+    if (id) void suggestions.load(id);
 });
 watch(
     [sourceId, targetId],
@@ -189,11 +199,45 @@ const submit = () => {
             @more="sourceLookup.loadMore"
             @retry="sourceLookup.retry"
         />
+        <section
+            v-if="sourceId"
+            class="merge-suggestions"
+            aria-label="Artículos sugeridos"
+        >
+            <p
+                v-if="suggestions.isReading.value"
+                role="status"
+            >
+                Buscando artículos similares…
+            </p>
+            <p v-else-if="suggestions.readError.value">No se pudieron consultar las sugerencias.</p>
+            <template v-else-if="suggestions.document.value?.length">
+                <p>Artículos sugeridos</p>
+                <ul>
+                    <li
+                        v-for="item in suggestions.document.value"
+                        :key="item.id"
+                    >
+                        <button
+                            type="button"
+                            :aria-pressed="targetId === item.id"
+                            :disabled="isWorking"
+                            @click="targetId = item.id"
+                        >
+                            {{ item.title }}
+                            <small>ID …{{ item.id.slice(-8) }}</small>
+                        </button>
+                    </li>
+                </ul>
+            </template>
+            <p v-else-if="suggestions.document.value">No hay sugerencias de nombres similares.</p>
+        </section>
         <RemoteSelect
             :key="sourceId"
             v-model="targetId"
             label="Artículo que se conservará"
             :state="targetState"
+            :initial-option="suggestedTarget"
             :is-disabled="isWorking || !sourceOption"
             :hint="!sourceOption ? 'Primero elige el artículo que se retirará.' : undefined"
             @search="targetLookup.updateSearch"
@@ -260,6 +304,39 @@ const submit = () => {
 </template>
 
 <style scoped>
+.merge-suggestions p {
+    margin: 0;
+}
+.merge-suggestions ul {
+    display: grid;
+    gap: 0.375rem;
+    padding: 0;
+    margin: 0.5rem 0 0;
+    list-style: none;
+}
+.merge-suggestions button {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid rgba(var(--v-theme-on-surface), 0.24);
+    border-radius: 0.5rem;
+    font: inherit;
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+.merge-suggestions button:hover:enabled,
+.merge-suggestions button[aria-pressed='true'] {
+    background: rgba(var(--v-theme-primary), 0.12);
+}
+.merge-suggestions button:focus-visible {
+    outline: 2px solid rgb(var(--v-theme-primary));
+    outline-offset: 2px;
+}
 .merge-preview {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));

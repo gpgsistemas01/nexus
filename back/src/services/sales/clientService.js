@@ -53,11 +53,11 @@ export const findAllClients = async ({
     });
 }
 
-export const findClientById = async ({ tx = null, id }) => {
+export const findClientById = async ({ tx = null, id, onlyActive = false }) => {
 
     const db = getDb(tx);
     const client = await db.client.findFirst({
-        where: { id },
+        where: { id, ...(onlyActive && { isActive: true }) },
         select: CLIENT_SELECT
     });
 

@@ -442,6 +442,13 @@ Cantidad de proyecto `10.62` cuando se omite ese campo.
 comprueba la unificación manual con HTTP y Prisma. Verifica compatibilidad técnica,
 sumas y máximos de oferta, revisión obsoleta, movimiento de una referencia sin
 reescribir su nombre histórico y rollback completo si falla la auditoría.
+Las sugerencias cubren nombres con y sin código, variantes de escritura, tamaño
+o tipo distinto, códigos distintos y el límite de cinco resultados.
+
+Para `CA-RF-VUE-010-5`, `operationalAccessDbTest.js` verifica el orden y la paginación
+del asesor vinculado, la exclusión de personas inactivas y el rechazo de clientes
+inactivos al crear cualquiera de los tres tipos de salida. También comprueba que
+la edición permite conservar el cliente original si se desactivó después del alta.
 
 ## Costo de movimientos y devolución por surtido
 

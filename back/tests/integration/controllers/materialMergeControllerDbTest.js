@@ -18,10 +18,55 @@ describe('materialMergeController database integration', () => {
         ]);
         app = createControllerTestApp({
             registerRoutes: router => {
+                router.get('/api/admin/catalogs/materials/:id/merge-suggestions', controllers.getMaterialMergeSuggestions);
                 router.get('/api/admin/catalogs/materials/:id/merge-preview', controllers.getMaterialMergePreview);
                 router.post('/api/admin/catalogs/materials/:id/merge', controllers.confirmMaterialMerge);
             }
         });
+    });
+
+    it('sugiere hasta cinco nombres casi idénticos, con y sin código y con la misma ficha', async () => {
+        const suffix = randomUUID().slice(0, 8);
+        const presentation = await prisma.presentation.create({ data: { name: `IT Sugerencias ${suffix}` } });
+        const unit = await prisma.unitMeasure.create({ data: { name: `IS${suffix}`, symbol: suffix } });
+        const spec = { presentationId: presentation.id, unitMeasureId: unit.id, base: '2', height: '3' };
+        const suggestionsPath = id => `/api/admin/catalogs/materials/${id}/merge-suggestions`;
+        const name = 'VINIL AUTOADHERIBLE BLANCO MATE PARA IMPRESION DIGITAL';
+        const variants = [
+            name.replace('IMPRESION', 'IMPRESIÓN'),
+            name.replace('DIGITAL', 'DIGTAL'),
+            name.replace('AUTOADHERIBLE', 'AUTOADHERBLE'),
+            name.replace('BLANCO', 'BLACNO'),
+            name.replace('VINIL', 'VINNIL'),
+            name.replace('DIGITAL', 'DIGITALES').replace('IMPRESION', 'IMPRESIÓN')
+        ];
+        try {
+            const source = await prisma.material.create({ data: { ...spec, name } });
+            const coded = await prisma.material.create({ data: { ...spec, name: `${name} SERIE 150` } });
+            await prisma.material.createMany({ data: [
+                ...variants.map(variant => ({ ...spec, name: variant })),
+                ...Array.from({ length: 70 }, (_, index) => ({ ...spec, name: `${name} ${index + 10}` })),
+                { ...spec, name: name.replace('MATE', 'MATEE') },
+                { ...spec, name: name.replace('BLANCO', 'NEGRO') },
+                { ...spec, name, height: '4' },
+                { ...spec, name, type: 'CONSUMABLE' },
+                { ...spec, name: `${variants[0]} SERIE 150` },
+                { ...spec, name: `${name} SERIE 1500` }
+            ] });
+            const response = await request(app).get(suggestionsPath(source.id)).expect(200);
+            expect(response.body.data).toHaveLength(5);
+            expect(response.body.data[0].name).toBe(variants[0]);
+            const allowed = [...variants.slice(0, 5), name.replace('MATE', 'MATEE')];
+            expect(response.body.data.every(article => allowed.includes(article.name))).toBe(true);
+            const withCode = await request(app).get(suggestionsPath(coded.id)).expect(200);
+            expect(withCode.body.data.map(row => row.name)).toEqual([`${variants[0]} SERIE 150`]);
+            await request(app).get(suggestionsPath('invalido')).expect(400);
+            expect(await prisma.material.count({ where: { presentationId: presentation.id } })).toBe(84);
+        } finally {
+            await prisma.material.deleteMany({ where: { presentationId: presentation.id } });
+            await prisma.presentation.delete({ where: { id: presentation.id } });
+            await prisma.unitMeasure.delete({ where: { id: unit.id } });
+        }
     });
 
     it('consolida manualmente identidades compatibles, ofertas y referencias con auditoría y rollback', async () => {

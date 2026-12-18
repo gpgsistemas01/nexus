@@ -97,6 +97,25 @@ const referenceKeys = [
 ] as const;
 
 export const materialMergeService = {
+    async suggestions(sourceId: string, signal: AbortSignal) {
+        const result = await apiClient.request(`${pairPath(sourceId)}/merge-suggestions`, {
+            signal,
+        });
+        if (!isRecord(result) || !Array.isArray(result.data) || result.data.length > 5)
+            throw new ResponseContractError('No se pudieron consultar los artículos sugeridos.');
+
+        const seen = new Set([sourceId]);
+        return result.data.map((value: unknown) => {
+            if (!isRecord(value) || typeof value.id !== 'string' || !value.id || seen.has(value.id))
+                throw new ResponseContractError(
+                    'No se pudieron consultar los artículos sugeridos.',
+                );
+
+            const title = readText(value, 'name');
+            seen.add(value.id);
+            return { id: value.id, title, data: {} };
+        });
+    },
     async preview(sourceId: string, targetId: string, signal: AbortSignal) {
         const params = new URLSearchParams({ targetId });
         const result = await apiClient.request(`${pairPath(sourceId)}/merge-preview?${params}`, {

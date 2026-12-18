@@ -3,6 +3,10 @@ import { successCodeMessages } from "../../../shared/constants/apiSuccessCodes.j
 import { createPerson, findAllPersons, updatePerson } from "../../../services/admin/person/personService.js";
 import { sanitizeEmptyStrings } from '../../../utils/formattersUtils.js';
 import { getDataTableOrder, getDataTablePaging, getDataTableSearch } from "../../../utils/requestQueryUtils.js";
+import { PERMISSIONS } from '../../../shared/constants/permissions.js';
+import { UUID_V4_PATTERN } from '../../../shared/constants/inputValidation.js';
+import { ForbiddenError } from '../../../errors/authError.js';
+import { RecordIdentifierInvalid } from '../../../errors/databaseError.js';
 
 const allowedDepartments = ['ALMACÉN Y PROVEDURÍA', 'SISTEMAS'];
 
@@ -17,6 +21,12 @@ export const getAllPersons = async (req, res) => {
     const strictDepartmentFilter = req.query.strictDepartmentFilter === 'true';
     const includeAccesses = req.query.includeAccesses === 'true';
     const { user } = req;
+    const { recommendForClientId } = req.query;
+    if (recommendForClientId !== undefined) {
+        if (!user?.permissions?.includes(PERMISSIONS.CLIENTS_READ)) throw new ForbiddenError();
+        if (typeof recommendForClientId !== 'string' || !UUID_V4_PATTERN.test(recommendForClientId))
+            throw new RecordIdentifierInvalid();
+    }
     const { skip, take } = getDataTablePaging(req.query);
     const search = getDataTableSearch(req.query);
 
@@ -54,6 +64,7 @@ export const getAllPersons = async (req, res) => {
     const result = await findAllPersons({
         departments,
         roles: roleFilters,
+        recommendForClientId,
         skip,
         take,
         search,

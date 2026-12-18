@@ -39,6 +39,9 @@ test('artículos: selecciona manualmente, revisa y confirma la unificación', as
     height: 4,
   };
   store.set('materials', [source, target, differentSize]);
+  await page.route(`**/api/admin/catalogs/materials/${source.id}/merge-suggestions`, (route) =>
+    route.fulfill({ json: { data: [{ id: target.id, name: target.name }] } }),
+  );
   const revision = 'a'.repeat(64);
   await page.route(`**/api/admin/catalogs/materials/${source.id}/merge-preview?**`, (route) =>
     route.fulfill({
@@ -98,6 +101,11 @@ test('artículos: selecciona manualmente, revisa y confirma la unificación', as
     await page.getByRole('option', { name: new RegExp(search) }).click();
   };
   await select('Artículo que se retirará', source.name);
+  const suggestions = dialog.getByRole('region', { name: 'Artículos sugeridos' });
+  const suggestion = suggestions.getByRole('button', { name: /Artículo destino/ });
+  await expect(suggestion).toBeVisible();
+  await expect(destination).toHaveValue('');
+  await expect(dialog.getByRole('button', { name: 'Revisar unificación' })).toBeDisabled();
   const matchingArticles = page.waitForRequest((request) => {
     const url = new URL(request.url());
     return (
@@ -114,7 +122,9 @@ test('artículos: selecciona manualmente, revisa y confirma la unificación', as
     'true',
   );
   await destination.press('Escape');
-  await select('Artículo que se conservará', target.name);
+  await suggestion.click();
+  await expect(destination).toHaveValue(target.name);
+  expect(submitted).toBeUndefined();
   await dialog.getByRole('button', { name: 'Revisar unificación', exact: true }).click();
   await expect(dialog.getByText('Se retira', { exact: true })).toBeVisible();
   await expect(dialog.getByText('Se conserva', { exact: true })).toBeVisible();
