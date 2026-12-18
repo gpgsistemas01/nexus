@@ -184,7 +184,13 @@ const loadWhenVisible = (isVisible: boolean) => {
         :items="visibleItems"
         item-title="title"
         item-value="id"
-        :item-props="(item) => ({ disabled: item.isDisabled === true, subtitle: item.subtitle })"
+        :item-props="
+            (item) => ({
+                disabled: item.isDisabled === true,
+                'aria-disabled': item.isDisabled || undefined,
+                subtitle: item.subtitle,
+            })
+        "
         :loading="state.isLoading"
         :disabled="isDisabled"
         :hint="inputHint"

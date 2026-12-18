@@ -188,6 +188,39 @@ test('sesión: el reintento informa la espera y recupera la ruta original tras u
   expect(state.refreshCalls).toBe(1);
 });
 
+for (const recovery of ['reconexión', 'revisión periódica'] as const) {
+  test(`sesión: recupera el destino automáticamente por ${recovery}`, async ({ page }) => {
+    await page.clock.install();
+    const state = await sessionScenario(page);
+    state.isAvailable = false;
+    await page.goto(target);
+    await expect(
+      page.getByRole('heading', { name: 'No se pudo comprobar la sesión' }),
+    ).toBeVisible();
+    expect(state.meCalls).toBe(3);
+
+    if (recovery === 'reconexión') {
+      await page.context().setOffline(true);
+      await page.clock.fastForward(30_000);
+      expect(state.refreshCalls).toBe(0);
+      state.isAvailable = true;
+      await page.context().setOffline(false);
+    } else {
+      state.isAvailable = true;
+      await page.clock.fastForward(30_000);
+    }
+
+    await expect(
+      page.getByRole('heading', { name: 'Tabla de Clientes', exact: true }),
+    ).toBeVisible();
+    expect(
+      new URL(page.url()).pathname + new URL(page.url()).search + new URL(page.url()).hash,
+    ).toBe(target);
+    expect(state.refreshCalls).toBe(1);
+    expect(state.meCalls).toBe(5);
+  });
+}
+
 test('sesión: un 502 persistente del refresh permite reintentar después de agotar la recuperación automática', async ({
   page,
 }) => {
@@ -220,6 +253,10 @@ test('sesión: revalidar permisos conserva el módulo solicitado', async ({ page
   await expect(
     page.getByRole('heading', { name: 'Acceso no permitido', exact: true }),
   ).toBeVisible();
+  const initialChecks = state.meCalls;
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect(page.getByRole('button', { name: 'Volver a comprobar el acceso' })).toBeEnabled();
+  expect(state.meCalls).toBe(initialChecks);
   await page.getByRole('button', { name: 'Volver a comprobar el acceso', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('Tu cuenta todavía no tiene permiso');
   state.permissions = [...recordPermissions];

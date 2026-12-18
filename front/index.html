@@ -12,15 +12,177 @@
             content="width=device-width, initial-scale=1.0"
         />
         <title>Nexus</title>
+        <style>
+            .startup-screen {
+                position: fixed;
+                inset: 0;
+                display: grid;
+                place-items: safe center;
+                overflow: auto;
+                padding: clamp(1rem, 5vw, 3rem);
+                background:
+                    radial-gradient(ellipse at 12% 18%, #14a44d44, transparent 25rem),
+                    radial-gradient(ellipse at 88% 80%, #fca31120, transparent 24rem),
+                    linear-gradient(135deg, #07110c, #0f2519 55%, #030705);
+                color: #f6fff9;
+                font-family: system-ui, sans-serif;
+                text-align: center;
+            }
+            .startup-card {
+                box-sizing: border-box;
+                display: grid;
+                justify-items: center;
+                gap: 1.25rem;
+                width: min(100%, 25rem);
+                padding: clamp(1.5rem, 7vw, 2.75rem);
+                border: 1px solid #5a89696b;
+                border-radius: 1.625rem;
+                background: linear-gradient(155deg, #14271d, #0a1510 65%);
+                box-shadow: 0 1.5rem 4rem #0006;
+            }
+            .startup-mark {
+                display: grid;
+                place-items: center;
+                width: 3.75rem;
+                aspect-ratio: 1;
+                border: 1px solid #71d79461;
+                border-radius: 1.125rem;
+                background: linear-gradient(155deg, #24583a, #153424);
+                color: #c5f5d6;
+                font-size: 2.25rem;
+                font-weight: 800;
+                line-height: 1;
+                box-shadow:
+                    inset 0 1px #ffffff24,
+                    0 0.625rem 1.5rem #050e09a6;
+            }
+            .startup-status {
+                margin: 0;
+                max-width: 28ch;
+                font-size: clamp(1.125rem, 4vw, 1.375rem);
+                font-weight: 700;
+                line-height: 1.4;
+                text-wrap: balance;
+            }
+            .startup-progress {
+                width: min(100%, 9rem);
+                height: 0.25rem;
+                overflow: hidden;
+                border-radius: 1rem;
+                background: #294736;
+            }
+            .startup-progress::before {
+                content: '';
+                display: block;
+                width: 46%;
+                height: 100%;
+                border-radius: inherit;
+                background: #8fe0ac;
+                animation: startup-progress 1.35s ease-in-out infinite alternate;
+            }
+            @keyframes startup-progress {
+                from {
+                    transform: translateX(0);
+                }
+                to {
+                    transform: translateX(117%);
+                }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .startup-progress::before {
+                    animation: none;
+                }
+            }
+            .startup-screen[data-state='error'] .startup-card {
+                border-color: #a77b447f;
+            }
+            .startup-screen[data-state='error'] .startup-progress {
+                display: none;
+            }
+            .startup-retry {
+                padding: 0.75rem 1rem;
+                border: 1px solid #5a8969;
+                border-radius: 0.75rem;
+                background: #193626;
+                color: #f6fff9;
+                font-size: 0.9375rem;
+                font-weight: 700;
+                text-decoration: none;
+            }
+            .startup-retry:hover {
+                background: #24583a;
+            }
+            .startup-retry:focus-visible {
+                outline: 2px solid #8fe0ac;
+                outline-offset: 4px;
+            }
+        </style>
+        <script>
+            (() => {
+                const showRecovery = (state, message) => {
+                    const status = document.getElementById('startup-status');
+                    if (!status) return;
+
+                    status.textContent = message;
+                    document.getElementById('startup-screen').dataset.state = state;
+                    document.getElementById('startup-retry').hidden = false;
+                };
+                const slowStartup = window.setTimeout(() => {
+                    showRecovery('slow', 'Nexus está tardando en cargar.');
+                }, 8000);
+
+                window.addEventListener(
+                    'error',
+                    (event) => {
+                        if (
+                            !(event.target instanceof HTMLScriptElement) ||
+                            event.target.type !== 'module'
+                        )
+                            return;
+
+                        window.clearTimeout(slowStartup);
+                        showRecovery('error', 'No se pudo cargar Nexus.');
+                    },
+                    true,
+                );
+            })();
+        </script>
     </head>
     <body>
         <div id="app">
-            <p
-                class="startup-status"
-                role="status"
+            <main
+                id="startup-screen"
+                class="startup-screen"
+                aria-label="Inicio de Nexus"
             >
-                Cargando Nexus…
-            </p>
+                <div class="startup-card">
+                    <span
+                        class="startup-mark"
+                        aria-hidden="true"
+                    >
+                        N
+                    </span>
+                    <p
+                        id="startup-status"
+                        class="startup-status"
+                        role="status"
+                    >
+                        Cargando Nexus…
+                    </p>
+                    <span
+                        class="startup-progress"
+                        aria-hidden="true"
+                    ></span>
+                    <a
+                        id="startup-retry"
+                        class="startup-retry"
+                        href=""
+                        hidden
+                    >
+                        Volver a cargar
+                    </a>
+                </div>
+            </main>
         </div>
         <script
             type="module"

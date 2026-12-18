@@ -14,7 +14,7 @@ compruebe si la operación ya se registró.
 | Aparece Página no encontrada. | Revise el enlace o pulse **Volver al inicio**. | Se abre el acceso a Nexus. |
 | Aparece No se pudo cargar la aplicación. | Compruebe conexión y pulse **Volver a intentar**. | Se carga la página; si persiste, solicite soporte. |
 | Aparece Acceso no permitido. | Solicite revisión de permisos para esa función. | La persona autorizada puede entrar con su propia cuenta. |
-| La sesión sigue sin poder comprobarse tras los reintentos automáticos. | Restablezca conexión y use **Volver a comprobar el acceso**; ingrese de nuevo si se solicita. | Se abre una página autorizada. |
+| Aparece No se pudo comprobar la sesión. | Mantenga la pestaña visible o pulse **Volver a comprobar el acceso**. Ingrese de nuevo si se solicita. | Nexus recupera la página cuando se restablece el acceso. |
 | El registro cambió durante la edición. | Siga **Conflictos de edición**, abajo. | Puede revisar y guardar la corrección vigente. |
 | El archivo no se puede abrir o no conserva su formato. | Conserve el original y obtenga una descarga nueva; renombrar la extensión no convierte el contenido. | Puede revisar un archivo válido sin perder la copia anterior. |
 | Se perdió la respuesta al guardar. | Siga **Resultado incierto al guardar**, abajo. | Comprueba si el envío anterior se registró. |
