@@ -261,7 +261,7 @@ export const updateWasteIssueHeader = async ({ id, wasteIssueDto, accesses = [] 
             await lockWasteIssue({ tx, id });
             const current = await tx.wasteIssue.findUnique({
                 where: { id, ...buildIssueDepartmentWhere({ accesses }) },
-                select: { id: true, departmentId: true, ...EXTERNAL_ISSUE_DESTINATION_SELECT, historicalDeliveryBatchId: true, status: { select: { name: true } }, fulfillmentStatus: { select: { name: true } } }
+                select: { id: true, departmentId: true, clientId: true, ...EXTERNAL_ISSUE_DESTINATION_SELECT, historicalDeliveryBatchId: true, status: { select: { name: true } }, fulfillmentStatus: { select: { name: true } } }
             });
             if (!current) throw new WasteIssueNotFound();
             assertIssueDepartmentAccess({ accesses, departmentId: wasteIssueDto.departmentId, currentDepartmentId: current.departmentId });

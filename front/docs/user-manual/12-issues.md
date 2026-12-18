@@ -24,6 +24,9 @@ seleccionada al limpiar filtros.
 1. Pulse **Nueva salida**, seleccione cliente y asesor, y elija el área antes del
    solicitante. Para una solicitud interna, elija a la persona en **Solicitante**.
    Si su cuenta tiene una sola área autorizada, aparecerá seleccionada y bloqueada.
+   El selector muestra clientes activos. El asesor vinculado aparece primero como
+   **Recomendado** cuando está activo y cumple los filtros de la salida. Al editar,
+   puede conservar el cliente original aunque esté inactivo.
 2. Capture proyecto, fecha y observaciones. Para **GPG INTERNO**, al elegir en
    **Asesor** a un coordinador con una sola área activa y autorizada, Nexus
    selecciona esa área y su número de proyecto. Si coordina varias áreas,

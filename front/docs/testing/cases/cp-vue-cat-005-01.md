@@ -8,7 +8,7 @@
 
 | ID de caso | Precondiciones y estado inicial | Datos de prueba | Acción / pasos | Resultado esperado | Limpieza |
 | --- | --- | --- | --- | --- | --- |
-| `CP-VUE-CAT-005-01` | Chromium con Artículos disponible. Ejecutar con y sin `materials:merge`, además de `material-catalogs:manage`. | Dos artículos compatibles y uno de otra medida. Vista previa con ofertas, referencias y revisión de 64 caracteres. | Elegir primero el origen. Revisar los filtros y la opción deshabilitada, elegir destino, revisar y confirmar con motivo. | Sólo la sesión autorizada ve la acción. El navegador muestra qué artículo se retira y cuál se conserva, y envía el destino, el motivo y la revisión. El listado se actualiza al finalizar. | Estado simulado en Playwright. |
+| `CP-VUE-CAT-005-01` | Chromium con Artículos disponible. Ejecutar con y sin `materials:merge`, además de `material-catalogs:manage`. | Dos artículos compatibles y uno de otra medida. Vista previa con ofertas, referencias y revisión de 64 caracteres. | Elegir el origen y comprobar que el destino siga vacío al aparecer la sugerencia. Revisar los filtros, elegir la sugerencia, revisar y confirmar con motivo. | Sólo la sesión autorizada ve la acción. El navegador muestra qué artículo se retira y cuál se conserva, y envía el destino, el motivo y la revisión. El listado se actualiza al finalizar. | Estado simulado en Playwright. |
 
 ## Fuente ejecutable y alcance
 

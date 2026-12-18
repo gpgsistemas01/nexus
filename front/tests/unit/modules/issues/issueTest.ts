@@ -338,8 +338,14 @@ describe('salidas Vue: contratos y modos', () => {
       expect(url.searchParams.getAll('role')).toEqual(['Coordinador', 'Instalador']);
       expect(url.searchParams.get('department')).toBe('IMPRESIÓN');
       expect(url.searchParams.get('strictDepartmentFilter')).toBe('true');
+      expect(url.searchParams.get('recommendForClientId')).toBe(issue.clientId);
       expect(config.signal).toBe(requestSignal);
-      return { data: pageOf([]) };
+      return {
+        data: pageOf([
+          { id: issue.advisorId, fullName: 'Ana', recommended: true },
+          { id: issue.requesterId, fullName: 'Ana inactiva', recommended: true, isActive: false },
+        ]),
+      };
     });
     const result = await issueLookupService.list(
       {
@@ -351,11 +357,17 @@ describe('salidas Vue: contratos y modos', () => {
           role: ['Coordinador', 'Instalador'],
           department: 'IMPRESIÓN',
           strictDepartmentFilter: 'true',
+          recommendForClientId: issue.clientId,
         },
       },
       requestSignal,
     );
-    expect(result.data).toEqual([]);
+    expect(result.data[0]).toMatchObject({
+      title: 'Ana',
+      subtitle: 'Recomendado · Vinculado al cliente',
+    });
+    expect(result.data[1]).toMatchObject({ title: 'Ana inactiva', isDisabled: true });
+    expect(result.data[1]).not.toHaveProperty('subtitle');
   });
   it('solicita áreas de Salidas filtradas por el servidor para los selectores y filtros', async () => {
     apiClient.http.defaults.adapter = mockHttpAdapter((config) => {
@@ -737,6 +749,14 @@ describe('salidas Vue: captura y efectos', () => {
     value.headerSelection.requesters.updateSearch('');
     await flushPromises();
     expect(lookup.mock.calls.some(([query]) => query.filters?.role === 'Coordinador')).toBe(true);
+    expect(
+      lookup.mock.calls.some(([query]) => query.filters?.recommendForClientId === issue.clientId),
+    ).toBe(true);
+    expect(
+      lookup.mock.calls.some(
+        ([query]) => query.kind === 'clients' && query.filters?.onlyActive === 'true',
+      ),
+    ).toBe(true);
     expect(lookup.mock.calls.some(([query]) => query.filters?.department === 'SISTEMAS')).toBe(
       true,
     );

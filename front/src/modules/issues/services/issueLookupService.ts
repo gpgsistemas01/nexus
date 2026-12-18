@@ -40,6 +40,11 @@ export const issueLookupService = {
                     : {
                           id: readText(row, 'id'),
                           title: readText(row, kind === 'persons' ? 'fullName' : 'name'),
+                          ...(kind === 'persons' &&
+                              row.recommended === true &&
+                              row.isActive !== false && {
+                                  subtitle: 'Recomendado · Vinculado al cliente',
+                              }),
                           data: row,
                           isDisabled: row.isActive === false,
                       },

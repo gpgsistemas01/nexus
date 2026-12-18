@@ -61,7 +61,13 @@ export const useIssueHeaderSelection = (options: {
     const clients = useRemoteLookup(
         (search, page, signal) =>
             issueLookupService.list(
-                { kind: 'clients', resource: options.resource, search, page },
+                {
+                    kind: 'clients',
+                    resource: options.resource,
+                    search,
+                    page,
+                    filters: { onlyActive: 'true' },
+                },
                 signal,
             ),
         computed(() => options.isEnabled() && canReadClients.value),
@@ -147,19 +153,24 @@ export const useIssueHeaderSelection = (options: {
                     resource: options.resource,
                     search,
                     page,
-                    filters: isInternalClientName(clientName.value)
-                        ? { role: 'Coordinador', includeAccesses: 'true' }
-                        : {
-                              department: resolveAdvisorDepartmentByClientName({
-                                  clientName: clientName.value,
+                    filters: {
+                        ...(canReadClients.value && {
+                            recommendForClientId: options.values.clientId,
+                        }),
+                        ...(isInternalClientName(clientName.value)
+                            ? { role: 'Coordinador', includeAccesses: 'true' }
+                            : {
+                                  department: resolveAdvisorDepartmentByClientName({
+                                      clientName: clientName.value,
+                                  }),
+                                  strictDepartmentFilter: 'true',
                               }),
-                              strictDepartmentFilter: 'true',
-                          },
+                    },
                 },
                 signal,
             ),
         computed(() => options.isEnabled() && canReadPersons.value && !!clientName.value),
-        { dependency: clientName },
+        { dependency: computed(() => `${options.values.clientId}:${clientName.value}`) },
     );
 
     let pendingDepartment: AbortController | undefined;

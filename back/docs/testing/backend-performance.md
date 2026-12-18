@@ -94,6 +94,12 @@ consultar la base por cada elemento ni alterar el orden del historial.
 
 ## Límites que siguen necesitando diseño o carga representativa
 
+- Las sugerencias de unificación consultan el índice de trigramas al elegir el origen.
+  Mide por separado nombres con código, nombres cortos sin código y familias con
+  prefijos repetidos. El filtro exige la misma ficha técnica y el mismo número de
+  términos. La consulta devuelve hasta 60 candidatos para revisar como máximo
+  cinco sugerencias y aplica un límite de 500 ms por sentencia en esa transacción.
+
 - La agrupación de plantillas se pagina en SQL y los documentos consultan detalles
   mediante su GET por id, como se describe en las correcciones posteriores. Una
   compra individual grande todavía puede generar una respuesta de detalle grande.

@@ -3,6 +3,8 @@ import { AppError } from '../../../errors/AppError.js';
 import { isDatabaseContentionError } from '../../../errors/databaseError.js';
 import { FORM_FIELD_LIMITS, UUID_V4_PATTERN } from '../../../shared/constants/inputValidation.js';
 import { getDb } from '../../../repository/baseRepository.js';
+import { Prisma } from '../../../../generated/prisma/client.ts';
+import { normalizeClientName } from '../../../shared/utils/clientNames.js';
 
 const MATERIAL_SELECT = {
     id: true,
@@ -50,6 +52,76 @@ const compatibleMaterials = (source, target) =>
     && source.unitMeasureId === target.unitMeasureId
     && sameValue(source.base, target.base)
     && sameValue(source.height, target.height);
+
+const nameTokens = name => normalizeClientName(name).match(/[\p{L}\p{N}]+(?:[.,][0-9]+)*/gu) ?? [];
+
+const isOneLetterEdit = (left, right) => {
+    if (![left, right].every(word => /^\p{L}{5,}$/u.test(word))) return false;
+    const [shorter, longer] = left.length <= right.length ? [left, right] : [right, left];
+    if (longer.length - shorter.length > 1) return false;
+
+    let index = 0;
+    while (index < shorter.length && shorter[index] === longer[index]) index++;
+    if (longer.length > shorter.length) return shorter.slice(index) === longer.slice(index + 1);
+
+    return shorter.slice(index + 1) === longer.slice(index + 1)
+        || (shorter[index] === longer[index + 1] && shorter[index + 1] === longer[index]
+            && shorter.slice(index + 2) === longer.slice(index + 2));
+};
+
+const nameDifference = (source, candidate) => {
+    const tokens = nameTokens(candidate);
+    if (!source.length || source.length !== tokens.length) return null;
+
+    const differing = source.flatMap((word, index) => word === tokens[index] ? [] : [[word, tokens[index]]]);
+    if (!differing.length) return 0;
+    if (differing.length === 1 && isOneLetterEdit(...differing[0])) return 1;
+    return null;
+};
+
+export const suggestMaterialMerges = async ({ sourceId }) => {
+    if (typeof sourceId !== 'string' || !UUID_V4_PATTERN.test(sourceId)) throw invalid('Selecciona un artículo válido.');
+
+    return getDb().$transaction(async db => {
+        await db.$executeRaw`SET LOCAL statement_timeout = '500ms'`;
+        const source = await db.material.findUnique({
+            where: { id: sourceId },
+            select: { id: true, name: true, type: true, presentationId: true, unitMeasureId: true, base: true, height: true }
+        });
+        if (!source) throw conflict('El artículo ya no existe.');
+
+        const tokens = nameTokens(source.name);
+        if (!tokens.length) return { data: [] };
+
+        const code = (source.name.match(/[0-9]{3,}/g) ?? []).sort((a, b) => b.length - a.length)[0];
+        const codeFilter = code ? Prisma.sql`AND "name" LIKE ${`%${code}%`}` : Prisma.empty;
+        const threshold = source.name.length <= 12 ? '0.30' : '0.65';
+        await db.$queryRaw`SELECT set_config('pg_trgm.similarity_threshold', ${threshold}, true)`;
+        const candidates = await db.$queryRaw`
+            SELECT "id", "name"
+            FROM "Material"
+            WHERE "id" <> ${source.id}::uuid
+              AND "type" = ${source.type}::"MaterialType"
+              AND "presentationId" = ${source.presentationId}::uuid
+              AND "unitMeasureId" = ${source.unitMeasureId}::uuid
+              AND "base" IS NOT DISTINCT FROM ${source.base}::numeric
+              AND "height" IS NOT DISTINCT FROM ${source.height}::numeric
+              AND "name" % ${source.name}
+              ${codeFilter}
+              AND regexp_count("name", '[[:alnum:]]+([.,][0-9]+)*') = ${tokens.length}::int
+            ORDER BY similarity("name", ${source.name}) DESC, "name", "id"
+            LIMIT 60
+        `;
+        const exact = [];
+        const approximate = [];
+        for (const candidate of candidates) {
+            const difference = nameDifference(tokens, candidate.name);
+            if (difference === 0) exact.push(candidate);
+            if (difference === 1) approximate.push(candidate);
+        }
+        return { data: [...exact, ...approximate].slice(0, 5) };
+    });
+};
 
 const getReferenceCounts = async (db, id) => {
     const [

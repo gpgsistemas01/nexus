@@ -53,6 +53,11 @@
       "fullName": {
         "type": "string"
       },
+      "recommended": {
+        "type": "boolean",
+        "readOnly": true,
+        "description": "Indica el asesor vinculado que se priorizó para el cliente consultado."
+      },
       "isActive": {
         "type": "boolean"
       },

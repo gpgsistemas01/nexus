@@ -75,7 +75,9 @@ export const resolveIssueHeaderData = async ({
 
     if (!advisor) throw new errorTypes.AdvisorNotFound();
 
-    const client = await findClientById({ tx, id: clientId });
+    const client = await findClientById({
+        tx, id: clientId, onlyActive: previous?.clientId !== clientId.toLowerCase()
+    });
     const department = await findDepartmentById({ tx, id: departmentId });
 
     if (!isValidInternalClientAdvisor({ client, advisor })) throw new errorTypes.ClientAdvisorConflict();

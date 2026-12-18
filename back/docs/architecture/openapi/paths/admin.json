@@ -430,6 +430,9 @@
             }
           }
         },
+        "400": {
+          "$ref": "../openapi.json#/components/responses/ValidationError"
+        },
         "401": {
           "$ref": "../openapi.json#/components/responses/Unauthorized"
         },
@@ -448,6 +451,12 @@
       ],
       "summary": "Consultar personas",
       "parameters": [
+        {
+          "name": "recommendForClientId",
+          "in": "query",
+          "description": "Con clients:read, prioriza en la primera página al asesor activo vinculado a este cliente activo si cumple los filtros.",
+          "schema": { "type": "string", "format": "uuid" }
+        },
         {
           "name": "order[0][column]",
           "in": "query",
@@ -2148,6 +2157,63 @@
       ],
       "summary": "Eliminar artículo",
       "description": "Permite eliminar un artículo sin proveedores vinculados ni referencias de inventario. Requiere material-catalogs:manage o catalogs:manage."
+    }
+  },
+  "/api/admin/catalogs/materials/{id}/merge-suggestions": {
+    "get": {
+      "operationId": "getMaterialMergeSuggestions",
+      "tags": ["Catálogos"],
+      "summary": "Sugerir artículos para unificación",
+      "description": "Requiere el acceso a Artículos y materials:merge. Devuelve hasta cinco nombres cercanos con el mismo tipo, presentación, unidad y medidas del origen.",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Artículo que se retiraría."
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Sugerencias ordenadas por similitud, con coincidencias de formato primero.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["data"],
+                "properties": {
+                  "data": {
+                    "type": "array",
+                    "maxItems": 5,
+                    "items": {
+                      "type": "object",
+                      "required": ["id", "name"],
+                      "properties": {
+                        "id": { "type": "string", "format": "uuid" },
+                        "name": { "type": "string" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": { "$ref": "../openapi.json#/components/responses/ValidationError" },
+        "401": { "$ref": "../openapi.json#/components/responses/Unauthorized" },
+        "403": { "$ref": "../openapi.json#/components/responses/Forbidden" },
+        "409": { "$ref": "../openapi.json#/components/responses/WriteConflict" },
+        "500": { "$ref": "../openapi.json#/components/responses/ServerError" }
+      }
     }
   },
   "/api/admin/catalogs/materials/{id}/merge-preview": {
