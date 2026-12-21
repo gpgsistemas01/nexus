@@ -210,6 +210,7 @@ usuarios y responsables se mantiene en el
 | `id` | `String` | Sí | PK | `dbgenerated("gen_random_uuid()")` | `@db.Uuid` |
 | `name` | `String` | Sí | — | — | `@db.VarChar(200)` |
 | `sku` | `String?` | No | UK | — | `@db.VarChar(200)` |
+| `internalSku` | `String` | Sí | UK | `dbgenerated("nexus_inventory_sku('NX-ART-'::text, nextval('material_internal_sku_seq'::regclass))")` | `@db.VarChar(32)` |
 | `presentationId` | `String` | Sí | FK | — | `@db.Uuid` |
 | `unitMeasureId` | `String` | Sí | FK | — | `@db.Uuid` |
 | `base` | `Decimal?` | No | — | — | `@db.Decimal(18, 6)` |
@@ -248,6 +249,7 @@ usuarios y responsables se mantiene en el
 | `id` | `String` | Sí | PK | `dbgenerated("gen_random_uuid()")` | `@db.Uuid` |
 | `maxUnitCost` | `Decimal?` | No | — | — | `@db.Decimal(18, 6)` |
 | `sku` | `String?` | No | — | — | `@db.VarChar(50)` |
+| `internalSku` | `String` | Sí | UK | `dbgenerated("nexus_inventory_sku('NX-INV-'::text, nextval('supplier_material_internal_sku_seq'::regclass))")` | `@db.VarChar(32)` |
 | `currentStock` | `Decimal` | Sí | — | `0` | `@db.Decimal(18, 6)` |
 | `minStock` | `Decimal` | Sí | — | `0` | `@db.Decimal(18, 6)` |
 | `convertedQuantity` | `Decimal` | Sí | — | `0` | `@db.Decimal(18, 6)` |

@@ -160,6 +160,7 @@ export const errorMessages = {
     CATALOG_NOT_FOUND: meta => `El catálogo ${ meta.catalogName || 'solicitado' } no está disponible.`,
     CATALOG_ENTRY_NOT_FOUND: meta => `El registro de ${ meta.catalogLabel || 'Catálogos' } no está disponible.`,
     CATALOG_FILTER_INVALID: 'Selecciona un tipo, presentación o unidad de medida válida para filtrar artículos.',
+    BARCODE_DIRECTORY_LIMIT: 'El directorio supera 2.500 registros. Filtra por tipo, artículo o proveedor.',
     CATALOG_VALIDATION_ERROR: meta => `Revise los campos obligatorios de ${ meta.catalogLabel || 'Catálogos' }.`,
     CATALOG_MEASUREMENT_IN_USE: 'La presentación o unidad está vinculada a artículos o mermas. Sólo puede cambiar su estado.',
     PERSON_ACCESSES_INVALID_FORMAT: 'Cada acceso debe contener un área y un rol válidos.',

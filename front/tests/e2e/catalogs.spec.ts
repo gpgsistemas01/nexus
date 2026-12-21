@@ -3,6 +3,47 @@ import { catalogs, entryId, mockCatalogs } from './catalogFixtures.js';
 import { chooseOption } from './warehouseFixtures.js';
 import { acknowledgeFormError } from '../helpers/formFeedback.js';
 
+test('artículos: imprime un libro de códigos de varias páginas para el proveedor elegido', async ({
+  page,
+}) => {
+  await mockCatalogs(page, ['material-catalogs:manage']);
+  await page.route('**/api/admin/catalogs/materials/barcode-directory?**', (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    expect(query.get('scope')).toBe('offers');
+    expect(query.get('supplier')).toBe('Mextran');
+    return route.fulfill({
+      json: {
+        data: Array.from({ length: 64 }, (_, index) => ({
+          sku: `NX-INV-${String(index + 1).padStart(6, '0')}`,
+          name: `Lona Front ${index + 1}`,
+          type: 'MATERIAL',
+          supplier: 'Mextran',
+          presentation: 'ROLLO',
+          unitSymbol: 'm²',
+          base: '3.2',
+          height: '50',
+        })),
+      },
+    });
+  });
+  await page.goto('/catalogos/materials');
+  await page.getByRole('button', { name: 'Libro de códigos', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Libro de códigos' });
+  await dialog.getByRole('textbox', { name: 'Proveedor' }).fill('Mextran');
+  await dialog.getByRole('button', { name: 'Generar libro' }).click();
+  await expect(dialog.getByRole('status')).toContainText('64 códigos listos');
+  const print = dialog.getByRole('button', { name: 'Imprimir o guardar PDF' });
+  await expect(print).toBeEnabled();
+  await page.emulateMedia({ media: 'print' });
+  const book = page.getByRole('region', { name: 'Libro de códigos para imprimir' });
+  await expect(book.getByText('NX-INV-000001', { exact: true })).toBeVisible();
+  await expect(book.getByText('NX-INV-000064', { exact: true })).toBeVisible();
+  await expect(book.getByText('Mextran', { exact: true })).toHaveCount(64);
+  await expect(book.locator('svg path')).toHaveCount(64);
+  const pdf = await page.pdf({ format: 'A4' });
+  expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length).toBeGreaterThan(1);
+});
+
 test('artículos: la unificación manual requiere el permiso específico', async ({ page }) => {
   await mockCatalogs(page, ['material-catalogs:manage']);
   await page.goto('/catalogos/materials');

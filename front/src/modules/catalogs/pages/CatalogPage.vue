@@ -23,6 +23,8 @@ const { session, has, onDenied } = usePageAccess();
 const InventoryImportPage = defineAsyncComponent(
     () => import('../../warehouse/pages/InventoryImportPage.vue'),
 );
+const BarcodeDirectoryDialog = defineAsyncComponent(() => import('./BarcodeDirectoryDialog.vue'));
+const isBarcodeDirectoryOpen = ref(false);
 const isImportOpen = ref(false);
 const canManage = computed(
     () =>
@@ -132,6 +134,13 @@ onMounted(() => {
         </template>
         <template #actions>
             <VBtn
+                v-if="isArticleCatalog && canManage"
+                variant="outlined"
+                @click="isBarcodeDirectoryOpen = true"
+            >
+                Libro de códigos
+            </VBtn>
+            <VBtn
                 v-if="canMerge"
                 variant="outlined"
                 @click="isMergeOpen = true"
@@ -167,6 +176,12 @@ onMounted(() => {
             @remove="removeArticle"
         />
     </RecordListPanel>
+    <BarcodeDirectoryDialog
+        v-if="isBarcodeDirectoryOpen && canManage"
+        :initial-type="filters.type"
+        :initial-search="query.search"
+        @close="isBarcodeDirectoryOpen = false"
+    />
     <MaterialMergeDialog
         v-if="canMerge && isMergeOpen"
         @close="isMergeOpen = false"

@@ -445,6 +445,12 @@ reescribir su nombre histórico y rollback completo si falla la auditoría.
 Las sugerencias cubren nombres con y sin código, variantes de escritura, tamaño
 o tipo distinto, códigos distintos y el límite de cinco resultados.
 
+Para `RF-CAT-035`, `inventoryInternalSkusDbTest.js` comprueba los SKU únicos de
+filas antiguas y nuevas, la continuidad al superar seis dígitos y la conservación
+de claves, versiones, costos y saldos. `catalogControllersDbTest.js` verifica la
+lectura por artículo y oferta, sus filtros y la estabilidad después de corregir
+el nombre. `catalogs.spec.ts` comprueba la impresión en varias páginas.
+
 Para `CA-RF-VUE-010-5`, `operationalAccessDbTest.js` verifica el orden y la paginación
 del asesor vinculado, la exclusión de personas inactivas y el rechazo de clientes
 inactivos al crear cualquiera de los tres tipos de salida. También comprueba que

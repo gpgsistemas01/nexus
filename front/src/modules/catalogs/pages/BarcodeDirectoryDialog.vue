@@ -1,0 +1,240 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue';
+import JsBarcode from 'jsbarcode';
+import { VBtn } from 'vuetify/components/VBtn';
+import { VSelect } from 'vuetify/components/VSelect';
+import { VTextField } from 'vuetify/components/VTextField';
+import { usePageAccess } from '../../../app/composables/usePageAccess.js';
+import RecordEditorDialog from '../../../shared/components/RecordEditorDialog.vue';
+import { useDocumentRead } from '../../../shared/composables/useDocumentRead.js';
+import { ApiError } from '../../../shared/http/apiError.js';
+import { numberText } from '../../../shared/utils/formatNumbers.js';
+import { requestBarcodeDirectory } from '../services/barcodeDirectoryService.js';
+import type { ArticleFilters } from '../catalog.js';
+
+const props = defineProps<{ initialType: ArticleFilters['type']; initialSearch: string }>();
+const emit = defineEmits<{ close: [] }>();
+const { onDenied } = usePageAccess();
+
+const scope = ref<'articles' | 'offers'>('offers');
+const type = ref(props.initialType);
+const search = ref(props.initialSearch);
+const supplier = ref('');
+const params = computed(() => {
+    const query = new URLSearchParams({ scope: scope.value });
+    if (type.value) query.set('type', type.value);
+
+    if (search.value.trim()) query.set('search', search.value.trim());
+
+    if (scope.value === 'offers' && supplier.value.trim())
+        query.set('supplier', supplier.value.trim());
+
+    return query.toString();
+});
+
+const directory = useDocumentRead({
+    request: requestBarcodeDirectory,
+    errorMessage: 'No se pudo generar el libro de códigos.',
+    onError: (cause) => {
+        if (cause instanceof ApiError && [401, 403].includes(cause.status)) onDenied(cause.status);
+    },
+});
+const { document: rows, isReading, readError } = directory;
+watch(params, directory.close, { flush: 'sync' });
+
+const labels = computed(() =>
+    rows.value?.map((row) => {
+        const barcode: { encodings: { data: string }[] } = { encodings: [] };
+        JsBarcode(barcode, row.sku, { format: 'CODE128' });
+        const bits = barcode.encodings.map(({ data }) => data).join('');
+        const path = Array.from(
+            bits.matchAll(/1+/g),
+            (bar) => `M${bar.index} 0h${bar[0].length}v44h-${bar[0].length}Z`,
+        ).join('');
+        return { ...row, path, width: bits.length + 20 };
+    }),
+);
+
+const formatDate = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium' });
+const generatedAt = ref('');
+
+const generate = async () => {
+    directory.close();
+    if (await directory.load(params.value)) generatedAt.value = formatDate.format(new Date());
+};
+
+const print = () => {
+    if (labels.value?.length) window.print();
+};
+</script>
+
+<template>
+    <RecordEditorDialog
+        title="Libro de códigos"
+        eyebrow="Artículos"
+        :message="readError"
+        :is-submitting="isReading"
+        :is-conflicted="false"
+        submit-label="Generar libro"
+        @submit="generate"
+        @close="emit('close')"
+    >
+        <VSelect
+            v-model="scope"
+            label="Códigos para"
+            :items="[
+                { title: 'Salidas · Artículo y proveedor', value: 'offers' },
+                { title: 'Compras · Artículo', value: 'articles' },
+            ]"
+            density="compact"
+            hide-details
+        />
+        <VSelect
+            v-model="type"
+            label="Tipo de artículo"
+            :items="[
+                { title: 'Todos', value: '' },
+                { title: 'Materiales', value: 'MATERIAL' },
+                { title: 'Consumibles', value: 'CONSUMABLE' },
+            ]"
+            density="compact"
+            hide-details
+        />
+        <VTextField
+            v-model="search"
+            label="Artículo"
+            maxlength="200"
+            density="compact"
+            hide-details
+        />
+        <VTextField
+            v-if="scope === 'offers'"
+            v-model="supplier"
+            label="Proveedor"
+            maxlength="100"
+            density="compact"
+            hide-details
+        />
+        <p
+            v-if="rows"
+            role="status"
+        >
+            {{
+                rows.length
+                    ? `${rows.length} códigos listos para imprimir.`
+                    : 'No hay coincidencias.'
+            }}
+        </p>
+        <template #actions>
+            <VBtn
+                v-if="rows?.length"
+                :disabled="isReading"
+                variant="outlined"
+                @click="print"
+            >
+                Imprimir o guardar PDF
+            </VBtn>
+        </template>
+    </RecordEditorDialog>
+    <Teleport
+        v-if="labels?.length"
+        to="body"
+    >
+        <section
+            class="nexus-barcode-book"
+            aria-label="Libro de códigos para imprimir"
+        >
+            <header>
+                <h1>Libro de códigos de {{ scope === 'offers' ? 'Salidas' : 'Compras' }}</h1>
+                <p>{{ generatedAt }} · {{ labels.length }} códigos</p>
+            </header>
+            <ul>
+                <li
+                    v-for="label in labels"
+                    :key="label.sku"
+                >
+                    <strong>{{ label.name }}</strong>
+                    <span>
+                        {{ label.presentation }} · {{ label.unitSymbol }}
+                        <template v-if="label.base !== null && label.height !== null">
+                            · {{ numberText(label.base) }} × {{ numberText(label.height) }}
+                        </template>
+                    </span>
+                    <span v-if="label.supplier">{{ label.supplier }}</span>
+                    <span>{{ label.type === 'MATERIAL' ? 'Material' : 'Consumible' }}</span>
+                    <svg
+                        :viewBox="`-10 0 ${label.width} 44`"
+                        :style="{ width: `${label.width * 0.34}mm` }"
+                        aria-hidden="true"
+                    >
+                        <path
+                            :d="label.path"
+                            fill="black"
+                        />
+                    </svg>
+                    <code>{{ label.sku }}</code>
+                </li>
+            </ul>
+        </section>
+    </Teleport>
+</template>
+
+<style>
+.nexus-barcode-book {
+    display: none;
+}
+
+@media print {
+    html:has(> body > .nexus-barcode-book) {
+        position: static !important;
+        height: auto !important;
+        overflow: visible !important;
+        padding: 0 !important;
+    }
+
+    body:has(> .nexus-barcode-book) {
+        margin: 0;
+        color: black;
+        background: white;
+    }
+
+    body:has(> .nexus-barcode-book) > :not(.nexus-barcode-book) {
+        display: none !important;
+    }
+
+    .nexus-barcode-book {
+        display: block;
+        font: 10pt/1.35 sans-serif;
+    }
+
+    .nexus-barcode-book header {
+        margin-bottom: 5mm;
+    }
+
+    .nexus-barcode-book ul {
+        display: block;
+        columns: 2 82mm;
+        column-gap: 4mm;
+        padding: 0;
+        list-style: none;
+    }
+
+    .nexus-barcode-book li {
+        break-inside: avoid;
+        padding: 3mm;
+        margin-bottom: 3mm;
+        border: 1px solid #888;
+        overflow-wrap: anywhere;
+    }
+
+    .nexus-barcode-book li > * {
+        display: block;
+    }
+
+    .nexus-barcode-book svg {
+        max-width: 100%;
+        height: auto;
+        margin-top: 1.5mm;
+    }
+}
+</style>

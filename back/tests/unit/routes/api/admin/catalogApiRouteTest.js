@@ -15,6 +15,7 @@ vi.mock('../../../../../src/middleware/authMiddleware.js', () => ({
 }));
 vi.mock('../../../../../src/controllers/api/admin/catalogController.js', () => ({
     getAllCatalogEntries: (_req, res) => res.json({ ok: true }),
+    getMaterialBarcodeDirectory: (_req, res) => res.json({ data: [] }),
     registerCatalogEntry: (_req, res) => res.json({ ok: true }),
     editCatalogEntry: (_req, res) => res.json({ ok: true }),
     removeMaterialCatalogEntry: (_req, res) => res.json({ ok: true })
@@ -38,6 +39,8 @@ describe('acceso a catálogos por recurso', () => {
         [PERMISSIONS.MATERIAL_CATALOGS_MANAGE, 'post', 'materials', 200],
         [PERMISSIONS.MATERIAL_CATALOGS_MANAGE, 'put', 'materials/id', 200],
         [PERMISSIONS.MATERIAL_CATALOGS_MANAGE, 'delete', 'materials/id', 200],
+        [PERMISSIONS.MATERIAL_CATALOGS_MANAGE, 'get', 'materials/barcode-directory', 200],
+        [PERMISSIONS.MATERIALS_READ, 'get', 'materials/barcode-directory', 403],
         [PERMISSIONS.MATERIAL_CATALOGS_MANAGE, 'get', 'materials/id/merge-suggestions', 403],
         [PERMISSIONS.MATERIAL_CATALOGS_MANAGE, 'get', 'materials/id/merge-preview', 403],
         [PERMISSIONS.MATERIAL_CATALOGS_MANAGE, 'post', 'materials/id/merge', 403],

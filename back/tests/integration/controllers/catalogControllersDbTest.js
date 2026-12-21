@@ -87,6 +87,7 @@ describe('catalog controllers database integration', () => {
           catalog.editCatalogEntry
         );
         router.delete('/managed/materials/:id', catalog.removeMaterialCatalogEntry);
+        router.get('/managed/materials/barcode-directory', catalog.getMaterialBarcodeDirectory);
       }
     });
 
@@ -95,6 +96,49 @@ describe('catalog controllers database integration', () => {
 
   afterAll(async () => {
     await cleanupCatalogs();
+  });
+
+  it('consulta SKU de artículos y de ofertas activas sin modificar existencias', async () => {
+    const articleName = `IT Catalog Material Código ${testSuffix}`;
+    const presentation = await prisma.presentation.create({ data: { name: `IT Presentation SKU ${testSuffix}` } });
+    const unit = await prisma.unitMeasure.create({ data: { name: `IT SKU ${testSuffix}`, symbol: names.unitSymbol } });
+    const article = await prisma.material.create({ data: {
+      name: articleName, sku: `ANT-${testSuffix}`, presentationId: presentation.id, unitMeasureId: unit.id
+    } });
+    const providers = [];
+    try {
+      for (const [index, name] of ['Activo', 'Oferta inactiva', 'Proveedor inactivo'].entries()) {
+        providers.push(await prisma.supplier.create({ data: {
+          code: `${testSuffix}${index}`, codeNumber: index + 1, tradeName: `${name} ${testSuffix}`,
+          legalName: `${name} ${testSuffix}`, isActive: index !== 2,
+          materials: { create: { materialId: article.id, isActive: index !== 1, currentStock: 2 } }
+        } }));
+      }
+      const path = '/managed/materials/barcode-directory';
+      const articles = await request(app).get(path).query({ scope: 'articles', search: articleName }).expect(200);
+      expect(articles.body.data).toMatchObject([{ sku: article.internalSku, name: articleName, supplier: null }]);
+      expect(article.internalSku).toMatch(/^NX-ART-\d{6,}$/);
+
+      const offers = await request(app).get(path).query({ type: 'MATERIAL', search: articleName }).expect(200);
+      expect(offers.body.data).toMatchObject([{ sku: expect.stringMatching(/^NX-INV-\d{6,}$/), supplier: providers[0].tradeName }]);
+      const filtered = await request(app).get(path).query({ search: articleName, supplier: 'desconocido' }).expect(200);
+      expect(filtered.body.data).toEqual([]);
+      await request(app).get(path).query({ scope: 'articles', supplier: 'indebido' }).expect(400);
+      await request(app).get(path).query({ scope: 'invalid' }).expect(400);
+
+      await prisma.material.update({ where: { id: article.id }, data: { name: `IT Catalog Material Corregido ${testSuffix}` } });
+      const after = await request(app).get(path).query({ supplier: providers[0].tradeName }).expect(200);
+      expect(after.body.data).toMatchObject([{ sku: offers.body.data[0].sku }]);
+      const persisted = await prisma.material.findUnique({ where: { id: article.id }, include: { supplierMaterials: true } });
+      expect(persisted).toMatchObject({ sku: article.sku, internalSku: article.internalSku });
+      expect(persisted.supplierMaterials.map(row => Number(row.currentStock))).toEqual([2, 2, 2]);
+    } finally {
+      await prisma.supplierMaterial.deleteMany({ where: { materialId: article.id } });
+      await prisma.supplier.deleteMany({ where: { id: { in: providers.map(provider => provider.id) } } });
+      await prisma.material.delete({ where: { id: article.id } });
+      await prisma.presentation.delete({ where: { id: presentation.id } });
+      await prisma.unitMeasure.delete({ where: { id: unit.id } });
+    }
   });
 
   it('guarda catálogos en DATABASE_TEST_URL y los lee desde sus controllers', async () => {
