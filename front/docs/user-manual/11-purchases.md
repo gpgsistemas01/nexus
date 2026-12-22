@@ -22,12 +22,13 @@ factura, proveedor, persona, artículo o fecha y pulse **Buscar**.
 4. El foco vuelve al campo que usó para elegir el artículo. Repita para las demás partidas y revise cantidades e importes estimados.
 5. Pulse **Guardar** y compruebe el folio y la existencia recibida.
 
-<!-- manual:all materials:read -->
-En **SKU / Código**, escriba el inicio del código para elegir una sugerencia o
-escanee la etiqueta. También puede seleccionar por nombre y Nexus mostrará el SKU.
-Use un código del proveedor elegido o el código interno de Nexus. Ante un código
-externo nuevo, elija el artículo en **Vincular código de proveedor**. Puede vincular
-varias etiquetas al mismo artículo. Revise cantidad y costo antes de agregar.
+<!-- manual:all material-catalogs:manage -->
+En **SKU / Código**, escanee el SKU interno `NX-ART` del libro o escriba su inicio
+para elegir una sugerencia. También puede seleccionar por nombre y Nexus mostrará el SKU.
+La primera compra crea la oferta del proveedor al guardar. Si usa un código de
+proveedor y Nexus no lo reconoce, verá un aviso. Almacén y Sistemas pueden pulsar
+**Vincular código** para asociar una etiqueta verificada al proveedor elegido.
+Puede vincular varias etiquetas al mismo artículo. Revise cantidad y costo antes de agregar.
 <!-- manual:end -->
 
 El nombre, las medidas, la presentación y la unidad de los artículos se muestran desde el catálogo de Materiales. Los importes conservan los valores de la compra.

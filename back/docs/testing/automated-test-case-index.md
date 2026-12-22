@@ -460,8 +460,8 @@ código vigente.
 Para `RF-CAT-036`, `materialControllerDbTest.js` verifica búsqueda exacta y por
 prefijo, ceros iniciales, alcance por proveedor y disponibilidad. Comprueba varios
 códigos por artículo, reintentos y conflictos por código. `detailEntry.spec.ts`
-comprueba la columna, las sugerencias, el vínculo desde Compras y la selección
-por SKU interno en Salidas, con captura manual de cantidades y costo.
+comprueba la columna, las sugerencias, el aviso y el vínculo manual en Compras
+así como la selección por SKU interno en Salidas, con captura manual de cantidades y costo.
 
 Para `CA-RF-VUE-010-5`, `operationalAccessDbTest.js` verifica el orden y la paginación
 del asesor vinculado, la exclusión de personas inactivas y el rechazo de clientes
