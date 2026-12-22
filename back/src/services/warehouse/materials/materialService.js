@@ -46,6 +46,8 @@ export const findAllMaterials = async ({
     take = 10,
     search = '',
     barcode,
+    barcodePrefix,
+    canReadCodes = false,
     supplierId = null,
     orderBy = 'name',
     orderDir = 'asc',
@@ -58,7 +60,8 @@ export const findAllMaterials = async ({
         skip,
         take,
         search,
-        ...(barcode && { barcode }),
+        ...(barcode && { barcode, barcodePrefix }),
+        canReadCodes,
         supplierId,
         type: MATERIAL_TYPES.MATERIAL,
         orderBy,
@@ -179,7 +182,7 @@ export const createMaterial = async ({
             if (catalogOnly) {
                 return { material: await tx.material.findUniqueOrThrow({
                     where: { id: materialId },
-                    select: { ...DEFAULT_MATERIAL_SNAPSHOT_SELECT, version: true, unitMeasure: true }
+                    select: { ...DEFAULT_MATERIAL_SNAPSHOT_SELECT, internalSku: true, version: true, unitMeasure: true }
                 }) };
             }
 

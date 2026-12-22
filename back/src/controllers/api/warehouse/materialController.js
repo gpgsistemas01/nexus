@@ -1,3 +1,4 @@
+import { AppError } from '../../../errors/AppError.js';
 import { findMaterialCatalog } from '../../../services/warehouse/materials/materialCatalogService.js';
 import { MATERIAL_TYPES } from '../../../shared/constants/inventory.js';
 import {
@@ -21,10 +22,14 @@ import { toInventoryStockView } from '../../../dtos/inventoryStockDTO.js';
 export const getAllMaterials = async (req, res) => {
 
     const { skip, take } = getDataTablePaging(req.query);
+    const canReadCodes = req.user.permissions.includes(PERMISSIONS.MATERIAL_CATALOGS_MANAGE);
     const barcodeQuery = getInventoryBarcode(req.query);
+    if (barcodeQuery.barcode && !canReadCodes) {
+        throw new AppError('No tienes permiso para consultar códigos de inventario.', 'FORBIDDEN', 403);
+    }
     if (req.query.catalog === 'true') {
         return res.status(200).json(await findMaterialCatalog({
-            skip, take, search: getDataTableSearch(req.query), type: MATERIAL_TYPES.MATERIAL,
+            skip, take, canReadCodes, search: getDataTableSearch(req.query), type: MATERIAL_TYPES.MATERIAL,
             ...(barcodeQuery.barcode && { ...barcodeQuery, supplierId: req.query.supplierId })
         }));
     }
@@ -44,6 +49,7 @@ export const getAllMaterials = async (req, res) => {
         orderBy,
         orderDir,
         ...barcodeQuery,
+        canReadCodes,
         ...(req.query.onlyInStock === 'true' && { onlyInStock: true }),
         canReadCosts: req.user.permissions.includes(PERMISSIONS.INVENTORY_COSTS_READ),
         canRemoveOffers: req.user.permissions.includes(PERMISSIONS.MATERIALS_WRITE)

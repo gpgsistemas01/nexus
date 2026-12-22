@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, useSlots } from 'vue';
 import { VDataTable } from 'vuetify/components/VDataTable';
 import { mdiUndoVariant } from '@mdi/js';
 import {
@@ -32,6 +32,7 @@ import type { IssueDetail, IssueMode, IssueResource, IssueSupplyChanges } from '
 
 const props = defineProps<{
     rows: IssueDetail[];
+    showSku: boolean;
     mode: IssueMode;
     resource: IssueResource;
     isDisabled: boolean;
@@ -45,6 +46,7 @@ const emit = defineEmits<{
     supply: [id: string, changes: IssueSupplyChanges];
     return: [row: IssueDetail];
 }>();
+const slots = useSlots();
 
 const groupWasteColumns = (title: string, columns: DataTableHeader<IssueDetail>[]) =>
     props.resource === 'wastes' && columns.length > 1
@@ -90,6 +92,9 @@ const headers = computed<DataTableHeader<IssueDetail>[]>(() => {
         props.rows.some((row) => row.suppliedQuantity > 0);
 
     return [
+        ...(slots.entry && props.showSku && resource !== 'wastes'
+            ? [{ title: 'SKU / Código', key: 'sku', align: 'start' as const }]
+            : []),
         {
             title: ISSUE_CONFIG[resource].item,
             key: 'name',
@@ -303,7 +308,10 @@ const sortValue = (item: IssueDetail, key: string): unknown => {
         fit-columns
         mobile-cards
         details
-        :class="{ 'table-frame--entry': !!$slots.entry }"
+        :class="{
+            'table-frame--entry': !!$slots.entry,
+            'table-frame--sku': !!$slots.entry && showSku && resource !== 'wastes',
+        }"
     >
         <VDataTable
             v-model:sort-by="sortBy"
@@ -336,6 +344,9 @@ const sortValue = (item: IssueDetail, key: string): unknown => {
                         ? numberText(item[key])
                         : quantityText(item, item[key])
                 }}
+            </template>
+            <template #[`item.sku`]="{ item }">
+                {{ item.sku || '—' }}
             </template>
             <template #[`item.name`]="{ item }">
                 <span>{{ item.name }}</span>
@@ -430,6 +441,7 @@ const sortValue = (item: IssueDetail, key: string): unknown => {
             </template>
         </VDataTable>
         <ResponsiveTableCards
+            title-key="name"
             :headers="headers"
             :rows="rows"
             :row-class="deliveryClass"

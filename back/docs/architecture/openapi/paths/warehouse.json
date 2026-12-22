@@ -18,7 +18,7 @@
                     "$ref": "../openapi.json#/components/schemas/MaterialList"
                   },
                   {
-                    "$ref": "../openapi.json#/components/schemas/MaterialCatalogList"
+                    "$ref": "../openapi.json#/components/schemas/PurchaseArticleList"
                   }
                 ]
               }
@@ -79,13 +79,19 @@
             "type": "boolean",
             "default": false
           },
-          "description": "true: devuelve los artículos únicos del tipo de la ruta, sin campos de oferta. Conserva búsqueda y paginación. Requiere supplierId cuando se envía barcode."
+          "description": "true: devuelve artículos del catálogo para Compras. Si se envía barcode, requiere supplierId y devuelve los códigos de catálogo y proveedor implicados, sin datos de stock."
         },
         {
           "name": "barcode",
           "in": "query",
-          "description": "Busca el SKU completo, incluidos ceros iniciales. Con catalog=true lo resuelve para el proveedor de la compra. En existencias devuelve ofertas y proveedores activos.",
+          "description": "Requiere material-catalogs:manage. Busca el código exacto, incluso si fue sustituido, y conserva ceros iniciales. Con catalog=true acepta los códigos externos del proveedor y los SKU internos. En existencias busca sólo SKU internos de ofertas y proveedores activos.",
           "schema": { "type": "string", "maxLength": 200 }
+        },
+        {
+          "name": "barcodePrefix",
+          "in": "query",
+          "description": "Busca sugerencias por prefijo de barcode, desde dos caracteres y sin distinguir mayúsculas.",
+          "schema": { "type": "boolean", "enum": [true] }
         },
         {
           "name": "onlyInStock",
@@ -168,7 +174,7 @@
                     "$ref": "../openapi.json#/components/schemas/MaterialList"
                   },
                   {
-                    "$ref": "../openapi.json#/components/schemas/MaterialCatalogList"
+                    "$ref": "../openapi.json#/components/schemas/PurchaseArticleList"
                   }
                 ]
               }
@@ -232,13 +238,19 @@
             "type": "boolean",
             "default": false
           },
-          "description": "true: devuelve los artículos únicos del tipo de la ruta, sin campos de oferta. Conserva búsqueda y paginación. Requiere supplierId cuando se envía barcode."
+          "description": "true: devuelve artículos del catálogo para Compras. Si se envía barcode, requiere supplierId y devuelve los códigos de catálogo y proveedor implicados, sin datos de stock."
         },
         {
           "name": "barcode",
           "in": "query",
-          "description": "Busca el SKU completo, incluidos ceros iniciales. Con catalog=true lo resuelve para el proveedor de la compra. En existencias devuelve ofertas y proveedores activos.",
+          "description": "Requiere material-catalogs:manage. Busca el código exacto, incluso si fue sustituido, y conserva ceros iniciales. Con catalog=true acepta los códigos externos del proveedor y los SKU internos. En existencias busca sólo SKU internos de ofertas y proveedores activos.",
           "schema": { "type": "string", "maxLength": 200 }
+        },
+        {
+          "name": "barcodePrefix",
+          "in": "query",
+          "description": "Busca sugerencias por prefijo de barcode, desde dos caracteres y sin distinguir mayúsculas.",
+          "schema": { "type": "boolean", "enum": [true] }
         },
         {
           "name": "onlyInStock",
@@ -300,6 +312,37 @@
       ],
       "summary": "Crear material",
       "description": "El alta directa crea oferta e inventario. Con creationContext=goodsReceipt sólo registra o recupera la identidad del catálogo; la compra confirmada crea el vínculo con su proveedor."
+    }
+  },
+  "/api/warehouse/materials/barcodes": {
+    "post": {
+      "operationId": "postWarehouseMaterialsBarcode",
+      "tags": ["Materiales"],
+      "summary": "Vincular un código externo a un artículo del proveedor de Compras",
+      "description": "Requiere goods:receipts-manage y material-catalogs:manage. Admite varios códigos para el mismo artículo y proveedor. Repetir el mismo vínculo conserva su asociación.",
+      "security": [{ "cookieAuth": [] }],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "../openapi.json#/components/schemas/SupplierArticleBarcode" }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Código vinculado al artículo para el proveedor.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "../openapi.json#/components/schemas/SupplierArticleBarcode" }
+            }
+          }
+        },
+        "400": { "description": "Código reservado o artículo o proveedor no disponible." },
+        "401": { "$ref": "../openapi.json#/components/responses/Unauthorized" },
+        "403": { "$ref": "../openapi.json#/components/responses/Forbidden" },
+        "409": { "description": "El proveedor ya usa este código para otro artículo." }
+      }
     }
   },
   "/api/warehouse/materials/{id}": {
@@ -3771,6 +3814,37 @@
         "Mermas"
       ],
       "summary": "Agregar existencias a una merma"
+    }
+  },
+  "/api/warehouse/consumables/barcodes": {
+    "post": {
+      "operationId": "postWarehouseConsumablesBarcode",
+      "tags": ["Consumibles"],
+      "summary": "Vincular un código externo a un artículo del proveedor de Compras",
+      "description": "Requiere goods:receipts-manage y material-catalogs:manage. Admite varios códigos para el mismo artículo y proveedor. Repetir el mismo vínculo conserva su asociación.",
+      "security": [{ "cookieAuth": [] }],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "../openapi.json#/components/schemas/SupplierArticleBarcode" }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Código vinculado al artículo para el proveedor.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "../openapi.json#/components/schemas/SupplierArticleBarcode" }
+            }
+          }
+        },
+        "400": { "description": "Código reservado o artículo o proveedor no disponible." },
+        "401": { "$ref": "../openapi.json#/components/responses/Unauthorized" },
+        "403": { "$ref": "../openapi.json#/components/responses/Forbidden" },
+        "409": { "description": "El proveedor ya usa este código para otro artículo." }
+      }
     }
   },
   "/api/warehouse/consumables/{id}": {

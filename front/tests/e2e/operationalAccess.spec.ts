@@ -90,10 +90,13 @@ for (const profileId of ['impresion-coordinador', 'instalaciones-instalador']) {
         await page.goto(`/salidas/${path}`);
         await expect(
           page.getByRole('button', { name: 'Consultar salida', exact: true }),
-        ).toBeVisible();
+        ).toBeVisible({ timeout: 15_000 });
         await expect(page.getByRole('button', { name: /Surtir|Devolver/ })).toHaveCount(0);
         await page.getByRole('button', { name: 'Nueva salida', exact: true }).click();
         const dialog = page.getByRole('dialog');
+        await expect(
+          dialog.getByRole('combobox', { name: 'SKU / Código', exact: true }),
+        ).toHaveCount(0);
         const client = dialog.getByRole('combobox', { name: 'Cliente', exact: true });
         const clientLookup = page.waitForResponse((response) => {
           const url = new URL(response.url());

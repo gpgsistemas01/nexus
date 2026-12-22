@@ -65,6 +65,7 @@ const title = document
 
 <template>
     <PurchaseEditor
+        :show-sku="has(PERMISSIONS.MATERIAL_CATALOGS_MANAGE)"
         :title="title"
         :values="values"
         :errors="errors"

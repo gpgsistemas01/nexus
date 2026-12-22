@@ -174,6 +174,8 @@ describe('materialMergeController database integration', () => {
                 sku: `SUP-T-${suffix}`
             }
         });
+        const barcodeKey = { supplierId: supplier.id, code: `EXT-${suffix}` };
+        await prisma.supplierArticleBarcode.create({ data: { ...barcodeKey, materialId: source.id } });
         const goodsReceipt = await prisma.goodsReceipt.create({
             data: {
                 supplierId: supplier.id,
@@ -224,8 +226,8 @@ describe('materialMergeController database integration', () => {
                         resultingStock: '11'
                     }]
                 },
-                references: { goodsReceiptDetails: 1 },
-                affectedReferences: 1
+                references: { goodsReceiptDetails: 1, supplierBarcodes: 1 },
+                affectedReferences: 2
             });
 
             await prisma.supplierMaterial.update({
@@ -250,6 +252,8 @@ describe('materialMergeController database integration', () => {
                 reason: 'Falla controlada de auditoría',
                 audit: () => { throw new Error('Auditoría no disponible'); }
             })).rejects.toThrow('Auditoría no disponible');
+            expect(await prisma.supplierArticleBarcode.findUnique({ where: { supplierId_code: barcodeKey } }))
+                .toMatchObject({ materialId: source.id });
             expect(await prisma.material.findUnique({ where: { id: source.id } })).not.toBeNull();
             expect(await prisma.goodsReceiptDetail.findUnique({ where: { id: detail.id } }))
                 .toMatchObject({ materialId: source.id, materialName: source.name });
@@ -265,10 +269,12 @@ describe('materialMergeController database integration', () => {
             expect(result.body).toEqual({
                 code: 'MERGED_MATERIAL',
                 movedOffers: 1,
-                movedReferences: 1,
+                movedReferences: 2,
                 combinedOffers: 1
             });
             expect(await prisma.material.findUnique({ where: { id: source.id } })).toBeNull();
+            expect(await prisma.supplierArticleBarcode.findUnique({ where: { supplierId_code: barcodeKey } }))
+                .toMatchObject({ materialId: target.id });
             const mergedOffer = await prisma.supplierMaterial.findUniqueOrThrow({
                 where: { supplierId_materialId: { supplierId: supplier.id, materialId: target.id } }
             });

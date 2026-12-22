@@ -17,6 +17,7 @@ import PurchaseDetailsTable from './PurchaseDetailsTable.vue';
 
 defineProps<{
     title: string;
+    showSku: boolean;
     values: PurchaseValues;
     errors: Partial<Record<PurchaseField, string>>;
     message: string;
@@ -208,6 +209,7 @@ const emit = defineEmits<{
                 en consulta.
             </p>
             <PurchaseDetailsTable
+                :show-sku="showSku"
                 :rows="details"
                 :can-change="canChangeDetails"
                 :can-remove="!isReadOnly"

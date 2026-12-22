@@ -139,16 +139,24 @@ export const useRemoteLookup = (
         }
     };
 
+    const cancel = () => {
+        ++sequence;
+        clearTimeout(timer);
+        controller?.abort();
+        isLoading.value = false;
+    };
+
+    const clear = () => {
+        cancel();
+        hasRequested = false;
+        search.value = '';
+        resetOptions();
+    };
+
     watch(
         [isEnabled, ...(options.dependency ? [options.dependency] : [])],
         () => {
-            ++sequence;
-            clearTimeout(timer);
-            controller?.abort();
-            isLoading.value = false;
-            hasRequested = false;
-            search.value = '';
-            resetOptions();
+            clear();
             if (options.preload) void load();
         },
         { immediate: true },
@@ -177,10 +185,7 @@ export const useRemoteLookup = (
 
     onBeforeUnmount(() => {
         isDisposed = true;
-        ++sequence;
-        clearTimeout(timer);
-        controller?.abort();
-        isLoading.value = false;
+        cancel();
     });
     const state = computed<LookupState>(() => ({
         items: items.value,
@@ -197,6 +202,7 @@ export const useRemoteLookup = (
         search,
         hasMore,
         updateSearch,
+        clear,
         refresh: (value = search.value) => {
             if (isDisposed) return;
 

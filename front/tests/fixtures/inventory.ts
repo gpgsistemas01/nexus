@@ -42,6 +42,7 @@ export const template = {
 };
 export const material = {
   id: ids.offer,
+  internalSku: 'NX-INV-000812',
   version: 3,
   isActive: true,
   canDelete: true,
@@ -49,7 +50,7 @@ export const material = {
   convertedQuantity: '1000',
   maxUnitCost: '100',
   minStock: '5',
-  material: { ...template, version: 7 },
+  material: { ...template, internalSku: 'NX-ART-000243', version: 7 },
   supplier: { id: ids.supplier, tradeName: 'Proveedor Central' },
 };
 export const consumableMaterial = {

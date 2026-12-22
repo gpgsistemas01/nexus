@@ -7,6 +7,17 @@ test('artículos: imprime un libro de códigos de varias páginas para el provee
   page,
 }) => {
   await mockCatalogs(page, ['material-catalogs:manage']);
+  let firstSku = 'NX-INV-000001';
+  await page.route('**/api/admin/catalogs/materials/barcode-directory/*', (route) => {
+    expect(route.request().method()).toBe('PATCH');
+    expect(route.request().postDataJSON()).toEqual({
+      scope: 'offers',
+      expectedSku: 'NX-INV-000001',
+      suffix: 'LONA-MEX',
+    });
+    firstSku = 'NX-INV-LONA-MEX';
+    return route.fulfill({ json: { sku: firstSku } });
+  });
   await page.route('**/api/admin/catalogs/materials/barcode-directory?**', (route) => {
     const query = new URL(route.request().url()).searchParams;
     expect(query.get('scope')).toBe('offers');
@@ -14,7 +25,9 @@ test('artículos: imprime un libro de códigos de varias páginas para el provee
     return route.fulfill({
       json: {
         data: Array.from({ length: 64 }, (_, index) => ({
-          sku: `NX-INV-${String(index + 1).padStart(6, '0')}`,
+          id: `11111111-1111-4111-8111-${String(index + 1).padStart(12, '0')}`,
+          generatedSku: `NX-INV-${String(index + 1).padStart(6, '0')}`,
+          sku: index === 0 ? firstSku : `NX-INV-${String(index + 1).padStart(6, '0')}`,
           name: `Lona Front ${index + 1}`,
           type: 'MATERIAL',
           supplier: 'Mextran',
@@ -32,11 +45,17 @@ test('artículos: imprime un libro de códigos de varias páginas para el provee
   await dialog.getByRole('textbox', { name: 'Proveedor' }).fill('Mextran');
   await dialog.getByRole('button', { name: 'Generar libro' }).click();
   await expect(dialog.getByRole('status')).toContainText('64 códigos listos');
+  await dialog.getByRole('combobox', { name: 'SKU interno para editar' }).fill('NX-INV-000001');
+  await page.getByRole('option', { name: /NX-INV-000001.*Lona Front 1/ }).click();
+  const suffix = dialog.getByRole('textbox', { name: 'Nuevo SKU interno' });
+  await suffix.fill('LONA-MEX');
+  await dialog.getByRole('button', { name: 'Guardar SKU', exact: true }).click();
+  await expect(suffix).toHaveValue('LONA-MEX');
   const print = dialog.getByRole('button', { name: 'Imprimir o guardar PDF' });
   await expect(print).toBeEnabled();
   await page.emulateMedia({ media: 'print' });
   const book = page.getByRole('region', { name: 'Libro de códigos para imprimir' });
-  await expect(book.getByText('NX-INV-000001', { exact: true })).toBeVisible();
+  await expect(book.getByText('NX-INV-LONA-MEX', { exact: true })).toBeVisible();
   await expect(book.getByText('NX-INV-000064', { exact: true })).toBeVisible();
   await expect(book.getByText('Mextran', { exact: true })).toHaveCount(64);
   await expect(book.locator('svg path')).toHaveCount(64);

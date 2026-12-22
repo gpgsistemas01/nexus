@@ -4,73 +4,106 @@ import { mockIssues, openIssueMode } from './issueFixtures.js';
 import { chooseOption } from './warehouseFixtures.js';
 import { material, pageOf } from '../fixtures/inventory.js';
 
-test('compras: el escáner selecciona el artículo exacto y deja confirmar el detalle', async ({
+test('compras: sugiere códigos del proveedor y vincula una lectura desconocida', async ({
   page,
 }) => {
   const { writes } = await mockPurchases(page);
+  const linkedCodes: unknown[] = [];
+  await page.route('**/api/warehouse/materials/barcodes', (route) => {
+    linkedCodes.push(route.request().postDataJSON());
+    return route.fulfill({ json: { code: 'PROV-NUEVO' } });
+  });
   await page.route('**/api/warehouse/materials?**', (route) => {
     const query = new URL(route.request().url()).searchParams;
     if (!query.has('barcode')) return route.fallback();
 
     expect(query.get('catalog')).toBe('true');
     expect(query.get('supplierId')).toBe(material.supplier.id);
+    const code = query.get('barcode');
+    const found = code === '000123' || (code === '000' && query.get('barcodePrefix') === 'true');
     return route.fulfill({
-      json: pageOf(query.get('barcode') === '000123' ? [material.material] : []),
+      json: pageOf(found ? [{ ...material.material, supplierBarcodes: [{ code: '000123' }] }] : []),
     });
   });
   await page.goto('/compras/materiales');
   await page.getByRole('button', { name: 'Nueva compra', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Registrar compra', exact: true });
   await chooseOption(page, 'Proveedor', 'Proveedor Central', dialog);
-  await dialog.getByRole('button', { name: 'Escanear código' }).click();
-  const code = dialog.getByRole('textbox', { name: 'Código de barras' });
-  await expect(code).toBeFocused();
-  await code.fill('NO-REGISTRADO');
-  await code.press('Enter');
+  const code = dialog.getByRole('combobox', { name: 'SKU / Código', exact: true });
   await expect(
-    dialog.getByText('No hay un artículo disponible con ese código en esta operación.'),
+    dialog.getByRole('columnheader', { name: 'SKU / Código', exact: true }).first(),
   ).toBeVisible();
-  await code.fill('000123');
-  await code.press('Enter');
+  await code.fill('000');
+  await page.getByRole('option', { name: /000123.*Lona/ }).click();
   const quantity = dialog.getByLabel('Cantidad', { exact: true });
   await expect(quantity).toBeFocused();
+  await expect(code).toHaveValue('000123');
   await expect(quantity).toBeEmpty();
   await quantity.fill('1');
-  await dialog.getByLabel('Costo por presentación', { exact: true }).fill('12');
+  const cost = dialog.getByLabel('Costo por presentación', { exact: true });
+  await cost.fill('12');
   await dialog.getByRole('button', { name: 'Agregar', exact: true }).click();
-  await expect(dialog.getByRole('cell', { name: /^Lona/ }).filter({ visible: true })).toBeVisible();
+  await expect(dialog.getByRole('cell', { name: '000123', exact: true })).toBeVisible();
   await expect(code).toBeFocused();
+  await expect(code).toBeEmpty();
+
+  await code.fill('PROV-NUEVO');
+  await code.press('Enter');
+  const link = page.getByRole('dialog', { name: 'Vincular código de proveedor', exact: true });
+  await expect(link.getByLabel('Código del proveedor')).toHaveValue('PROV-NUEVO');
+  await link.getByRole('combobox', { name: 'Material', exact: true }).click();
+  await page
+    .getByRole('listbox', { name: 'Material' })
+    .getByRole('option', { name: /^Lona/ })
+    .click();
+  await link.getByRole('button', { name: 'Vincular código', exact: true }).click();
+  await expect(link).toBeHidden();
+  await expect(quantity).toBeFocused();
+  await expect(code).toHaveValue('PROV-NUEVO');
+  expect(linkedCodes).toEqual([
+    { supplierId: material.supplier.id, materialId: material.material.id, code: 'PROV-NUEVO' },
+  ]);
   expect(writes).toEqual([]);
 });
 
-test('salidas: el escáner distingue la oferta y conserva el proveedor al agregar', async ({
-  page,
-}) => {
+test('salidas: el SKU interno sincroniza el nombre, el proveedor y la fila', async ({ page }) => {
   const { writes } = await mockIssues(page);
   await page.route('**/api/warehouse/materials?**', (route) => {
     const query = new URL(route.request().url()).searchParams;
     if (!query.has('barcode')) return route.fallback();
 
     return route.fulfill({
-      json: pageOf(query.get('barcode') === 'NX-INV-000812' ? [material] : []),
+      json: pageOf(query.get('barcode') === material.internalSku ? [material] : []),
     });
   });
   await page.goto('/salidas/materiales');
   await page.getByRole('button', { name: 'Nueva salida', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Registrar salida', exact: true });
-  await dialog.getByRole('button', { name: 'Escanear código' }).click();
-  const code = dialog.getByRole('textbox', { name: 'Código de barras' });
-  await code.fill('NX-INV-000812');
+  const code = dialog.getByRole('combobox', { name: 'SKU / Código', exact: true });
+  await dialog.getByRole('combobox', { name: 'Material', exact: true }).click();
+  await page
+    .getByRole('listbox', { name: 'Material' })
+    .getByRole('option', { name: /^Lona/ })
+    .click();
+  await expect(code).toHaveValue(material.internalSku);
+  await code.fill('PROV-ERRONEO');
+  await code.press('Enter');
+  await expect(
+    dialog.getByText('No hay un artículo disponible con ese código en esta operación.'),
+  ).toBeVisible();
+  await code.fill(material.internalSku);
   await code.press('Enter');
   await expect(
     dialog.getByText('Proveedor Central', { exact: true }).filter({ visible: true }),
   ).toBeVisible();
   const quantity = dialog.getByLabel('Cantidad', { exact: true });
   await expect(quantity).toBeFocused();
+  await expect(quantity).toBeEmpty();
   await quantity.fill('2');
   await dialog.getByRole('button', { name: 'Agregar', exact: true }).click();
-  await expect(dialog.getByRole('cell', { name: /^Lona/ }).filter({ visible: true })).toBeVisible();
+  await expect(dialog.getByRole('cell', { name: material.internalSku, exact: true })).toBeVisible();
   await expect(code).toBeFocused();
+  await expect(code).toBeEmpty();
   expect(writes).toEqual([]);
 });
 
@@ -104,15 +137,19 @@ test(
     await page.setViewportSize({ width: 1440, height: 1000 });
     const row = dialog.getByRole('row', { name: 'Agregar detalle', exact: true });
     for (const [field, header] of [
+      ['SKU / Código', 'SKU / Código'],
       ['Material', 'Material'],
       ['Cantidad', 'Compra'],
       ['Costo por presentación', 'Costo por presentación'],
     ] as const) {
       const cell = row.getByRole('cell').filter({
-        has: page.getByRole(field === 'Material' ? 'combobox' : 'spinbutton', {
-          name: field,
-          exact: true,
-        }),
+        has: page.getByRole(
+          field === 'Material' || field === 'SKU / Código' ? 'combobox' : 'spinbutton',
+          {
+            name: field,
+            exact: true,
+          },
+        ),
       });
       const column = dialog.getByRole('columnheader', { name: header, exact: true });
       const [cellBox, headerBox] = await Promise.all([cell.boundingBox(), column.boundingBox()]);

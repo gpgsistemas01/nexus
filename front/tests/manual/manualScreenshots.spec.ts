@@ -289,6 +289,11 @@ test('compras: consulta, borrador local y corrección sin confirmar', async ({ p
   await mockPurchases(page);
   await readOnly(page);
   await page.goto('/compras/materiales');
+  await expect(
+    page.getByRole('heading', { name: 'Tabla de Compras de materiales', exact: true }),
+  ).toBeVisible({
+    timeout: 15_000,
+  });
   await expect(page.getByRole('cell', { name: 'COM-001', exact: true })).toBeVisible();
   await capture(page, '18-purchases-list');
   await page.setViewportSize({ width: 1440, height: 1400 });
@@ -319,6 +324,11 @@ test('salidas: consulta, borrador local y selección de surtido', async ({ page 
   await mockIssues(page);
   await readOnly(page);
   await page.goto('/salidas/materiales');
+  await expect(
+    page.getByRole('heading', { name: 'Tabla de Salidas de materiales', exact: true }),
+  ).toBeVisible({
+    timeout: 15_000,
+  });
   await expect(page.getByRole('cell', { name: 'SAL-001', exact: true })).toBeVisible();
   await capture(page, '22-issues-list');
   await page.setViewportSize({ width: 1440, height: 1400 });

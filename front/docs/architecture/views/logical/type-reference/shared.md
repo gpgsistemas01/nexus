@@ -30,21 +30,31 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## BarcodeLookup.defineProps
 
-**Fuente:** [src/shared/components/BarcodeLookup.vue](../../../../../src/shared/components/BarcodeLookup.vue) · línea 6, columna 27. **Declaración:** SFC contract.
+**Fuente:** [src/shared/components/BarcodeLookup.vue](../../../../../src/shared/components/BarcodeLookup.vue) · línea 6, columna 13. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
-| `isReading` | `isReading: boolean;` |
-| `error` | `error: string` |
+| `option` | `option?: LookupItem;` |
+| `state` | `state: LookupState;` |
+| `error` | `error: string;` |
+| `isDisabled` | `isDisabled: boolean;` |
+
+| Relación | Destino | Origen de la referencia |
+| --- | --- | --- |
+| association | [LookupItem](../../../../../src/shared/lookup.ts) | `option` |
+| association | [LookupState](../../../../../src/shared/lookup.ts) | `state` |
 
 ## BarcodeLookup.defineEmits
 
-**Fuente:** [src/shared/components/BarcodeLookup.vue](../../../../../src/shared/components/BarcodeLookup.vue) · línea 7, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/shared/components/BarcodeLookup.vue](../../../../../src/shared/components/BarcodeLookup.vue) · línea 12, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
-| `submit` | `submit: [code: string];` |
-| `reset` | `reset: []` |
+| `select` | `select: [id: string];` |
+| `search` | `search: [value: string];` |
+| `resolve` | `resolve: [code: string];` |
+| `more` | `more: [];` |
+| `retry` | `retry: [];` |
 
 ## DateField.defineProps
 
@@ -287,6 +297,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 | `createNameKey` | `createNameKey?: (value: string) => string;` |
 | `allowCreateWithoutSearch` | `allowCreateWithoutSearch?: boolean;` |
 | `selectedTitle` | `selectedTitle?: string;` |
+| `resolveOnEnter` | `resolveOnEnter?: boolean;` |
 
 | Relación | Destino | Origen de la referencia |
 | --- | --- | --- |
@@ -295,12 +306,13 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## RemoteSelect.defineEmits
 
-**Fuente:** [src/shared/components/RemoteSelect.vue](../../../../../src/shared/components/RemoteSelect.vue) · línea 35, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/shared/components/RemoteSelect.vue](../../../../../src/shared/components/RemoteSelect.vue) · línea 36, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
 | `update:modelValue` | `'update:modelValue': [value: string];` |
 | `search` | `search: [value: string, opened?: boolean];` |
+| `resolve` | `resolve: [value: string];` |
 | `menu` | `menu: [isOpen: boolean];` |
 | `more` | `more: [];` |
 | `retry` | `retry: [];` |
@@ -309,7 +321,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## RemoteSelect.defineSlots
 
-**Fuente:** [src/shared/components/RemoteSelect.vue](../../../../../src/shared/components/RemoteSelect.vue) · línea 44, columna 13. **Declaración:** SFC contract.
+**Fuente:** [src/shared/components/RemoteSelect.vue](../../../../../src/shared/components/RemoteSelect.vue) · línea 46, columna 13. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -363,6 +375,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 | Miembro | Firma completa |
 | --- | --- |
 | `headers` | `headers: DataTableHeader<Row>[];` |
+| `titleKey` | `titleKey?: string;` |
 | `rows` | `rows: Row[];` |
 | `rowClass` | `rowClass?: (row: Row) => string;` |
 | `formatValue` | `formatValue?: (row: Row, key: string) => string;` |
@@ -374,7 +387,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## ResponsiveTableCards.defineEmits
 
-**Fuente:** [src/shared/components/ResponsiveTableCards.vue](../../../../../src/shared/components/ResponsiveTableCards.vue) · línea 29, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/shared/components/ResponsiveTableCards.vue](../../../../../src/shared/components/ResponsiveTableCards.vue) · línea 31, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |

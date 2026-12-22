@@ -24,6 +24,7 @@ const props = defineProps<{
     canCostByArea?: boolean;
     automaticTotalCost?: boolean;
     isDisabled: boolean;
+    isReadingCode: boolean;
     canRead: boolean;
     canCreate: boolean;
 }>();
@@ -42,6 +43,7 @@ const emit = defineEmits<{
 const isDetailDisabled = computed(
     () =>
         props.isDisabled ||
+        props.isReadingCode ||
         !props.canRead ||
         !props.selected ||
         props.selected.id !== props.values.materialId ||
@@ -61,6 +63,9 @@ defineExpose({
         :selected="selected"
         @keydown.enter.prevent="!isDetailDisabled && emit('add')"
     >
+        <template #sku>
+            <slot name="sku" />
+        </template>
         <template #name="{ article }">
             <RemoteSelect
                 ref="articleSelect"
@@ -80,7 +85,6 @@ defineExpose({
                 @more="emit('more')"
                 @retry="emit('retry')"
             />
-            <slot name="barcode" />
         </template>
         <template #quantity>
             <VTextField

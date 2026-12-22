@@ -209,7 +209,7 @@ Required<CatalogValues>
 
 ## BarcodeDirectoryDialog.defineProps
 
-**Fuente:** [src/modules/catalogs/pages/BarcodeDirectoryDialog.vue](../../../../../src/modules/catalogs/pages/BarcodeDirectoryDialog.vue) · línea 15, columna 27. **Declaración:** SFC contract.
+**Fuente:** [src/modules/catalogs/pages/BarcodeDirectoryDialog.vue](../../../../../src/modules/catalogs/pages/BarcodeDirectoryDialog.vue) · línea 16, columna 27. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -222,7 +222,7 @@ Required<CatalogValues>
 
 ## BarcodeDirectoryDialog.defineEmits
 
-**Fuente:** [src/modules/catalogs/pages/BarcodeDirectoryDialog.vue](../../../../../src/modules/catalogs/pages/BarcodeDirectoryDialog.vue) · línea 16, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/catalogs/pages/BarcodeDirectoryDialog.vue](../../../../../src/modules/catalogs/pages/BarcodeDirectoryDialog.vue) · línea 17, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |

@@ -39,6 +39,7 @@ const definition = catalogDefinition(props.catalog);
 const list = useCatalogList(props.catalog, onDenied);
 const { query, rows, total, isLoading, error } = list;
 const isArticleCatalog = props.catalog === 'materials';
+const canReadCodes = computed(() => isArticleCatalog && has(PERMISSIONS.MATERIAL_CATALOGS_MANAGE));
 const canMerge = computed(() => isArticleCatalog && has(PERMISSIONS.MATERIALS_MERGE));
 const isMergeOpen = ref(false);
 const filters = ref<ArticleFilters>({ ...EMPTY_ARTICLE_FILTERS });
@@ -134,7 +135,7 @@ onMounted(() => {
         </template>
         <template #actions>
             <VBtn
-                v-if="isArticleCatalog && canManage"
+                v-if="canReadCodes"
                 variant="outlined"
                 @click="isBarcodeDirectoryOpen = true"
             >
@@ -177,7 +178,7 @@ onMounted(() => {
         />
     </RecordListPanel>
     <BarcodeDirectoryDialog
-        v-if="isBarcodeDirectoryOpen && canManage"
+        v-if="isBarcodeDirectoryOpen && canReadCodes"
         :initial-type="filters.type"
         :initial-search="query.search"
         @close="isBarcodeDirectoryOpen = false"

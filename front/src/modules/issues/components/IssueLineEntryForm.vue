@@ -21,6 +21,7 @@ const props = defineProps<{
     selected?: LookupItem;
     presentation: string;
     isDisabled: boolean;
+    isReadingCode: boolean;
     minimum: string;
     isRoll: boolean;
     isStrip: boolean;
@@ -67,8 +68,11 @@ defineExpose({
         data-form-draft
         :columns="columns"
         :selected="selected"
-        @keydown.enter.prevent="!isDisabled && emit('add')"
+        @keydown.enter.prevent="!isDisabled && !isReadingCode && emit('add')"
     >
+        <template #sku>
+            <slot name="sku" />
+        </template>
         <template #name="{ article }">
             <RemoteSelect
                 ref="articleSelect"
@@ -117,7 +121,6 @@ defineExpose({
             >
                 {{ supplierName }}
             </small>
-            <slot name="barcode" />
         </template>
         <template #quantity>
             <WrappingTextField
@@ -137,7 +140,7 @@ defineExpose({
                 :max="isStrip ? rollLength : undefined"
                 :model-value="values.quantity"
                 :error-messages="errors.quantity"
-                :disabled="isDisabled"
+                :disabled="isDisabled || isReadingCode"
                 @update:model-value="emit('update', 'quantity', $event ?? '')"
             />
         </template>
@@ -168,7 +171,7 @@ defineExpose({
                 block
                 prepend-icon="$plus"
                 variant="outlined"
-                :disabled="isDisabled || !canEnterQuantity"
+                :disabled="isDisabled || isReadingCode || !canEnterQuantity"
                 @click="emit('add')"
             >
                 Agregar

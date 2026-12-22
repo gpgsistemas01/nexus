@@ -24,17 +24,25 @@ export const requestBarcodeDirectory = async (params: string, signal: AbortSigna
     return result.data.map((row: unknown) => {
         if (
             !isRecord(row) ||
+            typeof row.id !== 'string' ||
+            typeof row.generatedSku !== 'string' ||
             typeof row.sku !== 'string' ||
             typeof row.name !== 'string' ||
             typeof row.presentation !== 'string' ||
             typeof row.unitSymbol !== 'string' ||
             (row.supplier !== null && typeof row.supplier !== 'string') ||
             (row.type !== 'MATERIAL' && row.type !== 'CONSUMABLE') ||
-            !(row.supplier === null ? /^NX-ART-\d{6,19}$/ : /^NX-INV-\d{6,19}$/).test(row.sku)
+            !(
+                row.supplier === null
+                    ? /^NX-ART-[A-Z0-9]+(?:-[A-Z0-9]+)*$/
+                    : /^NX-INV-[A-Z0-9]+(?:-[A-Z0-9]+)*$/
+            ).test(row.sku)
         )
             throw invalidDirectory();
 
         return {
+            id: row.id,
+            generatedSku: row.generatedSku,
             sku: row.sku,
             name: row.name,
             type: row.type,
@@ -46,3 +54,12 @@ export const requestBarcodeDirectory = async (params: string, signal: AbortSigna
         };
     });
 };
+
+export const saveInventorySku = (
+    id: string,
+    data: { scope: 'articles' | 'offers'; expectedSku: string; suffix: string },
+) =>
+    apiClient.request<{ sku: string }>(
+        `${API_PATHS.catalogs}/materials/barcode-directory/${encodeURIComponent(id)}`,
+        { method: 'PATCH', data },
+    );

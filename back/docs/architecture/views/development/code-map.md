@@ -14,13 +14,13 @@ cada archivo individual.
 ```mermaid
 flowchart LR
     constants["constants (11 módulos)"] --> shared["shared (26 módulos)"]
-    controllers["controllers (36 módulos)"] --> dtos["dtos (13 módulos)"]
-    controllers["controllers (36 módulos)"] --> errors["errors (25 módulos)"]
-    controllers["controllers (36 módulos)"] --> messages["messages (1 módulos)"]
-    controllers["controllers (36 módulos)"] --> middleware["middleware (6 módulos)"]
-    controllers["controllers (36 módulos)"] --> services["services (94 módulos)"]
-    controllers["controllers (36 módulos)"] --> shared["shared (26 módulos)"]
-    controllers["controllers (36 módulos)"] --> utils["utils (14 módulos)"]
+    controllers["controllers (38 módulos)"] --> dtos["dtos (13 módulos)"]
+    controllers["controllers (38 módulos)"] --> errors["errors (25 módulos)"]
+    controllers["controllers (38 módulos)"] --> messages["messages (1 módulos)"]
+    controllers["controllers (38 módulos)"] --> middleware["middleware (6 módulos)"]
+    controllers["controllers (38 módulos)"] --> services["services (96 módulos)"]
+    controllers["controllers (38 módulos)"] --> shared["shared (26 módulos)"]
+    controllers["controllers (38 módulos)"] --> utils["utils (14 módulos)"]
     dtos["dtos (13 módulos)"] --> shared["shared (26 módulos)"]
     errors["errors (25 módulos)"] --> constants["constants (11 módulos)"]
     errors["errors (25 módulos)"] --> messages["messages (1 módulos)"]
@@ -28,32 +28,32 @@ flowchart LR
     messages["messages (1 módulos)"] --> shared["shared (26 módulos)"]
     middleware["middleware (6 módulos)"] --> errors["errors (25 módulos)"]
     middleware["middleware (6 módulos)"] --> messages["messages (1 módulos)"]
-    middleware["middleware (6 módulos)"] --> services["services (94 módulos)"]
+    middleware["middleware (6 módulos)"] --> services["services (96 módulos)"]
     middleware["middleware (6 módulos)"] --> shared["shared (26 módulos)"]
     middleware["middleware (6 módulos)"] --> utils["utils (14 módulos)"]
     repository["repository (12 módulos)"] --> constants["constants (11 módulos)"]
     repository["repository (12 módulos)"] --> errors["errors (25 módulos)"]
     repository["repository (12 módulos)"] --> lib["lib (3 módulos)"]
     repository["repository (12 módulos)"] --> shared["shared (26 módulos)"]
-    routes["routes (38 módulos)"] --> controllers["controllers (36 módulos)"]
+    routes["routes (38 módulos)"] --> controllers["controllers (38 módulos)"]
     routes["routes (38 módulos)"] --> middleware["middleware (6 módulos)"]
-    routes["routes (38 módulos)"] --> services["services (94 módulos)"]
+    routes["routes (38 módulos)"] --> services["services (96 módulos)"]
     routes["routes (38 módulos)"] --> shared["shared (26 módulos)"]
     routes["routes (38 módulos)"] --> utils["utils (14 módulos)"]
     routes["routes (38 módulos)"] --> validators["validators (18 módulos)"]
-    services["services (94 módulos)"] --> constants["constants (11 módulos)"]
-    services["services (94 módulos)"] --> dtos["dtos (13 módulos)"]
-    services["services (94 módulos)"] --> errors["errors (25 módulos)"]
-    services["services (94 módulos)"] --> lib["lib (3 módulos)"]
-    services["services (94 módulos)"] --> messages["messages (1 módulos)"]
-    services["services (94 módulos)"] --> repository["repository (12 módulos)"]
-    services["services (94 módulos)"] --> shared["shared (26 módulos)"]
-    services["services (94 módulos)"] --> utils["utils (14 módulos)"]
-    services["services (94 módulos)"] --> validators["validators (18 módulos)"]
+    services["services (96 módulos)"] --> constants["constants (11 módulos)"]
+    services["services (96 módulos)"] --> dtos["dtos (13 módulos)"]
+    services["services (96 módulos)"] --> errors["errors (25 módulos)"]
+    services["services (96 módulos)"] --> lib["lib (3 módulos)"]
+    services["services (96 módulos)"] --> messages["messages (1 módulos)"]
+    services["services (96 módulos)"] --> repository["repository (12 módulos)"]
+    services["services (96 módulos)"] --> shared["shared (26 módulos)"]
+    services["services (96 módulos)"] --> utils["utils (14 módulos)"]
+    services["services (96 módulos)"] --> validators["validators (18 módulos)"]
     utils["utils (14 módulos)"] --> constants["constants (11 módulos)"]
     utils["utils (14 módulos)"] --> errors["errors (25 módulos)"]
     utils["utils (14 módulos)"] --> messages["messages (1 módulos)"]
-    utils["utils (14 módulos)"] --> services["services (94 módulos)"]
+    utils["utils (14 módulos)"] --> services["services (96 módulos)"]
     utils["utils (14 módulos)"] --> shared["shared (26 módulos)"]
     validators["validators (18 módulos)"] --> constants["constants (11 módulos)"]
     validators["validators (18 módulos)"] --> messages["messages (1 módulos)"]
@@ -64,7 +64,7 @@ flowchart LR
 > explican en la documentación curada, porque una lista automática no describe sus
 > decisiones de diseño.
 
-## Endpoints API (116)
+## Endpoints API (119)
 
 | Método | Ruta | Definición |
 | --- | --- | --- |
@@ -91,11 +91,13 @@ flowchart LR
 | `POST` | `/api/sales/clients` | [`src/routes/api/sales/clientApiRoute.js`](../../../../src/routes/api/sales/clientApiRoute.js) |
 | `PUT` | `/api/sales/clients/:id` | [`src/routes/api/sales/clientApiRoute.js`](../../../../src/routes/api/sales/clientApiRoute.js) |
 | `GET` | `/api/sales/reports/clients/excel` | [`src/routes/api/sales/reportApiRoute.js`](../../../../src/routes/api/sales/reportApiRoute.js) |
+| `POST` | `/api/warehouse/materials/barcodes` | [`src/routes/api/warehouse/materialApiRoute.js`](../../../../src/routes/api/warehouse/materialApiRoute.js) |
 | `GET` | `/api/warehouse/materials` | [`src/routes/api/warehouse/materialApiRoute.js`](../../../../src/routes/api/warehouse/materialApiRoute.js) |
 | `POST` | `/api/warehouse/materials` | [`src/routes/api/warehouse/materialApiRoute.js`](../../../../src/routes/api/warehouse/materialApiRoute.js) |
 | `PATCH` | `/api/warehouse/materials/:id` | [`src/routes/api/warehouse/materialApiRoute.js`](../../../../src/routes/api/warehouse/materialApiRoute.js) |
 | `PATCH` | `/api/warehouse/materials/:id/stock` | [`src/routes/api/warehouse/materialApiRoute.js`](../../../../src/routes/api/warehouse/materialApiRoute.js) |
 | `DELETE` | `/api/warehouse/materials/:id` | [`src/routes/api/warehouse/materialApiRoute.js`](../../../../src/routes/api/warehouse/materialApiRoute.js) |
+| `POST` | `/api/warehouse/consumables/barcodes` | [`src/routes/api/warehouse/consumableApiRoute.js`](../../../../src/routes/api/warehouse/consumableApiRoute.js) |
 | `GET` | `/api/warehouse/consumables` | [`src/routes/api/warehouse/consumableApiRoute.js`](../../../../src/routes/api/warehouse/consumableApiRoute.js) |
 | `POST` | `/api/warehouse/consumables` | [`src/routes/api/warehouse/consumableApiRoute.js`](../../../../src/routes/api/warehouse/consumableApiRoute.js) |
 | `PATCH` | `/api/warehouse/consumables/:id` | [`src/routes/api/warehouse/consumableApiRoute.js`](../../../../src/routes/api/warehouse/consumableApiRoute.js) |
@@ -181,6 +183,7 @@ flowchart LR
 | `PUT` | `/api/admin/catalogs/:catalog/:id` | [`src/routes/api/admin/catalogApiRoute.js`](../../../../src/routes/api/admin/catalogApiRoute.js) |
 | `DELETE` | `/api/admin/catalogs/materials/:id` | [`src/routes/api/admin/catalogApiRoute.js`](../../../../src/routes/api/admin/catalogApiRoute.js) |
 | `GET` | `/api/admin/catalogs/materials/barcode-directory` | [`src/routes/api/admin/catalogApiRoute.js`](../../../../src/routes/api/admin/catalogApiRoute.js) |
+| `PATCH` | `/api/admin/catalogs/materials/barcode-directory/:id` | [`src/routes/api/admin/catalogApiRoute.js`](../../../../src/routes/api/admin/catalogApiRoute.js) |
 | `GET` | `/api/admin/catalogs/materials/:id/merge-suggestions` | [`src/routes/api/admin/catalogApiRoute.js`](../../../../src/routes/api/admin/catalogApiRoute.js) |
 | `GET` | `/api/admin/catalogs/materials/:id/merge-preview` | [`src/routes/api/admin/catalogApiRoute.js`](../../../../src/routes/api/admin/catalogApiRoute.js) |
 | `POST` | `/api/admin/catalogs/materials/:id/merge` | [`src/routes/api/admin/catalogApiRoute.js`](../../../../src/routes/api/admin/catalogApiRoute.js) |
@@ -207,6 +210,7 @@ cuando el flujo necesita una vista curada.
 | --- | --- |
 | [`src/controllers/api/admin/catalogController.js`](../../../../src/controllers/api/admin/catalogController.js) | `editCatalogEntry`, `getAllCatalogEntries`, `getMaterialBarcodeDirectory`, `registerCatalogEntry`, `removeMaterialCatalogEntry` |
 | [`src/controllers/api/admin/departmentController.js`](../../../../src/controllers/api/admin/departmentController.js) | `getAllDepartments` |
+| [`src/controllers/api/admin/inventorySkuController.js`](../../../../src/controllers/api/admin/inventorySkuController.js) | `editInventorySku` |
 | [`src/controllers/api/admin/materialMergeController.js`](../../../../src/controllers/api/admin/materialMergeController.js) | `confirmMaterialMerge`, `getMaterialMergePreview`, `getMaterialMergeSuggestions` |
 | [`src/controllers/api/admin/movementController.js`](../../../../src/controllers/api/admin/movementController.js) | `getAllConsumableMovements`, `getAllMaterialMovements`, `getAllWasteMovements` |
 | [`src/controllers/api/admin/personController.js`](../../../../src/controllers/api/admin/personController.js) | `editPerson`, `getAllPersons`, `registerPerson` |
@@ -237,6 +241,7 @@ cuando el flujo necesita una vista curada.
 | [`src/controllers/api/warehouse/presentationController.js`](../../../../src/controllers/api/warehouse/presentationController.js) | `getAllPresentations` |
 | [`src/controllers/api/warehouse/reasonController.js`](../../../../src/controllers/api/warehouse/reasonController.js) | `getAllReasons` |
 | [`src/controllers/api/warehouse/reportController.js`](../../../../src/controllers/api/warehouse/reportController.js) | `buildGoodsIssueReportHandler`, `exportGoodsReceiptReportExcel`, `exportSupplierReportExcel`, `exportWarehouseReportExcel`, `exportWasteIssueReportExcel`, `exportWasteReportExcel` |
+| [`src/controllers/api/warehouse/supplierArticleBarcodeController.js`](../../../../src/controllers/api/warehouse/supplierArticleBarcodeController.js) | `registerConsumableBarcode`, `registerMaterialBarcode` |
 | [`src/controllers/api/warehouse/supplierController.js`](../../../../src/controllers/api/warehouse/supplierController.js) | `editSupplier`, `getAllSuppliers`, `registerSupplier` |
 | [`src/controllers/api/warehouse/unitMeasureController.js`](../../../../src/controllers/api/warehouse/unitMeasureController.js) | `getAllUnitMeasures` |
 | [`src/controllers/api/warehouse/wasteController.js`](../../../../src/controllers/api/warehouse/wasteController.js) | `editWaste`, `editWasteStock`, `getAllWastes`, `getWasteMaterialTemplates`, `registerWaste`, `registerWasteStockAddition` |
@@ -316,12 +321,14 @@ sólo cuando aportan información que el código no expresa por sí mismo.
 | [`src/services/warehouse/issues/issueHeaderService.js`](../../../../src/services/warehouse/issues/issueHeaderService.js) | `EXTERNAL_ISSUE_DESTINATION_SELECT`, `resolveIssueHeaderData` |
 | [`src/services/warehouse/issues/issueReturnAllocationService.js`](../../../../src/services/warehouse/issues/issueReturnAllocationService.js) | `resolveIssueReturnAllocations` |
 | [`src/services/warehouse/issues/issueSupplyRules.js`](../../../../src/services/warehouse/issues/issueSupplyRules.js) | `buildInitialIssueSupplyDetails`, `resolveIssueSupplyChange` |
-| [`src/services/warehouse/materials/materialBarcodeFilters.js`](../../../../src/services/warehouse/materials/materialBarcodeFilters.js) | `materialBarcodeMatch` |
+| [`src/services/warehouse/materials/inventorySkuService.js`](../../../../src/services/warehouse/materials/inventorySkuService.js) | `currentInventorySku`, `inventorySkuLookupSelect`, `inventorySkuSelect`, `updateInventorySku` |
+| [`src/services/warehouse/materials/materialBarcodeFilters.js`](../../../../src/services/warehouse/materials/materialBarcodeFilters.js) | `barcodeTextMatch`, `materialBarcodeMatch` |
 | [`src/services/warehouse/materials/materialCatalogService.js`](../../../../src/services/warehouse/materials/materialCatalogService.js) | `createMaterialCatalogEntry`, `deleteMaterialCatalogEntry`, `findMaterialBarcodeDirectory`, `findMaterialCatalog`, `findMaterialCatalogEntries`, `findMaterialsWithPendingOperations`, `materialCatalogIdentityChanged`, `materialCatalogSpecificationChanged`, `updateMaterialCatalogEntry` |
 | [`src/services/warehouse/materials/materialDocumentSnapshot.js`](../../../../src/services/warehouse/materials/materialDocumentSnapshot.js) | `MATERIAL_DOCUMENT_DISPLAY_SELECT`, `MATERIAL_SPECIFICATION_SELECT`, `assertMaterialDetailMatchesInventory`, `createMaterialSpecification`, `getMaterialDetailSpecification`, `materialDetailTypeWhere`, `materialDocumentDetailsWhere` |
 | [`src/services/warehouse/materials/materialHelpers.js`](../../../../src/services/warehouse/materials/materialHelpers.js) | `DEFAULT_MATERIAL_SNAPSHOT_SELECT`, `assertMaterialRollReference`, `buildMaterialData`, `findMaterialByIdentity`, `getMaterialMeasurementError`, `prepareMaterialData`, `throwMaterialWriteError`, `withRetry` |
 | [`src/services/warehouse/materials/materialMergeService.js`](../../../../src/services/warehouse/materials/materialMergeService.js) | `mergeMaterials`, `previewMaterialMerge`, `suggestMaterialMerges` |
 | [`src/services/warehouse/materials/materialService.js`](../../../../src/services/warehouse/materials/materialService.js) | `createMaterial`, `deleteMaterial`, `existsMaterial`, `findAllMaterials`, `findMaterialsSnapshot`, `updateMaterial`, `updateMaterialStock` |
+| [`src/services/warehouse/materials/supplierArticleBarcodeService.js`](../../../../src/services/warehouse/materials/supplierArticleBarcodeService.js) | `registerSupplierArticleBarcode` |
 | [`src/services/warehouse/materials/supplierMaterialService.js`](../../../../src/services/warehouse/materials/supplierMaterialService.js) | `SUPPLIER_MATERIAL_DETAIL_SELECT`, `createSupplierMaterial`, `ensureSupplierMaterials`, `existsDeletableSupplierMaterial`, `findAllSupplierMaterials`, `findMaterialsWithUsage`, `findSupplierMaterialById`, `findSupplierMaterialByIds`, `findSupplierMaterialsSnapshot` |
 | [`src/services/warehouse/materials/supplierMaterialStockService.js`](../../../../src/services/warehouse/materials/supplierMaterialStockService.js) | `adjustSupplierMaterialStock`, `findSupplierMaterialsForStockMovement`, `updateSupplierMaterialStock` |
 | [`src/services/warehouse/presentationService.js`](../../../../src/services/warehouse/presentationService.js) | `findAllPresentations`, `findUniquePresentation` |

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { PURCHASE_DETAIL_LABELS } from '../purchaseConfig.js';
 import { GOODS_RECEIPT_DETAIL_STATUSES } from '@nexus/purchase-statuses';
-import { computed, ref } from 'vue';
+import { computed, ref, useSlots } from 'vue';
 import { VDataTable } from 'vuetify/components/VDataTable';
 import type { DataTableHeader, DataTableSortItem } from 'vuetify';
 import TableFrame from '../../../shared/components/TableFrame.vue';
@@ -16,6 +16,7 @@ import type { PurchaseDetail } from '../purchase.js';
 
 const props = defineProps<{
     rows: PurchaseDetail[];
+    showSku: boolean;
     canChange: boolean;
     canRemove: boolean;
     isDisabled: boolean;
@@ -25,9 +26,13 @@ const emit = defineEmits<{
     correct: [row: PurchaseDetail];
     cancel: [row: PurchaseDetail];
 }>();
+const slots = useSlots();
 const numeric = ['base', 'height', 'quantity'] as const;
 const money = ['costPerUnitType', 'netPurchaseAmount', 'grossPurchaseAmount'] as const;
 const headers = computed<DataTableHeader<PurchaseDetail>[]>(() => [
+    ...(slots.entry && props.showSku
+        ? [{ title: 'SKU / Código', key: 'sku', align: 'start' as const }]
+        : []),
     { title: 'Material', key: 'name', align: 'start' as const, nowrap: true, fixed: 'start' },
     {
         title: 'Medidas',
@@ -108,7 +113,10 @@ const cardValue = (item: PurchaseDetail, key: string) => {
         fit-columns
         mobile-cards
         details
-        :class="{ 'table-frame--entry': !!$slots.entry }"
+        :class="{
+            'table-frame--entry': !!$slots.entry,
+            'table-frame--sku': !!$slots.entry && showSku,
+        }"
     >
         <VDataTable
             v-model:sort-by="sortBy"
@@ -146,6 +154,9 @@ const cardValue = (item: PurchaseDetail, key: string) => {
                 #[`item.${key}`]="{ item }"
             >
                 {{ currencyText(item[key], key === 'costPerUnitType' ? 6 : 2) }}
+            </template>
+            <template #[`item.sku`]="{ item }">
+                {{ item.sku || '—' }}
             </template>
             <template #[`item.name`]="{ item }">
                 {{ item.name }}
@@ -193,6 +204,7 @@ const cardValue = (item: PurchaseDetail, key: string) => {
             </template>
         </VDataTable>
         <ResponsiveTableCards
+            title-key="name"
             :headers="headers"
             :rows="rows"
             :format-value="cardValue"

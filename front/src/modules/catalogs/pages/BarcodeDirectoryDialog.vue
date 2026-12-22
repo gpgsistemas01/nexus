@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import JsBarcode from 'jsbarcode';
+import { VAutocomplete } from 'vuetify/components/VAutocomplete';
 import { VBtn } from 'vuetify/components/VBtn';
 import { VSelect } from 'vuetify/components/VSelect';
 import { VTextField } from 'vuetify/components/VTextField';
@@ -9,7 +10,7 @@ import RecordEditorDialog from '../../../shared/components/RecordEditorDialog.vu
 import { useDocumentRead } from '../../../shared/composables/useDocumentRead.js';
 import { ApiError } from '../../../shared/http/apiError.js';
 import { numberText } from '../../../shared/utils/formatNumbers.js';
-import { requestBarcodeDirectory } from '../services/barcodeDirectoryService.js';
+import { requestBarcodeDirectory, saveInventorySku } from '../services/barcodeDirectoryService.js';
 import type { ArticleFilters } from '../catalog.js';
 
 const props = defineProps<{ initialType: ArticleFilters['type']; initialSearch: string }>();
@@ -40,6 +41,23 @@ const directory = useDocumentRead({
     },
 });
 const { document: rows, isReading, readError } = directory;
+const editingId = ref('');
+const editedSuffix = ref('');
+const isSaving = ref(false);
+const saveError = ref('');
+const skuOptions = computed(
+    () =>
+        rows.value?.map((row) => ({
+            ...row,
+            label: [row.sku, row.name, row.supplier].filter(Boolean).join(' · '),
+        })) ?? [],
+);
+const editing = computed(() => rows.value?.find((row) => row.id === editingId.value));
+const skuPrefix = computed(() => (scope.value === 'articles' ? 'NX-ART-' : 'NX-INV-'));
+watch(editing, (row) => {
+    editedSuffix.value =
+        row && row.sku !== row.generatedSku ? row.sku.slice(skuPrefix.value.length) : '';
+});
 watch(params, directory.close, { flush: 'sync' });
 
 const labels = computed(() =>
@@ -63,6 +81,29 @@ const generate = async () => {
     if (await directory.load(params.value)) generatedAt.value = formatDate.format(new Date());
 };
 
+const saveSku = async () => {
+    const row = editing.value;
+    if (!row || isSaving.value) return;
+
+    isSaving.value = true;
+    saveError.value = '';
+
+    try {
+        await saveInventorySku(row.id, {
+            scope: scope.value,
+            expectedSku: row.sku,
+            suffix: editedSuffix.value,
+        });
+        await generate();
+    } catch (cause) {
+        if (cause instanceof ApiError && [401, 403].includes(cause.status)) onDenied(cause.status);
+
+        saveError.value = cause instanceof Error ? cause.message : 'No se pudo guardar el SKU.';
+    } finally {
+        isSaving.value = false;
+    }
+};
+
 const print = () => {
     if (labels.value?.length) window.print();
 };
@@ -72,8 +113,8 @@ const print = () => {
     <RecordEditorDialog
         title="Libro de códigos"
         eyebrow="Artículos"
-        :message="readError"
-        :is-submitting="isReading"
+        :message="readError || saveError"
+        :is-submitting="isReading || isSaving"
         :is-conflicted="false"
         submit-label="Generar libro"
         @submit="generate"
@@ -125,10 +166,40 @@ const print = () => {
                     : 'No hay coincidencias.'
             }}
         </p>
+        <VAutocomplete
+            v-if="skuOptions.length"
+            v-model="editingId"
+            label="SKU interno para editar"
+            :items="skuOptions"
+            item-title="label"
+            item-value="id"
+            :disabled="isReading || isSaving"
+            clearable
+        />
+        <template v-if="editing">
+            <VTextField
+                v-model="editedSuffix"
+                label="Nuevo SKU interno"
+                :prefix="skuPrefix"
+                :disabled="isSaving"
+                maxlength="25"
+                hint="Usa al menos una letra. Deja vacío para mostrar el SKU automático."
+                persistent-hint
+                @keydown.enter.stop.prevent="saveSku"
+            />
+            <VBtn
+                type="button"
+                variant="outlined"
+                :disabled="isSaving || isReading"
+                @click="saveSku"
+            >
+                Guardar SKU
+            </VBtn>
+        </template>
         <template #actions>
             <VBtn
                 v-if="rows?.length"
-                :disabled="isReading"
+                :disabled="isReading || isSaving"
                 variant="outlined"
                 @click="print"
             >

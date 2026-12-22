@@ -27,6 +27,7 @@ export interface PurchaseRow {
     totalGrossPurchaseAmount: Decimal;
 }
 export interface PurchaseDetail {
+    sku?: string;
     id: string;
     materialId: string;
     name: string;

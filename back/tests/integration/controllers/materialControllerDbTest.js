@@ -4,6 +4,7 @@ import request from 'supertest';
 import { createControllerTestApp } from '../../helpers/controllerTestHarness.js';
 import { withPiecePresentation } from '../../helpers/withPiecePresentation.js';
 import { materialEditValidation, materialValidation } from '../../../src/validators/forms/materialValidations.js';
+import { PERMISSIONS } from '../../../src/shared/constants/permissions.js';
 import { validate } from '../../../src/middleware/validatorMiddleware.js';
 
 const suffix = randomUUID().slice(0, 8);
@@ -20,12 +21,15 @@ describe('registro de materiales con y sin medidas', () => {
     prisma = (await import('../../../src/lib/prisma.js')).prisma;
     const { editMaterial, getAllMaterials, registerMaterial } = await import('../../../src/controllers/api/warehouse/materialController.js');
     const { editConsumable, getAllConsumables, registerConsumable } = await import('../../../src/controllers/api/warehouse/consumableController.js');
+    const { registerMaterialBarcode, registerConsumableBarcode } = await import('../../../src/controllers/api/warehouse/supplierArticleBarcodeController.js');
     const { getWasteMaterialTemplates, registerWaste } = await import('../../../src/controllers/api/warehouse/wasteController.js');
     const { wasteValidation } = await import('../../../src/validators/forms/wasteValidations.js');
     app = createControllerTestApp({ registerRoutes: router => {
-      router.use((req, _res, next) => { req.user = { id: ids.user, permissions: [] }; next(); });
+      router.use((req, _res, next) => { req.user = { id: ids.user, permissions: [PERMISSIONS.MATERIAL_CATALOGS_MANAGE] }; next(); });
       router.get('/materials', getAllMaterials);
       router.get('/consumables', getAllConsumables);
+      router.post('/materials/barcodes', registerMaterialBarcode);
+      router.post('/consumables/barcodes', registerConsumableBarcode);
       router.post('/materials', materialValidation, validate, registerMaterial);
       router.post('/consumables', materialValidation, validate, registerConsumable);
       router.patch('/materials/:id', materialEditValidation, validate, editMaterial);
@@ -80,7 +84,9 @@ describe('registro de materiales con y sin medidas', () => {
       const alternate = await prisma.supplierMaterial.create({ data: { materialId: article.id, supplierId: supplier.id, sku: barcode } });
       const { body: exact } = await request(app).get(path).query({ barcode: offer.internalSku }).expect(200);
       expect(exact.data).toMatchObject([{ id: offer.id, supplier: { id: ids.supplier } }]);
-      const { body: ambiguous } = await request(app).get(path).query({ barcode }).expect(200);
+      const { body: externalInIssue } = await request(app).get(path).query({ barcode }).expect(200);
+      expect(externalInIssue.recordsFiltered).toBe(0);
+      const { body: ambiguous } = await request(app).get(path).query({ barcode: article.internalSku }).expect(200);
       expect(ambiguous.recordsFiltered).toBe(2);
       const { body: withoutZeros } = await request(app).get(path).query({ barcode: barcode.slice(3) }).expect(200);
       expect(withoutZeros.data).toEqual([]);
@@ -94,6 +100,36 @@ describe('registro de materiales con y sin medidas', () => {
     } finally {
       await prisma.supplierMaterial.deleteMany({ where: { supplierId: supplier.id } });
       await prisma.supplier.delete({ where: { id: supplier.id } });
+    }
+  });
+
+  it.each([['materials', 'square'], ['consumables', 'consumable']])('vincula varios códigos por proveedor y sugiere prefijos en %s', async (resource, kind) => {
+    const article = await prisma.material.findUniqueOrThrow({ where: { id: ids.sources[kind] } });
+    const path = `/${resource}`;
+    const purchase = { catalog: 'true', supplierId: ids.supplier };
+    const first = `00${kind}_${suffix}`;
+    const second = `ALT-${kind}-${suffix}`;
+    const body = code => ({ supplierId: ids.supplier, materialId: article.id, code });
+    await request(app).post(`${path}/barcodes`).send(body(first)).expect(200);
+    await request(app).post(`${path}/barcodes`).send(body(first)).expect(200);
+    await request(app).post(`${path}/barcodes`).send(body(second)).expect(200);
+    await request(app).post(`${path}/barcodes`).send(body(article.internalSku)).expect(400);
+    for (const code of [first, second]) {
+      const { body: page } = await request(app).get(path).query({ ...purchase, barcode: code }).expect(200);
+      expect(page.data).toMatchObject([{ id: article.id, internalSku: article.internalSku, supplierBarcodes: [{ code }] }]);
+    }
+    const { body: prefix } = await request(app).get(path).query({
+      ...purchase, barcode: `00${kind}_`, barcodePrefix: 'true'
+    }).expect(200);
+    expect(prefix.data).toMatchObject([{ id: article.id, supplierBarcodes: [{ code: first }] }]);
+    const { body: issue } = await request(app).get(path).query({
+      barcode: article.internalSku.slice(0, -1), barcodePrefix: 'true'
+    }).expect(200);
+    expect(issue.data).toEqual(expect.arrayContaining([expect.objectContaining({ material: expect.objectContaining({ id: article.id }) })]));
+    expect(await prisma.supplierArticleBarcode.count({ where: { supplierId: ids.supplier, materialId: article.id } })).toBe(2);
+
+    if (kind === 'square') {
+      await request(app).post(`${path}/barcodes`).send({ ...body(first), materialId: ids.sources.piece }).expect(409);
     }
   });
 
@@ -112,6 +148,7 @@ describe('registro de materiales con y sin medidas', () => {
     if (ids.supplier) await prisma.supplier.delete({ where: { id: ids.supplier } });
     if (ids.presentation) await prisma.presentation.delete({ where: { id: ids.presentation } });
     await prisma.unitMeasure.deleteMany({ where: { id: { in: [ids.piece, ids.meters, ids.liters, ids.kilograms, ids.linear].filter(Boolean) } } });
+    if (ids.user) await prisma.criticalWriteAudit.deleteMany({ where: { actorId: ids.user } });
     if (ids.user) await prisma.user.delete({ where: { id: ids.user } });
   });
 

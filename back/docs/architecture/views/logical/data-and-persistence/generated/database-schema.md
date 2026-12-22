@@ -178,7 +178,7 @@ erDiagram
     IssueExternalProvider ||..o{ IssueExternalContact : "providerId = IssueExternalProvider.id"
 ```
 
-### Presentation · SupplierMaterial · ReferenceNumberCounter
+### Presentation · SupplierMaterial · SupplierArticleBarcode
 
 ```mermaid
 erDiagram
@@ -193,8 +193,10 @@ erDiagram
         String supplierId FK
         String materialId FK
     }
-    ReferenceNumberCounter {
-        String id PK
+    SupplierArticleBarcode {
+        String supplierId PK,FK
+        String code PK
+        String materialId FK
     }
     Supplier {
         String id PK
@@ -202,8 +204,33 @@ erDiagram
     Material {
         String id PK
     }
+    Supplier ||--o{ SupplierArticleBarcode : "supplierId = Supplier.id"
+    Material ||..o{ SupplierArticleBarcode : "materialId = Material.id"
     Supplier ||..o{ SupplierMaterial : "supplierId = Supplier.id"
     Material ||..o{ SupplierMaterial : "materialId = Material.id"
+```
+
+### InventorySkuOverride · ReferenceNumberCounter
+
+```mermaid
+erDiagram
+    direction LR
+    InventorySkuOverride {
+        String code PK
+        String materialId FK
+        String supplierMaterialId FK
+    }
+    ReferenceNumberCounter {
+        String id PK
+    }
+    Material {
+        String id PK
+    }
+    SupplierMaterial {
+        String id PK
+    }
+    Material o|..o{ InventorySkuOverride : "materialId = Material.id"
+    SupplierMaterial o|..o{ InventorySkuOverride : "supplierMaterialId = SupplierMaterial.id"
 ```
 
 ## Compras e inventario de materiales
@@ -920,6 +947,10 @@ forma parte de la PK del dependiente; la discontinua, una relación no identific
 | `PersonRoleDepartment.roleId` | `Role.id` | 1 | 0..N |
 | `Material.presentationId` | `Presentation.id` | 1 | 0..N |
 | `Material.unitMeasureId` | `UnitMeasure.id` | 1 | 0..N |
+| `SupplierArticleBarcode.supplierId` | `Supplier.id` | 1 | 0..N |
+| `SupplierArticleBarcode.materialId` | `Material.id` | 1 | 0..N |
+| `InventorySkuOverride.materialId` | `Material.id` | 0..1 | 0..N |
+| `InventorySkuOverride.supplierMaterialId` | `SupplierMaterial.id` | 0..1 | 0..N |
 | `SupplierMaterial.supplierId` | `Supplier.id` | 1 | 0..N |
 | `SupplierMaterial.materialId` | `Material.id` | 1 | 0..N |
 | `Waste.sourceMaterialId` | `Material.id` | 0..1 | 0..N |
