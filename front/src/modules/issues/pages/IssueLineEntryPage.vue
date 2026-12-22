@@ -28,24 +28,37 @@ const entry = useIssueLineEntry({
     onlyInStock: props.onlyInStock,
     isWarehouse: () => props.isWarehouse,
     onAdd: (line) => {
-        emit('add', line);
+        const focusCode = scan.usedCode.value;
+        const sku = scan.selectedCode.value;
+        emit('add', sku ? { ...line, sku } : line);
         void nextTick(() => {
-            if (!scanner.value?.focus()) form.value?.focusArticle();
+            if (focusCode) scanner.value?.focus();
+            else form.value?.focusArticle();
         });
     },
 });
 
 const { onDenied } = usePageAccess();
 const scan = useBarcodeLookup({
-    request: (barcode, signal) =>
+    enabled: () =>
+        props.columns.includes('sku') &&
+        props.canRead &&
+        !props.isDisabled &&
+        props.resource !== 'wastes',
+    selected: () => entry.selected.value,
+    request: (barcode, page, barcodePrefix, signal) =>
         issueLookupService.list(
             {
                 kind: 'items',
                 resource: props.resource,
                 search: '',
-                page: 1,
+                page,
                 showStock: true,
-                filters: { barcode, ...(props.onlyInStock && { onlyInStock: 'true' }) },
+                filters: {
+                    ...(barcode && { barcode }),
+                    ...(barcodePrefix && { barcodePrefix: 'true' }),
+                    ...(props.onlyInStock && { onlyInStock: 'true' }),
+                },
             },
             signal,
         ),
@@ -55,16 +68,22 @@ const scan = useBarcodeLookup({
 
         entry.selected.value = scanned;
         entry.update('itemId', scanned.id);
-        scanner.value?.clear();
         void nextTick(() => form.value?.focusQuantity());
     },
 });
+
+const update = (...args: Parameters<typeof entry.update>) => {
+    if (args[0] === 'itemId') scan.fromName();
+
+    entry.update(...args);
+};
 </script>
 
 <template>
     <IssueLineEntryForm
         ref="form"
         :columns="columns"
+        :is-reading-code="scan.isReading.value"
         :label="ISSUE_CONFIG[resource].item"
         :values="entry.values"
         :errors="entry.errors.value"
@@ -81,7 +100,7 @@ const scan = useBarcodeLookup({
         :roll-length="entry.rollLength.value"
         :is-disabled="isDisabled || !canRead"
         :minimum="String(DECIMAL_INPUT_FORMAT.minimumPositive)"
-        @update="entry.update"
+        @update="update"
         @search="entry.searchItems"
         @menu="entry.setMenuOpen"
         @more="entry.items.loadMore"
@@ -89,14 +108,21 @@ const scan = useBarcodeLookup({
         @add="entry.add"
         @mode="entry.setPresentation"
     >
-        <template #barcode>
+        <template
+            v-if="resource !== 'wastes'"
+            #sku
+        >
             <BarcodeLookup
-                v-if="resource !== 'wastes' && canRead && !isDisabled"
                 ref="scanner"
-                :is-reading="scan.isReading.value"
+                :option="scan.option.value"
+                :state="scan.state.value"
                 :error="scan.error.value"
-                @submit="scan.submit"
-                @reset="scan.clear"
+                :is-disabled="!canRead || isDisabled"
+                @select="scan.select($event, () => update('itemId', ''))"
+                @resolve="scan.submit"
+                @search="scan.search"
+                @more="scan.more"
+                @retry="scan.retry"
             />
         </template>
     </IssueLineEntryForm>

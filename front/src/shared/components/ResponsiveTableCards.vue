@@ -7,6 +7,7 @@ import type { DataTableHeader, DataTableSortItem } from 'vuetify';
 const props = withDefaults(
     defineProps<{
         headers: DataTableHeader<Row>[];
+        titleKey?: string;
         rows: Row[];
         rowClass?: (row: Row) => string;
         formatValue?: (row: Row, key: string) => string;
@@ -17,6 +18,7 @@ const props = withDefaults(
         emptyText?: string;
     }>(),
     {
+        titleKey: undefined,
         rowClass: undefined,
         formatValue: undefined,
         sortBy: () => [],
@@ -51,6 +53,10 @@ const columns = computed(() =>
             groupTitle: 'groupTitle' in header ? header.groupTitle : '',
         })),
 );
+const titleColumn = computed(
+    () => columns.value.find((column) => column.key === props.titleKey) ?? columns.value[0],
+);
+const fields = computed(() => columns.value.filter((column) => column !== titleColumn.value));
 const selectedSortKey = computed(
     () =>
         sortableColumns.value.find((column) => column.key === String(props.sortBy[0]?.key))?.key ??
@@ -151,22 +157,22 @@ const cellText = (row: Row, key: string) => {
             class="responsive-table-card"
             :class="rowClass?.(row)"
         >
-            <h3 v-if="columns[0]">
+            <h3 v-if="titleColumn">
                 <span class="responsive-table-card__title-label">
-                    {{ columns[0].title }}
+                    {{ titleColumn.title }}
                 </span>
                 <span class="responsive-table-card__title-value">
                     <slot
-                        :name="`item.${columns[0].key}`"
+                        :name="`item.${titleColumn.key}`"
                         :item="row"
                     >
-                        {{ cellText(row, columns[0].key) }}
+                        {{ cellText(row, titleColumn.key) }}
                     </slot>
                 </span>
             </h3>
             <dl>
                 <div
-                    v-for="column in columns.slice(1)"
+                    v-for="column in fields"
                     :key="column.key"
                     class="responsive-table-card__field"
                     :class="{ 'responsive-table-card__field--subcolumn': column.groupTitle }"

@@ -161,6 +161,7 @@ describe('acceso operativo a salidas e inventario con sesión y políticas reale
             await prisma.personRoleDepartment.deleteMany({ where: { personId: { in: persons } } });
             await prisma.person.deleteMany({ where: { id: { in: persons } } });
             await prisma.userRoleDepartment.deleteMany({ where: { userId: { in: users } } });
+            await prisma.criticalWriteAudit.deleteMany({ where: { actorId: { in: users } } });
             await prisma.user.deleteMany({ where: { id: { in: users } } });
         }
         if (previousSecret === undefined) delete process.env.JWT_SECRET_ACCESS;
@@ -427,6 +428,65 @@ describe('acceso operativo a salidas e inventario con sesión y políticas reale
         const change = supplied ? 2 : 0;
         expect(afterStock.map(row => Number(row.currentStock))).toEqual(beforeStock.map(row => Number(row.currentStock) - change));
         expect(Number(afterWaste.currentStock)).toBe(Number(beforeWaste.currentStock) - change);
+    });
+
+    it('Almacén y Sistemas editan SKU y pueden resolver las etiquetas anteriores', async () => {
+        const path = '/api/admin/catalogs/materials/barcode-directory';
+        const inventory = '/api/warehouse/materials';
+        const reader = sessions.printingCoordinator.cookie;
+        const warehouse = sessions[ROLE_KEYS.COORDINATOR].cookie;
+        const systems = sessions[ROLE_KEYS.SYSTEM_ADMIN].cookie;
+        const article = await prisma.material.findUniqueOrThrow({ where: { id: ids.materials } });
+        const offer = await prisma.supplierMaterial.findUniqueOrThrow({
+            where: { supplierId_materialId: { supplierId: ids.supplier, materialId: article.id } }
+        });
+        const alias = `LONA-${suffix.toUpperCase()}`;
+        const payload = { scope: 'offers', expectedSku: offer.internalSku, suffix: alias };
+        await request(app).get(path).set('Cookie', reader).expect(403);
+        await request(app).get(inventory).set('Cookie', reader).query({ barcode: offer.internalSku }).expect(403);
+        const { body: list } = await request(app).get(inventory).set('Cookie', reader).query({ supplierId: ids.supplier }).expect(200);
+        expect(list.data[0]).not.toHaveProperty('internalSku');
+        expect(list.data[0].material).not.toHaveProperty('skuOverrides');
+
+        await request(app).patch(`${path}/${offer.id}`).set('Cookie', reader).send(payload).expect(403);
+        const { body: edited } = await request(app).patch(`${path}/${offer.id}`).set('Cookie', warehouse).send(payload).expect(200);
+        expect(edited.sku).toBe(`NX-INV-${alias}`);
+        await request(app).patch(`${path}/${offer.id}`).set('Cookie', systems).send(payload).expect(409);
+        const { body: changed } = await request(app).patch(`${path}/${offer.id}`).set('Cookie', systems)
+            .send({ ...payload, expectedSku: edited.sku, suffix: `NUEVO-${suffix.toUpperCase()}` }).expect(200);
+        for (const barcode of [offer.internalSku, edited.sku, changed.sku]) {
+            const { body: matches } = await request(app).get(inventory).set('Cookie', warehouse).query({ barcode }).expect(200);
+            expect(matches.data).toMatchObject([{ id: offer.id }]);
+        }
+        const { body: book } = await request(app).get(path).set('Cookie', systems)
+            .query({ supplier: `IT Access Supplier ${suffix}` }).expect(200);
+        expect(book.data).toEqual(expect.arrayContaining([
+            expect.objectContaining({ id: offer.id, sku: changed.sku, generatedSku: offer.internalSku })
+        ]));
+
+        const articlePayload = { scope: 'articles', expectedSku: article.internalSku, suffix: alias };
+        const { body: named } = await request(app).patch(`${path}/${article.id}`).set('Cookie', warehouse).send(articlePayload).expect(200);
+        const another = await prisma.material.findUniqueOrThrow({ where: { id: ids.consumables } });
+        await request(app).patch(`${path}/${another.id}`).set('Cookie', warehouse)
+            .send({ ...articlePayload, expectedSku: another.internalSku }).expect(409);
+        const { body: restored } = await request(app).patch(`${path}/${article.id}`).set('Cookie', warehouse)
+            .send({ ...articlePayload, expectedSku: named.sku, suffix: '' }).expect(200);
+        expect(restored.sku).toBe(article.internalSku);
+        const { body: known } = await request(app).get(inventory).set('Cookie', systems)
+            .query({ catalog: 'true', barcode: named.sku, supplierId: ids.supplier }).expect(200);
+        expect(known.data).toMatchObject([{ id: article.id }]);
+    });
+
+    it('Sólo Compras puede vincular códigos de proveedor', async () => {
+        const path = '/api/warehouse/materials/barcodes';
+        const input = { supplierId: ids.supplier, materialId: ids.materials, code: `BAR-${suffix}` };
+        await request(app).post(path).send(input).expect(401);
+        await request(app).post(path).set('Cookie', sessions.printingCoordinator.cookie).send(input).expect(403);
+        const where = { supplierId_code: { supplierId: input.supplierId, code: input.code } };
+        expect(await prisma.supplierArticleBarcode.findUnique({ where })).toBeNull();
+
+        await request(app).post(path).set('Cookie', sessions[ROLE_KEYS.COORDINATOR].cookie).send(input).expect(200);
+        expect(await prisma.supplierArticleBarcode.findUnique({ where })).toMatchObject(input);
     });
 
     it.each(['IMPRESIÓN', 'printingCoordinator'])('%s rechaza surtido, devoluciones, cambios de inventario y altas comerciales sin efectos persistidos', async sessionKey => {

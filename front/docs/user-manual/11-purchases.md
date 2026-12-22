@@ -19,14 +19,15 @@ factura, proveedor, persona, artículo o fecha y pulse **Buscar**.
 1. Pulse **Nueva compra**. Seleccione primero un proveedor activo para habilitar los detalles y después la persona que recibe.
 2. Elija **Factura** o **Remisión**, capture el número cuando corresponda y revise la fecha.
 3. En el último renglón, seleccione un **Material** o **Consumible** para habilitar la captura. Ingrese **Cantidad** y **Costo por presentación**, y pulse **Agregar**.
-4. El foco vuelve al selector o al escáner si está abierto. Repita para las demás partidas y revise cantidades e importes estimados.
+4. El foco vuelve al campo que usó para elegir el artículo. Repita para las demás partidas y revise cantidades e importes estimados.
 5. Pulse **Guardar** y compruebe el folio y la existencia recibida.
 
 <!-- manual:all materials:read -->
-Con el proveedor seleccionado, pulse **Escanear código** en el detalle. Lea un
-`NX-ART`, el `NX-INV` de ese proveedor o un SKU ya registrado. También puede
-escribir el código y pulsar **Buscar código**. Nexus selecciona el artículo y
-deja lista la captura de cantidad y costo.
+En **SKU / Código**, escriba el inicio del código para elegir una sugerencia o
+escanee la etiqueta. También puede seleccionar por nombre y Nexus mostrará el SKU.
+Use un código del proveedor elegido o el código interno de Nexus. Ante un código
+externo nuevo, elija el artículo en **Vincular código de proveedor**. Puede vincular
+varias etiquetas al mismo artículo. Revise cantidad y costo antes de agregar.
 <!-- manual:end -->
 
 El nombre, las medidas, la presentación y la unidad de los artículos se muestran desde el catálogo de Materiales. Los importes conservan los valores de la compra.

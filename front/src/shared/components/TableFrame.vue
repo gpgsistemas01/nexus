@@ -304,13 +304,20 @@ const scrollWithKeyboard = (event: KeyboardEvent) => {
         text-align: center;
         max-width: none;
     }
-    .table-frame--details :deep(thead tr:first-child th:first-child),
-    .table-frame--details :deep(.v-table__wrapper td:first-child) {
+    .table-frame--details :deep(thead .v-data-table-column--fixed),
+    .table-frame--details :deep(.v-table__wrapper td.v-data-table-column--fixed) {
         min-width: 16rem !important;
         max-width: 20rem;
         overflow-wrap: break-word;
     }
-    .table-frame--details :deep(.v-table__wrapper td:first-child) {
+    .table-frame--details :deep(.v-table__wrapper td.v-data-table-column--fixed) {
+        text-align: start;
+    }
+    .table-frame--sku :deep(thead tr:first-child th:first-child),
+    .table-frame--sku :deep(.v-table__wrapper td:first-child) {
+        min-width: 10rem !important;
+        max-width: 13rem;
+        overflow-wrap: anywhere;
         text-align: start;
     }
     .table-frame--details :deep(.v-table__wrapper th:last-child),
@@ -366,8 +373,8 @@ const scrollWithKeyboard = (event: KeyboardEvent) => {
     }
 }
 @media (min-width: 600px) and (max-width: 899px) {
-    .table-frame--details :deep(thead tr:first-child th:first-child),
-    .table-frame--details :deep(.v-table__wrapper td:first-child) {
+    .table-frame--details :deep(thead .v-data-table-column--fixed),
+    .table-frame--details :deep(.v-table__wrapper td.v-data-table-column--fixed) {
         min-width: 12rem !important;
         max-width: 14rem;
     }

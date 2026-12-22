@@ -249,6 +249,28 @@ total está completo.
 
 Los registros anteriores conservan su peso neto; cono y total permanecen `NULL`.
 
+### Edición de SKU internos
+
+`InventorySkuOverride` reserva los códigos personalizados por artículo u oferta.
+El SKU generado permanece estable. El libro muestra la personalización vigente
+y la búsqueda acepta las etiquetas previas. Una edición valida el SKU vigente,
+reserva el código y registra la auditoría en una sola transacción. La migración
+`20261222130000_add_inventory_sku_overrides` agrega la tabla, el índice por
+identidad y un índice único parcial para el código vigente.
+
+### Códigos externos de proveedores
+
+`SupplierArticleBarcode` asocia un código con un proveedor y un artículo de
+Compras. La clave `(supplierId, code)` impide asignar un código a dos artículos
+para el mismo proveedor. Un artículo admite varios códigos. El vínculo puede
+crearse antes de recibir existencias y se reasigna al conservar un artículo en
+una unificación. Las claves externas anteriores siguen disponibles en Compras.
+
+La migración `20261222120000_add_supplier_article_barcodes` crea la tabla e índices
+sin reescribir inventario. Se validó en PostgreSQL aislado. Las versiones
+anteriores pueden operar con la tabla adicional. Para retirar la capacidad,
+conserve la tabla para preservar los vínculos ya capturados.
+
 ### Referencia y medida utilizada
 
 | Ubicación | Datos y propósito |

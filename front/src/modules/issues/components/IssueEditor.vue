@@ -27,6 +27,7 @@ import type {
 const props = defineProps<{
     historicalDelivery?: HistoricalDeliveryEvidence;
     title: string;
+    showSku: boolean;
     values: IssueValues;
     errors: Partial<Record<IssueField, string>>;
     message: string;
@@ -264,6 +265,7 @@ const stripsToSupply = computed(() => {
             {{ errors.details }}
         </VAlert>
         <IssueDetailsTable
+            :show-sku="showSku"
             :rows="values.details"
             :mode="mode"
             :capture-initial-project="willSupplyOnCreate"

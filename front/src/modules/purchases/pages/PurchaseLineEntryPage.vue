@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, useTemplateRef, watch } from 'vue';
+import { nextTick, ref, useTemplateRef, watch } from 'vue';
 import { usePurchaseLineEntry } from '../composables/usePurchaseLineEntry.js';
 import { PURCHASE_CONFIG } from '../purchaseConfig.js';
 import { getLookupPresentation } from '../../../shared/utils/articleOptions.js';
@@ -10,6 +10,7 @@ import { materialCatalogService } from '../../../shared/services/materialCatalog
 import type { PurchaseResource, PurchaseDetail } from '../purchase.js';
 import type { ItemCreation } from '../../../shared/lookup.js';
 import type { LookupItem } from '../../../shared/lookup.js';
+import SupplierBarcodeDialog from './SupplierBarcodeDialog.vue';
 import PurchaseLineEntryForm from '../components/PurchaseLineEntryForm.vue';
 
 const props = defineProps<{
@@ -28,38 +29,73 @@ const line = usePurchaseLineEntry({
     canRead: props.canRead,
     isDisabled: () => props.isDisabled,
     onAdded: (value) => {
-        emit('add', value);
+        const { selectedCode, usedCode } = scan;
+        const focusCode = usedCode.value;
+        emit('add', { ...value, sku: selectedCode.value });
+        scan.fromName();
         void nextTick(() => {
-            if (!scanner.value?.focus()) form.value?.focusArticle();
+            if (focusCode) scanner.value?.focus();
+            else form.value?.focusArticle();
         });
     },
 });
 const { values, errors, items, item } = line;
 
 const { onDenied } = usePageAccess();
+const unknownCode = ref('');
 const scan = useBarcodeLookup({
-    request: (barcode, signal) =>
+    enabled: () =>
+        props.columns.includes('sku') && props.canRead && !props.isDisabled && !!props.supplier.id,
+    supplier: () => props.supplier.id,
+    selected: () => item.value,
+    request: (barcode, page, barcodePrefix, signal) =>
         materialCatalogService.list(
             props.resource,
-            { search: '', page: 1, barcode, supplierId: props.supplier.id },
+            { search: '', page, barcode, barcodePrefix, supplierId: props.supplier.id },
             signal,
         ),
     onDenied,
+    onUnknown: (code) => {
+        unknownCode.value = code;
+    },
     onFound: (scanned) => {
         if (!props.canRead || props.isDisabled) return;
 
         line.selectScannedItem(scanned);
-        scanner.value?.clear();
         void nextTick(() => form.value?.focusQuantity());
     },
 });
-watch(() => props.supplier.id, scan.clear, { flush: 'sync' });
+watch(
+    () => props.supplier.id,
+    () => {
+        scan.fromName();
+        unknownCode.value = '';
+    },
+    { flush: 'sync' },
+);
+
+const update = (...args: Parameters<typeof line.update>) => {
+    if (args[0] === 'materialId') scan.fromName();
+
+    line.update(...args);
+};
+
+const linkCode = (selected: LookupItem) => {
+    scan.choose(selected, unknownCode.value);
+    unknownCode.value = '';
+};
+
+const closeCodeDialog = () => {
+    unknownCode.value = '';
+    void nextTick(() => scanner.value?.focus());
+};
 </script>
 
 <template>
     <PurchaseLineEntryForm
         ref="form"
         :columns="columns"
+        :is-reading-code="scan.isReading.value"
         :item-label="PURCHASE_CONFIG[resource].item"
         :values="values"
         :errors="errors"
@@ -75,7 +111,7 @@ watch(() => props.supplier.id, scan.clear, { flush: 'sync' });
         :can-create="canCreate"
         @update:cost-is-total="line.costIsTotal.value = $event"
         @update:cost-total-by-area="line.costTotalByArea.value = $event"
-        @update="line.update"
+        @update="update"
         @blur="line.blur"
         @search="items.updateSearch"
         @more="items.loadMore"
@@ -83,16 +119,29 @@ watch(() => props.supplier.id, scan.clear, { flush: 'sync' });
         @add="line.add"
         @create="emit('create', { supplier, search: $event, onCreated: line.selectCreatedItem })"
     >
-        <template #barcode>
+        <template #sku>
             <BarcodeLookup
-                v-if="canRead && !isDisabled"
                 :key="supplier.id"
                 ref="scanner"
-                :is-reading="scan.isReading.value"
+                :option="scan.option.value"
+                :state="scan.state.value"
                 :error="scan.error.value"
-                @submit="scan.submit"
-                @reset="scan.clear"
+                :is-disabled="!canRead || isDisabled"
+                @select="scan.select($event, () => update('materialId', ''))"
+                @resolve="scan.submit"
+                @search="scan.search"
+                @more="scan.more"
+                @retry="scan.retry"
             />
         </template>
     </PurchaseLineEntryForm>
+    <SupplierBarcodeDialog
+        v-if="unknownCode"
+        :code="unknownCode"
+        :supplier="supplier"
+        :resource="resource"
+        @registered="linkCode"
+        @close="closeCodeDialog"
+        @denied="onDenied"
+    />
 </template>

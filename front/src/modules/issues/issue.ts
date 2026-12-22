@@ -32,6 +32,7 @@ export interface IssueRow {
     returnCondition?: IssueReturnCondition;
 }
 export interface IssueDetail {
+    sku?: string;
     id: string;
     itemId: string;
     supplierId: string;

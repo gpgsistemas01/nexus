@@ -1,6 +1,7 @@
 import { findPage } from '../../../repository/paginationRepository.js';
 import { MaterialNotFound } from "../../../errors/warehouse/materialError.js";
 import { getDb } from "../../../repository/baseRepository.js";
+import { inventorySkuLookupSelect } from './inventorySkuService.js';
 import { materialBarcodeMatch } from './materialBarcodeFilters.js';
 
 
@@ -84,6 +85,8 @@ export const findAllSupplierMaterials = async ({
     take = 10,
     search = '',
     barcode,
+    barcodePrefix,
+    canReadCodes = false,
     supplierId = null,
     type = null,
     orderBy = 'id',
@@ -113,12 +116,12 @@ export const findAllSupplierMaterials = async ({
     });
 
     if (barcode) {
-        const { article, offer } = materialBarcodeMatch(barcode);
+        const { article, offer } = materialBarcodeMatch(barcode, { prefix: barcodePrefix, internalOnly: true });
         where.isActive = true;
         where.supplier = { isActive: true };
         where.OR = [
-            ...(article ? [{ material: article }] : []),
-            ...(offer ? [offer] : [])
+            ...article.map(match => ({ material: match })),
+            ...offer
         ];
     }
     if (onlyInStock) where.currentStock = { gt: 0 };
@@ -135,6 +138,7 @@ export const findAllSupplierMaterials = async ({
             where,
             select: {
                 id: true,
+                ...(canReadCodes && inventorySkuLookupSelect(barcode, barcodePrefix)),
                 version: true,
                 isActive: true,
                 referenceConeWeightKg: true,
@@ -147,6 +151,7 @@ export const findAllSupplierMaterials = async ({
                 material: {
                     select: {
                         id: true,
+                        ...(canReadCodes && inventorySkuLookupSelect(barcode, barcodePrefix)),
                         version: true,
                         name: true,
                         base: true,

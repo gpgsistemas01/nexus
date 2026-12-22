@@ -30,10 +30,13 @@ import {
     throwMaterialWriteError
 } from './materialHelpers.js';
 import { findMaterialsWithUsage } from './supplierMaterialService.js';
-import { materialBarcodeMatch } from './materialBarcodeFilters.js';
+import { currentInventorySku, inventorySkuLookupSelect, inventorySkuSelect } from './inventorySkuService.js';
+import { barcodeTextMatch, materialBarcodeMatch } from './materialBarcodeFilters.js';
 
 const MATERIAL_CATALOG_SELECT = Object.freeze({
     ...DEFAULT_MATERIAL_SNAPSHOT_SELECT,
+    internalSku: true,
+    sku: true,
     version: true,
     presentationId: true,
     _count: { select: { supplierMaterials: true } },
@@ -56,7 +59,7 @@ const materialFilterWhere = ({ type, presentationId, unitMeasureId }) => {
 
 export const findMaterialCatalogEntries = async ({
     skip = 0, take = 10, search = '', type = null, filters = {}, includeSupplierCount = true,
-    barcode, supplierId
+    barcode, barcodePrefix, supplierId, canReadCodes = true
 } = {}) => {
     const totalWhere = type ? { type } : {};
     const where = {
@@ -65,15 +68,24 @@ export const findMaterialCatalogEntries = async ({
         ...(search && { name: { contains: search, mode: 'insensitive' } })
     };
     const db = getDb();
+    let barcodeSelect;
     if (barcode) {
         const supplier = await db.supplier.findFirst({ where: { id: supplierId, isActive: true }, select: { id: true } });
         if (!supplier) return { data: [], recordsTotal: 0, recordsFiltered: 0 };
 
-        const { article, offer } = materialBarcodeMatch(barcode);
+        const codes = { supplierId, code: barcodeTextMatch(barcode, barcodePrefix) };
+        const { article, offer, usesExternal } = materialBarcodeMatch(barcode, { prefix: barcodePrefix });
         where.OR = [
-            ...(article ? [article] : []),
-            ...(offer ? [{ supplierMaterials: { some: { supplierId, ...offer } } }] : [])
+            ...article,
+            ...offer.map(match => ({ supplierMaterials: { some: { supplierId, ...match } } })),
+            ...(usesExternal ? [{ supplierBarcodes: { some: codes } }] : [])
         ];
+        barcodeSelect = {
+            supplierMaterials: { where: { supplierId }, select: { ...inventorySkuLookupSelect(barcode, barcodePrefix), sku: true } },
+            ...(usesExternal && {
+                supplierBarcodes: { where: codes, orderBy: { code: 'asc' }, take: 1, select: { code: true } }
+            })
+        };
         where.supplierMaterials = { none: { supplierId, isActive: false } };
     }
     const page = await findPage({
@@ -82,7 +94,12 @@ export const findMaterialCatalogEntries = async ({
         query: {
             skip, take,
             where,
-            select: { ...MATERIAL_CATALOG_SELECT, ...(!includeSupplierCount && { _count: false }) },
+            select: {
+                ...MATERIAL_CATALOG_SELECT,
+                ...(!includeSupplierCount && { _count: false }),
+                ...(canReadCodes ? inventorySkuLookupSelect(barcode, barcodePrefix) : { internalSku: false, sku: false }),
+                ...barcodeSelect
+            },
             orderBy: [{ name: 'asc' }, { id: 'asc' }]
         }
     });
@@ -121,7 +138,7 @@ export const findMaterialBarcodeDirectory = async ({ scope = 'offers', type, sea
     const rows = scope === 'articles'
         ? await db.material.findMany({
             where, take,
-            select: { ...BARCODE_ARTICLE_SELECT, internalSku: true },
+            select: { ...BARCODE_ARTICLE_SELECT, ...inventorySkuSelect },
             orderBy: [{ name: 'asc' }, { internalSku: 'asc' }]
         })
         : await db.supplierMaterial.findMany({
@@ -135,7 +152,8 @@ export const findMaterialBarcodeDirectory = async ({ scope = 'offers', type, sea
             },
             take,
             select: {
-                internalSku: true,
+                id: true,
+                ...inventorySkuSelect,
                 material: { select: BARCODE_ARTICLE_SELECT },
                 supplier: { select: { tradeName: true } }
             },
@@ -149,7 +167,8 @@ export const findMaterialBarcodeDirectory = async ({ scope = 'offers', type, sea
     return { data: rows.map(row => {
         const { name, type, presentation, unitMeasure, base, height } = row.material ?? row;
         return {
-            sku: row.internalSku, name, type, presentation: presentation.name,
+            id: row.id, generatedSku: row.internalSku, sku: currentInventorySku(row),
+            name, type, presentation: presentation.name,
             unitSymbol: unitMeasure.symbol, base, height, supplier: row.supplier?.tradeName ?? null
         };
     }) };
@@ -241,8 +260,8 @@ export const updateMaterialCatalogEntry = async (id, input, { tx, context } = {}
     } catch (err) { throwMaterialWriteError({ err, fallbackError: new MaterialUpdateDatabaseError() }); }
 };
 
-export const findMaterialCatalog = ({ skip = 0, take = 10, search = '', type = MATERIAL_TYPES.MATERIAL, barcode, supplierId }) =>
-    findMaterialCatalogEntries({ skip, take, search, type, barcode, supplierId, includeSupplierCount: false });
+export const findMaterialCatalog = ({ skip = 0, take = 10, search = '', type = MATERIAL_TYPES.MATERIAL, barcode, barcodePrefix, supplierId, canReadCodes }) =>
+    findMaterialCatalogEntries({ skip, take, search, type, barcode, barcodePrefix, supplierId, canReadCodes, includeSupplierCount: false });
 
 export const deleteMaterialCatalogEntry = async id => {
     try {

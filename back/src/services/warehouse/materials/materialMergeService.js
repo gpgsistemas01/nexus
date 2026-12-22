@@ -154,7 +154,8 @@ const getReferenceCounts = async (db, id) => {
         stockAdjustmentDetails,
         goodsReceiptDetailChanges,
         goodsIssueReturns,
-        wasteRolls
+        wasteRolls,
+        supplierBarcodes
     ] = await Promise.all([
         db.goodsReceiptDetail.count({ where: { materialId: id } }),
         db.goodsIssueDetail.count({ where: { materialId: id } }),
@@ -164,7 +165,8 @@ const getReferenceCounts = async (db, id) => {
             where: { OR: [{ previousMaterialId: id }, { correctedMaterialId: id }] }
         }),
         db.goodsIssueReturn.count({ where: { materialId: id } }),
-        db.waste.count({ where: { sourceMaterialId: id } })
+        db.waste.count({ where: { sourceMaterialId: id } }),
+        db.supplierArticleBarcode.count({ where: { materialId: id } })
     ]);
 
     return {
@@ -174,7 +176,8 @@ const getReferenceCounts = async (db, id) => {
         stockAdjustmentDetails,
         goodsReceiptDetailChanges,
         goodsIssueReturns,
-        wasteRolls
+        wasteRolls,
+        supplierBarcodes
     };
 };
 
@@ -287,6 +290,10 @@ const mergeOffers = async (tx, plan) => {
               AND target."id" = ${offer.target.id}::uuid
         `;
         assertCount(updated, 1);
+        await tx.inventorySkuOverride.updateMany({
+            where: { supplierMaterialId: offer.source.id },
+            data: { supplierMaterialId: offer.target.id, isCurrent: false }
+        });
         const deleted = await tx.supplierMaterial.deleteMany({
             where: { id: offer.source.id, materialId: plan.source.id }
         });
@@ -309,6 +316,9 @@ const moveReferences = async (tx, sourceId, targetId, references) => {
             where: { materialId: sourceId }, data: { materialId: targetId }
         })],
         ['goodsIssueReturns', () => tx.goodsIssueReturn.updateMany({
+            where: { materialId: sourceId }, data: { materialId: targetId }
+        })],
+        ['supplierBarcodes', () => tx.supplierArticleBarcode.updateMany({
             where: { materialId: sourceId }, data: { materialId: targetId }
         })],
         ['wasteRolls', () => tx.waste.updateMany({
@@ -377,6 +387,9 @@ export const mergeMaterials = async ({
 
             await mergeOffers(tx, plan);
             const movedReferences = await moveReferences(tx, source, target, plan.references);
+            await tx.inventorySkuOverride.updateMany({
+                where: { materialId: source }, data: { materialId: target, isCurrent: false }
+            });
             await tx.material.delete({ where: { id: source } });
             if (!plan.target.sku && plan.source.sku) {
                 await tx.material.update({

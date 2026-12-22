@@ -202,6 +202,8 @@ model Material {
   correctedGoodsReceiptDetailChanges GoodsReceiptDetailChange[] @relation("CorrectedGoodsReceiptDetailChangeMaterial")
   movementDetails                    MovementDetail[]
   supplierMaterials                  SupplierMaterial[]
+  supplierBarcodes                   SupplierArticleBarcode[]
+  skuOverrides                       InventorySkuOverride[]
   wasteRolls                         Waste[]                    @relation("WasteRollMaterial")
   stockAdjustmentDetails             StockAdjustmentDetail[]
 
@@ -245,9 +247,33 @@ model Supplier {
   goodsReceipts          GoodsReceipt[]
   goodsIssueDetails      GoodsIssueDetail[]
   materials              SupplierMaterial[]
+  articleBarcodes        SupplierArticleBarcode[]
   movementDetails        MovementDetail[]
   stockAdjustmentDetails StockAdjustmentDetail[]
   wastes                 Waste[]
+}
+
+model SupplierArticleBarcode {
+  supplierId String   @db.Uuid
+  code       String   @db.VarChar(200)
+  materialId String   @db.Uuid
+  supplier   Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  material   Material @relation(fields: [materialId], references: [id], onDelete: Cascade)
+
+  @@id([supplierId, code])
+  @@index([materialId, supplierId])
+}
+
+model InventorySkuOverride {
+  code               String            @id @db.VarChar(32)
+  materialId         String?           @db.Uuid
+  supplierMaterialId String?           @db.Uuid
+  isCurrent          Boolean           @default(true)
+  material           Material?         @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  supplierMaterial   SupplierMaterial? @relation(fields: [supplierMaterialId], references: [id], onDelete: Cascade)
+
+  @@index([materialId])
+  @@index([supplierMaterialId])
 }
 
 model SupplierMaterial {
@@ -268,6 +294,8 @@ model SupplierMaterial {
   referenceRollTotalWeightKg Decimal? @db.Decimal(5, 2)
   supplier                   Supplier @relation(fields: [supplierId], references: [id])
   material                   Material @relation(fields: [materialId], references: [id])
+
+  skuOverrides               InventorySkuOverride[]
 
   @@unique([supplierId, materialId])
   @@index([materialId])

@@ -15,7 +15,17 @@ import {
 } from '../../../validators/forms/materialValidations.js';
 import { validate } from '../../../middleware/validatorMiddleware.js';
 
+import { registerConsumableBarcode } from '../../../controllers/api/warehouse/supplierArticleBarcodeController.js';
+
 const router = express.Router();
+
+router.post(
+    '/barcodes',
+    verifyApiTokenRequired,
+    authorizeUserApi(PERMISSIONS.GOODS_RECEIPTS_MANAGE),
+    authorizeUserApi(PERMISSIONS.MATERIAL_CATALOGS_MANAGE),
+    registerConsumableBarcode
+);
 
 router.get(
     '/',

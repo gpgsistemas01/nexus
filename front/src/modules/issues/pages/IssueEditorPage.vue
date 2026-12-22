@@ -184,6 +184,7 @@ const openReturnDialog = (line: IssueDetail) => {
 
 <template>
     <IssueEditor
+        :show-sku="has(PERMISSIONS.MATERIAL_CATALOGS_MANAGE)"
         :title="title"
         :historical-delivery="issueDocument?.historicalDelivery"
         :values="editor.values"

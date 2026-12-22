@@ -12,6 +12,8 @@ import { authorizeUserApi, verifyApiTokenRequired } from '../../../middleware/au
 import { validate } from '../../../middleware/validatorMiddleware.js';
 import { catalogEntryEditValidation, catalogEntryValidation } from '../../../validators/forms/catalogValidations.js';
 
+import { editInventorySku } from '../../../controllers/api/admin/inventorySkuController.js';
+
 const router = express.Router();
 
 router.use(verifyApiTokenRequired);
@@ -42,7 +44,8 @@ router.put(
 
 router.delete('/materials/:id', removeMaterialCatalogEntry);
 
-router.get('/materials/barcode-directory', getMaterialBarcodeDirectory);
+router.get('/materials/barcode-directory', authorizeUserApi(PERMISSIONS.MATERIAL_CATALOGS_MANAGE), getMaterialBarcodeDirectory);
+router.patch('/materials/barcode-directory/:id', authorizeUserApi(PERMISSIONS.MATERIAL_CATALOGS_MANAGE), editInventorySku);
 
 router.get(
     '/materials/:id/merge-suggestions',

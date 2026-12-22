@@ -45,6 +45,9 @@
     "/api/warehouse/materials": {
       "$ref": "./paths/warehouse.json#/~1api~1warehouse~1materials"
     },
+    "/api/warehouse/materials/barcodes": {
+      "$ref": "./paths/warehouse.json#/~1api~1warehouse~1materials~1barcodes"
+    },
     "/api/warehouse/materials/{id}": {
       "$ref": "./paths/warehouse.json#/~1api~1warehouse~1materials~1{id}"
     },
@@ -53,6 +56,9 @@
     },
     "/api/warehouse/consumables": {
       "$ref": "./paths/warehouse.json#/~1api~1warehouse~1consumables"
+    },
+    "/api/warehouse/consumables/barcodes": {
+      "$ref": "./paths/warehouse.json#/~1api~1warehouse~1consumables~1barcodes"
     },
     "/api/warehouse/consumables/{id}": {
       "$ref": "./paths/warehouse.json#/~1api~1warehouse~1consumables~1{id}"
@@ -203,6 +209,9 @@
     },
     "/api/admin/catalogs/materials/barcode-directory": {
       "$ref": "./paths/admin.json#/~1api~1admin~1catalogs~1materials~1barcode-directory"
+    },
+    "/api/admin/catalogs/materials/barcode-directory/{id}": {
+      "$ref": "./paths/admin.json#/~1api~1admin~1catalogs~1materials~1barcode-directory~1{id}"
     },
     "/api/admin/catalogs/materials/{id}/merge-preview": {
       "$ref": "./paths/admin.json#/~1api~1admin~1catalogs~1materials~1{id}~1merge-preview"
@@ -659,6 +668,12 @@
       },
       "HistoricalDeliveryResponse": {
         "$ref": "./components/historical-delivery-schemas.json#/HistoricalDeliveryResponse"
+      },
+      "SupplierArticleBarcode": {
+        "$ref": "./components/warehouse-schemas.json#/SupplierArticleBarcode"
+      },
+      "PurchaseArticleList": {
+        "$ref": "./components/warehouse-schemas.json#/PurchaseArticleList"
       },
       "MaterialCatalogEntry": {
         "$ref": "./components/warehouse-schemas.json#/MaterialCatalogEntry"

@@ -21,6 +21,7 @@ const props = withDefaults(
         createNameKey?: (value: string) => string;
         allowCreateWithoutSearch?: boolean;
         selectedTitle?: string;
+        resolveOnEnter?: boolean;
     }>(),
     {
         state: () => ({ items: [], isLoading: false, error: '', hasMore: false }),
@@ -35,6 +36,7 @@ const props = withDefaults(
 const emit = defineEmits<{
     'update:modelValue': [value: string];
     search: [value: string, opened?: boolean];
+    resolve: [value: string];
     menu: [isOpen: boolean];
     more: [];
     retry: [];
@@ -47,7 +49,7 @@ defineSlots<{
 const slots = useSlots();
 const menuProps = computed(() => ({
     maxHeight: 280,
-    ...(slots.item && {
+    ...((slots.item || props.resolveOnEnter) && {
         minWidth: 'min(34rem, calc(100vw - 24px))',
         maxWidth: 'calc(100vw - 24px)',
     }),
@@ -108,8 +110,17 @@ const createRecord = () => {
 };
 
 const onInputKeydown = (event: KeyboardEvent) => {
-    if (!(event.target instanceof HTMLInputElement) || !isMenuOpen.value || event.isComposing)
+    if (!(event.target instanceof HTMLInputElement) || event.isComposing) return;
+
+    if (event.key === 'Enter' && props.resolveOnEnter && search.value.trim() && !props.isDisabled) {
+        event.preventDefault();
+        event.stopPropagation();
+        isMenuOpen.value = false;
+        emit('resolve', search.value.trim());
         return;
+    }
+
+    if (!isMenuOpen.value) return;
 
     if (event.key === 'Enter' && ((canCreate.value && searchTerm.value) || props.state.isLoading)) {
         event.preventDefault();

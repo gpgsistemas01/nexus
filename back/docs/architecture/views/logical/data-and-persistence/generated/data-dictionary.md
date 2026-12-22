@@ -265,6 +265,33 @@ usuarios y responsables se mantiene en el
 | `supplier` | `Supplier` | `supplierId` | Exactamente uno |
 | `material` | `Material` | `materialId` | Exactamente uno |
 
+### `SupplierArticleBarcode`
+
+| Campo | Tipo Prisma | Obligatorio | Claves | Predeterminado | Reglas Prisma/BD |
+| --- | --- | --- | --- | --- | --- |
+| `supplierId` | `String` | Sí | PK,FK | — | `@db.Uuid` |
+| `code` | `String` | Sí | PK | — | `@db.VarChar(200)` |
+| `materialId` | `String` | Sí | FK | — | `@db.Uuid` |
+
+| Relación Prisma | Destino | Campos FK | Cardinalidad desde este modelo |
+| --- | --- | --- | --- |
+| `supplier` | `Supplier` | `supplierId` | Exactamente uno |
+| `material` | `Material` | `materialId` | Exactamente uno |
+
+### `InventorySkuOverride`
+
+| Campo | Tipo Prisma | Obligatorio | Claves | Predeterminado | Reglas Prisma/BD |
+| --- | --- | --- | --- | --- | --- |
+| `code` | `String` | Sí | PK | — | `@db.VarChar(32)` |
+| `materialId` | `String?` | No | FK | — | `@db.Uuid` |
+| `supplierMaterialId` | `String?` | No | FK | — | `@db.Uuid` |
+| `isCurrent` | `Boolean` | Sí | — | `true` | — |
+
+| Relación Prisma | Destino | Campos FK | Cardinalidad desde este modelo |
+| --- | --- | --- | --- |
+| `material` | `Material` | `materialId` | Cero o uno |
+| `supplierMaterial` | `SupplierMaterial` | `supplierMaterialId` | Cero o uno |
+
 ### `ReferenceNumberCounter`
 
 | Campo | Tipo Prisma | Obligatorio | Claves | Predeterminado | Reglas Prisma/BD |

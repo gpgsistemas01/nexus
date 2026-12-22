@@ -43,14 +43,13 @@ presentación, el proveedor y una etiqueta destacada con su stock.
 
 La fila de captura se valida al pulsar **Agregar**. **Guardar** y
 **Actualizar** toman las partidas que ya están en la tabla. Al agregar una partida,
-el foco vuelve al selector o al escáner si está abierto. Si el formulario tiene un
+el foco vuelve al campo usado para elegir el artículo. Si el formulario tiene un
 error, el modal se desplaza al primero. Las partidas surtidas y parcialmente
 surtidas se distinguen en la tabla y en las fichas móviles.
 
-En Materiales y Consumibles, pulse **Escanear código** en el detalle. El `NX-INV`
-del libro selecciona el artículo y su proveedor. Si un código identifica varias
-existencias, use el `NX-INV` de la oferta que requiere surtir. Capture la cantidad,
-pulse **Agregar** y confirme el documento con el flujo habitual.
+En Materiales y Consumibles, escriba o escanee un código interno en **SKU / Código**.
+El `NX-INV` del libro identifica el artículo y su proveedor. Si lo elige por nombre,
+Nexus muestra el mismo SKU de la oferta. Capture la cantidad y pulse **Agregar**.
 
 ### Salidas a proveedores externos
 

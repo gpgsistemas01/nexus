@@ -36,6 +36,8 @@
         "type": "string",
         "format": "uuid"
       },
+      "internalSku": { "type": "string" },
+      "skuOverrides": { "type": "array", "items": { "type": "object" } },
       "name": {
         "type": "string"
       },
@@ -101,6 +103,8 @@
         "type": "string",
         "format": "uuid"
       },
+      "internalSku": { "type": "string" },
+      "skuOverrides": { "type": "array", "items": { "type": "object" } },
       "isActive": {
         "type": "boolean"
       },
@@ -2425,6 +2429,56 @@
       "creationContext"
     ],
     "description": "Alta para una compra: crea la oferta con stock cero y sin costo máximo; ambos campos se ignoran si se envían."
+  },
+  "SupplierArticleBarcode": {
+    "type": "object",
+    "required": ["supplierId", "materialId", "code"],
+    "properties": {
+      "supplierId": { "type": "string", "format": "uuid" },
+      "materialId": { "type": "string", "format": "uuid" },
+      "code": { "type": "string", "minLength": 1, "maxLength": 200 }
+    }
+  },
+  "PurchaseArticleList": {
+    "type": "object",
+    "required": ["data", "recordsTotal", "recordsFiltered"],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["id", "name", "type", "presentation", "unitMeasure"],
+          "properties": {
+            "id": { "type": "string", "format": "uuid" },
+            "name": { "type": "string" },
+            "type": { "enum": ["MATERIAL", "CONSUMABLE"] },
+            "internalSku": { "type": "string" },
+            "sku": { "type": ["string", "null"] },
+            "presentation": { "type": "object" },
+            "unitMeasure": { "type": "object" },
+            "supplierMaterials": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "internalSku": { "type": "string" },
+                  "sku": { "type": ["string", "null"] }
+                }
+              }
+            },
+            "supplierBarcodes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": { "code": { "type": "string" } }
+              }
+            }
+          }
+        }
+      },
+      "recordsTotal": { "type": "integer" },
+      "recordsFiltered": { "type": "integer" }
+    }
   },
   "MaterialCatalogEntry": {
     "type": "object",
