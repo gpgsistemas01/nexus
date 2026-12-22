@@ -69,6 +69,41 @@ describe('materialMergeController database integration', () => {
         }
     });
 
+    it.each([
+        'ACRILICO',
+        'LAMINA DE ACRILICO BLANCO PARA IMPRESION DIGITAL'
+    ])('sugiere medidas con y sin espacio en ambas direcciones para %s', async name => {
+        const suffix = randomUUID().slice(0, 8);
+        const presentation = await prisma.presentation.create({ data: { name: `IT Espacios ${suffix}` } });
+        const unit = await prisma.unitMeasure.create({ data: { name: `IE${suffix}`, symbol: suffix } });
+        const spec = { presentationId: presentation.id, unitMeasureId: unit.id, base: '1.22', height: '2.44' };
+        const spacedName = `${name.replace('ACRILICO', 'ACRÍLICO')}  3 mm`;
+        const compactName = `${name} 3mm`;
+        try {
+            const materials = await prisma.material.createManyAndReturn({ data: [
+                // La clave única vigente ya impide dos filas que solo cambian en número-unidad.
+                { ...spec, name: spacedName },
+                { ...spec, name: compactName },
+                { ...spec, name: `${name} 3cm` },
+                { ...spec, name: `${name} 3 MM`, height: '3' },
+                { ...spec, name: `${name}  3mm`, type: 'CONSUMABLE' },
+                ...Array.from({ length: 80 }, (_, index) => ({ ...spec, name: `${name} ${index + 4} mm` }))
+            ] });
+            const spaced = materials.find(row => row.name === spacedName);
+            const compact = materials.find(row => row.name === compactName);
+
+            for (const [source, target] of [[spaced, compact], [compact, spaced]]) {
+                const result = await request(app).get(`/api/admin/catalogs/materials/${source.id}/merge-suggestions`).expect(200);
+                expect(result.body.data).toEqual([{ id: target.id, name: target.name }]);
+            }
+            expect(await prisma.material.count({ where: { presentationId: presentation.id } })).toBe(materials.length);
+        } finally {
+            await prisma.material.deleteMany({ where: { presentationId: presentation.id } });
+            await prisma.presentation.delete({ where: { id: presentation.id } });
+            await prisma.unitMeasure.delete({ where: { id: unit.id } });
+        }
+    });
+
     it('consolida manualmente identidades compatibles, ofertas y referencias con auditoría y rollback', async () => {
         const suffix = randomUUID().replace(/-/g, '').slice(0, 8);
         const presentation = await prisma.presentation.create({ data: { name: `IT Merge ${suffix}` } });

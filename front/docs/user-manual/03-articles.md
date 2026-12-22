@@ -44,7 +44,7 @@ Almacén y Sistemas acceden a esta sección según su rol. El proveedor se vincu
 ## Unificar artículos similares
 
 1. En **Almacén → Artículos**, pulse **Unificar artículos**.
-2. Elija el artículo que se retirará. Puede elegir el destino entre los **Artículos sugeridos** o buscarlo en el segundo selector. Los sugeridos comparten tipo, presentación, unidad y medidas.
+2. Elija el artículo que se retirará. Puede elegir el destino entre los **Artículos sugeridos** o buscarlo en el segundo selector. Los sugeridos comparten tipo, presentación, unidad y medidas, y consideran variantes como `3 mm` y `3mm`.
 3. Pulse **Revisar unificación** y compruebe qué artículo se retira y cuál se conserva. Use el final del ID para distinguir nombres iguales.
 4. Revise las ofertas, existencias, referencias y el SKU que permanecerá. Si ambos artículos tienen oferta del mismo proveedor, se consolidan en una sola.
 5. Escriba el motivo y pulse **Confirmar unificación**. El artículo destino permanece; las referencias operativas se trasladan y el nombre capturado en documentos históricos no cambia.
