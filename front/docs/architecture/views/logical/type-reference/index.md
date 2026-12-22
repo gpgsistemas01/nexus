@@ -15,7 +15,7 @@ Se inspeccionan 224 archivos TS/SFC y se describen 288 contratos declarados.
 | [movements](movements.md) | 10 | 40 |
 | [purchases](purchases.md) | 38 | 188 |
 | [warehouse](warehouse.md) | 43 | 232 |
-| [shared](shared.md) | 63 | 218 |
+| [shared](shared.md) | 63 | 219 |
 
 ## Alcance y notación
 

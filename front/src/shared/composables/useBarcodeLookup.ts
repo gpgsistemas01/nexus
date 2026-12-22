@@ -26,15 +26,15 @@ const getMatchingCode = (item: LookupItem, search: string) => {
     const aliases = Array.isArray(supplierBarcodes) ? supplierBarcodes.filter(isRecord) : [];
     const prefix = search.toUpperCase();
     const codes = [
-        ...aliases.map((alias) => alias.code),
-        ...offers.map((offer) => offer.sku),
-        sku,
         ...overrideCodes(item.data.skuOverrides),
         internalSku,
         ...offers.flatMap((offer) => overrideCodes(offer.skuOverrides)),
         ...overrideCodes(isRecord(material) ? material.skuOverrides : undefined),
         ...offers.map((offer) => offer.internalSku),
         isRecord(material) ? material.internalSku : undefined,
+        ...aliases.map((alias) => alias.code),
+        ...offers.map((offer) => offer.sku),
+        sku,
     ].filter((code): code is string => typeof code === 'string');
     return codes.find((code) => code.toUpperCase().startsWith(prefix)) ?? getLookupSku(item);
 };
@@ -57,7 +57,6 @@ export const useBarcodeLookup = (options: {
     enabled: () => boolean;
     supplier?: () => string;
     onFound: (item: LookupItem) => void;
-    onUnknown?: (code: string) => void;
     onDenied: (status: number) => void;
 }) => {
     const scanned = ref<{ id: string; code: string }>();
@@ -94,7 +93,7 @@ export const useBarcodeLookup = (options: {
                 options.onDenied(cause.status);
         },
     });
-    const unavailable = ref('');
+    const unknownCode = ref('');
     const selectedCode = computed(() => {
         const item = options.selected();
         return item && scanned.value?.id === item.id ? scanned.value.code : getLookupSku(item);
@@ -117,7 +116,7 @@ export const useBarcodeLookup = (options: {
 
     const reset = () => {
         lookup.close();
-        unavailable.value = '';
+        unknownCode.value = '';
     };
 
     const choose = (item: LookupItem, code: string) => {
@@ -141,14 +140,13 @@ export const useBarcodeLookup = (options: {
     const submit = async (code: string) => {
         if (!options.enabled()) return;
 
-        unavailable.value = '';
+        unknownCode.value = '';
         suggestions.clear();
         const found = await lookup.load(code);
         if (!found) return;
 
         if (found.item) choose(found.item, code);
-        else if (options.onUnknown && !/^NX-(ART|INV)-/i.test(code)) options.onUnknown(code);
-        else unavailable.value = 'No hay un artículo disponible con ese código en esta operación.';
+        else unknownCode.value = code;
     };
 
     return {
@@ -160,7 +158,8 @@ export const useBarcodeLookup = (options: {
         usedCode: computed(() => !!scanned.value && scanned.value.id === options.selected()?.id),
         option,
         state,
-        error: computed(() => lookup.readError.value || unavailable.value),
+        error: lookup.readError,
+        unknownCode,
         search: (value: string) => {
             reset();
             suggestions.updateSearch(value);

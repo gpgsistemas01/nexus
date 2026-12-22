@@ -116,7 +116,12 @@ const update = (...args: Parameters<typeof entry.update>) => {
                 ref="scanner"
                 :option="scan.option.value"
                 :state="scan.state.value"
-                :error="scan.error.value"
+                :error="
+                    scan.error.value ||
+                    (scan.unknownCode.value
+                        ? 'No hay un artículo disponible con ese código en esta operación.'
+                        : '')
+                "
                 :is-disabled="!canRead || isDisabled"
                 @select="scan.select($event, () => update('itemId', ''))"
                 @resolve="scan.submit"

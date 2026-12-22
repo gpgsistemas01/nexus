@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { nextTick, ref, useTemplateRef, watch } from 'vue';
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
+import { VBtn } from 'vuetify/components/VBtn';
+import { PERMISSIONS } from '@nexus/permissions';
 import { usePurchaseLineEntry } from '../composables/usePurchaseLineEntry.js';
 import { PURCHASE_CONFIG } from '../purchaseConfig.js';
 import { getLookupPresentation } from '../../../shared/utils/articleOptions.js';
@@ -41,8 +43,16 @@ const line = usePurchaseLineEntry({
 });
 const { values, errors, items, item } = line;
 
-const { onDenied } = usePageAccess();
-const unknownCode = ref('');
+const { has, onDenied } = usePageAccess();
+const codeToLink = ref('');
+const canLinkCode = computed(
+    () =>
+        props.canRead &&
+        !props.isDisabled &&
+        props.columns.includes('sku') &&
+        has(PERMISSIONS.MATERIAL_CATALOGS_MANAGE) &&
+        has(PERMISSIONS.GOODS_RECEIPTS_MANAGE),
+);
 const scan = useBarcodeLookup({
     enabled: () =>
         props.columns.includes('sku') && props.canRead && !props.isDisabled && !!props.supplier.id,
@@ -55,9 +65,6 @@ const scan = useBarcodeLookup({
             signal,
         ),
     onDenied,
-    onUnknown: (code) => {
-        unknownCode.value = code;
-    },
     onFound: (scanned) => {
         if (!props.canRead || props.isDisabled) return;
 
@@ -69,7 +76,7 @@ watch(
     () => props.supplier.id,
     () => {
         scan.fromName();
-        unknownCode.value = '';
+        codeToLink.value = '';
     },
     { flush: 'sync' },
 );
@@ -80,13 +87,19 @@ const update = (...args: Parameters<typeof line.update>) => {
     line.update(...args);
 };
 
+const linkableCode = computed(() =>
+    canLinkCode.value && !/^NX-(ART|INV)-/i.test(scan.unknownCode.value)
+        ? scan.unknownCode.value
+        : '',
+);
+
 const linkCode = (selected: LookupItem) => {
-    scan.choose(selected, unknownCode.value);
-    unknownCode.value = '';
+    scan.choose(selected, codeToLink.value);
+    codeToLink.value = '';
 };
 
 const closeCodeDialog = () => {
-    unknownCode.value = '';
+    codeToLink.value = '';
     void nextTick(() => scanner.value?.focus());
 };
 </script>
@@ -127,17 +140,35 @@ const closeCodeDialog = () => {
                 :state="scan.state.value"
                 :error="scan.error.value"
                 :is-disabled="!canRead || isDisabled"
+                hint="Usa el SKU interno NX-ART del libro."
                 @select="scan.select($event, () => update('materialId', ''))"
                 @resolve="scan.submit"
                 @search="scan.search"
                 @more="scan.more"
                 @retry="scan.retry"
             />
+            <p
+                v-if="scan.unknownCode.value"
+                class="text-caption mt-1"
+                role="status"
+            >
+                Código sin coincidencia. Usa el SKU interno o busca por nombre.
+            </p>
+            <VBtn
+                v-if="linkableCode"
+                type="button"
+                size="small"
+                variant="text"
+                @keydown.enter.stop
+                @click="codeToLink = linkableCode"
+            >
+                Vincular código
+            </VBtn>
         </template>
     </PurchaseLineEntryForm>
     <SupplierBarcodeDialog
-        v-if="unknownCode"
-        :code="unknownCode"
+        v-if="codeToLink && canLinkCode"
+        :code="codeToLink"
         :supplier="supplier"
         :resource="resource"
         @registered="linkCode"

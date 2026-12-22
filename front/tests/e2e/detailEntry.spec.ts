@@ -4,7 +4,7 @@ import { mockIssues, openIssueMode } from './issueFixtures.js';
 import { chooseOption } from './warehouseFixtures.js';
 import { material, pageOf } from '../fixtures/inventory.js';
 
-test('compras: sugiere códigos del proveedor y vincula una lectura desconocida', async ({
+test('compras: usa el SKU interno y vincula códigos externos sólo al confirmar la acción', async ({
   page,
 }) => {
   const { writes } = await mockPurchases(page);
@@ -20,7 +20,10 @@ test('compras: sugiere códigos del proveedor y vincula una lectura desconocida'
     expect(query.get('catalog')).toBe('true');
     expect(query.get('supplierId')).toBe(material.supplier.id);
     const code = query.get('barcode');
-    const found = code === '000123' || (code === '000' && query.get('barcodePrefix') === 'true');
+    const found =
+      code === material.material.internalSku ||
+      code === '000123' ||
+      (code === '000' && query.get('barcodePrefix') === 'true');
     return route.fulfill({
       json: pageOf(found ? [{ ...material.material, supplierBarcodes: [{ code: '000123' }] }] : []),
     });
@@ -47,9 +50,35 @@ test('compras: sugiere códigos del proveedor y vincula una lectura desconocida'
   await expect(code).toBeFocused();
   await expect(code).toBeEmpty();
 
+  const link = page.getByRole('dialog', { name: 'Vincular código de proveedor', exact: true });
+  const notice = dialog.getByText(
+    'Código sin coincidencia. Usa el SKU interno o busca por nombre.',
+  );
+  const linkAction = dialog.getByRole('button', { name: 'Vincular código', exact: true });
+  await code.fill('NX-ART-999999');
+  await code.press('Enter');
+  await expect(notice).toBeVisible();
+  await expect(linkAction).toHaveCount(0);
+
+  await code.fill('ETIQUETA-EMBARQUE');
+  await code.press('Enter');
+  await expect(notice).toBeVisible();
+  await expect(linkAction).toBeVisible();
+  await expect(link).toBeHidden();
+  expect(linkedCodes).toEqual([]);
+
+  await code.fill(material.material.internalSku);
+  await code.press('Enter');
+  await expect(quantity).toBeFocused();
+  await expect(code).toHaveValue(material.material.internalSku);
+  await expect(notice).toBeHidden();
+  await expect(linkAction).toHaveCount(0);
+
   await code.fill('PROV-NUEVO');
   await code.press('Enter');
-  const link = page.getByRole('dialog', { name: 'Vincular código de proveedor', exact: true });
+  await expect(notice).toBeVisible();
+  await expect(link).toBeHidden();
+  await linkAction.press('Enter');
   await expect(link.getByLabel('Código del proveedor')).toHaveValue('PROV-NUEVO');
   await link.getByRole('combobox', { name: 'Material', exact: true }).click();
   await page

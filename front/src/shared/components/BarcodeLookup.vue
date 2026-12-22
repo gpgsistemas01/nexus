@@ -8,6 +8,7 @@ defineProps<{
     state: LookupState;
     error: string;
     isDisabled: boolean;
+    hint?: string;
 }>();
 const emit = defineEmits<{
     select: [id: string];
@@ -29,6 +30,7 @@ defineExpose({ focus: () => select.value?.focus() });
         :state="state"
         :error="error"
         :is-disabled="isDisabled"
+        :hint="hint"
         resolve-on-enter
         @update:model-value="emit('select', $event)"
         @resolve="emit('resolve', $event)"
