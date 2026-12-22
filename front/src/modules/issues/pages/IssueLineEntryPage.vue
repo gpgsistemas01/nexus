@@ -3,6 +3,10 @@ import { nextTick, useTemplateRef } from 'vue';
 import { DECIMAL_INPUT_FORMAT } from '@nexus/input-validation';
 import { useIssueLineEntry } from '../composables/useIssueLineEntry.js';
 import { ISSUE_CONFIG } from '../issueConfig.js';
+import BarcodeLookup from '../../../shared/components/BarcodeLookup.vue';
+import { useBarcodeLookup } from '../../../shared/composables/useBarcodeLookup.js';
+import { usePageAccess } from '../../../app/composables/usePageAccess.js';
+import { issueLookupService } from '../services/issueLookupService.js';
 import type { IssueResource, IssueDetail } from '../issue.js';
 import IssueLineEntryForm from '../components/IssueLineEntryForm.vue';
 
@@ -16,6 +20,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ add: [line: IssueDetail] }>();
 const form = useTemplateRef<InstanceType<typeof IssueLineEntryForm>>('form');
+const scanner = useTemplateRef<InstanceType<typeof BarcodeLookup>>('scanner');
 const entry = useIssueLineEntry({
     resource: props.resource,
     isDisabled: () => props.isDisabled,
@@ -24,7 +29,34 @@ const entry = useIssueLineEntry({
     isWarehouse: () => props.isWarehouse,
     onAdd: (line) => {
         emit('add', line);
-        void nextTick(() => form.value?.focusArticle());
+        void nextTick(() => {
+            if (!scanner.value?.focus()) form.value?.focusArticle();
+        });
+    },
+});
+
+const { onDenied } = usePageAccess();
+const scan = useBarcodeLookup({
+    request: (barcode, signal) =>
+        issueLookupService.list(
+            {
+                kind: 'items',
+                resource: props.resource,
+                search: '',
+                page: 1,
+                showStock: true,
+                filters: { barcode, ...(props.onlyInStock && { onlyInStock: 'true' }) },
+            },
+            signal,
+        ),
+    onDenied,
+    onFound: (scanned) => {
+        if (!props.canRead || props.isDisabled) return;
+
+        entry.selected.value = scanned;
+        entry.update('itemId', scanned.id);
+        scanner.value?.clear();
+        void nextTick(() => form.value?.focusQuantity());
     },
 });
 </script>
@@ -56,5 +88,16 @@ const entry = useIssueLineEntry({
         @retry="entry.items.retry"
         @add="entry.add"
         @mode="entry.setPresentation"
-    />
+    >
+        <template #barcode>
+            <BarcodeLookup
+                v-if="resource !== 'wastes' && canRead && !isDisabled"
+                ref="scanner"
+                :is-reading="scan.isReading.value"
+                :error="scan.error.value"
+                @submit="scan.submit"
+                @reset="scan.clear"
+            />
+        </template>
+    </IssueLineEntryForm>
 </template>

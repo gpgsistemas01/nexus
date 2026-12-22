@@ -48,7 +48,11 @@ const isDetailDisabled = computed(
         props.selected.isDisabled === true,
 );
 const articleSelect = useTemplateRef<InstanceType<typeof RemoteSelect>>('articleSelect');
-defineExpose({ focusArticle: () => articleSelect.value?.focus() });
+const quantityField = useTemplateRef<InstanceType<typeof VTextField>>('quantityField');
+defineExpose({
+    focusArticle: () => articleSelect.value?.focus(),
+    focusQuantity: () => quantityField.value?.focus(),
+});
 </script>
 
 <template>
@@ -76,9 +80,11 @@ defineExpose({ focusArticle: () => articleSelect.value?.focus() });
                 @more="emit('more')"
                 @retry="emit('retry')"
             />
+            <slot name="barcode" />
         </template>
         <template #quantity>
             <VTextField
+                ref="quantityField"
                 label="Cantidad"
                 type="number"
                 :min="isPiecePresentation(presentation) ? 1 : DECIMAL_INPUT_FORMAT.minimumPositive"

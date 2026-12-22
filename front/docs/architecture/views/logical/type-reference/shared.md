@@ -28,6 +28,24 @@ Generado con `npm run docs:generate`. No editar manualmente.
 | --- | --- | --- |
 | inheritance | [ClientError](../../../../../src/shared/clientError.ts) | `extends` |
 
+## BarcodeLookup.defineProps
+
+**Fuente:** [src/shared/components/BarcodeLookup.vue](../../../../../src/shared/components/BarcodeLookup.vue) · línea 6, columna 27. **Declaración:** SFC contract.
+
+| Miembro | Firma completa |
+| --- | --- |
+| `isReading` | `isReading: boolean;` |
+| `error` | `error: string` |
+
+## BarcodeLookup.defineEmits
+
+**Fuente:** [src/shared/components/BarcodeLookup.vue](../../../../../src/shared/components/BarcodeLookup.vue) · línea 7, columna 26. **Declaración:** SFC contract.
+
+| Miembro | Firma completa |
+| --- | --- |
+| `submit` | `submit: [code: string];` |
+| `reset` | `reset: []` |
+
 ## DateField.defineProps
 
 **Fuente:** [src/shared/components/DateField.vue](../../../../../src/shared/components/DateField.vue) · línea 6, columna 27. **Declaración:** SFC contract.

@@ -47,6 +47,18 @@ export const getDataTableSearch = (query = {}) => {
     return '';
 };
 
+export const getInventoryBarcode = ({ barcode, supplierId, catalog }) => {
+    if (barcode === undefined) return {};
+
+    if (typeof barcode !== 'string' || !/^[\x20-\x7e]{1,200}$/.test(barcode.trim())
+        || ((supplierId !== undefined || catalog === 'true')
+            && (typeof supplierId !== 'string' || !UUID_V4_PATTERN.test(supplierId)))) {
+        throw new AppError('Revise el código de barras y el proveedor seleccionado.', 'VALIDATION_ERROR', 400);
+    }
+
+    return { barcode: barcode.trim() };
+};
+
 export const isMonthlyReportQuery = (query = {}) => (
     query.monthlyReport === true || query.monthlyReport === 'true'
 );

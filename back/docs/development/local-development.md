@@ -73,6 +73,14 @@ Las pruebas con base de datos requieren `DATABASE_TEST_URL` aislada de
 El [plan de pruebas](../testing/test-plan.md) y la guía de
 [rendimiento](../testing/backend-performance.md) explican alcance y medición.
 
+## Verificar dependencias
+
+Instala con `npm ci` y verifica los dos árboles con `npm --prefix back audit` y
+`npm --prefix front audit`. Los `overrides` de los manifiestos fijan versiones
+corregidas de dependencias transitivas de Prisma, ExcelJS y `js-beautify`. Revisa
+esos ajustes cuando sus paquetes principales incluyan las correcciones y vuelve a
+ejecutar la auditoría y las pruebas correspondientes.
+
 ## Scripts disponibles
 
 Los scripts autoritativos están en [`package.json`](../../package.json). Para

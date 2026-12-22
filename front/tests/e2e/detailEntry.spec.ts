@@ -4,6 +4,76 @@ import { mockIssues, openIssueMode } from './issueFixtures.js';
 import { chooseOption } from './warehouseFixtures.js';
 import { material, pageOf } from '../fixtures/inventory.js';
 
+test('compras: el escáner selecciona el artículo exacto y deja confirmar el detalle', async ({
+  page,
+}) => {
+  const { writes } = await mockPurchases(page);
+  await page.route('**/api/warehouse/materials?**', (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    if (!query.has('barcode')) return route.fallback();
+
+    expect(query.get('catalog')).toBe('true');
+    expect(query.get('supplierId')).toBe(material.supplier.id);
+    return route.fulfill({
+      json: pageOf(query.get('barcode') === '000123' ? [material.material] : []),
+    });
+  });
+  await page.goto('/compras/materiales');
+  await page.getByRole('button', { name: 'Nueva compra', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Registrar compra', exact: true });
+  await chooseOption(page, 'Proveedor', 'Proveedor Central', dialog);
+  await dialog.getByRole('button', { name: 'Escanear código' }).click();
+  const code = dialog.getByRole('textbox', { name: 'Código de barras' });
+  await expect(code).toBeFocused();
+  await code.fill('NO-REGISTRADO');
+  await code.press('Enter');
+  await expect(
+    dialog.getByText('No hay un artículo disponible con ese código en esta operación.'),
+  ).toBeVisible();
+  await code.fill('000123');
+  await code.press('Enter');
+  const quantity = dialog.getByLabel('Cantidad', { exact: true });
+  await expect(quantity).toBeFocused();
+  await expect(quantity).toBeEmpty();
+  await quantity.fill('1');
+  await dialog.getByLabel('Costo por presentación', { exact: true }).fill('12');
+  await dialog.getByRole('button', { name: 'Agregar', exact: true }).click();
+  await expect(dialog.getByRole('cell', { name: /^Lona/ }).filter({ visible: true })).toBeVisible();
+  await expect(code).toBeFocused();
+  expect(writes).toEqual([]);
+});
+
+test('salidas: el escáner distingue la oferta y conserva el proveedor al agregar', async ({
+  page,
+}) => {
+  const { writes } = await mockIssues(page);
+  await page.route('**/api/warehouse/materials?**', (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    if (!query.has('barcode')) return route.fallback();
+
+    return route.fulfill({
+      json: pageOf(query.get('barcode') === 'NX-INV-000812' ? [material] : []),
+    });
+  });
+  await page.goto('/salidas/materiales');
+  await page.getByRole('button', { name: 'Nueva salida', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Registrar salida', exact: true });
+  await dialog.getByRole('button', { name: 'Escanear código' }).click();
+  const code = dialog.getByRole('textbox', { name: 'Código de barras' });
+  await code.fill('NX-INV-000812');
+  await code.press('Enter');
+  await expect(
+    dialog.getByText('Proveedor Central', { exact: true }).filter({ visible: true }),
+  ).toBeVisible();
+  const quantity = dialog.getByLabel('Cantidad', { exact: true });
+  await expect(quantity).toBeFocused();
+  await quantity.fill('2');
+  await dialog.getByRole('button', { name: 'Agregar', exact: true }).click();
+  await expect(dialog.getByRole('cell', { name: /^Lona/ }).filter({ visible: true })).toBeVisible();
+  await expect(code).toBeFocused();
+  expect(writes).toEqual([]);
+});
+
 test(
   'detalles: captura de compra alineada conserva valores al cambiar de móvil a escritorio',
   { tag: '@essential' },

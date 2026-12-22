@@ -25,6 +25,9 @@
             }
           }
         },
+        "400": {
+          "$ref": "../openapi.json#/components/responses/ValidationError"
+        },
         "401": {
           "$ref": "../openapi.json#/components/responses/Unauthorized"
         },
@@ -76,7 +79,13 @@
             "type": "boolean",
             "default": false
           },
-          "description": "true: devuelve los artículos únicos del tipo de la ruta, sin campos de oferta. Ignora supplierId y conserva búsqueda y paginación."
+          "description": "true: devuelve los artículos únicos del tipo de la ruta, sin campos de oferta. Conserva búsqueda y paginación. Requiere supplierId cuando se envía barcode."
+        },
+        {
+          "name": "barcode",
+          "in": "query",
+          "description": "Busca el SKU completo, incluidos ceros iniciales. Con catalog=true lo resuelve para el proveedor de la compra. En existencias devuelve ofertas y proveedores activos.",
+          "schema": { "type": "string", "maxLength": 200 }
         },
         {
           "name": "onlyInStock",
@@ -166,6 +175,9 @@
             }
           }
         },
+        "400": {
+          "$ref": "../openapi.json#/components/responses/ValidationError"
+        },
         "401": {
           "$ref": "../openapi.json#/components/responses/Unauthorized"
         },
@@ -220,7 +232,13 @@
             "type": "boolean",
             "default": false
           },
-          "description": "true: devuelve los artículos únicos del tipo de la ruta, sin campos de oferta. Ignora supplierId y conserva búsqueda y paginación."
+          "description": "true: devuelve los artículos únicos del tipo de la ruta, sin campos de oferta. Conserva búsqueda y paginación. Requiere supplierId cuando se envía barcode."
+        },
+        {
+          "name": "barcode",
+          "in": "query",
+          "description": "Busca el SKU completo, incluidos ceros iniciales. Con catalog=true lo resuelve para el proveedor de la compra. En existencias devuelve ofertas y proveedores activos.",
+          "schema": { "type": "string", "maxLength": 200 }
         },
         {
           "name": "onlyInStock",

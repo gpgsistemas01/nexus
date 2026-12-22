@@ -19,6 +19,11 @@ Pulse **Buscar** para ver las coincidencias desde la primera página y use
 
 Genere el libro de nuevo si cambia el catálogo. El stock se consulta en Nexus y no se imprime en el libro. Los SKU se conservan al reimprimir. Después de unificar artículos, regenere las páginas de las ofertas afectadas.
 
+Los SKU internos se imprimen en **Code 128**. Un lector USB en modo teclado
+entrega el valor leído a Compras y Salidas. Una etiqueta externa puede usar un
+GTIN de GS1 si el fabricante lo asignó. Nexus busca el texto ya registrado de
+forma exacta y conserva los ceros iniciales.
+
 ## Registrar y editar artículos
 
 1. Busque el nombre antes de registrar. Pulse **Nuevo artículo**.

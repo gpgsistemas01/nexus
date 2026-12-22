@@ -407,6 +407,7 @@ test('catálogos: búsqueda, paginación, recuperación de lectura y vista móvi
     return route.fulfill({ status: 503, json: { code: 'UNAVAILABLE' } });
   });
   await page.goto('/catalogos/roles');
+  await expect(page.getByRole('heading', { name: 'Tabla de Roles', exact: true })).toBeVisible();
   await expect(page.getByRole('alert')).toBeVisible();
   fail = false;
   await page.getByRole('button', { name: 'Reintentar', exact: true }).click();

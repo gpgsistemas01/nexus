@@ -5,9 +5,19 @@ import { mapMaterialOption } from '../utils/articleOptions.js';
 import type { LookupQuery } from '../lookup.js';
 
 export const materialCatalogService = {
-    async list(resource: 'materials' | 'consumables', query: LookupQuery, signal: AbortSignal) {
+    async list(
+        resource: 'materials' | 'consumables',
+        query: LookupQuery & { barcode?: string; supplierId?: string },
+        signal: AbortSignal,
+    ) {
         const params = lookupParams(query);
         params.set('catalog', 'true');
+
+        if (query.barcode && query.supplierId) {
+            params.set('barcode', query.barcode);
+            params.set('supplierId', query.supplierId);
+        }
+
         const result = await requestPage(`${API_PATHS.inventory[resource]}?${params}`, signal);
         return {
             ...result,
