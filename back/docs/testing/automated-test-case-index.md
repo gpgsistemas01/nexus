@@ -443,7 +443,8 @@ comprueba la unificación manual con HTTP y Prisma. Verifica compatibilidad téc
 sumas y máximos de oferta, revisión obsoleta, movimiento de una referencia sin
 reescribir su nombre histórico y rollback completo si falla la auditoría.
 Las sugerencias cubren nombres con y sin código, variantes de escritura, tamaño
-o tipo distinto, códigos distintos y el límite de cinco resultados.
+o tipo distinto, códigos distintos y el límite de cinco resultados. El caso
+de espacios cubre `3 mm` y `3mm` en ambos sentidos y distingue `4mm` y `3cm`.
 
 Para `RF-CAT-035`, `inventoryInternalSkusDbTest.js` comprueba los SKU únicos de
 filas antiguas y nuevas, la continuidad al superar seis dígitos y la conservación

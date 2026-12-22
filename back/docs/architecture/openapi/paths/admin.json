@@ -2213,7 +2213,7 @@
       "operationId": "getMaterialMergeSuggestions",
       "tags": ["Catálogos"],
       "summary": "Sugerir artículos para unificación",
-      "description": "Requiere el acceso a Artículos y materials:merge. Devuelve hasta cinco nombres cercanos con el mismo tipo, presentación, unidad y medidas del origen.",
+      "description": "Requiere el acceso a Artículos y materials:merge. Devuelve hasta cinco nombres cercanos con el mismo tipo, presentación, unidad y medidas del origen. Considera equivalentes las variantes con y sin espacio entre número y unidad, como 3 mm y 3mm.",
       "security": [
         {
           "cookieAuth": []

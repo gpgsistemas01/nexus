@@ -90,15 +90,37 @@ export const suggestMaterialMerges = async ({ sourceId }) => {
         });
         if (!source) throw conflict('El artículo ya no existe.');
 
-        const tokens = nameTokens(source.name);
+        const hasNumberUnit = /[0-9]\s*\p{L}/u.test(source.name);
+        let comparableSource = source.name;
+        const searchNames = new Set([source.name.toLowerCase()]);
+        if (hasNumberUnit) {
+            const [{ compact, spaced }] = await db.$queryRaw`
+                SELECT compact, regexp_replace(compact, '([0-9])([[:alpha:]])', ${'\\1 \\2'}, 'g') AS spaced
+                FROM (SELECT public.nexus_material_name_key(${source.name}) AS compact) AS source_name
+            `;
+            comparableSource = compact;
+            searchNames.add(compact);
+            searchNames.add(spaced);
+        }
+        const tokens = nameTokens(comparableSource);
         if (!tokens.length) return { data: [] };
 
-        const code = (source.name.match(/[0-9]{3,}/g) ?? []).sort((a, b) => b.length - a.length)[0];
-        const codeFilter = code ? Prisma.sql`AND "name" LIKE ${`%${code}%`}` : Prisma.empty;
-        const threshold = source.name.length <= 12 ? '0.30' : '0.65';
+        const numbers = source.name.match(/[0-9]+/g) ?? [];
+        const longestNumber = numbers.reduce((longest, value) =>
+            value.length > longest.length ? value : longest, '');
+        const codeFilter = longestNumber.length >= 3 ? Prisma.sql`AND "name" LIKE ${`%${longestNumber}%`}` : Prisma.empty;
+        const numberFilter = numbers.length
+            ? Prisma.sql`AND "name" ~ ${`^[^0-9]*${numbers.join('[^0-9]+')}[^0-9]*$`}` : Prisma.empty;
+        const threshold = normalizeClientName(comparableSource).length <= 12 ? '0.30' : '0.65';
         await db.$queryRaw`SELECT set_config('pg_trgm.similarity_threshold', ${threshold}, true)`;
+        const names = [...searchNames];
+        const similarName = Prisma.join(names.map(name => Prisma.sql`"name" % ${name}`), ' OR ');
+        const similarity = Prisma.join(names.map(name => Prisma.sql`similarity("name", ${name})`));
+        const comparableName = hasNumberUnit ? Prisma.sql`public.nexus_material_name_key("name")` : Prisma.sql`"name"`;
+        // Las variantes se buscan sobre el nombre indexado. Solo la comparación
+        // de términos usa la misma normalización que la identidad del catálogo.
         const candidates = await db.$queryRaw`
-            SELECT "id", "name"
+            SELECT "id", "name", ${comparableName} AS "comparableName"
             FROM "Material"
             WHERE "id" <> ${source.id}::uuid
               AND "type" = ${source.type}::"MaterialType"
@@ -106,16 +128,17 @@ export const suggestMaterialMerges = async ({ sourceId }) => {
               AND "unitMeasureId" = ${source.unitMeasureId}::uuid
               AND "base" IS NOT DISTINCT FROM ${source.base}::numeric
               AND "height" IS NOT DISTINCT FROM ${source.height}::numeric
-              AND "name" % ${source.name}
+              AND (${similarName})
               ${codeFilter}
-              AND regexp_count("name", '[[:alnum:]]+([.,][0-9]+)*') = ${tokens.length}::int
-            ORDER BY similarity("name", ${source.name}) DESC, "name", "id"
+              ${numberFilter}
+              AND regexp_count(${comparableName}, '[[:alnum:]]+([.,][0-9]+)*') = ${tokens.length}::int
+            ORDER BY greatest(${similarity}) DESC, "name", "id"
             LIMIT 60
         `;
         const exact = [];
         const approximate = [];
-        for (const candidate of candidates) {
-            const difference = nameDifference(tokens, candidate.name);
+        for (const { comparableName: candidateName, ...candidate } of candidates) {
+            const difference = nameDifference(tokens, candidateName);
             if (difference === 0) exact.push(candidate);
             if (difference === 1) approximate.push(candidate);
         }
