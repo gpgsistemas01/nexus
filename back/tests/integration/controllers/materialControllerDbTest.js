@@ -18,12 +18,14 @@ const body = name => ({
 describe('registro de materiales con y sin medidas', () => {
   beforeAll(async () => {
     prisma = (await import('../../../src/lib/prisma.js')).prisma;
-    const { editMaterial, registerMaterial } = await import('../../../src/controllers/api/warehouse/materialController.js');
-    const { editConsumable, registerConsumable } = await import('../../../src/controllers/api/warehouse/consumableController.js');
+    const { editMaterial, getAllMaterials, registerMaterial } = await import('../../../src/controllers/api/warehouse/materialController.js');
+    const { editConsumable, getAllConsumables, registerConsumable } = await import('../../../src/controllers/api/warehouse/consumableController.js');
     const { getWasteMaterialTemplates, registerWaste } = await import('../../../src/controllers/api/warehouse/wasteController.js');
     const { wasteValidation } = await import('../../../src/validators/forms/wasteValidations.js');
     app = createControllerTestApp({ registerRoutes: router => {
       router.use((req, _res, next) => { req.user = { id: ids.user, permissions: [] }; next(); });
+      router.get('/materials', getAllMaterials);
+      router.get('/consumables', getAllConsumables);
       router.post('/materials', materialValidation, validate, registerMaterial);
       router.post('/consumables', materialValidation, validate, registerConsumable);
       router.patch('/materials/:id', materialEditValidation, validate, editMaterial);
@@ -46,6 +48,53 @@ describe('registro de materiales con y sin medidas', () => {
       await prisma.supplierMaterial.create({ data: { materialId: source.id, supplierId: ids.supplier, maxUnitCost: 10 } });
     }
     await prisma.stockAdjustmentReason.upsert({ where: { name: 'Stock inicial' }, update: {}, create: { name: 'Stock inicial' } });
+  });
+
+  it.each([['materials', 'square'], ['consumables', 'consumable']])('resuelve códigos exactos en %s según el documento y el proveedor', async (resource, kind) => {
+    const article = await prisma.material.findUniqueOrThrow({ where: { id: ids.sources[kind] } });
+    const barcode = `000${parseInt(suffix, 16)}${kind === 'square' ? '1' : '2'}`;
+    const offer = await prisma.supplierMaterial.update({
+      where: { supplierId_materialId: { supplierId: ids.supplier, materialId: article.id } },
+      data: { sku: barcode }
+    });
+    const supplier = await prisma.supplier.create({ data: {
+      codeNumber: 1, code: `B${suffix}`, legalName: `IT Barcode ${suffix}`, tradeName: `IT Barcode ${suffix}`
+    } });
+    const path = `/${resource}`;
+    try {
+      const purchase = { catalog: 'true', supplierId: ids.supplier };
+      for (const code of [barcode, article.internalSku, offer.internalSku]) {
+        const { body: found } = await request(app).get(path).query({ ...purchase, barcode: code }).expect(200);
+        expect(found.data).toMatchObject([{ id: article.id }]);
+      }
+
+      const { body: fromNewSupplier } = await request(app).get(path).query({
+        ...purchase, supplierId: supplier.id, barcode: article.internalSku
+      }).expect(200);
+      expect(fromNewSupplier.data).toMatchObject([{ id: article.id }]);
+      for (const code of [offer.internalSku, barcode]) {
+        const { body: noMatch } = await request(app).get(path).query({ ...purchase, supplierId: supplier.id, barcode: code }).expect(200);
+        expect(noMatch.data).toEqual([]);
+      }
+
+      const alternate = await prisma.supplierMaterial.create({ data: { materialId: article.id, supplierId: supplier.id, sku: barcode } });
+      const { body: exact } = await request(app).get(path).query({ barcode: offer.internalSku }).expect(200);
+      expect(exact.data).toMatchObject([{ id: offer.id, supplier: { id: ids.supplier } }]);
+      const { body: ambiguous } = await request(app).get(path).query({ barcode }).expect(200);
+      expect(ambiguous.recordsFiltered).toBe(2);
+      const { body: withoutZeros } = await request(app).get(path).query({ barcode: barcode.slice(3) }).expect(200);
+      expect(withoutZeros.data).toEqual([]);
+      const { body: outOfStock } = await request(app).get(path).query({ barcode: offer.internalSku, onlyInStock: 'true' }).expect(200);
+      expect(outOfStock.data).toEqual([]);
+
+      await prisma.supplier.update({ where: { id: supplier.id }, data: { isActive: false } });
+      const { body: disabled } = await request(app).get(path).query({ barcode: alternate.internalSku }).expect(200);
+      expect(disabled.data).toEqual([]);
+      await request(app).get(path).query({ catalog: 'true', barcode }).expect(400);
+    } finally {
+      await prisma.supplierMaterial.deleteMany({ where: { supplierId: supplier.id } });
+      await prisma.supplier.delete({ where: { id: supplier.id } });
+    }
   });
 
   afterAll(async () => {

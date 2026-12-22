@@ -55,7 +55,11 @@ const supplierName = computed(() => {
     return isRecord(supplier) ? String(supplier.tradeName ?? '') : '';
 });
 const articleSelect = useTemplateRef<InstanceType<typeof RemoteSelect>>('articleSelect');
-defineExpose({ focusArticle: () => articleSelect.value?.focus() });
+const quantityField = useTemplateRef<InstanceType<typeof VTextField>>('quantityField');
+defineExpose({
+    focusArticle: () => articleSelect.value?.focus(),
+    focusQuantity: () => quantityField.value?.focus(),
+});
 </script>
 
 <template>
@@ -113,6 +117,7 @@ defineExpose({ focusArticle: () => articleSelect.value?.focus() });
             >
                 {{ supplierName }}
             </small>
+            <slot name="barcode" />
         </template>
         <template #quantity>
             <WrappingTextField
@@ -123,6 +128,7 @@ defineExpose({ focusArticle: () => articleSelect.value?.focus() });
             />
             <VTextField
                 v-if="canEnterQuantity"
+                ref="quantityField"
                 :label="quantityLabel"
                 :suffix="isRoll && !isStrip ? 'rollos' : undefined"
                 type="number"

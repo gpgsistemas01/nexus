@@ -452,6 +452,11 @@ de claves, versiones, costos y saldos. `catalogControllersDbTest.js` verifica la
 lectura por artículo y oferta, sus filtros y la estabilidad después de corregir
 el nombre. `catalogs.spec.ts` comprueba la impresión en varias páginas.
 
+Para `RF-CAT-036`, `materialControllerDbTest.js` verifica el alcance por tipo y
+proveedor, los ceros iniciales, las ofertas inactivas y la distinción entre el SKU
+de artículo y el de oferta. `detailEntry.spec.ts` comprueba la entrada por teclado
+en Compras y Salidas, la selección de la partida y la confirmación de **Agregar**.
+
 Para `CA-RF-VUE-010-5`, `operationalAccessDbTest.js` verifica el orden y la paginación
 del asesor vinculado, la exclusión de personas inactivas y el rechazo de clientes
 inactivos al crear cualquiera de los tres tipos de salida. También comprueba que

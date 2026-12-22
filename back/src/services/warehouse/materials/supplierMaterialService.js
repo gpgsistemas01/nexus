@@ -1,6 +1,7 @@
 import { findPage } from '../../../repository/paginationRepository.js';
 import { MaterialNotFound } from "../../../errors/warehouse/materialError.js";
 import { getDb } from "../../../repository/baseRepository.js";
+import { materialBarcodeMatch } from './materialBarcodeFilters.js';
 
 
 const SUPPLIER_MATERIAL_SNAPSHOT_INCLUDE = {
@@ -82,6 +83,7 @@ export const findAllSupplierMaterials = async ({
     skip= 0,
     take = 10,
     search = '',
+    barcode,
     supplierId = null,
     type = null,
     orderBy = 'id',
@@ -110,13 +112,22 @@ export const findAllSupplierMaterials = async ({
         material: { type }
     });
 
+    if (barcode) {
+        const { article, offer } = materialBarcodeMatch(barcode);
+        where.isActive = true;
+        where.supplier = { isActive: true };
+        where.OR = [
+            ...(article ? [{ material: article }] : []),
+            ...(offer ? [offer] : [])
+        ];
+    }
     if (onlyInStock) where.currentStock = { gt: 0 };
     if (where.AND.length === 0) delete where.AND;
 
     const db = getDb();
     const page = await findPage({
         model: db.supplierMaterial,
-        totalWhere: type ? { material: { type } } : undefined,
+        totalWhere: barcode ? where : type ? { material: { type } } : undefined,
         hasFilters: Boolean(search || supplierId || onlyInStock),
         query: {
             skip,

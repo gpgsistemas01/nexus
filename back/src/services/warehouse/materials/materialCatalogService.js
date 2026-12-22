@@ -30,6 +30,7 @@ import {
     throwMaterialWriteError
 } from './materialHelpers.js';
 import { findMaterialsWithUsage } from './supplierMaterialService.js';
+import { materialBarcodeMatch } from './materialBarcodeFilters.js';
 
 const MATERIAL_CATALOG_SELECT = Object.freeze({
     ...DEFAULT_MATERIAL_SNAPSHOT_SELECT,
@@ -54,7 +55,8 @@ const materialFilterWhere = ({ type, presentationId, unitMeasureId }) => {
 };
 
 export const findMaterialCatalogEntries = async ({
-    skip = 0, take = 10, search = '', type = null, filters = {}, includeSupplierCount = true
+    skip = 0, take = 10, search = '', type = null, filters = {}, includeSupplierCount = true,
+    barcode, supplierId
 } = {}) => {
     const totalWhere = type ? { type } : {};
     const where = {
@@ -62,9 +64,21 @@ export const findMaterialCatalogEntries = async ({
         ...totalWhere,
         ...(search && { name: { contains: search, mode: 'insensitive' } })
     };
+    const db = getDb();
+    if (barcode) {
+        const supplier = await db.supplier.findFirst({ where: { id: supplierId, isActive: true }, select: { id: true } });
+        if (!supplier) return { data: [], recordsTotal: 0, recordsFiltered: 0 };
+
+        const { article, offer } = materialBarcodeMatch(barcode);
+        where.OR = [
+            ...(article ? [article] : []),
+            ...(offer ? [{ supplierMaterials: { some: { supplierId, ...offer } } }] : [])
+        ];
+        where.supplierMaterials = { none: { supplierId, isActive: false } };
+    }
     const page = await findPage({
-        model: getDb().material,
-        totalWhere,
+        model: db.material,
+        totalWhere: barcode ? where : totalWhere,
         query: {
             skip, take,
             where,
@@ -227,8 +241,8 @@ export const updateMaterialCatalogEntry = async (id, input, { tx, context } = {}
     } catch (err) { throwMaterialWriteError({ err, fallbackError: new MaterialUpdateDatabaseError() }); }
 };
 
-export const findMaterialCatalog = ({ skip = 0, take = 10, search = '', type = MATERIAL_TYPES.MATERIAL }) =>
-    findMaterialCatalogEntries({ skip, take, search, type, includeSupplierCount: false });
+export const findMaterialCatalog = ({ skip = 0, take = 10, search = '', type = MATERIAL_TYPES.MATERIAL, barcode, supplierId }) =>
+    findMaterialCatalogEntries({ skip, take, search, type, barcode, supplierId, includeSupplierCount: false });
 
 export const deleteMaterialCatalogEntry = async id => {
     try {

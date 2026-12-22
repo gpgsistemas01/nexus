@@ -12,6 +12,10 @@ recibe la operación sólo después de validar el archivo. El límite de memoria
 V8 no incluye todas las asignaciones del módulo nativo; por eso también se limita
 el archivo expandido y la duración.
 
+El worker inspecciona el contenedor ZIP con `unzipper` antes de abrirlo con
+SheetKit. Las pruebas de ExcelJS reutilizan la versión de `unzipper` fijada por el
+backend mediante un `override`.
+
 ## Escritura y reportes
 
 Las hojas se escriben al temporal nativo y se guardan de forma asíncrona antes de

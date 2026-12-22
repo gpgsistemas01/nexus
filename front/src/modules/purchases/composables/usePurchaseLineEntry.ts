@@ -96,6 +96,19 @@ export const usePurchaseLineEntry = (options: {
         void items.refresh('');
     };
 
+    const selectScannedItem = (scanned: LookupItem) => {
+        if (!options.canRead || options.isDisabled() || isDisposed || scanned.isDisabled) return;
+
+        if (form.values.materialId !== scanned.id) {
+            form.resetForm();
+            manualCostIsTotal.value = false;
+            costTotalByArea.value = false;
+        }
+
+        item.value = scanned;
+        interaction.update('materialId', scanned.id);
+    };
+
     const validated = form.handleSubmit((values) => {
         if (options.isDisabled() || isDisposed || !item.value || item.value.isDisabled) return;
 
@@ -126,6 +139,7 @@ export const usePurchaseLineEntry = (options: {
         items,
         item,
         selectCreatedItem,
+        selectScannedItem,
         costIsTotal,
         costTotalByArea,
         canCostByArea,

@@ -14,15 +14,19 @@ import {
     deleteMaterial
 } from "../../../services/warehouse/materials/materialService.js";
 import { sanitizeEmptyStrings } from '../../../utils/formattersUtils.js';
-import { getDataTableOrder, getDataTablePaging, getDataTableSearch } from "../../../utils/requestQueryUtils.js";
+import { getDataTableOrder, getDataTablePaging, getDataTableSearch, getInventoryBarcode } from "../../../utils/requestQueryUtils.js";
 import { PERMISSIONS } from '../../../shared/constants/permissions.js';
 import { toInventoryStockView } from '../../../dtos/inventoryStockDTO.js';
 
 export const getAllMaterials = async (req, res) => {
 
     const { skip, take } = getDataTablePaging(req.query);
+    const barcodeQuery = getInventoryBarcode(req.query);
     if (req.query.catalog === 'true') {
-        return res.status(200).json(await findMaterialCatalog({ skip, take, search: getDataTableSearch(req.query), type: MATERIAL_TYPES.MATERIAL }));
+        return res.status(200).json(await findMaterialCatalog({
+            skip, take, search: getDataTableSearch(req.query), type: MATERIAL_TYPES.MATERIAL,
+            ...(barcodeQuery.barcode && { ...barcodeQuery, supplierId: req.query.supplierId })
+        }));
     }
     const search = getDataTableSearch(req.query);
     const supplierId = req.query.supplierId || null;
@@ -39,6 +43,7 @@ export const getAllMaterials = async (req, res) => {
         supplierId,
         orderBy,
         orderDir,
+        ...barcodeQuery,
         ...(req.query.onlyInStock === 'true' && { onlyInStock: true }),
         canReadCosts: req.user.permissions.includes(PERMISSIONS.INVENTORY_COSTS_READ),
         canRemoveOffers: req.user.permissions.includes(PERMISSIONS.MATERIALS_WRITE)
