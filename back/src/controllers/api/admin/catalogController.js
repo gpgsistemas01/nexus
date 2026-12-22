@@ -4,8 +4,13 @@ import {
     findAllCatalogEntries,
     updateCatalogEntry
 } from '../../../services/admin/catalogService.js';
-import { deleteMaterialCatalogEntry } from '../../../services/warehouse/materials/materialCatalogService.js';
+import { deleteMaterialCatalogEntry, findMaterialBarcodeDirectory } from '../../../services/warehouse/materials/materialCatalogService.js';
 import { getDataTablePaging, getDataTableSearch } from '../../../utils/requestQueryUtils.js';
+
+export const getMaterialBarcodeDirectory = async (req, res) => {
+    const { scope, type, search, supplier } = req.query;
+    return res.json(await findMaterialBarcodeDirectory({ scope, type, search, supplier }));
+};
 
 export const getAllCatalogEntries = async (req, res, next) => {
     try {

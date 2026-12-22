@@ -143,6 +143,19 @@ Las compras de materiales y consumibles tienen series anuales independientes
 `CMA` y `CCO`, respectivamente. La reutilización física de tablas
 no elimina los casos de uso propios de cada tipo de inventario.
 
+### SKU internos de inventario
+
+`Material.internalSku` identifica el artículo mediante `NX-ART-` y
+`SupplierMaterial.internalSku` identifica la oferta mediante `NX-INV-`. La migración
+`20261218150000_add_inventory_internal_skus` asigna ambos a las filas existentes.
+Las secuencias, valores por defecto e índices únicos los mantienen en las altas
+manuales, importaciones y compras. Se conservan los campos `sku` anteriores.
+
+La migración reescribe las dos tablas para asignar los consecutivos y toma un
+bloqueo exclusivo mientras se aplica. Se ejecuta antes de iniciar la versión nueva.
+La lectura del libro reutiliza esos valores. Al unificar ofertas, el SKU interno
+de la oferta que permanece se conserva.
+
 ## Trazabilidad y mantenimiento
 
 Revisar el requisito o caso de uso, confirmar su significado en el

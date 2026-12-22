@@ -1,6 +1,7 @@
 import { toNumber } from '../../../utils/formattersUtils.js';
 import { CatalogFilterInvalid, CatalogValidationError } from '../../../errors/admin/catalogError.js';
 import { PUBLIC_CATALOGS } from '../../../shared/constants/catalogs.js';
+import { AppError } from '../../../errors/AppError.js';
 import { UUID_V4_PATTERN } from '../../../shared/constants/inputValidation.js';
 import {
     MaterialAlreadyExists,
@@ -83,6 +84,61 @@ export const findMaterialCatalogEntries = async ({
         for (const { id } of used) withoutOffers.get(id).hasHistory = true;
     }
     return page;
+};
+
+const BARCODE_DIRECTORY_LIMIT = 2500;
+const BARCODE_ARTICLE_SELECT = {
+    ...DEFAULT_MATERIAL_SNAPSHOT_SELECT,
+    unitMeasure: { select: { symbol: true } }
+};
+
+export const findMaterialBarcodeDirectory = async ({ scope = 'offers', type, search = '', supplier = '' }) => {
+    if (!['articles', 'offers'].includes(scope)
+        || typeof search !== 'string' || search.length > 200
+        || typeof supplier !== 'string' || supplier.length > 100
+        || (scope === 'articles' && supplier.trim())) throw new CatalogFilterInvalid();
+
+    const where = {
+        ...materialFilterWhere({ type }),
+        ...(search.trim() && { name: { contains: search.trim(), mode: 'insensitive' } })
+    };
+    const db = getDb();
+    const take = BARCODE_DIRECTORY_LIMIT + 1;
+    const rows = scope === 'articles'
+        ? await db.material.findMany({
+            where, take,
+            select: { ...BARCODE_ARTICLE_SELECT, internalSku: true },
+            orderBy: [{ name: 'asc' }, { internalSku: 'asc' }]
+        })
+        : await db.supplierMaterial.findMany({
+            where: {
+                isActive: true,
+                material: where,
+                supplier: {
+                    isActive: true,
+                    ...(supplier.trim() && { tradeName: { contains: supplier.trim(), mode: 'insensitive' } })
+                }
+            },
+            take,
+            select: {
+                internalSku: true,
+                material: { select: BARCODE_ARTICLE_SELECT },
+                supplier: { select: { tradeName: true } }
+            },
+            orderBy: [{ material: { name: 'asc' } }, { supplier: { tradeName: 'asc' } }, { internalSku: 'asc' }]
+        });
+
+    if (rows.length > BARCODE_DIRECTORY_LIMIT) {
+        throw new AppError('El directorio supera 2.500 registros. Filtra por tipo, artículo o proveedor.', 'BARCODE_DIRECTORY_LIMIT', 400);
+    }
+
+    return { data: rows.map(row => {
+        const { name, type, presentation, unitMeasure, base, height } = row.material ?? row;
+        return {
+            sku: row.internalSku, name, type, presentation: presentation.name,
+            unitSymbol: unitMeasure.symbol, base, height, supplier: row.supplier?.tradeName ?? null
+        };
+    }) };
 };
 
 export const createMaterialCatalogEntry = async data => {

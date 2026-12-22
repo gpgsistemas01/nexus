@@ -2,6 +2,7 @@ import express from 'express';
 import {
     editCatalogEntry,
     getAllCatalogEntries,
+    getMaterialBarcodeDirectory,
     registerCatalogEntry,
     removeMaterialCatalogEntry
 } from '../../../controllers/api/admin/catalogController.js';
@@ -40,6 +41,8 @@ router.put(
 );
 
 router.delete('/materials/:id', removeMaterialCatalogEntry);
+
+router.get('/materials/barcode-directory', getMaterialBarcodeDirectory);
 
 router.get(
     '/materials/:id/merge-suggestions',

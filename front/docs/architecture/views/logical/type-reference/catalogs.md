@@ -207,6 +207,27 @@ Required<CatalogValues>
 | --- | --- | --- |
 | dependency | [CatalogValues](../../../../../src/modules/catalogs/catalog.ts) | `type` |
 
+## BarcodeDirectoryDialog.defineProps
+
+**Fuente:** [src/modules/catalogs/pages/BarcodeDirectoryDialog.vue](../../../../../src/modules/catalogs/pages/BarcodeDirectoryDialog.vue) · línea 15, columna 27. **Declaración:** SFC contract.
+
+| Miembro | Firma completa |
+| --- | --- |
+| `initialType` | `initialType: ArticleFilters['type'];` |
+| `initialSearch` | `initialSearch: string` |
+
+| Relación | Destino | Origen de la referencia |
+| --- | --- | --- |
+| dependency | [ArticleFilters](../../../../../src/modules/catalogs/catalog.ts) | `initialType` |
+
+## BarcodeDirectoryDialog.defineEmits
+
+**Fuente:** [src/modules/catalogs/pages/BarcodeDirectoryDialog.vue](../../../../../src/modules/catalogs/pages/BarcodeDirectoryDialog.vue) · línea 16, columna 26. **Declaración:** SFC contract.
+
+| Miembro | Firma completa |
+| --- | --- |
+| `close` | `close: []` |
+
 ## CatalogEditorPage.defineProps
 
 **Fuente:** [src/modules/catalogs/pages/CatalogEditorPage.vue](../../../../../src/modules/catalogs/pages/CatalogEditorPage.vue) · línea 7, columna 27. **Declaración:** SFC contract.

@@ -2159,6 +2159,55 @@
       "description": "Permite eliminar un artículo sin proveedores vinculados ni referencias de inventario. Requiere material-catalogs:manage o catalogs:manage."
     }
   },
+  "/api/admin/catalogs/materials/barcode-directory": {
+    "get": {
+      "operationId": "getMaterialBarcodeDirectory",
+      "tags": ["Catálogos"],
+      "summary": "Consultar el libro de códigos internos",
+      "description": "Requiere material-catalogs:manage o catalogs:manage. La vista offers incluye ofertas y proveedores activos. No consulta existencias ni costos. El límite por consulta es 2500 renglones.",
+      "security": [{ "cookieAuth": [] }],
+      "parameters": [
+        { "in": "query", "name": "scope", "schema": { "type": "string", "enum": ["articles", "offers"], "default": "offers" } },
+        { "in": "query", "name": "type", "schema": { "type": "string", "enum": ["MATERIAL", "CONSUMABLE"] } },
+        { "in": "query", "name": "search", "schema": { "type": "string", "maxLength": 200 } },
+        { "in": "query", "name": "supplier", "description": "Nombre comercial parcial. Disponible en offers.", "schema": { "type": "string", "maxLength": 100 } }
+      ],
+      "responses": {
+        "200": {
+          "description": "Renglones del libro.",
+          "content": { "application/json": { "schema": {
+            "type": "object",
+            "required": ["data"],
+            "properties": {
+              "data": {
+                "type": "array",
+                "maxItems": 2500,
+                "items": {
+                  "type": "object",
+                  "required": ["sku", "name", "type", "presentation", "unitSymbol", "base", "height", "supplier"],
+                  "properties": {
+                    "sku": { "type": "string", "pattern": "^NX-(ART|INV)-[0-9]{6,19}$" },
+                    "name": { "type": "string" },
+                    "type": { "type": "string", "enum": ["MATERIAL", "CONSUMABLE"] },
+                    "presentation": { "type": "string" },
+                    "unitSymbol": { "type": "string" },
+                    "base": { "type": "string", "nullable": true },
+                    "height": { "type": "string", "nullable": true },
+                    "supplier": { "type": "string", "nullable": true }
+                  }
+                }
+              }
+            }
+          } } }
+        },
+        "400": { "$ref": "../openapi.json#/components/responses/ValidationError" },
+        "401": { "$ref": "../openapi.json#/components/responses/Unauthorized" },
+        "403": { "$ref": "../openapi.json#/components/responses/Forbidden" },
+        "500": { "$ref": "../openapi.json#/components/responses/ServerError" },
+        "503": { "$ref": "../openapi.json#/components/responses/DatabaseSchemaUnavailable" }
+      }
+    }
+  },
   "/api/admin/catalogs/materials/{id}/merge-suggestions": {
     "get": {
       "operationId": "getMaterialMergeSuggestions",

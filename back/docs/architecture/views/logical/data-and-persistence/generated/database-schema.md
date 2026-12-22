@@ -160,6 +160,7 @@ erDiagram
     Material {
         String id PK
         String sku UK
+        String internalSku UK
         String presentationId FK
         String unitMeasureId FK
     }
@@ -188,6 +189,7 @@ erDiagram
     }
     SupplierMaterial {
         String id PK
+        String internalSku UK
         String supplierId FK
         String materialId FK
     }
