@@ -4,6 +4,29 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 [Alcance y notación](index.md#alcance-y-notación).
 
+## GroupRules
+
+**Fuente:** [src/modules/catalogs/barcodeLabelGroups.ts](../../../../../src/modules/catalogs/barcodeLabelGroups.ts) · línea 135, columna 1. **Declaración:** type.
+
+**Definición completa:**
+
+```typescript
+readonly (readonly [string, readonly string[]])[]
+```
+
+## LabelFamily
+
+**Fuente:** [src/modules/catalogs/barcodeLabelGroups.ts](../../../../../src/modules/catalogs/barcodeLabelGroups.ts) · línea 184, columna 1. **Declaración:** interface.
+
+**Parámetros:** `Row`.
+
+| Miembro | Firma completa |
+| --- | --- |
+| `title` | `title: string;` |
+| `type` | `type: string;` |
+| `labels` | `labels: Row[];` |
+| `groups` | `groups: Map<string, Row[]>;` |
+
 ## CatalogName
 
 **Fuente:** [src/modules/catalogs/catalog.ts](../../../../../src/modules/catalogs/catalog.ts) · línea 3, columna 1. **Declaración:** type.
@@ -209,7 +232,7 @@ Required<CatalogValues>
 
 ## BarcodeDirectoryDialog.defineProps
 
-**Fuente:** [src/modules/catalogs/pages/BarcodeDirectoryDialog.vue](../../../../../src/modules/catalogs/pages/BarcodeDirectoryDialog.vue) · línea 16, columna 27. **Declaración:** SFC contract.
+**Fuente:** [src/modules/catalogs/pages/BarcodeDirectoryDialog.vue](../../../../../src/modules/catalogs/pages/BarcodeDirectoryDialog.vue) · línea 17, columna 27. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -222,7 +245,7 @@ Required<CatalogValues>
 
 ## BarcodeDirectoryDialog.defineEmits
 
-**Fuente:** [src/modules/catalogs/pages/BarcodeDirectoryDialog.vue](../../../../../src/modules/catalogs/pages/BarcodeDirectoryDialog.vue) · línea 17, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/catalogs/pages/BarcodeDirectoryDialog.vue](../../../../../src/modules/catalogs/pages/BarcodeDirectoryDialog.vue) · línea 18, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |

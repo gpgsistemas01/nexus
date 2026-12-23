@@ -62,10 +62,11 @@ export const findMaterialCatalogEntries = async ({
     barcode, barcodePrefix, supplierId, canReadCodes = true
 } = {}) => {
     const totalWhere = type ? { type } : {};
+    const nameMatch = search ? { name: { contains: search, mode: 'insensitive' } } : null;
     const where = {
         ...materialFilterWhere(filters),
         ...totalWhere,
-        ...(search && { name: { contains: search, mode: 'insensitive' } })
+        ...((!barcode || !barcodePrefix) && nameMatch)
     };
     const db = getDb();
     let barcodeSelect;
@@ -78,7 +79,8 @@ export const findMaterialCatalogEntries = async ({
         where.OR = [
             ...article,
             ...offer.map(match => ({ supplierMaterials: { some: { supplierId, ...match } } })),
-            ...(usesExternal ? [{ supplierBarcodes: { some: codes } }] : [])
+            ...(usesExternal ? [{ supplierBarcodes: { some: codes } }] : []),
+            ...(barcodePrefix && nameMatch ? [nameMatch] : [])
         ];
         barcodeSelect = {
             supplierMaterials: { where: { supplierId }, select: { ...inventorySkuLookupSelect(barcode, barcodePrefix), sku: true } },
@@ -135,30 +137,35 @@ export const findMaterialBarcodeDirectory = async ({ scope = 'offers', type, sea
     };
     const db = getDb();
     const take = BARCODE_DIRECTORY_LIMIT + 1;
-    const rows = scope === 'articles'
-        ? await db.material.findMany({
-            where, take,
-            select: { ...BARCODE_ARTICLE_SELECT, ...inventorySkuSelect },
-            orderBy: [{ name: 'asc' }, { internalSku: 'asc' }]
-        })
-        : await db.supplierMaterial.findMany({
-            where: {
+    const findArticles = articleWhere => db.material.findMany({
+        where: articleWhere, take,
+        select: { ...BARCODE_ARTICLE_SELECT, ...inventorySkuSelect },
+        orderBy: [{ name: 'asc' }, { internalSku: 'asc' }]
+    });
+    const findMaterialOffers = () => db.supplierMaterial.findMany({
+        where: {
+            isActive: true,
+            material: { ...where, type: MATERIAL_TYPES.MATERIAL },
+            supplier: {
                 isActive: true,
-                material: where,
-                supplier: {
-                    isActive: true,
-                    ...(supplier.trim() && { tradeName: { contains: supplier.trim(), mode: 'insensitive' } })
-                }
-            },
-            take,
-            select: {
-                id: true,
-                ...inventorySkuSelect,
-                material: { select: BARCODE_ARTICLE_SELECT },
-                supplier: { select: { tradeName: true } }
-            },
-            orderBy: [{ material: { name: 'asc' } }, { supplier: { tradeName: 'asc' } }, { internalSku: 'asc' }]
-        });
+                ...(supplier.trim() && { tradeName: { contains: supplier.trim(), mode: 'insensitive' } })
+            }
+        },
+        take,
+        select: {
+            id: true,
+            ...inventorySkuSelect,
+            material: { select: BARCODE_ARTICLE_SELECT },
+            supplier: { select: { tradeName: true } }
+        },
+        orderBy: [{ material: { name: 'asc' } }, { supplier: { tradeName: 'asc' } }, { internalSku: 'asc' }]
+    });
+    const rows = scope === 'articles'
+        ? await findArticles(where)
+        : (await Promise.all([
+            type === MATERIAL_TYPES.CONSUMABLE ? [] : findMaterialOffers(),
+            type === MATERIAL_TYPES.MATERIAL ? [] : findArticles({ ...where, type: MATERIAL_TYPES.CONSUMABLE })
+        ])).flat();
 
     if (rows.length > BARCODE_DIRECTORY_LIMIT) {
         throw new AppError('El directorio supera 2.500 registros. Filtra por tipo, artículo o proveedor.', 'BARCODE_DIRECTORY_LIMIT', 400);

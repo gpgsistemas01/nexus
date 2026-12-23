@@ -98,14 +98,8 @@ export const findAllSupplierMaterials = async ({
 
     const where = { AND: [] };
 
-    if (search) where.AND.push({
-        material: {
-            name: {
-                contains: search,
-                mode: 'insensitive'
-            }
-        }
-    });
+    const nameMatch = search ? { material: { name: { contains: search, mode: 'insensitive' } } } : null;
+    if (nameMatch && (!barcode || !barcodePrefix)) where.AND.push(nameMatch);
 
     if (supplierId) where.AND.push({
         supplierId
@@ -121,7 +115,8 @@ export const findAllSupplierMaterials = async ({
         where.supplier = { isActive: true };
         where.OR = [
             ...article.map(match => ({ material: match })),
-            ...offer
+            ...offer,
+            ...(barcodePrefix && nameMatch ? [nameMatch] : [])
         ];
     }
     if (onlyInStock) where.currentStock = { gt: 0 };

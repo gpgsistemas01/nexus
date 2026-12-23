@@ -340,6 +340,7 @@ string | number | null
 | --- | --- |
 | `search` | `search: string;` |
 | `supplierId` | `supplierId: string;` |
+| `stockSummary` | `stockSummary?: boolean;` |
 | `page` | `page: number;` |
 | `length` | `length: number;` |
 | `direction` | `direction: 'asc' \| 'desc';` |
@@ -347,7 +348,7 @@ string | number | null
 
 ## InventoryPermissions
 
-**Fuente:** [src/modules/warehouse/inventory.ts](../../../../../src/modules/warehouse/inventory.ts) · línea 43, columna 1. **Declaración:** interface.
+**Fuente:** [src/modules/warehouse/inventory.ts](../../../../../src/modules/warehouse/inventory.ts) · línea 44, columna 1. **Declaración:** interface.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -361,7 +362,7 @@ string | number | null
 
 ## StockAdditionTarget
 
-**Fuente:** [src/modules/warehouse/inventory.ts](../../../../../src/modules/warehouse/inventory.ts) · línea 52, columna 1. **Declaración:** interface.
+**Fuente:** [src/modules/warehouse/inventory.ts](../../../../../src/modules/warehouse/inventory.ts) · línea 53, columna 1. **Declaración:** interface.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -376,7 +377,7 @@ string | number | null
 
 ## EditorTarget
 
-**Fuente:** [src/modules/warehouse/inventory.ts](../../../../../src/modules/warehouse/inventory.ts) · línea 59, columna 1. **Declaración:** type.
+**Fuente:** [src/modules/warehouse/inventory.ts](../../../../../src/modules/warehouse/inventory.ts) · línea 60, columna 1. **Declaración:** type.
 
 **Definición completa:**
 
@@ -393,7 +394,7 @@ string | number | null
 
 ## InventoryValues
 
-**Fuente:** [src/modules/warehouse/inventory.ts](../../../../../src/modules/warehouse/inventory.ts) · línea 87, columna 1. **Declaración:** interface.
+**Fuente:** [src/modules/warehouse/inventory.ts](../../../../../src/modules/warehouse/inventory.ts) · línea 88, columna 1. **Declaración:** interface.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -418,7 +419,7 @@ string | number | null
 
 ## InventoryField
 
-**Fuente:** [src/modules/warehouse/inventory.ts](../../../../../src/modules/warehouse/inventory.ts) · línea 107, columna 1. **Declaración:** type.
+**Fuente:** [src/modules/warehouse/inventory.ts](../../../../../src/modules/warehouse/inventory.ts) · línea 108, columna 1. **Declaración:** type.
 
 **Definición completa:**
 
@@ -432,7 +433,7 @@ keyof InventoryValues
 
 ## InventoryPayload
 
-**Fuente:** [src/modules/warehouse/inventory.ts](../../../../../src/modules/warehouse/inventory.ts) · línea 108, columna 1. **Declaración:** type.
+**Fuente:** [src/modules/warehouse/inventory.ts](../../../../../src/modules/warehouse/inventory.ts) · línea 109, columna 1. **Declaración:** type.
 
 **Definición completa:**
 

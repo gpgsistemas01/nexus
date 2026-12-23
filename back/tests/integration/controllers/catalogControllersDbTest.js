@@ -98,12 +98,16 @@ describe('catalog controllers database integration', () => {
     await cleanupCatalogs();
   });
 
-  it('consulta SKU de artículos y de ofertas activas sin modificar existencias', async () => {
+  it('consulta SKU de artículos y de ofertas activas y usa una sola etiqueta para cada consumible', async () => {
     const articleName = `IT Catalog Material Código ${testSuffix}`;
     const presentation = await prisma.presentation.create({ data: { name: `IT Presentation SKU ${testSuffix}` } });
     const unit = await prisma.unitMeasure.create({ data: { name: `IT SKU ${testSuffix}`, symbol: names.unitSymbol } });
     const article = await prisma.material.create({ data: {
       name: articleName, sku: `ANT-${testSuffix}`, presentationId: presentation.id, unitMeasureId: unit.id
+    } });
+    const consumable = await prisma.material.create({ data: {
+      name: `IT Catalog Consumible Código ${testSuffix}`, type: 'CONSUMABLE',
+      presentationId: presentation.id, unitMeasureId: unit.id
     } });
     const providers = [];
     try {
@@ -111,7 +115,10 @@ describe('catalog controllers database integration', () => {
         providers.push(await prisma.supplier.create({ data: {
           code: `${testSuffix}${index}`, codeNumber: index + 1, tradeName: `${name} ${testSuffix}`,
           legalName: `${name} ${testSuffix}`, isActive: index !== 2,
-          materials: { create: { materialId: article.id, isActive: index !== 1, currentStock: 2 } }
+          materials: { create: [
+            { materialId: article.id, isActive: index !== 1, currentStock: 2 },
+            { materialId: consumable.id, currentStock: 1 }
+          ] }
         } }));
       }
       const path = '/managed/materials/barcode-directory';
@@ -123,19 +130,28 @@ describe('catalog controllers database integration', () => {
       expect(offers.body.data).toMatchObject([{ sku: expect.stringMatching(/^NX-INV-\d{6,}$/), supplier: providers[0].tradeName }]);
       const filtered = await request(app).get(path).query({ search: articleName, supplier: 'desconocido' }).expect(200);
       expect(filtered.body.data).toEqual([]);
+      const consumableQuery = { type: 'CONSUMABLE', search: consumable.name };
+      const purchases = await request(app).get(path).query({ ...consumableQuery, scope: 'articles' }).expect(200);
+      const issues = await request(app).get(path).query({ ...consumableQuery, scope: 'offers' }).expect(200);
+      expect(purchases.body.data).toMatchObject([{ id: consumable.id, sku: consumable.internalSku, supplier: null }]);
+      expect(issues.body.data).toEqual(purchases.body.data);
+      const mixed = await request(app).get(path).query({ search: testSuffix, supplier: providers[0].tradeName }).expect(200);
+      expect(mixed.body.data).toEqual([...offers.body.data, ...purchases.body.data]);
+      const onlyConsumables = await request(app).get(path).query({ search: testSuffix, supplier: 'desconocido' }).expect(200);
+      expect(onlyConsumables.body.data).toEqual(purchases.body.data);
       await request(app).get(path).query({ scope: 'articles', supplier: 'indebido' }).expect(400);
       await request(app).get(path).query({ scope: 'invalid' }).expect(400);
 
       await prisma.material.update({ where: { id: article.id }, data: { name: `IT Catalog Material Corregido ${testSuffix}` } });
-      const after = await request(app).get(path).query({ supplier: providers[0].tradeName }).expect(200);
+      const after = await request(app).get(path).query({ type: 'MATERIAL', supplier: providers[0].tradeName }).expect(200);
       expect(after.body.data).toMatchObject([{ sku: offers.body.data[0].sku }]);
       const persisted = await prisma.material.findUnique({ where: { id: article.id }, include: { supplierMaterials: true } });
       expect(persisted).toMatchObject({ sku: article.sku, internalSku: article.internalSku });
       expect(persisted.supplierMaterials.map(row => Number(row.currentStock))).toEqual([2, 2, 2]);
     } finally {
-      await prisma.supplierMaterial.deleteMany({ where: { materialId: article.id } });
+      await prisma.supplierMaterial.deleteMany({ where: { materialId: { in: [article.id, consumable.id] } } });
       await prisma.supplier.deleteMany({ where: { id: { in: providers.map(provider => provider.id) } } });
-      await prisma.material.delete({ where: { id: article.id } });
+      await prisma.material.deleteMany({ where: { id: { in: [article.id, consumable.id] } } });
       await prisma.presentation.delete({ where: { id: presentation.id } });
       await prisma.unitMeasure.delete({ where: { id: unit.id } });
     }

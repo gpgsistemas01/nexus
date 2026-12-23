@@ -46,17 +46,17 @@ const scan = useBarcodeLookup({
         !props.isDisabled &&
         props.resource !== 'wastes',
     selected: () => entry.selected.value,
-    request: (barcode, page, barcodePrefix, signal) =>
+    request: (barcode, page, barcodePrefix, signal, search = '') =>
         issueLookupService.list(
             {
                 kind: 'items',
                 resource: props.resource,
-                search: '',
+                search,
                 page,
                 showStock: true,
                 filters: {
                     ...(barcode && { barcode }),
-                    ...(barcodePrefix && { barcodePrefix: 'true' }),
+                    ...(barcode && barcodePrefix && { barcodePrefix: 'true' }),
                     ...(props.onlyInStock && { onlyInStock: 'true' }),
                 },
             },

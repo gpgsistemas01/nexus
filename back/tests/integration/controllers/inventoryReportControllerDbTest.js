@@ -37,11 +37,13 @@ describe('exportación paginada de inventario', () => {
     process.env.JWT_SECRET_ACCESS = randomUUID();
     prisma = (await import('../../../src/lib/prisma.js')).prisma;
     const router = (await import('../../../src/routes/api/warehouse/reportApiRoute.js')).default;
+    const consumables = (await import('../../../src/routes/api/warehouse/consumableApiRoute.js')).default;
     const adminReports = (await import('../../../src/routes/api/admin/reportApiRoute.js')).default;
     const salesReports = (await import('../../../src/routes/api/sales/reportApiRoute.js')).default;
     app = createControllerTestApp({ registerRoutes: app => {
       app.use(cookieParser());
       app.use('/reports', router);
+      app.use('/consumables', consumables);
       app.use('/admin-reports', adminReports);
       app.use('/sales-reports', salesReports);
     } });
@@ -106,6 +108,55 @@ describe('exportación paginada de inventario', () => {
     const expected = offers.filter(row => (inventoryScope === 'active' ? row.isActive : row.currentStock !== 0)
       && (!type || row.type === type)).sort((a, b) => b.base - a.base);
     expect(rows.slice(1).map(row => row[2])).toEqual(expected.map(row => row.base));
+  });
+
+  it('pagina y exporta un saldo por consumible, con totales de proveedores y ofertas activos', async () => {
+    const name = `Resumen consumibles ${suffix}`;
+    const articleIds = Array.from({ length: 3 }, () => randomUUID());
+    const supplierIds = Array.from({ length: 3 }, () => randomUUID());
+    try {
+      await prisma.material.createMany({ data: articleIds.map((id, index) => ({
+        id, name: `${name} ${index + 1}`, type: 'CONSUMABLE',
+        presentationId: ids.presentation, unitMeasureId: ids.unit
+      })) });
+      await prisma.supplier.createMany({ data: supplierIds.map((id, index) => ({
+        id, codeNumber: 1900000000 + index, code: `R${index}${suffix.slice(0, 5)}`,
+        tradeName: `Proveedor resumen ${index} ${suffix}`, legalName: `Legal resumen ${index} ${suffix}`,
+        isActive: index !== 2
+      })) });
+      await prisma.supplierMaterial.createMany({ data: [
+        [articleIds[0], ids.supplier, 7, 2, 8, true],
+        [articleIds[0], supplierIds[0], 4, 3, 9, true],
+        [articleIds[0], supplierIds[1], 50, 10, 45, false],
+        [articleIds[0], supplierIds[2], 80, 11, 80, true],
+        [articleIds[1], ids.supplier, 0, 1, 5, true],
+        [articleIds[2], supplierIds[1], 60, 10, 50, false]
+      ].map(([materialId, supplierId, currentStock, minStock, maxUnitCost, isActive]) => ({
+        materialId, supplierId, currentStock, minStock, maxUnitCost, isActive, convertedQuantity: currentStock
+      })) });
+
+      const list = (start, length) => request(app).get('/consumables').set('Cookie', adminCookie)
+        .query({ context: 'summary', search: name, start, length }).expect(200);
+      const first = (await list(0, 1)).body;
+      expect(first.recordsFiltered).toBe(3);
+      expect(first.data).toHaveLength(1);
+      expect(first.data[0]).toMatchObject({ id: articleIds[0], currentStock: '11', minStock: '5', maxUnitCost: '9', isActive: true });
+      expect(first.data[0]).not.toHaveProperty('supplier');
+      const rest = (await list(1, 2)).body;
+      expect(rest.data.map(row => [row.id, Number(row.currentStock), row.isActive]))
+        .toEqual([[articleIds[1], 0, true], [articleIds[2], 0, false]]);
+
+      const { rows } = await readReport({ context: 'summary', type: 'CONSUMABLE', search: name, inventoryScope: 'inStock' });
+      expect(rows).toHaveLength(2);
+      expect(rows[0]).not.toContain('Proveedor');
+      expect(rows[0]).toContain('Costo máximo unitario');
+      expect(rows[1].slice(0, 5)).toEqual([`${name} 1`, null, null, 11, 5]);
+      expect(rows[1].at(-1)).toBe(9);
+    } finally {
+      await prisma.supplierMaterial.deleteMany({ where: { materialId: { in: articleIds } } });
+      await prisma.material.deleteMany({ where: { id: { in: articleIds } } });
+      await prisma.supplier.deleteMany({ where: { id: { in: supplierIds } } });
+    }
   });
 
   it('conserva encabezados para una búsqueda sin resultados', async () => {

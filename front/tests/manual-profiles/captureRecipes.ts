@@ -355,6 +355,8 @@ export const captureRecipe = async (
           } as Record<number, string>
         )[number];
     if (action) {
+      if (resource === 'consumibles' && isOfferEdit)
+        await page.getByRole('button', { name: 'Por proveedor', exact: true }).click();
       await openAction(page, action);
       const dialog = page.getByRole('dialog').last();
       await expect(dialog).toBeVisible();

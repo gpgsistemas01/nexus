@@ -1157,14 +1157,22 @@ describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles
 
         try {
             sessionPermissions = [PERMISSIONS.MATERIAL_CATALOGS_MANAGE, PERMISSIONS.INVENTORY_COSTS_READ];
-            for (const barcode of [article.internalSku, offers[0].internalSku]) {
+            for (const barcode of [article.internalSku, ...offers.map(offer => offer.internalSku)]) {
                 const scanned = await request(app).get('/consumables').query({ ...lookup, barcode }).expect(200);
                 expect(scanned.body.recordsFiltered).toBe(1);
                 expect(scanned.body.data[0]).toMatchObject({ id: article.id, internalSku: article.internalSku, maxUnitCost: '12' });
             }
-            const purchases = await request(app).get('/consumables')
-                .query({ catalog: true, supplierId: second, search: article.name }).expect(200);
-            expect(purchases.body.data.some(row => row.id === article.id)).toBe(true);
+            for (const term of ['pooled', offers[0].internalSku]) {
+                const results = await request(app).get('/consumables').query({
+                    ...lookup, length: 10, search: term, barcode: term, barcodePrefix: true
+                }).expect(200);
+                expect(results.body.data.filter(row => row.id === article.id)).toHaveLength(1);
+            }
+            for (const supplierId of [official.id, second]) {
+                const purchases = await request(app).get('/consumables')
+                    .query({ catalog: true, supplierId, barcode: article.internalSku }).expect(200);
+                expect(purchases.body.data).toMatchObject([{ id: article.id, internalSku: article.internalSku }]);
+            }
 
             const { body } = await request(app).post(issuePath('consumable')).send({
                 ...header(), details: [{ materialId: article.id, quantity: 9 }]

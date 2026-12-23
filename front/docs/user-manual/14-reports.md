@@ -18,8 +18,10 @@ En Almacén, pulse **Exportar Excel** y confirme en **Exportar inventario actual
 **Con stock** viene seleccionado y muestra las existencias con saldo. Puede cambiar
 a **Activos o con stock** o **Activos** para incluir artículos activos sin saldo.
 El archivo usa las existencias consultadas al solicitar la descarga. Se conservan
-la búsqueda y el orden. Materiales y Consumibles incluyen todos los proveedores
-del tipo seleccionado. Mermas conserva también el filtro de proveedor.
+la búsqueda y el orden. Consumibles exporta los saldos totales en **Stock general**
+y las ofertas en **Por proveedor**. Los reportes por oferta de Materiales y
+Consumibles incluyen todos los proveedores del tipo seleccionado. Mermas también
+conserva el filtro de proveedor.
 
 ![Descarga de las existencias actuales con el alcance Con stock.](images/27a-inventory-current-report.png)
 <!-- manual:end -->

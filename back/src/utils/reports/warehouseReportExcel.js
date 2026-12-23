@@ -91,9 +91,12 @@ export const buildIssueReportData = async function* (rows, {
     }
 };
 
-export const buildInventoryReportData = async function* (rows) {
-    yield INVENTORY_SPREADSHEET_COLUMNS.map(([header]) => header);
-    for await (const row of rows) yield INVENTORY_SPREADSHEET_COLUMNS.map(([, key]) => row[key]);
+export const buildInventoryReportData = async function* (rows, { isSummary = false, includeCosts = true } = {}) {
+    const columns = INVENTORY_SPREADSHEET_COLUMNS.filter(([, key]) =>
+        (!isSummary || key !== 'supplier') && (includeCosts || key !== 'maxUnitCost'));
+    const summaryHeaders = { name: 'Consumible', currentStock: 'Stock total', minStock: 'Stock mínimo total', maxUnitCost: 'Costo máximo unitario' };
+    yield columns.map(([header, key]) => isSummary ? summaryHeaders[key] ?? header : header);
+    for await (const row of rows) yield columns.map(([, key]) => row[key]);
 };
 
 export const buildGoodsReceiptReportData = async function* (rows, { isConsumableReport = false, monthlyReport = false } = {}) {

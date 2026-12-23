@@ -44,7 +44,8 @@ Todos los detalles pertenecen al **Proveedor** del encabezado; no se repite en e
 
 <!-- module:end -->
 
-Capture el costo por presentación. Nexus conserva el valor capturado y redondea
+En **SKU / Código**, escriba un nombre o un prefijo para elegir una coincidencia,
+o escanee el código completo. Capture el costo por presentación. Nexus conserva el valor capturado y redondea
 hacia abajo los costos e importes calculados.
 Al recibir materiales o consumibles, Nexus compara el **Costo máximo unitario**
 de cada oferta con el mayor costo unitario sin IVA entre sus partidas nuevas.

@@ -8,32 +8,44 @@ import { materialBarcodeMatch } from '../materials/materialBarcodeFilters.js';
 import { inventorySkuLookupSelect } from '../materials/inventorySkuService.js';
 import { activeConsumableOffers, summarizeConsumableOffers } from './consumableStockService.js';
 
-export const findConsumablesForIssue = async ({
-    skip, take, search, orderDir, onlyInStock, barcode, barcodePrefix, canReadCodes, canReadCosts
-}) => {
-    const db = getDb();
+export const findConsumableBalances = async ({
+    cursor, skip, take, search, orderDir = 'asc', onlyInStock, barcode, barcodePrefix,
+    canReadCodes, canReadCosts, includeInactive = false, includeCounts = true
+}, tx) => {
+    const db = getDb(tx);
     const availability = { ...activeConsumableOffers, ...(onlyInStock && { currentStock: { gt: 0 } }) };
-    const totalWhere = { type: MATERIAL_TYPES.CONSUMABLE, supplierMaterials: { some: availability } };
+    const totalWhere = {
+        type: MATERIAL_TYPES.CONSUMABLE,
+        supplierMaterials: { some: includeInactive && !onlyInStock ? {} : availability }
+    };
     const match = barcode ? materialBarcodeMatch(barcode, { prefix: barcodePrefix, internalOnly: true }) : null;
     const legacyCodes = match?.offer.length
-        ? { ...activeConsumableOffers, OR: match.offer }
+        ? { OR: match.offer }
         : null;
+    const nameMatch = search ? { name: { contains: search, mode: 'insensitive' } } : null;
     const page = await findPage({
         model: db.material,
         totalWhere,
+        includeCounts,
         query: {
             skip,
             take,
+            ...(cursor && { cursor }),
             orderBy: [{ name: orderDir }, { id: 'asc' }],
             where: {
                 ...totalWhere,
-                ...(search && { name: { contains: search, mode: 'insensitive' } }),
+                ...((!match || !barcodePrefix) && nameMatch),
                 ...(match && {
-                    OR: [...match.article, ...(legacyCodes ? [{ supplierMaterials: { some: legacyCodes } }] : [])]
+                    OR: [
+                        ...match.article,
+                        ...(legacyCodes ? [{ supplierMaterials: { some: legacyCodes } }] : []),
+                        ...(barcodePrefix && nameMatch ? [nameMatch] : [])
+                    ]
                 })
             },
             select: {
                 id: true, name: true, type: true, base: true, height: true, presentation: true, unitMeasure: true,
+                version: true,
                 ...(canReadCodes && inventorySkuLookupSelect(barcode, barcodePrefix)),
                 ...(canReadCodes && legacyCodes && {
                     supplierMaterials: {
@@ -56,7 +68,9 @@ export const findConsumablesForIssue = async ({
         data: page.data.map(({ internalSku, skuOverrides, supplierMaterials, ...material }) => {
             const stock = stockById.get(material.id);
             return {
-                id: material.id, material,
+                id: material.id, material, version: material.version,
+                isActive: Boolean(stock),
+                minStock: stock?._sum.minStock ?? 0,
                 currentStock: stock?._sum.currentStock ?? 0,
                 convertedQuantity: stock?._sum.convertedQuantity ?? 0,
                 ...(canReadCosts && { maxUnitCost: stock?._max.maxUnitCost ?? null }),

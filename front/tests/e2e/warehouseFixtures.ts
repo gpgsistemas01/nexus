@@ -18,30 +18,33 @@ export const mockWarehouse = async (
     route.fulfill({ json: { user: { ...user, permissions } } }),
   );
   await page.route('**/api/warehouse/**', async (route) => {
-    const path = new URL(route.request().url()).pathname;
+    const { pathname: path, searchParams } = new URL(route.request().url());
+    const consumable = options.consumableExample ? consumableMaterial : material;
     if (route.request().method() !== 'GET')
       return route.fulfill({ status: 500, json: { code: 'UNEXPECTED_TEST_WRITE' } });
     const data = path.endsWith('/material-templates')
       ? [template]
-      : path.endsWith('/consumables') && options.consumableExample
-        ? [consumableMaterial]
-        : path.endsWith('/materials') || path.endsWith('/consumables')
-          ? [
-              options.materialName
-                ? { ...material, material: { ...material.material, name: options.materialName } }
-                : material,
-            ]
-          : path.endsWith('/wastes')
-            ? [waste]
-            : path.endsWith('/suppliers')
-              ? [{ id: ids.supplier, tradeName: 'Proveedor Central' }]
-              : path.endsWith('/presentations')
-                ? [template.presentation]
-                : path.endsWith('/unit-measures')
-                  ? [template.unitMeasure]
-                  : path.endsWith('/reasons')
-                    ? [{ id: ids.reason, name: 'Conteo físico' }]
-                    : [];
+      : path.endsWith('/consumables') && searchParams.get('context') === 'summary'
+        ? [{ ...consumable, id: consumable.material.id, supplier: undefined }]
+        : path.endsWith('/consumables') && options.consumableExample
+          ? [consumableMaterial]
+          : path.endsWith('/materials') || path.endsWith('/consumables')
+            ? [
+                options.materialName
+                  ? { ...material, material: { ...material.material, name: options.materialName } }
+                  : material,
+              ]
+            : path.endsWith('/wastes')
+              ? [waste]
+              : path.endsWith('/suppliers')
+                ? [{ id: ids.supplier, tradeName: 'Proveedor Central' }]
+                : path.endsWith('/presentations')
+                  ? [template.presentation]
+                  : path.endsWith('/unit-measures')
+                    ? [template.unitMeasure]
+                    : path.endsWith('/reasons')
+                      ? [{ id: ids.reason, name: 'Conteo físico' }]
+                      : [];
     return route.fulfill({ json: pageOf<unknown>(data) });
   });
 };

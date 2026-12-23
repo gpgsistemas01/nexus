@@ -3,63 +3,169 @@ import { catalogs, entryId, mockCatalogs } from './catalogFixtures.js';
 import { chooseOption } from './warehouseFixtures.js';
 import { acknowledgeFormError } from '../helpers/formFeedback.js';
 
-test('artículos: imprime un libro de códigos de varias páginas para el proveedor elegido', async ({
+test('artículos: imprime un libro de códigos por familias con un SKU por consumible', async ({
   page,
 }) => {
   await mockCatalogs(page, ['material-catalogs:manage']);
-  let firstSku = 'NX-INV-000001';
+  const materialNames = [
+    ...Array.from({ length: 55 }, (_, index) => `Lona Front ${index + 1}`),
+    'Lona Backlite',
+    'Vinil estático',
+    'Vinil mate',
+    'Vinil de corte mate',
+    'Blanco vinil de corte',
+    'Vinil rojo',
+    'Rojo 032',
+    'Vinil de corte brillante',
+    'Lona mesh',
+    'Foamboard negro de 5 mm',
+    'Blanco foam board de 3 mm',
+    'PVC espumado gris',
+    'Acrílico cristal',
+    'Coroplast corrugado',
+    'Estireno blanco',
+  ];
+  const consumableNames = [
+    'Azul marino 032',
+    'CINTA DOBLE 3M CARA GRIS 1/2"',
+    'Cinta de empaque',
+    'Papel kraft',
+    'BROCA PARA CONCRETO 5/16"',
+    'BROCA PARA METAL 3/8"',
+    'CABLE PARA BOCINA 20',
+    'PINTURA VINILICA',
+    'TUBO CONDUIT PVC 1/2"',
+  ];
+  const labels = [...materialNames, ...consumableNames].map((name, index) => {
+    const isConsumable = index >= materialNames.length;
+    const generatedSku = `NX-${isConsumable ? 'ART' : 'INV'}-${String(index + 1).padStart(6, '0')}`;
+    return {
+      id: `11111111-1111-4111-8111-${String(index + 1).padStart(12, '0')}`,
+      generatedSku,
+      sku: generatedSku,
+      name,
+      type: isConsumable ? 'CONSUMABLE' : 'MATERIAL',
+      supplier: isConsumable ? null : 'Mextran',
+      presentation: 'ROLLO',
+      unitSymbol: 'm²',
+      base: '3.2',
+      height: '50',
+    };
+  });
+  const material = labels[0]!;
+  const consumable = labels[materialNames.length]!;
   await page.route('**/api/admin/catalogs/materials/barcode-directory/*', (route) => {
     expect(route.request().method()).toBe('PATCH');
-    expect(route.request().postDataJSON()).toEqual({
-      scope: 'offers',
-      expectedSku: 'NX-INV-000001',
-      suffix: 'LONA-MEX',
-    });
-    firstSku = 'NX-INV-LONA-MEX';
-    return route.fulfill({ json: { sku: firstSku } });
+    const body = route.request().postDataJSON();
+    const isArticle = body.expectedSku === consumable.generatedSku;
+    expect(body).toEqual(
+      isArticle
+        ? { scope: 'articles', expectedSku: consumable.generatedSku, suffix: 'AZUL-MARINO' }
+        : { scope: 'offers', expectedSku: material.generatedSku, suffix: 'LONA-MEX' },
+    );
+    const label = isArticle ? consumable : material;
+    label.sku = isArticle ? 'NX-ART-AZUL-MARINO' : 'NX-INV-LONA-MEX';
+    return route.fulfill({ json: { sku: label.sku } });
   });
   await page.route('**/api/admin/catalogs/materials/barcode-directory?**', (route) => {
     const query = new URL(route.request().url()).searchParams;
+    if (query.get('scope') === 'articles') {
+      expect(query.get('type')).toBe('CONSUMABLE');
+      expect(query.has('supplier')).toBe(false);
+      return route.fulfill({ json: { data: labels.filter((row) => row.type === 'CONSUMABLE') } });
+    }
+
     expect(query.get('scope')).toBe('offers');
     expect(query.get('supplier')).toBe('Mextran');
-    return route.fulfill({
-      json: {
-        data: Array.from({ length: 64 }, (_, index) => ({
-          id: `11111111-1111-4111-8111-${String(index + 1).padStart(12, '0')}`,
-          generatedSku: `NX-INV-${String(index + 1).padStart(6, '0')}`,
-          sku: index === 0 ? firstSku : `NX-INV-${String(index + 1).padStart(6, '0')}`,
-          name: `Lona Front ${index + 1}`,
-          type: 'MATERIAL',
-          supplier: 'Mextran',
-          presentation: 'ROLLO',
-          unitSymbol: 'm²',
-          base: '3.2',
-          height: '50',
-        })),
-      },
-    });
+    return route.fulfill({ json: { data: labels } });
   });
   await page.goto('/catalogos/materials');
   await page.getByRole('button', { name: 'Libro de códigos', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Libro de códigos' });
   await dialog.getByRole('textbox', { name: 'Proveedor' }).fill('Mextran');
   await dialog.getByRole('button', { name: 'Generar libro' }).click();
-  await expect(dialog.getByRole('status')).toContainText('64 códigos listos');
+  await expect(dialog.getByRole('status')).toContainText(`${labels.length} códigos listos`);
   await dialog.getByRole('combobox', { name: 'SKU interno para editar' }).fill('NX-INV-000001');
   await page.getByRole('option', { name: /NX-INV-000001.*Lona Front 1/ }).click();
   const suffix = dialog.getByRole('textbox', { name: 'Nuevo SKU interno' });
   await suffix.fill('LONA-MEX');
   await dialog.getByRole('button', { name: 'Guardar SKU', exact: true }).click();
   await expect(suffix).toHaveValue('LONA-MEX');
+  await expect(dialog.getByText('NX-INV-', { exact: true })).toBeVisible();
+  await dialog
+    .getByRole('combobox', { name: 'SKU interno para editar' })
+    .fill(consumable.generatedSku);
+  await page.getByRole('option', { name: /NX-ART-.*Azul marino/ }).click();
+  await expect(dialog.getByText('NX-ART-', { exact: true })).toBeVisible();
+  await suffix.fill('AZUL-MARINO');
+  await dialog.getByRole('button', { name: 'Guardar SKU', exact: true }).click();
   const print = dialog.getByRole('button', { name: 'Imprimir o guardar PDF' });
   await expect(print).toBeEnabled();
   await page.emulateMedia({ media: 'print' });
   const book = page.getByRole('region', { name: 'Libro de códigos para imprimir' });
   await expect(book.getByText('NX-INV-LONA-MEX', { exact: true })).toBeVisible();
-  await expect(book.getByText('NX-INV-000064', { exact: true })).toBeVisible();
-  await expect(book.getByText('Mextran', { exact: true })).toHaveCount(64);
-  await expect(book.locator('svg path')).toHaveCount(64);
-  const label = book.getByRole('listitem').first();
+  await expect(book.getByText('NX-ART-AZUL-MARINO', { exact: true })).toBeVisible();
+  await expect(book.getByText('Mextran', { exact: true })).toHaveCount(materialNames.length);
+  await expect(book.locator('svg path')).toHaveCount(labels.length);
+  for (const family of [
+    'Lona Front',
+    'Lona Backlite',
+    'Vinil',
+    'Vinil estático',
+    'Vinil mate',
+    'Vinil de corte',
+    'Lona Mesh',
+    'Foamboard',
+    'PVC espumado',
+    'Acrílico',
+    'Coroplast',
+    'Estireno',
+    'Cinta',
+    'Papel',
+    'Doble cara',
+    'Empaque',
+    'Kraft',
+    'Brocas',
+    'Concreto',
+    'Metal',
+    'Cable',
+    'Bocina',
+    'Pintura',
+    'Vinílica',
+    'Tubos',
+    'Conduit PVC',
+  ]) {
+    await expect(book.getByRole('heading', { name: family, exact: true })).toBeVisible();
+  }
+  await expect(
+    book.getByRole('region', { name: 'Lona Front', exact: true }).getByRole('listitem'),
+  ).toHaveCount(55);
+  await expect(
+    book.getByRole('region', { name: 'Lona Backlite', exact: true }).getByRole('listitem'),
+  ).toHaveCount(1);
+  await expect(
+    book.getByRole('region', { name: 'Foamboard', exact: true }).getByRole('listitem'),
+  ).toHaveCount(2);
+  const cutVinyl = book.getByRole('region', { name: 'Vinil de corte', exact: true });
+  await expect(cutVinyl.getByRole('heading', { name: 'Mate', exact: true })).toBeVisible();
+  await expect(cutVinyl.getByRole('heading', { name: 'Brillante', exact: true })).toBeVisible();
+  await expect(cutVinyl.getByRole('heading', { name: 'Blanco', exact: true })).toHaveCount(0);
+  await expect(cutVinyl.getByText('Blanco vinil de corte', { exact: true })).toBeVisible();
+  await expect(
+    book
+      .getByRole('region', { name: 'Materiales', exact: true })
+      .getByText('Rojo 032', { exact: true }),
+  ).toBeVisible();
+  await expect(
+    book
+      .getByRole('region', { name: 'Consumibles', exact: true })
+      .getByText('Azul marino 032', { exact: true }),
+  ).toBeVisible();
+  await expect(book.getByRole('heading', { name: 'Otros artículos', exact: true })).toHaveCount(0);
+  const label = book
+    .getByRole('region', { name: 'Lona Front', exact: true })
+    .getByRole('listitem')
+    .first();
   await expect(label).toContainText('Material · ROLLO · m²');
   const barcode = await label.locator('svg').evaluate((element) => {
     const svg = element as SVGSVGElement;
@@ -80,6 +186,20 @@ test('artículos: imprime un libro de códigos de varias páginas para el provee
   expect((await label.boundingBox())?.height).toBeLessThan(42 * pixelsPerMillimeter);
   const pdf = await page.pdf({ format: 'A4' });
   expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length).toBeGreaterThan(1);
+
+  await page.emulateMedia({ media: 'screen' });
+  await dialog.getByRole('combobox', { name: 'Códigos para', exact: true }).press('ArrowDown');
+  await page.getByRole('option', { name: 'Compras', exact: true }).click();
+  await dialog.getByRole('combobox', { name: 'Tipo de artículo', exact: true }).press('ArrowDown');
+  await page.getByRole('option', { name: 'Consumibles', exact: true }).click();
+  await expect(dialog.getByRole('textbox', { name: 'Proveedor' })).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Generar libro' }).click();
+  await expect(dialog.getByRole('status')).toContainText(
+    `${consumableNames.length} códigos listos`,
+  );
+  await page.emulateMedia({ media: 'print' });
+  await expect(book.getByText('NX-ART-AZUL-MARINO', { exact: true })).toBeVisible();
+  await expect(book.getByText('Mextran', { exact: true })).toHaveCount(0);
 });
 
 test('artículos: la unificación manual requiere el permiso específico', async ({ page }) => {

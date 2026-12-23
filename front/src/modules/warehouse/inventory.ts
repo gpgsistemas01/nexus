@@ -35,6 +35,7 @@ export interface InventoryRow {
 export interface InventoryQuery {
     search: string;
     supplierId: string;
+    stockSummary?: boolean;
     page: number;
     length: number;
     direction: 'asc' | 'desc';

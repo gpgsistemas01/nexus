@@ -2944,7 +2944,7 @@
       }
     }
   },
-  "ConsumableIssueStockList": {
+  "ConsumableBalanceList": {
     "type": "object",
     "required": [
       "data",
@@ -2965,6 +2965,9 @@
           "required": [
             "id",
             "material",
+            "version",
+            "isActive",
+            "minStock",
             "currentStock",
             "convertedQuantity"
           ],
@@ -2977,6 +2980,9 @@
               "type": "object",
               "description": "Artículo con nombre, presentación, unidad y medidas."
             },
+            "version": { "type": "integer" },
+            "isActive": { "type": "boolean", "description": "El artículo tiene al menos una oferta activa de un proveedor activo." },
+            "minStock": { "type": ["number", "string"], "description": "Suma de mínimos de ofertas y proveedores activos." },
             "currentStock": {
               "type": [
                 "number",

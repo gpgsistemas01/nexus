@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { PERMISSIONS } from '@nexus/permissions';
-import { defineAsyncComponent, onMounted, ref, shallowRef } from 'vue';
+import { computed, defineAsyncComponent, onMounted, ref, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 import { VAlert } from 'vuetify/components/VAlert';
 import { VBtn } from 'vuetify/components/VBtn';
@@ -62,6 +62,17 @@ const catalogEditor = shallowRef<CatalogTarget | null>(null);
 const directoryEditor = shallowRef<DirectoryTarget | null>(null);
 const isOpeningRelatedEditor = ref(false);
 const relatedEditorError = ref('');
+
+const isStockSummary = computed(() => query.stockSummary === true);
+const displayedRows = computed(() =>
+    props.resource === 'consumables'
+        ? rows.value.filter((row) => Boolean(row.supplierId) !== isStockSummary.value)
+        : rows.value,
+);
+
+const toggleConsumableView = () => {
+    inventory.applyQuery({ stockSummary: !isStockSummary.value, supplierId: '' });
+};
 
 const clearFilters = () => {
     inventory.suppliers.updateSearch('');
@@ -176,6 +187,7 @@ onMounted(() => {
         v-model:search="search"
         :supplier-id="query.supplierId"
         :can-filter-supplier="
+            !isStockSummary &&
             !!session.user.value?.permissions.includes(PERMISSIONS.SUPPLIERS_READ)
         "
         :is-loading="isLoading"
@@ -202,6 +214,13 @@ onMounted(() => {
         @refresh="inventory.load"
     >
         <template #actions>
+            <VBtn
+                v-if="resource === 'consumables' && permissions.canRead"
+                variant="outlined"
+                @click="toggleConsumableView"
+            >
+                {{ isStockSummary ? 'Por proveedor' : 'Stock general' }}
+            </VBtn>
             <VBtn
                 v-if="
                     permissions.canRead &&
@@ -232,7 +251,7 @@ onMounted(() => {
         </template>
         <InventoryTable
             v-if="permissions.canRead"
-            :rows="rows"
+            :rows="displayedRows"
             :permissions="permissions"
             :resource="resource"
             :total="total"

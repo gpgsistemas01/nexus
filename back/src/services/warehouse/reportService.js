@@ -1,6 +1,7 @@
 import { Prisma } from '../../../generated/prisma/client.ts';
 import { getMaterialDetailSpecification } from './materials/materialDocumentSnapshot.js';
 import { formatDateLongWithTime, toNumber, getReportMonthKey } from '../../utils/formattersUtils.js';
+import { findConsumableBalances } from './consumables/consumableService.js';
 import { findAllGoodsIssues } from "./goodsIssues/goodsIssueService.js";
 import { findAllWasteIssues } from "./wasteIssues/wasteIssueService.js";
 import { findAllSuppliers } from "./supplierService.js";
@@ -179,6 +180,23 @@ export const findWarehouseReportRows = async function* ({
         }
     })) {
         yield* mapMaterialRows(materials);
+    }
+};
+
+export const findConsumableSummaryReportRows = async function* ({
+    inventoryScope, search, orderDir, includeCosts
+}, tx) {
+    for await (const balances of findBatches({
+        query: {},
+        fetchPage: async ({ skip, take, cursor }) => (await findConsumableBalances({
+            skip, take, cursor, search, orderDir, canReadCosts: includeCosts,
+            onlyInStock: inventoryScope === 'inStock',
+            includeCounts: false
+        }, tx)).data
+    })) {
+        yield* mapMaterialRows(balances.map(balance => ({
+            ...balance, convertedQuantityRounded: roundConvertedQuantity(balance.convertedQuantity)
+        })));
     }
 };
 

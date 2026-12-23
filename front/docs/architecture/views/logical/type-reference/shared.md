@@ -38,7 +38,6 @@ Generado con `npm run docs:generate`. No editar manualmente.
 | `state` | `state: LookupState;` |
 | `error` | `error: string;` |
 | `isDisabled` | `isDisabled: boolean;` |
-| `hint` | `hint?: string;` |
 
 | Relación | Destino | Origen de la referencia |
 | --- | --- | --- |
@@ -47,7 +46,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## BarcodeLookup.defineEmits
 
-**Fuente:** [src/shared/components/BarcodeLookup.vue](../../../../../src/shared/components/BarcodeLookup.vue) · línea 13, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/shared/components/BarcodeLookup.vue](../../../../../src/shared/components/BarcodeLookup.vue) · línea 12, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |

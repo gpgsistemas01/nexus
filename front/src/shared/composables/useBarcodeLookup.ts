@@ -6,6 +6,8 @@ import { isRecord } from '../utils/isRecord.js';
 import { useDocumentRead } from './useDocumentRead.js';
 import { useRemoteLookup } from './useRemoteLookup.js';
 
+const isBarcodeText = (value: string) => /^[\x20-\x7e]+$/.test(value);
+
 const getLookupSku = (item?: LookupItem) => {
     const data = item?.data;
     const override = Array.isArray(data?.skuOverrides)
@@ -52,6 +54,7 @@ export const useBarcodeLookup = (options: {
         page: number,
         prefix: boolean,
         signal: AbortSignal,
+        search?: string,
     ) => Promise<PageResult<LookupItem>>;
     selected: () => LookupItem | undefined;
     enabled: () => boolean;
@@ -68,14 +71,22 @@ export const useBarcodeLookup = (options: {
 
             if (code.length < 2 || code.length > 200) return Promise.resolve(emptyPage);
 
-            return options.request(code, page, true, signal);
+            return options.request(
+                isBarcodeText(code) ? code : undefined,
+                page,
+                true,
+                signal,
+                code,
+            );
         },
         computed(options.enabled),
         { dependency: options.supplier && computed(options.supplier) },
     );
     const lookup = useDocumentRead({
         request: async (code, signal) => {
-            const { data, recordsFiltered } = await options.request(code, 1, false, signal);
+            const { data, recordsFiltered } = isBarcodeText(code)
+                ? await options.request(code, 1, false, signal)
+                : emptyPage;
             const [item] = data;
             if (recordsFiltered > 1 || data.length > 1)
                 throw new Error(

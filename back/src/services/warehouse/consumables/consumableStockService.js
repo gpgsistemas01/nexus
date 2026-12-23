@@ -9,7 +9,7 @@ export const summarizeConsumableOffers = ({ db, materialIds, includeStock = fals
     return db.supplierMaterial.groupBy({
         by: ['materialId'],
         where: { ...activeConsumableOffers, materialId: { in: materialIds } },
-        ...(includeStock && { _sum: { currentStock: true, convertedQuantity: true } }),
+        ...(includeStock && { _sum: { currentStock: true, convertedQuantity: true, minStock: true } }),
         ...(includeCost && { _max: { maxUnitCost: true } })
     });
 };

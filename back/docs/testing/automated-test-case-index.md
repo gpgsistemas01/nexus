@@ -163,7 +163,7 @@ Decisiones relevantes de `DP-MER-003` (todas parten de `WASTE_ALREADY_EXISTS`):
 
 | ID de diseño | Requisito / riesgo | Nivel y técnica | Condición y resultado esperado | Evidencia |
 | --- | --- | --- | --- | --- |
-| `DP-EXP-002` | Diferencias entre constructores Excel de las áreas. | Unitario e integración; particiones por contexto, sin filas, accesos múltiples, saldo cero y costos disponibles. | Se conservan encabezados, fórmulas, tipos y nombre común `reporte_<recurso>_MM_AAAA.xlsx`. En Salidas, los costos requieren permiso y el importe usa cantidad y costo unitario con redondeo hacia abajo al centavo. Las pruebas de Compras conservan el importe histórico y la precisión de cálculo a seis decimales. | `adminReportExcelTest.js`, `salesReportExcelTest.js`, `reportControllerTest.js`, `reportServiceTest.js`, `reportExcelUtilsTest.js`, `inventoryReportControllerDbTest.js`, `movementContextDbTest.js`. |
+| `DP-EXP-002` | Diferencias entre constructores Excel de las áreas. | Unitario e integración; particiones por contexto, sin filas, accesos múltiples, saldo cero y costos disponibles. | El resumen de consumibles comprueba una fila por artículo, saldos activos y exportación agrupada. Se conservan encabezados, fórmulas, tipos y nombre común `reporte_<recurso>_MM_AAAA.xlsx`. En Salidas, los costos requieren permiso y el importe usa cantidad y costo unitario con redondeo hacia abajo al centavo. Las pruebas de Compras conservan el importe histórico y la precisión de cálculo a seis decimales. | `adminReportExcelTest.js`, `salesReportExcelTest.js`, `reportControllerTest.js`, `reportServiceTest.js`, `reportExcelUtilsTest.js`, `inventoryReportControllerDbTest.js`, `movementContextDbTest.js`. |
 
 Las variaciones de la matriz de acceso se agrupan porque prueban la misma política con
 roles, áreas y operaciones distintas. El mismo criterio se usa para fronteras y
@@ -453,10 +453,11 @@ de espacios cubre `3 mm` y `3mm` en ambos sentidos y distingue `4mm` y `3cm`.
 
 Para `RF-CAT-035`, `inventoryInternalSkusDbTest.js` comprueba los SKU únicos de
 filas antiguas y nuevas, la continuidad al superar seis dígitos y la conservación
-de claves, versiones, costos y saldos. `catalogControllersDbTest.js` verifica la
-lectura por artículo y oferta, sus filtros y la estabilidad después de corregir
-el nombre. `catalogs.spec.ts` comprueba la impresión en varias páginas y verifica
-que el formato compacto conserva las dimensiones de las barras y los márgenes blancos.
+de claves, versiones, costos y saldos. `catalogControllersDbTest.js` verifica los
+filtros y una única etiqueta por consumible en ambas vistas, aunque tenga varias
+ofertas. `goodsIssueControllerDbTest.js` comprueba que ese SKU se resuelve en
+Compras con distintos proveedores y en Salidas. `catalogs.spec.ts` cubre las
+familias, la impresión en varias páginas y las dimensiones y márgenes de las barras.
 
 Para la edición de `RF-CAT-035`, `operationalAccessDbTest.js` comprueba acceso de
 Almacén y Sistemas, rechazo a perfiles operativos, conflictos y lectura de

@@ -54,6 +54,7 @@ export const useInventory = (
                   : permissions.canWrite;
         if (
             !allowed ||
+            (list.query.stockSummary && target.action !== 'create') ||
             (target.action === 'delete' && (!target.row?.canDelete || resource === 'wastes'))
         )
             return;
