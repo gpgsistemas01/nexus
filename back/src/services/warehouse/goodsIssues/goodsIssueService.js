@@ -2,7 +2,7 @@ import { supplyGoodsIssue } from './goodsIssueDetailService.js';
 import { buildInitialIssueSupplyDetails } from '../issues/issueSupplyRules.js';
 import { PERMISSIONS } from '../../../shared/constants/permissions.js';
 import { findPage } from '../../../repository/paginationRepository.js';
-import { withIssueReturnConditions } from '../../../repository/warehouse/issueDetailRepository.js';
+import { withIssueReturnConditions, withConsumableIssueValuation } from '../../../repository/warehouse/issueDetailRepository.js';
 import {
     GoodsIssueNotFound,
     GoodsIssueRequesterPersonNotFound,
@@ -65,6 +65,7 @@ export const findAllGoodsIssues = async ({
     accesses = [],
     includeCounts = true,
     includeDetails = true,
+    includeCosts = false,
     includeReturnCondition = false,
     id = null
 }) => {
@@ -142,7 +143,10 @@ export const findAllGoodsIssues = async ({
             }
         }
     });
-    return includeReturnCondition ? withIssueReturnConditions({ db, page }) : page;
+    const valuedPage = type === MATERIAL_TYPES.CONSUMABLE && includeDetails && includeCosts
+        ? await withConsumableIssueValuation({ db, page })
+        : page;
+    return includeReturnCondition ? withIssueReturnConditions({ db, page: valuedPage }) : valuedPage;
 };
 
 export const createGoodsIssue = async ({ goodsIssueDto, type = MATERIAL_TYPES.MATERIAL, accesses = [], userId }) => {

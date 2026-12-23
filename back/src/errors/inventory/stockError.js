@@ -19,12 +19,10 @@ export class GoodsIssueInsufficientStock extends AppError {
             ? ` (${ base } x ${ height })`
             : '';
 
-        const supplier = supplierName
-            ? supplierName
-            : '';
+        const supplier = supplierName ? ` y proveedor: ${supplierName}` : '';
 
         super(
-            `Stock insuficiente para realizar la salida con el material: ${ materialName } (${ dimensions }) y proveedor: ${ supplier }`,
+            `Stock insuficiente para realizar la salida con el material: ${ materialName }${ dimensions }${ supplier }`,
             'GOODS_ISSUE_INSUFFICIENT_STOCK',
             409
         );

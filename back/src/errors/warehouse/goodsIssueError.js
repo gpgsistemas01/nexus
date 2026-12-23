@@ -73,6 +73,13 @@ export class GoodsIssueReturnStatusConflict extends AppError {
     }
 }
 
+export class GoodsIssueReturnUnverifiedSupplierConflict extends AppError {
+    constructor() {
+        super('El saldo de esta entrega histórica no tiene un proveedor de origen registrado para devolverlo a existencias.',
+            'GOODS_ISSUE_RETURN_UNVERIFIED_SUPPLIER', 409);
+    }
+}
+
 export class GoodsIssueReturnDatabaseError extends AppError {
 
     constructor () {

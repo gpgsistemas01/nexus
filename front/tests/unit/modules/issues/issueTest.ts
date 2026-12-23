@@ -293,7 +293,8 @@ describe('salidas Vue: contratos y modos', () => {
         : { ...material, material: { ...material.material, presentation }, currentStock };
     const option = mapIssueItemOption(row, resource, true);
     expect(option.subtitle).toBe(subtitle);
-    expect(option.title).toContain('Proveedor: Proveedor Central');
+    if (resource === 'consumables') expect(option.title).not.toContain('Proveedor:');
+    else expect(option.title).toContain('Proveedor: Proveedor Central');
     expect(mapIssueItemOption(row, resource).subtitle).toBeUndefined();
   });
 
@@ -552,7 +553,9 @@ describe('salidas Vue: contratos y modos', () => {
   it.each(['materials', 'consumables'] as const)(
     'opciones de %s admiten inventario sin type y rechazan contradicciones explícitas',
     (resource) => {
-      expect(mapIssueItemOption(material, resource).id).toBe(`${ids.material}:${ids.supplier}`);
+      expect(mapIssueItemOption(material, resource).id).toBe(
+        resource === 'materials' ? `${ids.material}:${ids.supplier}` : ids.material,
+      );
       expect(() =>
         mapIssueItemOption(
           {
@@ -567,6 +570,40 @@ describe('salidas Vue: contratos y modos', () => {
       ).toThrow();
     },
   );
+  it('redondea hacia abajo los importes de salida sin perder un centavo exacto', () => {
+    const line = {
+      ...document().details[0]!,
+      quantity: 2,
+      suppliedQuantity: 1,
+      convertedQuantity: 1,
+      maxUnitCost: 2.019,
+    };
+    expect(getIssueDetailAmounts(line)).toEqual({ requested: 2.01, delivered: 1 });
+    expect(getIssueDetailAmounts({ ...line, maxUnitCost: 0.58 })).toEqual({
+      requested: 0.58,
+      delivered: 0.29,
+    });
+  });
+  it('crea una partida general de consumible y aplica el monto neto del servidor', () => {
+    const option = mapIssueItemOption(
+      { material: material.material, currentStock: 11 },
+      'consumables',
+    );
+    const line = createIssueDetailDraft(option, 2, 'consumables');
+    const values = { ...createInitialIssueValues(document()), details: [line] };
+
+    expect(mapIssueFormToRequest(values, 'consumables', 'create').details).toEqual([
+      { materialId: ids.material, quantity: 2 },
+    ]);
+    expect(
+      getIssueDetailAmounts({
+        ...line,
+        maxUnitCost: 10,
+        suppliedQuantity: 1,
+        deliveredAmount: 1500,
+      }),
+    ).toEqual({ requested: 2000, delivered: 1500 });
+  });
   it('cada modo envía sólo campos de su operación y no saldos calculados', () => {
     const values = createInitialIssueValues(document());
     expect(values.requestDate).toBe('2026-10-22T12:30');

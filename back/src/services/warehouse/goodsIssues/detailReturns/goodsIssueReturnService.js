@@ -1,3 +1,4 @@
+import { lockMaterialIdentities, lockSupplierMaterialsForIssue } from '../../../../repository/warehouse/stockLockRepository.js';
 import { lockGoodsIssue } from '../../../../repository/warehouse/documentLockRepository.js';
 import { assertHistoricalPhysicalReturn } from '../../issues/historicalReturnRules.js';
 import { resolveIssueReturnAllocations } from '../../issues/issueReturnAllocationService.js';
@@ -6,7 +7,8 @@ import {
     GoodsIssueDetailNotFound,
     GoodsIssueReturnDatabaseError,
     GoodsIssueReturnQuantityConflict,
-    GoodsIssueReturnStatusConflict
+    GoodsIssueReturnStatusConflict,
+    GoodsIssueReturnUnverifiedSupplierConflict
 } from '../../../../errors/warehouse/goodsIssueError.js';
 import { canReturnFromFulfillmentStatus, FULFILLMENT_STATUS_NAMES, GOODS_ISSUE_STATUS_NAMES } from '../../../../shared/constants/fulfillmentStatuses.js';
 import { INVENTORY_MOVEMENT_TYPES } from '../../../../constants/inventory.js';
@@ -73,25 +75,48 @@ export const returnGoodsIssueDetail = async ({ id, detailId, returnDto, userId, 
                 throw new GoodsIssueReturnQuantityConflict();
             }
 
+            const pricedSources = isStrip ? [] : await findAvailableGoodsIssueSources({ tx, issueDetailId: detail.id });
+            const verifiedQuantity = detail.supplierId
+                ? availableReturnQuantity
+                : normalizeDecimal(pricedSources.reduce((sum, source) => sum + Number(source.quantity), 0));
+            if (!detail.supplierId && requestedReturnQuantity > verifiedQuantity) {
+                throw new GoodsIssueReturnUnverifiedSupplierConflict();
+            }
             const returnAllocations = isStrip ? [] : resolveIssueReturnAllocations({
-                pricedSources: await findAvailableGoodsIssueSources({ tx, issueDetailId: detail.id }),
-                availableQuantity: availableReturnQuantity,
+                pricedSources,
+                availableQuantity: verifiedQuantity,
                 returnQuantity: requestedReturnQuantity,
                 sourceMovementDetailId: returnDto.sourceMovementDetailId
             });
+            const stockEntry = {
+                materialId: detail.materialId,
+                goodsIssueDetailId: detail.id,
+                materialSpecification: detail.materialSpecification
+            };
+            let entries;
+            if (detail.supplierId) {
+                entries = [{ ...stockEntry, supplierId: detail.supplierId, quantity: requestedReturnQuantity, returnAllocations }];
+            } else {
+                if (!returnAllocations.length) throw new GoodsIssueReturnUnverifiedSupplierConflict();
+                const sourceById = new Map(pricedSources.map(source => [source.id, source]));
+                entries = returnAllocations.map(allocation => {
+                    const source = sourceById.get(allocation.sourceMovementDetailId);
+                    return {
+                        ...stockEntry,
+                        supplierId: source.supplierId,
+                        quantity: allocation.quantity.toNumber(),
+                        returnAllocations: [allocation]
+                    };
+                });
+                await lockMaterialIdentities({ tx, materialIds: [detail.materialId] });
+                await lockSupplierMaterialsForIssue({ tx, pairs: entries, supplyImmediately: true });
+            }
             const movement = isStrip ? await returnGoodsIssueStrip({
                 tx, detail, goodsIssueId: id, sourceMovementDetailId: returnDto.sourceMovementDetailId
             }) : await applyInventoryMovement({
                 tx,
                 reference: { goodsIssueId: id },
-                details: [{
-                    materialId: detail.materialId,
-                    supplierId: detail.supplierId,
-                    goodsIssueDetailId: detail.id,
-                    materialSpecification: detail.materialSpecification,
-                    quantity: requestedReturnQuantity,
-                    returnAllocations
-                }],
+                details: entries,
                 movementType: INVENTORY_MOVEMENT_TYPES.ENTRY
             });
             const updatedDetail = await tx.goodsIssueDetail.update({
@@ -109,6 +134,7 @@ export const returnGoodsIssueDetail = async ({ id, detailId, returnDto, userId, 
                     goodsIssueId: id,
                     goodsIssueDetailId: detail.id,
                     movementDetailId: movement.details[0]?.id || null,
+                    ...(!detail.supplierId && { movementId: movement.id }),
                     returnedById: userId,
                     materialId: detail.materialId,
                     materialName: detail.materialName,

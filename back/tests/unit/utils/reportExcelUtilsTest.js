@@ -86,10 +86,11 @@ describe('generación progresiva de reportes Excel', () => {
 
   it('escribe costos numéricos y deja vacío el costo de proyecto cuando falta cantidad o costo', async () => {
     const data = buildIssueReportData([
-      { projectConvertedQuantity: 10, maxUnitCost: 1.234567, projectCost: 12.35 },
+      { projectConvertedQuantity: 10, maxUnitCost: 1.234567, projectCost: 12.34 },
       { projectConvertedQuantity: null, maxUnitCost: 1.234567 },
       { projectConvertedQuantity: 10, maxUnitCost: null },
-      { projectConvertedQuantity: 5, maxUnitCost: 2.015, projectCost: 10.08 }
+      { projectConvertedQuantity: 5, maxUnitCost: 2.015, projectCost: 10.07 },
+      { projectConvertedQuantity: 5, maxUnitCost: 2.015, projectUnitCost: 1.5, projectCost: 7.5 }
     ], { includeCosts: true });
     const { response, operation } = await exportData(data);
     await operation;
@@ -98,10 +99,11 @@ describe('generación progresiva de reportes Excel', () => {
     expect(sheet.getCell('X1').value).toBe('Costo unitario de conversión');
     expect(sheet.getCell('Y1').value).toBe('Costo de proyecto');
     expect(sheet.getCell('X2').value).toBe(1.234567);
-    expect(sheet.getCell('Y2').value).toEqual({ formula: 'ROUND(Q2*X2,2)', result: 12.35 });
+    expect(sheet.getCell('Y2').value).toEqual({ formula: 'ROUNDDOWN(Q2*X2,2)', result: 12.34 });
     expect(sheet.getCell('Y3').value).toBeNull();
     expect(sheet.getCell('Y4').value).toBeNull();
-    expect(sheet.getCell('Y5').value).toEqual({ formula: 'ROUND(Q5*X5,2)', result: 10.08 });
+    expect(sheet.getCell('Y5').value).toEqual({ formula: 'ROUNDDOWN(Q5*X5,2)', result: 10.07 });
+    expect(sheet.getCell('Y6').value).toBe(7.5);
   });
 
   it('aísla dos descargas simultáneas con el mismo nombre de archivo', async () => {
@@ -189,7 +191,7 @@ describe('totales mensuales de compras', () => {
       const { sheet } = await readExcelReport(response.body, month);
       expect(sheet.getCell('I2').value).toBe(index + 2);
       expect(sheet.getCell('B6').value).toBe((index + 2) * 10);
-      expect(sheet.getCell('O2').formula).toBe('I2*N2');
+      expect(sheet.getCell('O2').formula).toBe('ROUNDDOWN(I2*N2,6)');
     }
     expect(await readdir(paths.root)).toEqual([]);
   });
@@ -220,7 +222,7 @@ describe('totales mensuales de compras', () => {
     expect(workbook.getWorksheet('2026-02').rowCount).toBe(2);
     for (const sheet of workbook.worksheets) {
       expect(sheet.getCell('R2').formula).toBe('ROUND(ROUND(O2,2)-ROUND(Q2,2),2)');
-      expect(sheet.getCell('Y2').value).toEqual({ formula: 'ROUND(Q2*X2,2)', result: 24 });
+      expect(sheet.getCell('Y2').value).toEqual({ formula: 'ROUNDDOWN(Q2*X2,2)', result: 24 });
     }
     expect(workbook.getWorksheet('2026-01').getCell('R3').formula).toBe('ROUND(ROUND(O3,2)-ROUND(Q3,2),2)');
     expect(await readdir(paths.root)).toEqual([]);
@@ -245,8 +247,12 @@ describe('totales mensuales de compras', () => {
 it('Excel conserva el modo total y calcula el costo unitario con la cantidad comprada', async () => {
   const { buildGoodsReceiptReportData } = await import('../../../src/utils/reports/warehouseReportExcel.js');
   const rows = await Array.fromAsync(buildGoodsReceiptReportData([{ quantity: 10, costPerUnitType: 500,
-    costIsTotal: true, convertedQuantity: 30, conversionUnitCost: 50, netPurchaseAmount: 500, grossPurchaseAmount: 580 }]));
-  expect(rows[1][12]).toEqual({ formula: 'IFERROR(N2/I2,0)', result: 50 });
-  expect(rows[1][14]).toEqual({ formula: 'N2', result: 500 });
+    costIsTotal: true, convertedQuantity: 30, conversionUnitCost: 50, netPurchaseAmount: 500, grossPurchaseAmount: 580 }, {
+    quantity: 2, costPerUnitType: 100.123456, costIsTotal: true, costTotalByArea: true,
+    convertedQuantity: 21.23, conversionUnitCost: 4.715242, netPurchaseAmount: 100.123456, grossPurchaseAmount: 116.143209
+  }]));
+  expect(rows[1][12]).toEqual({ formula: 'ROUNDDOWN(IFERROR(N2/I2,0),6)', result: 50 });
+  expect(rows[1][14]).toEqual(500);
   expect(rows[1][16]).toBe('Total del detalle');
+  expect(rows[2].slice(12, 16)).toEqual([4.715242, 100.123456, 100.123456, 116.143209]);
 });

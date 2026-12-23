@@ -28,7 +28,7 @@ export const mapIssueFormToRequest = (
                 ? { wasteId: row.itemId }
                 : {
                       materialId: row.itemId,
-                      supplierId: row.supplierId,
+                      ...(resource === 'materials' && { supplierId: row.supplierId }),
                       ...(resource === 'materials' &&
                           row.rollGroup != null && { rollGroup: row.rollGroup }),
                   }),

@@ -223,12 +223,16 @@ export const validateGoodsReceiptDetailsArray = details => {
     return null;
 };
 
-export const validateGoodsIssueDetailsArray = details => {
+export const validateGoodsIssueDetailsArray = (details, requireSupplier = true) => {
     if (!Array.isArray(details) || !details.length) return 'La lista de detalles debe contener al menos un material.';
     for (const detail of details) {
-        if (!detail || typeof detail !== 'object' || Array.isArray(detail)) return 'Cada detalle debe contener material, proveedor y cantidad.';
+        if (!detail || typeof detail !== 'object' || Array.isArray(detail)) {
+            return requireSupplier
+                ? 'Cada detalle debe contener material, proveedor y cantidad.'
+                : 'Cada detalle debe contener consumible y cantidad.';
+        }
         const error = validateUUID(detail.materialId, 'El material')
-            || validateUUID(detail.supplierId, 'El proveedor')
+            || (requireSupplier && validateUUID(detail.supplierId, 'El proveedor'))
             || validateNumber(detail.quantity, 'La cantidad', { minimum: DECIMAL_INPUT_FORMAT.minimumPositive });
         if (error) return error;
     }

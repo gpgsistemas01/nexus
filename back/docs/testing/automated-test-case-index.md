@@ -163,7 +163,7 @@ Decisiones relevantes de `DP-MER-003` (todas parten de `WASTE_ALREADY_EXISTS`):
 
 | ID de diseño | Requisito / riesgo | Nivel y técnica | Condición y resultado esperado | Evidencia |
 | --- | --- | --- | --- | --- |
-| `DP-EXP-002` | Diferencias entre constructores Excel de las áreas. | Unitario e integración; particiones por contexto, sin filas, accesos múltiples, saldo cero y costos disponibles. | Se conservan encabezados, fórmulas, tipos y nombre común `reporte_<recurso>_MM_AAAA.xlsx`. En Salidas, los costos requieren permiso y el importe usa cantidad y costo unitario con redondeo al centavo. | `adminReportExcelTest.js`, `salesReportExcelTest.js`, `reportControllerTest.js`, `reportServiceTest.js`, `reportExcelUtilsTest.js`, `inventoryReportControllerDbTest.js`, `movementContextDbTest.js`. |
+| `DP-EXP-002` | Diferencias entre constructores Excel de las áreas. | Unitario e integración; particiones por contexto, sin filas, accesos múltiples, saldo cero y costos disponibles. | Se conservan encabezados, fórmulas, tipos y nombre común `reporte_<recurso>_MM_AAAA.xlsx`. En Salidas, los costos requieren permiso y el importe usa cantidad y costo unitario con redondeo hacia abajo al centavo. Las pruebas de Compras conservan el importe histórico y la precisión de cálculo a seis decimales. | `adminReportExcelTest.js`, `salesReportExcelTest.js`, `reportControllerTest.js`, `reportServiceTest.js`, `reportExcelUtilsTest.js`, `inventoryReportControllerDbTest.js`, `movementContextDbTest.js`. |
 
 Las variaciones de la matriz de acceso se agrupan porque prueban la misma política con
 roles, áreas y operaciones distintas. El mismo criterio se usa para fronteras y
@@ -429,6 +429,11 @@ El catálogo cubre edición completa sin proveedor, bloqueo al vincularlo y vers
 | --- | --- | --- | --- | --- |
 | `DP-ISS-010` | `RF-ISS-004`, `RF-WST-002`: alta sin descuento, descuento parcial o surtido desde área operativa. | HTTP/Prisma; decisiones por permiso, opción y existencia suficiente/insuficiente; fracción de merma y conversión con más de dos decimales. | Alta y surtido completos en una transacción. Si se omite Cantidad de proyecto, persiste la conversión redondeada a dos decimales. Falta de stock revierte documento y movimientos. Permiso insuficiente devuelve 403 sin escrituras. Sin opción conserva pendiente. | `CP-INT-ISS-010` |
 
+`CP-INT-ISS-011` valida `RF-ISS-002/003/004` en `goodsIssueControllerDbTest.js`.
+Cubre stock agregado con paginación, SKU de artículo y de oferta, exclusión de
+inactivos, valoración en surtido, devoluciones por origen y competencia entre dos
+salidas. `detailEntry.spec.ts` verifica la captura por nombre y por SKU.
+
 `CP-INT-ISS-010` usa las fixtures privadas de `goodsIssueControllerDbTest.js` y
 `wasteIssueControllerDbTest.js`: Almacén y Sistemas surten al crear; un área
 operativa no puede forzarlo. Comprueba documento, saldo, cantidad entregada y
@@ -450,7 +455,8 @@ Para `RF-CAT-035`, `inventoryInternalSkusDbTest.js` comprueba los SKU únicos de
 filas antiguas y nuevas, la continuidad al superar seis dígitos y la conservación
 de claves, versiones, costos y saldos. `catalogControllersDbTest.js` verifica la
 lectura por artículo y oferta, sus filtros y la estabilidad después de corregir
-el nombre. `catalogs.spec.ts` comprueba la impresión en varias páginas.
+el nombre. `catalogs.spec.ts` comprueba la impresión en varias páginas y verifica
+que el formato compacto conserva las dimensiones de las barras y los márgenes blancos.
 
 Para la edición de `RF-CAT-035`, `operationalAccessDbTest.js` comprueba acceso de
 Almacén y Sistemas, rechazo a perfiles operativos, conflictos y lectura de

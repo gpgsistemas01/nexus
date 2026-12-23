@@ -13,9 +13,11 @@ Pulse **Buscar** para ver las coincidencias desde la primera página y use
 
 ## Libro de códigos
 
-1. Pulse **Libro de códigos** y elija **Compras · Artículo** para incluir el SKU NX-ART o **Salidas · Artículo y proveedor** para listar el SKU NX-INV de cada oferta activa.
-2. Filtre por tipo y nombre del artículo. En la vista de Salidas también puede filtrar por proveedor.
+1. Pulse **Libro de códigos**. Use **Por artículo** (NX-ART) para Compras y Salidas de consumibles. Use **Por oferta** (NX-INV) para Salidas de materiales.
+2. Filtre por tipo y nombre del artículo. En la vista por oferta también puede filtrar por proveedor.
 3. Pulse **Generar libro** y luego **Imprimir o guardar PDF**. El libro muestra el SKU en texto y en Code 128, junto al nombre, las medidas y el proveedor cuando corresponde.
+
+Imprima al 100 % para conservar el tamaño de las barras y su margen blanco.
 
 Genere el libro de nuevo si cambia el catálogo. El stock se consulta en Nexus y no se imprime en el libro. Los SKU se conservan al reimprimir. Después de unificar artículos, regenere las páginas de las ofertas afectadas.
 

@@ -136,6 +136,58 @@ test('salidas: el SKU interno sincroniza el nombre, el proveedor y la fila', asy
   expect(writes).toEqual([]);
 });
 
+test('salidas de consumibles: selecciona por artículo y muestra el stock total', async ({
+  page,
+}) => {
+  await mockIssues(page);
+  const consumable = {
+    id: material.material.id,
+    material: {
+      ...material.material,
+      type: 'CONSUMABLE',
+      name: 'Cinta',
+      base: null,
+      height: null,
+      presentation: { name: 'PIEZA' },
+    },
+    internalSku: 'NX-ART-000020',
+    currentStock: '11',
+  };
+  await page.route('**/api/warehouse/consumables?**', (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    expect(query.get('context')).toBe('issues');
+    expect(query.get('onlyInStock')).toBe('true');
+    return route.fulfill({
+      json: pageOf(
+        !query.has('barcode') || query.get('barcode') === consumable.internalSku
+          ? [consumable]
+          : [],
+      ),
+    });
+  });
+  await page.goto('/salidas/consumibles');
+  await page.getByRole('button', { name: 'Nueva salida', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Registrar salida', exact: true });
+  const field = dialog.getByRole('combobox', { name: 'Consumible', exact: true });
+  const code = dialog.getByRole('combobox', { name: 'SKU / Código', exact: true });
+  await field.click();
+  const options = page.getByRole('listbox', { name: 'Consumible' }).getByRole('option');
+  await expect(options).toHaveCount(1);
+  await expect(options.first()).toHaveText(/Cinta.*Stock: 11 piezas/);
+  await options.first().click();
+  await expect(code).toHaveValue(consumable.internalSku);
+  const quantity = dialog.getByLabel('Cantidad', { exact: true });
+  await quantity.fill('3');
+  await dialog.getByRole('button', { name: 'Agregar', exact: true }).click();
+  await code.fill(consumable.internalSku);
+  await code.press('Enter');
+  await expect(quantity).toBeFocused();
+  await quantity.fill('4');
+  await dialog.getByRole('button', { name: 'Agregar', exact: true }).click();
+  await expect(dialog.getByRole('cell', { name: 'Cinta', exact: true })).toHaveCount(1);
+  await expect(dialog.getByRole('cell', { name: '7', exact: true }).first()).toBeVisible();
+});
+
 test(
   'detalles: captura de compra alineada conserva valores al cambiar de móvil a escritorio',
   { tag: '@essential' },

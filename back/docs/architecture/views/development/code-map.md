@@ -18,7 +18,7 @@ flowchart LR
     controllers["controllers (38 módulos)"] --> errors["errors (25 módulos)"]
     controllers["controllers (38 módulos)"] --> messages["messages (1 módulos)"]
     controllers["controllers (38 módulos)"] --> middleware["middleware (6 módulos)"]
-    controllers["controllers (38 módulos)"] --> services["services (96 módulos)"]
+    controllers["controllers (38 módulos)"] --> services["services (97 módulos)"]
     controllers["controllers (38 módulos)"] --> shared["shared (26 módulos)"]
     controllers["controllers (38 módulos)"] --> utils["utils (14 módulos)"]
     dtos["dtos (13 módulos)"] --> shared["shared (26 módulos)"]
@@ -28,7 +28,7 @@ flowchart LR
     messages["messages (1 módulos)"] --> shared["shared (26 módulos)"]
     middleware["middleware (6 módulos)"] --> errors["errors (25 módulos)"]
     middleware["middleware (6 módulos)"] --> messages["messages (1 módulos)"]
-    middleware["middleware (6 módulos)"] --> services["services (96 módulos)"]
+    middleware["middleware (6 módulos)"] --> services["services (97 módulos)"]
     middleware["middleware (6 módulos)"] --> shared["shared (26 módulos)"]
     middleware["middleware (6 módulos)"] --> utils["utils (14 módulos)"]
     repository["repository (12 módulos)"] --> constants["constants (11 módulos)"]
@@ -37,23 +37,23 @@ flowchart LR
     repository["repository (12 módulos)"] --> shared["shared (26 módulos)"]
     routes["routes (38 módulos)"] --> controllers["controllers (38 módulos)"]
     routes["routes (38 módulos)"] --> middleware["middleware (6 módulos)"]
-    routes["routes (38 módulos)"] --> services["services (96 módulos)"]
+    routes["routes (38 módulos)"] --> services["services (97 módulos)"]
     routes["routes (38 módulos)"] --> shared["shared (26 módulos)"]
     routes["routes (38 módulos)"] --> utils["utils (14 módulos)"]
     routes["routes (38 módulos)"] --> validators["validators (18 módulos)"]
-    services["services (96 módulos)"] --> constants["constants (11 módulos)"]
-    services["services (96 módulos)"] --> dtos["dtos (13 módulos)"]
-    services["services (96 módulos)"] --> errors["errors (25 módulos)"]
-    services["services (96 módulos)"] --> lib["lib (3 módulos)"]
-    services["services (96 módulos)"] --> messages["messages (1 módulos)"]
-    services["services (96 módulos)"] --> repository["repository (12 módulos)"]
-    services["services (96 módulos)"] --> shared["shared (26 módulos)"]
-    services["services (96 módulos)"] --> utils["utils (14 módulos)"]
-    services["services (96 módulos)"] --> validators["validators (18 módulos)"]
+    services["services (97 módulos)"] --> constants["constants (11 módulos)"]
+    services["services (97 módulos)"] --> dtos["dtos (13 módulos)"]
+    services["services (97 módulos)"] --> errors["errors (25 módulos)"]
+    services["services (97 módulos)"] --> lib["lib (3 módulos)"]
+    services["services (97 módulos)"] --> messages["messages (1 módulos)"]
+    services["services (97 módulos)"] --> repository["repository (12 módulos)"]
+    services["services (97 módulos)"] --> shared["shared (26 módulos)"]
+    services["services (97 módulos)"] --> utils["utils (14 módulos)"]
+    services["services (97 módulos)"] --> validators["validators (18 módulos)"]
     utils["utils (14 módulos)"] --> constants["constants (11 módulos)"]
     utils["utils (14 módulos)"] --> errors["errors (25 módulos)"]
     utils["utils (14 módulos)"] --> messages["messages (1 módulos)"]
-    utils["utils (14 módulos)"] --> services["services (96 módulos)"]
+    utils["utils (14 módulos)"] --> services["services (97 módulos)"]
     utils["utils (14 módulos)"] --> shared["shared (26 módulos)"]
     validators["validators (18 módulos)"] --> constants["constants (11 módulos)"]
     validators["validators (18 módulos)"] --> messages["messages (1 módulos)"]
@@ -279,7 +279,8 @@ sólo cuando aportan información que el código no expresa por sí mismo.
 | [`src/services/sales/reportService.js`](../../../../src/services/sales/reportService.js) | `findClientReportRows` |
 | [`src/services/serviceErrorHandler.js`](../../../../src/services/serviceErrorHandler.js) | `executeServiceOperation`, `handleServiceError`, `resolveServiceError` |
 | [`src/services/warehouse/adjustmentService.js`](../../../../src/services/warehouse/adjustmentService.js) | `calculateStockAdjustmentValues`, `createMaterialStockAdjustmentDocuments`, `createStockAdjustment` |
-| [`src/services/warehouse/consumables/consumableService.js`](../../../../src/services/warehouse/consumables/consumableService.js) | `createConsumable`, `deleteConsumable`, `findAllConsumables`, `updateConsumable`, `updateConsumableStock` |
+| [`src/services/warehouse/consumables/consumableService.js`](../../../../src/services/warehouse/consumables/consumableService.js) | `createConsumable`, `deleteConsumable`, `findAllConsumables`, `findConsumablesForIssue`, `updateConsumable`, `updateConsumableStock` |
+| [`src/services/warehouse/consumables/consumableStockService.js`](../../../../src/services/warehouse/consumables/consumableStockService.js) | `activeConsumableOffers`, `allocateConsumableIssueStock`, `summarizeConsumableOffers` |
 | [`src/services/warehouse/fulfillmentStatusService.js`](../../../../src/services/warehouse/fulfillmentStatusService.js) | `findAllFulfillmentStatuses`, `findFulfillmentStatusIdByName`, `findFulfillmentStatusIdsByName` |
 | [`src/services/warehouse/goodsIssues/consumables/consumableGoodsIssueService.js`](../../../../src/services/warehouse/goodsIssues/consumables/consumableGoodsIssueService.js) | `appendConsumableGoodsIssueDetails`, `createConsumableGoodsIssue`, `findAllConsumableGoodsIssues`, `findConsumableGoodsIssueReportRows`, `returnConsumableGoodsIssueDetail`, `updateConsumableGoodsIssue`, `updateConsumableGoodsIssueDetails`, `updateConsumableGoodsIssueHeader` |
 | [`src/services/warehouse/goodsIssues/detailReturns/goodsIssueReturnService.js`](../../../../src/services/warehouse/goodsIssues/detailReturns/goodsIssueReturnService.js) | `returnGoodsIssueDetail` |

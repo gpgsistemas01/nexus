@@ -124,8 +124,8 @@ const print = () => {
             v-model="scope"
             label="Códigos para"
             :items="[
-                { title: 'Salidas · Artículo y proveedor', value: 'offers' },
-                { title: 'Compras · Artículo', value: 'articles' },
+                { title: 'Por oferta · Artículo y proveedor', value: 'offers' },
+                { title: 'Por artículo · Compras y salidas de consumibles', value: 'articles' },
             ]"
             density="compact"
             hide-details
@@ -216,7 +216,7 @@ const print = () => {
             aria-label="Libro de códigos para imprimir"
         >
             <header>
-                <h1>Libro de códigos de {{ scope === 'offers' ? 'Salidas' : 'Compras' }}</h1>
+                <h1>Libro de códigos {{ scope === 'offers' ? 'por oferta' : 'por artículo' }}</h1>
                 <p>{{ generatedAt }} · {{ labels.length }} códigos</p>
             </header>
             <ul>
@@ -226,13 +226,13 @@ const print = () => {
                 >
                     <strong>{{ label.name }}</strong>
                     <span>
+                        {{ label.type === 'MATERIAL' ? 'Material' : 'Consumible' }} ·
                         {{ label.presentation }} · {{ label.unitSymbol }}
                         <template v-if="label.base !== null && label.height !== null">
                             · {{ numberText(label.base) }} × {{ numberText(label.height) }}
                         </template>
                     </span>
                     <span v-if="label.supplier">{{ label.supplier }}</span>
-                    <span>{{ label.type === 'MATERIAL' ? 'Material' : 'Consumible' }}</span>
                     <svg
                         :viewBox="`-10 0 ${label.width} 44`"
                         :style="{ width: `${label.width * 0.34}mm` }"
@@ -292,8 +292,8 @@ const print = () => {
 
     .nexus-barcode-book li {
         break-inside: avoid;
-        padding: 3mm;
-        margin-bottom: 3mm;
+        padding: 2mm 3mm;
+        margin-bottom: 2mm;
         border: 1px solid #888;
         overflow-wrap: anywhere;
     }

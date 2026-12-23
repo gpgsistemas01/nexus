@@ -50,6 +50,7 @@ export interface IssueDetail {
     quantityToSupply: string;
     returnedQuantity: number;
     maxUnitCost: number | null;
+    deliveredAmount?: number;
     projectConvertedQuantity: string;
     convertedQuantityDifference?: number;
     isSupplied: boolean;

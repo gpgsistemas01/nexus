@@ -452,7 +452,7 @@ usuarios y responsables se mantiene en el
 | `id` | `String` | Sí | PK | `dbgenerated("gen_random_uuid()")` | `@db.Uuid` |
 | `materialId` | `String` | Sí | FK | — | `@db.Uuid` |
 | `goodsIssueId` | `String` | Sí | FK | — | `@db.Uuid` |
-| `supplierId` | `String` | Sí | FK | — | `@db.Uuid` |
+| `supplierId` | `String?` | No | FK | — | `@db.Uuid` |
 | `materialName` | `String` | Sí | — | — | `@db.VarChar(200)` |
 | `materialType` | `MaterialType?` | No | — | — | — |
 | `materialSpecification` | `Json?` | No | — | — | — |
@@ -476,7 +476,7 @@ usuarios y responsables se mantiene en el
 | Relación Prisma | Destino | Campos FK | Cardinalidad desde este modelo |
 | --- | --- | --- | --- |
 | `material` | `Material` | `materialId` | Exactamente uno |
-| `supplier` | `Supplier` | `supplierId` | Exactamente uno |
+| `supplier` | `Supplier` | `supplierId` | Cero o uno |
 | `goodsIssue` | `GoodsIssue` | `goodsIssueId` | Exactamente uno |
 | `rollCut` | `GoodsIssueRollCut` | `rollCutId` | Cero o uno |
 | `fulfillmentStatus` | `FulfillmentStatus` | `fulfillmentStatusId` | Exactamente uno |
@@ -515,9 +515,10 @@ usuarios y responsables se mantiene en el
 | `goodsIssueDetailId` | `String` | Sí | FK | — | `@db.Uuid` |
 | `movementDetailId` | `String?` | No | UK,FK | — | `@db.Uuid` |
 | `returnedById` | `String?` | No | FK | — | `@db.Uuid` |
+| `movementId` | `String?` | No | UK,FK | — | `@db.Uuid` |
 | `materialId` | `String` | Sí | — | — | `@db.Uuid` |
 | `materialName` | `String` | Sí | — | — | `@db.VarChar(200)` |
-| `supplierId` | `String` | Sí | — | — | `@db.Uuid` |
+| `supplierId` | `String?` | No | — | — | `@db.Uuid` |
 | `currentTotalReturnedQuantity` | `Decimal` | Sí | — | — | `@db.Decimal(18, 6)` |
 | `newTotalReturnedQuantity` | `Decimal` | Sí | — | — | `@db.Decimal(18, 6)` |
 | `observations` | `String?` | No | — | — | `@db.VarChar(500)` |
@@ -529,6 +530,7 @@ usuarios y responsables se mantiene en el
 | `goodsIssue` | `GoodsIssue` | `goodsIssueId` | Exactamente uno |
 | `goodsIssueDetail` | `GoodsIssueDetail` | `goodsIssueDetailId` | Exactamente uno |
 | `movementDetail` | `MovementDetail` | `movementDetailId` | Cero o uno |
+| `movement` | `InventoryMovement` | `movementId` | Cero o uno |
 | `returnedBy` | `User` | `returnedById` | Cero o uno |
 
 ### `InventoryMovement`

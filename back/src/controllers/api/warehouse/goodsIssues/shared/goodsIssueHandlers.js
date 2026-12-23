@@ -6,7 +6,7 @@ import {
     createGoodsIssueHeaderDtoForEdit,
     createGoodsIssueItemsDto
 } from "../../../../../dtos/goodsIssueDTO.js";
-import { presentIssueDocument, presentIssueReturn } from '../../../../../dtos/issueDTO.js';
+import { canReadCosts, presentIssueDocument, presentIssueReturn } from '../../../../../dtos/issueDTO.js';
 import { successCodeMessages } from "../../../../../shared/constants/apiSuccessCodes.js";
 import { sanitizeEmptyStrings } from '../../../../../utils/formattersUtils.js';
 import { getIssueDataTableQuery } from '../../../../../utils/issueQueryUtils.js';
@@ -15,7 +15,8 @@ import { buildDocumentReadHandler } from '../../documentReadHandler.js';
 import { GoodsIssueNotFound } from '../../../../../errors/warehouse/goodsIssueError.js';
 
 export const buildReadHandler = findDocuments => buildDocumentReadHandler({
-    findDocuments, dataKey: 'goodsIssue', NotFound: GoodsIssueNotFound, present: presentIssueDocument
+    findDocuments, dataKey: 'goodsIssue', NotFound: GoodsIssueNotFound, present: presentIssueDocument,
+    getReadOptions: user => ({ includeCosts: canReadCosts(user) })
 });
 
 const DATATABLE_COLUMNS = ['referenceNumber', 'requestDate', 'departmentName', 'projectNumber', 'clientName', null, null];

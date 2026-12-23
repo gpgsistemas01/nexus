@@ -19,7 +19,7 @@ describe('costos del reporte de salidas', () => {
   it.each([
     ['materiales', findGoodsIssueReportRows, goodsIssueFindMany, { maxUnitCost: '2.015' }],
     ['mermas', findWasteIssueReportRows, wasteIssueFindMany, { maxUnitCost: '2.015', waste: { maxUnitCost: '999' } }]
-  ])('usa el costo de %s, redondea al centavo y protege los importes', async (_, findRows, findMany, costSource) => {
+  ])('usa el costo de %s, redondea hacia abajo al centavo y protege los importes', async (_, findRows, findMany, costSource) => {
     const detail = { materialName: 'Lona', ...costSource };
     findMany.mockResolvedValue([{ id: 'issue-1', requestDate: new Date('2026-10-02T10:00:00Z'), details: [
       { ...detail, projectConvertedQuantity: '5' },
@@ -31,7 +31,7 @@ describe('costos del reporte de salidas', () => {
 
     const authorized = await Array.fromAsync(findRows({ includeCosts: true }));
     expect(authorized.map(({ maxUnitCost, projectCost }) => [maxUnitCost, projectCost])).toEqual([
-      [2.015, 10.08], [2.015, 10.1], [2.015, null], [null, null], [2.015, 0]
+      [2.015, 10.07], [2.015, 10.09], [2.015, null], [null, null], [2.015, 0]
     ]);
 
     const restricted = await Array.fromAsync(findRows());

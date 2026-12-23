@@ -17,7 +17,8 @@ export const issueLookupService = {
     async list(query: IssueLookupRequest, signal: AbortSignal) {
         const { kind, resource } = query;
         const params = lookupParams(query);
-        if (kind === 'departments') params.set('context', 'issues');
+        if (kind === 'departments' || (kind === 'items' && resource === 'consumables'))
+            params.set('context', 'issues');
 
         for (const [key, value] of Object.entries(query.filters ?? {})) {
             if (Array.isArray(value)) value.forEach((item) => params.append(key, item));

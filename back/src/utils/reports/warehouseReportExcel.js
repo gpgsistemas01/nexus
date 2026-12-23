@@ -4,12 +4,17 @@ import { INVENTORY_SPREADSHEET_COLUMNS } from '../../constants/inventorySpreadsh
 import { VAT_RATE, VAT_MULTIPLIER } from '../../shared/inventory/goodsReceiptCalculations.js';
 import { createWasteReportSummary } from '../../services/warehouse/wastes/wasteReportSummary.js';
 import { createMonthlyGoodsReceiptSummary } from '../../services/warehouse/goodsReceipts/goodsReceiptReportSummary.js';
+import { floorCost } from '../../shared/utils/numberUtils.js';
 import { convertedQuantityDifference } from '../../shared/inventory/stockQuantity.js';
 
 const createColumnTotalFormula = (column, firstRow, rowCount, value) => createFormulaCell(
     rowCount ? `SUM(${ column }${ firstRow }:${ column }${ firstRow + rowCount - 1 })` : '0',
     value
 );
+// Conserva el importe registrado si la fórmula parte de una cantidad visible redondeada.
+const createPurchaseCostCell = (expression, recorded, calculated = recorded) =>
+    recorded === calculated ? createFormulaCell(`ROUNDDOWN(${expression},6)`, recorded) : recorded;
+
 const ISSUE_REPORT_HEADERS = [
     'Folio',
     'Fecha de solicitud',
@@ -50,7 +55,9 @@ export const buildIssueReportData = async function* (rows, {
     for await (const row of rows) {
         const excelRow = index++ + 2;
         const projectCost = includeCosts && row.projectCost != null
-            ? createFormulaCell(`ROUND(Q${ excelRow }*${ costColumn }${ excelRow },2)`, row.projectCost)
+            ? row.projectUnitCost == null
+                ? createFormulaCell(`ROUNDDOWN(Q${ excelRow }*${ costColumn }${ excelRow },2)`, row.projectCost)
+                : row.projectCost
             : null;
         yield [
             row.referenceNumber,
@@ -115,6 +122,10 @@ export const buildGoodsReceiptReportData = async function* (rows, { isConsumable
     for await (const row of rows) {
         summary.add(row);
         const excelRow = index++ + 2;
+        const usesQuantity = row.costIsTotal && !row.costTotalByArea;
+        const unitQuantity = usesQuantity ? row.quantity : row.convertedQuantity;
+        const unitFormula = usesQuantity ? `N${excelRow}/I${excelRow}` : `O${excelRow}/K${excelRow}`;
+        const visibleUnitCost = unitQuantity ? floorCost([row.netPurchaseAmount], 6, unitQuantity) : 0;
         yield [
             row.referenceNumber,
             row.receptionDate,
@@ -128,10 +139,14 @@ export const buildGoodsReceiptReportData = async function* (rows, { isConsumable
             row.presentationName,
             row.convertedQuantity,
             row.unitMeasureName,
-            createFormulaCell(row.costIsTotal ? `IFERROR(N${ excelRow }/I${ excelRow },0)` : `IFERROR(O${ excelRow }/K${ excelRow },0)`, row.conversionUnitCost),
+            createPurchaseCostCell(`IFERROR(${unitFormula},0)`, row.conversionUnitCost, visibleUnitCost),
             row.costPerUnitType,
-            createFormulaCell(row.costIsTotal ? `N${ excelRow }` : `I${ excelRow }*N${ excelRow }`, row.netPurchaseAmount),
-            createFormulaCell(`O${ excelRow }*${ VAT_MULTIPLIER }`, row.grossPurchaseAmount),
+            row.costIsTotal
+                ? row.netPurchaseAmount
+                : createPurchaseCostCell(`I${excelRow}*N${excelRow}`, row.netPurchaseAmount,
+                    floorCost([row.quantity, row.costPerUnitType])),
+            createPurchaseCostCell(`O${excelRow}*${VAT_MULTIPLIER}`, row.grossPurchaseAmount,
+                floorCost([row.netPurchaseAmount, VAT_MULTIPLIER])),
             row.costIsTotal ? 'Total del detalle' : 'Por presentación'
         ];
     }
@@ -152,7 +167,7 @@ export const buildGoodsReceiptReportData = async function* (rows, { isConsumable
             return [
                 row.supplierName,
                 row.netPurchaseAmount,
-                createFormulaCell(`B${ excelRow }*${ VAT_RATE }`, row.vatAmount),
+                createPurchaseCostCell(`B${ excelRow }*${ VAT_RATE }`, row.vatAmount),
                 createFormulaCell(`B${ excelRow }+C${ excelRow }`, row.grossPurchaseAmount),
                 createFormulaCell(`IFERROR(B${ excelRow }/B${ supplierTotalRow }*100,0)`, row.monthlyPercentage)
             ];
@@ -173,7 +188,7 @@ export const buildGoodsReceiptReportData = async function* (rows, { isConsumable
             return [
                 row.materialName,
                 row.squareMeters,
-                createFormulaCell(`IFERROR(D${ excelRow }/B${ excelRow },0)`, row.costPerSquareMeter),
+                createPurchaseCostCell(`IFERROR(D${ excelRow }/B${ excelRow },0)`, row.costPerSquareMeter),
                 row.netPurchaseAmount,
                 row.quantity
             ];
