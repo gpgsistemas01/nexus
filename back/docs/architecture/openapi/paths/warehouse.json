@@ -21,7 +21,7 @@
                     "$ref": "../openapi.json#/components/schemas/PurchaseArticleList"
                   },
                   {
-                    "$ref": "../components/warehouse-schemas.json#/ConsumableIssueStockList"
+                    "$ref": "../components/warehouse-schemas.json#/ConsumableBalanceList"
                   }
                 ]
               }
@@ -87,8 +87,8 @@
         {
           "name": "context",
           "in": "query",
-          "description": "issues devuelve una opción por artículo y suma las existencias de ofertas y proveedores activos. onlyInStock filtra artículos con saldo antes de paginar.",
-          "schema": { "type": "string", "enum": ["issues"] }
+          "description": "summary muestra una fila por consumible con oferta registrada y suma los saldos de ofertas y proveedores activos. issues usa el mismo total para el selector de Salidas. onlyInStock filtra artículos con saldo antes de paginar.",
+          "schema": { "type": "string", "enum": ["issues", "summary"] }
         },
         {
           "name": "barcode",
@@ -99,7 +99,7 @@
         {
           "name": "barcodePrefix",
           "in": "query",
-          "description": "Busca sugerencias por prefijo de barcode, desde dos caracteres y sin distinguir mayúsculas.",
+          "description": "Busca sugerencias por prefijo de barcode desde dos caracteres. Con search también devuelve coincidencias por nombre.",
           "schema": { "type": "boolean", "enum": [true] }
         },
         {
@@ -258,7 +258,7 @@
         {
           "name": "barcodePrefix",
           "in": "query",
-          "description": "Busca sugerencias por prefijo de barcode, desde dos caracteres y sin distinguir mayúsculas.",
+          "description": "Busca sugerencias por prefijo de barcode desde dos caracteres. Con search también devuelve coincidencias por nombre.",
           "schema": { "type": "boolean", "enum": [true] }
         },
         {
@@ -3037,6 +3037,12 @@
       ],
       "summary": "Exportar inventario a Excel",
       "parameters": [
+        {
+          "name": "context",
+          "in": "query",
+          "description": "summary con type=CONSUMABLE genera una fila por artículo con el stock total disponible. La columna de costo requiere inventory:costs-read.",
+          "schema": { "type": "string", "enum": ["summary"] }
+        },
         {
           "name": "order[0][column]",
           "in": "query",

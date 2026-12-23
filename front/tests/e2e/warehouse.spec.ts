@@ -311,6 +311,49 @@ test('almacén: sesión vencida y acceso directo sin permiso', async ({ page }) 
   await expect(page).toHaveURL(/inicio-sesion\?returnTo=/);
 });
 
+test('consumibles: consulta el stock total y cambia a proveedor para ajustar un saldo', async ({
+  page,
+}) => {
+  await mockWarehouse(page);
+  const offers = [
+    { ...material, id: 'offer-a', currentStock: '7' },
+    {
+      ...material,
+      id: 'offer-b',
+      currentStock: '4',
+      supplier: { id: 'supplier-b', tradeName: 'Proveedor Alterno' },
+    },
+  ];
+  await page.route('**/api/warehouse/consumables?**', (route) => {
+    const summary = new URL(route.request().url()).searchParams.get('context') === 'summary';
+    const rows = summary
+      ? [{ ...material, id: material.material.id, currentStock: '11', supplier: undefined }]
+      : offers;
+    return route.fulfill({ json: pageOf<Record<string, unknown>>(rows) });
+  });
+  await page.goto('/almacen/consumibles');
+  await expect(page.getByRole('columnheader', { name: 'Stock total', exact: true })).toBeVisible();
+  await expect(page.getByRole('cell', { name: '11', exact: true })).toBeVisible();
+  await expect(page.getByText('Proveedor Central', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Ajustar stock', exact: true })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Por proveedor', exact: true }).click();
+  const offer = page.getByRole('row').filter({ hasText: 'Proveedor Alterno' });
+  await expect(offer.getByText('4', { exact: true })).toBeVisible();
+  await offer.getByRole('button', { name: 'Ajustar stock', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Ajustar stock de consumible', exact: true });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('textbox', { name: 'Proveedor', exact: true })).toHaveValue(
+    'Proveedor Alterno',
+  );
+  await expect(dialog.getByRole('spinbutton', { name: 'Nuevo stock', exact: true })).toHaveValue(
+    '4',
+  );
+  await dialog.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await page.getByRole('button', { name: 'Stock general', exact: true }).click();
+  await expect(page.getByRole('cell', { name: '11', exact: true })).toBeVisible();
+});
+
 test('consumibles: alta con artículo del catálogo y datos de inventario', async ({ page }) => {
   await mockWarehouse(page);
   const writes: unknown[] = [];
@@ -556,6 +599,7 @@ test('inventario: exportar respeta filtros y recupera una respuesta que no es Ex
     /^reporte_inventario_consumibles_\d{2}_\d{4}\.xlsx$/,
   );
   expect(query?.get('type')).toBe('CONSUMABLE');
+  expect(query?.get('context')).toBe('summary');
   expect(query?.get('search')).toBe('Cinta');
   expect(query?.get('inventoryScope')).toBe('inStock');
   expect(attempts).toBe(2);

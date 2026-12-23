@@ -2164,13 +2164,13 @@
       "operationId": "getMaterialBarcodeDirectory",
       "tags": ["Catálogos"],
       "summary": "Consultar el libro de códigos internos",
-      "description": "Requiere material-catalogs:manage. La vista offers incluye ofertas y proveedores activos. No consulta existencias ni costos. El límite por consulta es 2500 renglones.",
+      "description": "Requiere material-catalogs:manage. La vista articles devuelve el SKU por artículo. La vista offers devuelve los SKU de ofertas y proveedores activos de materiales y un SKU de artículo por cada consumible. No consulta existencias ni costos. El límite por consulta es 2500 renglones.",
       "security": [{ "cookieAuth": [] }],
       "parameters": [
         { "in": "query", "name": "scope", "schema": { "type": "string", "enum": ["articles", "offers"], "default": "offers" } },
         { "in": "query", "name": "type", "schema": { "type": "string", "enum": ["MATERIAL", "CONSUMABLE"] } },
         { "in": "query", "name": "search", "schema": { "type": "string", "maxLength": 200 } },
-        { "in": "query", "name": "supplier", "description": "Nombre comercial parcial. Disponible en offers.", "schema": { "type": "string", "maxLength": 100 } }
+        { "in": "query", "name": "supplier", "description": "Nombre comercial parcial. En offers solo filtra materiales.", "schema": { "type": "string", "maxLength": 100 } }
       ],
       "responses": {
         "200": {

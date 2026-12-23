@@ -58,10 +58,10 @@ const scan = useBarcodeLookup({
         props.columns.includes('sku') && props.canRead && !props.isDisabled && !!props.supplier.id,
     supplier: () => props.supplier.id,
     selected: () => item.value,
-    request: (barcode, page, barcodePrefix, signal) =>
+    request: (barcode, page, barcodePrefix, signal, search = '') =>
         materialCatalogService.list(
             props.resource,
-            { search: '', page, barcode, barcodePrefix, supplierId: props.supplier.id },
+            { search, page, barcode, barcodePrefix, supplierId: props.supplier.id },
             signal,
         ),
     onDenied,
@@ -140,7 +140,6 @@ const closeCodeDialog = () => {
                 :state="scan.state.value"
                 :error="scan.error.value"
                 :is-disabled="!canRead || isDisabled"
-                hint="Usa el SKU interno NX-ART del libro."
                 @select="scan.select($event, () => update('materialId', ''))"
                 @resolve="scan.submit"
                 @search="scan.search"

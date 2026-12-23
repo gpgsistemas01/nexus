@@ -7,6 +7,7 @@ import {
 } from '../../../utils/reports/warehouseReportExcel.js';
 import {
     findSupplierReportRows,
+    findConsumableSummaryReportRows,
     findWarehouseReportRows,
     findWasteIssueReportRows,
     findWasteReportRows,
@@ -75,16 +76,23 @@ export const exportWarehouseReportExcel = async (req, res) => {
         columns
     });
     const type = Object.values(MATERIAL_TYPES).includes(req.query.type) ? req.query.type : null;
+    const isSummary = type === MATERIAL_TYPES.CONSUMABLE && req.query.context === 'summary';
+    const includeCosts = hasPermission(req.user, PERMISSIONS.INVENTORY_COSTS_READ);
     const query = {
         search: getDataTableSearch(req.query),
         inventoryScope: req.query.inventoryScope,
         type,
         orderBy,
-        orderDir
+        orderDir,
+        ...(isSummary && { includeCosts })
     };
 
     return sendInventoryReport({
-        res, query, findRows: findWarehouseReportRows, buildData: buildInventoryReportData,
+        res, query,
+        findRows: isSummary ? findConsumableSummaryReportRows : findWarehouseReportRows,
+        buildData: isSummary
+            ? rows => buildInventoryReportData(rows, { isSummary, includeCosts })
+            : buildInventoryReportData,
         sheetName: SHEET_NAME,
         filename: type === MATERIAL_TYPES.CONSUMABLE ? 'reporte_inventario_consumibles' : FILENAME
     });

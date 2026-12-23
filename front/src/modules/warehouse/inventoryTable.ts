@@ -13,6 +13,7 @@ export const inventoryHeaders = (
     resource: InventoryResource,
     permissions: InventoryPermissions,
     hasMeasurements = resource !== 'consumables',
+    stockSummary = false,
 ): DataTableHeader<InventoryRow>[] => {
     const labels = inventoryLabels(resource);
     const isConsumable = resource === 'consumables';
@@ -56,8 +57,12 @@ export const inventoryHeaders = (
         });
 
     const balances = [
-        quantity(labels.currentStock, 'currentStock'),
-        quantity(labels.minStock, 'minStock', resource === 'materials'),
+        quantity(stockSummary ? 'Stock total' : labels.currentStock, 'currentStock'),
+        quantity(
+            stockSummary ? 'Stock mínimo total' : labels.minStock,
+            'minStock',
+            resource === 'materials',
+        ),
     ];
 
     if (isWaste) headers.push({ title: 'Existencias', align: 'center', children: balances });
@@ -74,7 +79,7 @@ export const inventoryHeaders = (
 
     if (permissions.canReadState) headers.push(column(labels.isActive, 'isActive'));
 
-    if (permissions.canWrite || permissions.canAdjust || permissions.canAdd)
+    if (!stockSummary && (permissions.canWrite || permissions.canAdjust || permissions.canAdd))
         headers.push({
             ...column('Acciones', 'actions'),
             ...(isWaste && { width: '6rem' }),

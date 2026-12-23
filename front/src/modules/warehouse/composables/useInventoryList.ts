@@ -20,6 +20,7 @@ export const useInventoryList = (options: {
         initialQuery: {
             search: '',
             supplierId: '',
+            ...(resource === 'consumables' && { stockSummary: true }),
             page: 1,
             length: 10,
             direction: 'asc',
@@ -37,7 +38,7 @@ export const useInventoryList = (options: {
     });
     const suppliers = useRemoteOptions(
         'suppliers',
-        computed(() => canReadSuppliers),
+        computed(() => canReadSuppliers && !list.query.stockSummary),
     );
     useVisibleRefresh({
         refresh: list.refresh,

@@ -62,7 +62,7 @@ solicitadas en una consulta parametrizada; las reglas y la transacción permanec
 el servicio. Los bloqueos de stock siguen el orden artículo–proveedor.
 
 En consumibles, `GET /consumables?context=issues` pagina artículos y agrega los
-saldos activos en PostgreSQL. La partida general lleva `supplierId = null` y
+saldos activos en PostgreSQL. Existencias y su Excel general reutilizan la misma agregación. La partida general lleva `supplierId = null` y
 conserva su especificación. Al surtir, `consumableStockService.js` bloquea los
 saldos por proveedor, descuenta primero el mayor disponible y fija el costo
 máximo vigente en cada movimiento. Las partidas históricas con proveedor

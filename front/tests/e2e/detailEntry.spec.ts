@@ -159,7 +159,9 @@ test('salidas de consumibles: selecciona por artículo y muestra el stock total'
     expect(query.get('onlyInStock')).toBe('true');
     return route.fulfill({
       json: pageOf(
-        !query.has('barcode') || query.get('barcode') === consumable.internalSku
+        query.get('search') === 'Cinta' ||
+          !query.has('barcode') ||
+          query.get('barcode') === consumable.internalSku
           ? [consumable]
           : [],
       ),
@@ -170,6 +172,9 @@ test('salidas de consumibles: selecciona por artículo y muestra el stock total'
   const dialog = page.getByRole('dialog', { name: 'Registrar salida', exact: true });
   const field = dialog.getByRole('combobox', { name: 'Consumible', exact: true });
   const code = dialog.getByRole('combobox', { name: 'SKU / Código', exact: true });
+  await code.fill('Cinta');
+  await expect(page.getByRole('option', { name: /NX-ART-000020.*Cinta/ })).toBeVisible();
+  await code.press('Escape');
   await field.click();
   const options = page.getByRole('listbox', { name: 'Consumible' }).getByRole('option');
   await expect(options).toHaveCount(1);

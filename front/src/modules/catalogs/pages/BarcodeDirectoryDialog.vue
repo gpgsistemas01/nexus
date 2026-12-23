@@ -11,6 +11,7 @@ import { useDocumentRead } from '../../../shared/composables/useDocumentRead.js'
 import { ApiError } from '../../../shared/http/apiError.js';
 import { numberText } from '../../../shared/utils/formatNumbers.js';
 import { requestBarcodeDirectory, saveInventorySku } from '../services/barcodeDirectoryService.js';
+import { groupBarcodeLabels } from '../barcodeLabelGroups.js';
 import type { ArticleFilters } from '../catalog.js';
 
 const props = defineProps<{ initialType: ArticleFilters['type']; initialSearch: string }>();
@@ -21,14 +22,14 @@ const scope = ref<'articles' | 'offers'>('offers');
 const type = ref(props.initialType);
 const search = ref(props.initialSearch);
 const supplier = ref('');
+const showSupplier = computed(() => scope.value === 'offers' && type.value !== 'CONSUMABLE');
 const params = computed(() => {
     const query = new URLSearchParams({ scope: scope.value });
     if (type.value) query.set('type', type.value);
 
     if (search.value.trim()) query.set('search', search.value.trim());
 
-    if (scope.value === 'offers' && supplier.value.trim())
-        query.set('supplier', supplier.value.trim());
+    if (showSupplier.value && supplier.value.trim()) query.set('supplier', supplier.value.trim());
 
     return query.toString();
 });
@@ -53,7 +54,7 @@ const skuOptions = computed(
         })) ?? [],
 );
 const editing = computed(() => rows.value?.find((row) => row.id === editingId.value));
-const skuPrefix = computed(() => (scope.value === 'articles' ? 'NX-ART-' : 'NX-INV-'));
+const skuPrefix = computed(() => (editing.value?.supplier === null ? 'NX-ART-' : 'NX-INV-'));
 watch(editing, (row) => {
     editedSuffix.value =
         row && row.sku !== row.generatedSku ? row.sku.slice(skuPrefix.value.length) : '';
@@ -73,6 +74,8 @@ const labels = computed(() =>
     }),
 );
 
+const families = computed(() => groupBarcodeLabels(labels.value ?? []));
+
 const formatDate = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium' });
 const generatedAt = ref('');
 
@@ -90,7 +93,7 @@ const saveSku = async () => {
 
     try {
         await saveInventorySku(row.id, {
-            scope: scope.value,
+            scope: row.supplier === null ? 'articles' : 'offers',
             expectedSku: row.sku,
             suffix: editedSuffix.value,
         });
@@ -124,8 +127,8 @@ const print = () => {
             v-model="scope"
             label="Códigos para"
             :items="[
-                { title: 'Por oferta · Artículo y proveedor', value: 'offers' },
-                { title: 'Por artículo · Compras y salidas de consumibles', value: 'articles' },
+                { title: 'Salidas', value: 'offers' },
+                { title: 'Compras', value: 'articles' },
             ]"
             density="compact"
             hide-details
@@ -149,12 +152,13 @@ const print = () => {
             hide-details
         />
         <VTextField
-            v-if="scope === 'offers'"
+            v-if="showSupplier"
             v-model="supplier"
             label="Proveedor"
             maxlength="100"
             density="compact"
-            hide-details
+            hint="Filtra las etiquetas de materiales."
+            persistent-hint
         />
         <p
             v-if="rows"
@@ -216,36 +220,52 @@ const print = () => {
             aria-label="Libro de códigos para imprimir"
         >
             <header>
-                <h1>Libro de códigos {{ scope === 'offers' ? 'por oferta' : 'por artículo' }}</h1>
+                <h1>Libro de códigos para {{ scope === 'offers' ? 'Salidas' : 'Compras' }}</h1>
                 <p>{{ generatedAt }} · {{ labels.length }} códigos</p>
             </header>
-            <ul>
-                <li
-                    v-for="label in labels"
-                    :key="label.sku"
+            <div class="barcode-groups">
+                <section
+                    v-for="family in families"
+                    :key="`${family.type}:${family.title}`"
+                    :aria-label="family.title"
                 >
-                    <strong>{{ label.name }}</strong>
-                    <span>
-                        {{ label.type === 'MATERIAL' ? 'Material' : 'Consumible' }} ·
-                        {{ label.presentation }} · {{ label.unitSymbol }}
-                        <template v-if="label.base !== null && label.height !== null">
-                            · {{ numberText(label.base) }} × {{ numberText(label.height) }}
-                        </template>
-                    </span>
-                    <span v-if="label.supplier">{{ label.supplier }}</span>
-                    <svg
-                        :viewBox="`-10 0 ${label.width} 44`"
-                        :style="{ width: `${label.width * 0.34}mm` }"
-                        aria-hidden="true"
+                    <h2>{{ family.title }}</h2>
+                    <template
+                        v-for="section in family.sections"
+                        :key="section.title"
                     >
-                        <path
-                            :d="label.path"
-                            fill="black"
-                        />
-                    </svg>
-                    <code>{{ label.sku }}</code>
-                </li>
-            </ul>
+                        <h3 v-if="section.title">{{ section.title }}</h3>
+                        <ul>
+                            <li
+                                v-for="label in section.labels"
+                                :key="label.sku"
+                            >
+                                <strong>{{ label.name }}</strong>
+                                <span>
+                                    {{ label.type === 'MATERIAL' ? 'Material' : 'Consumible' }} ·
+                                    {{ label.presentation }} · {{ label.unitSymbol }}
+                                    <template v-if="label.base !== null && label.height !== null">
+                                        · {{ numberText(label.base) }} ×
+                                        {{ numberText(label.height) }}
+                                    </template>
+                                </span>
+                                <span v-if="label.supplier">{{ label.supplier }}</span>
+                                <svg
+                                    :viewBox="`-10 0 ${label.width} 44`"
+                                    :style="{ width: `${label.width * 0.34}mm` }"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        :d="label.path"
+                                        fill="black"
+                                    />
+                                </svg>
+                                <code>{{ label.sku }}</code>
+                            </li>
+                        </ul>
+                    </template>
+                </section>
+            </div>
         </section>
     </Teleport>
 </template>
@@ -282,10 +302,27 @@ const print = () => {
         margin-bottom: 5mm;
     }
 
-    .nexus-barcode-book ul {
-        display: block;
+    .nexus-barcode-book .barcode-groups {
         columns: 2 82mm;
         column-gap: 4mm;
+    }
+
+    .nexus-barcode-book h2,
+    .nexus-barcode-book h3 {
+        break-after: avoid;
+        margin: 0 0 2mm;
+    }
+
+    .nexus-barcode-book h2 {
+        font-size: 12pt;
+    }
+
+    .nexus-barcode-book h3 {
+        font-size: 10.5pt;
+    }
+
+    .nexus-barcode-book ul {
+        margin: 0 0 3mm;
         padding: 0;
         list-style: none;
     }

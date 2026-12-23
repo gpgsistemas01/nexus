@@ -7,7 +7,7 @@ import {
     createConsumable,
     deleteConsumable,
     findAllConsumables,
-    findConsumablesForIssue,
+    findConsumableBalances,
     updateConsumable,
     updateConsumableStock
 } from '../../../services/warehouse/consumables/consumableService.js';
@@ -43,8 +43,11 @@ export const getAllConsumables = async (req, res) => {
         onlyInStock: req.query.onlyInStock === 'true',
         canReadCosts: req.user.permissions.includes(PERMISSIONS.INVENTORY_COSTS_READ)
     };
-    if (req.query.context === 'issues') {
-        return res.status(200).json(await findConsumablesForIssue(options));
+    if (req.query.context === 'issues' || req.query.context === 'summary') {
+        const summary = await findConsumableBalances({
+            ...options, includeInactive: req.query.context === 'summary'
+        });
+        return res.status(200).json(summary);
     }
     const result = await findAllConsumables({
         ...options,

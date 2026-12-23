@@ -9,6 +9,8 @@ export const inventoryParams = (query: Partial<InventoryQuery>) => {
         orderColumn: query.orderColumn ?? 0,
         direction: query.direction ?? 'asc',
     });
-    params.set('supplierId', query.supplierId ?? '');
+    if (query.stockSummary) params.set('context', 'summary');
+    else params.set('supplierId', query.supplierId ?? '');
+
     return params;
 };

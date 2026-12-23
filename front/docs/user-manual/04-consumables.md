@@ -2,11 +2,13 @@
 
 ## Consultar consumibles
 
-Abra **Almacén → Existencias de consumibles**. La **Tabla de Existencias de consumibles** distingue existencia,
-stock mínimo, presentación y unidad de medida. Lea la unidad para interpretar la cantidad.
+Abra **Almacén → Existencias de consumibles**. **Stock total** suma los saldos
+de ofertas y proveedores activos en una sola fila por consumible. **Stock mínimo
+total** suma sus mínimos. Use **Por proveedor** para consultar cada saldo y sus
+acciones. Pulse **Stock general** para volver al resumen.
 
 <!-- manual:any inventory:costs-read -->
-También puede consultar el costo unitario.
+El costo máximo unitario del resumen es el mayor de las ofertas disponibles.
 <!-- manual:end -->
 
 <!-- manual:all materials:read -->
@@ -60,7 +62,7 @@ partidas nuevas supera el valor guardado.
 <!-- manual:any materials:write -->
 ## Editar una existencia
 
-Pulse **Editar existencia**. En **Existencias**, consulte el saldo actual, cambie
+Abra **Por proveedor** y pulse **Editar existencia**. En **Existencias**, consulte el saldo actual, cambie
 **Stock mínimo**, **Costo máximo unitario** o **Activo** y pulse **Guardar**.
 Use **Editar artículo** para cambiar el nombre y **Editar proveedor**
 para cambiar sus datos comerciales. Cada botón abre su formulario en un modal
@@ -74,7 +76,7 @@ cuando la cuenta tiene el permiso correspondiente.
 
 Para corregir un conteo:
 
-1. Pulse **Ajustar stock** en el consumible correcto.
+1. Abra **Por proveedor** y pulse **Ajustar stock** en la oferta correspondiente.
 2. En **Existencias**, revise el saldo actual y seleccione **Motivo del ajuste**.
 3. Escriba el saldo final en **Nuevo stock**, no la diferencia.
 4. Explique la corrección en **Observaciones** y pulse **Guardar**.

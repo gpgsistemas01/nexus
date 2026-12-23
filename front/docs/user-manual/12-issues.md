@@ -45,8 +45,8 @@ error, el modal se desplaza al primero. Las partidas surtidas y parcialmente
 surtidas se distinguen en la tabla y en las fichas móviles.
 
 En **SKU / Código**, use el `NX-INV` para Materiales y el `NX-ART` para Consumibles.
-Las etiquetas internas previas de oferta de consumibles también identifican su
-artículo. Capture la cantidad y pulse **Agregar**.
+El mismo campo busca por nombre. Los códigos internos de distintas ofertas de
+un consumible seleccionan el mismo artículo. Capture la cantidad y pulse **Agregar**.
 
 ### Salidas a proveedores externos
 

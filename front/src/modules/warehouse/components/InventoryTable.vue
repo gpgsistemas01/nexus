@@ -40,6 +40,7 @@ const headers = computed(() =>
         props.permissions,
         props.resource !== 'consumables' ||
             props.rows.some((row) => row.base != null && row.height != null),
+        props.query.stockSummary,
     ),
 );
 const { sortBy, changesFromOptions } = useTableQuery(
@@ -103,7 +104,7 @@ const rowProps = ({ item }: { item: InventoryRow }) => ({
             <template #[`item.name`]="{ item }">
                 <div class="item-identity">
                     <strong>{{ item.name }}</strong>
-                    <span>{{ item.supplierName }}</span>
+                    <span v-if="item.supplierName">{{ item.supplierName }}</span>
                 </div>
                 <VBtn
                     v-if="canViewWeightDetails && hasWeightReferences(item)"
@@ -148,6 +149,7 @@ const rowProps = ({ item }: { item: InventoryRow }) => ({
             </template>
             <template #[`item.actions`]="{ item }">
                 <InventoryRowActions
+                    v-if="!query.stockSummary"
                     :row="item"
                     :permissions="permissions"
                     :is-waste="resource === 'wastes'"
