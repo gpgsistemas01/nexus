@@ -145,7 +145,7 @@ describe('fórmulas de datos dependientes en reportes operativos', () => {
       projectConvertedQuantity: 10,
       convertedQuantityDifference: 2,
       maxUnitCost: 1.234567,
-      projectCost: 12.35
+      projectCost: 12.34
     }, { maxUnitCost: null }]);
 
     await handler({ query: {}, user: { permissions: [PERMISSIONS.INVENTORY_COSTS_READ] } }, {});
@@ -154,7 +154,7 @@ describe('fórmulas de datos dependientes en reportes operativos', () => {
     expect(findRows).toHaveBeenCalledWith(expect.objectContaining({ includeCosts: true }));
     expect(data[1][17]).toEqual({ formula: 'ROUND(ROUND(O2,2)-ROUND(Q2,2),2)', result: 2 });
     expect(data[0].slice(-2)).toEqual(['Costo unitario de conversión', 'Costo de proyecto']);
-    expect(data[1].slice(-2)).toEqual([1.234567, { formula: 'ROUND(Q2*X2,2)', result: 12.35 }]);
+    expect(data[1].slice(-2)).toEqual([1.234567, { formula: 'ROUNDDOWN(Q2*X2,2)', result: 12.34 }]);
     expect(data[2].slice(-2)).toEqual([null, null]);
   });
 
@@ -204,18 +204,18 @@ describe('fórmulas de datos dependientes en reportes operativos', () => {
 
     const { data } = sendExcelReport.mock.calls[0][0];
     expect(data[1].slice(12)).toEqual([
-      { formula: 'IFERROR(O2/K2,0)', result: 25 },
+      { formula: 'ROUNDDOWN(IFERROR(O2/K2,0),6)', result: 25 },
       50,
-      { formula: 'I2*N2', result: 100 },
-      { formula: 'O2*1.16', result: 116 },
+      { formula: 'ROUNDDOWN(I2*N2,6)', result: 100 },
+      { formula: 'ROUNDDOWN(O2*1.16,6)', result: 116 },
       'Por presentación'
     ]);
     expect(data[5].slice(2)).toEqual([
-      { formula: 'B6*0.16', result: 16 },
+      { formula: 'ROUNDDOWN(B6*0.16,6)', result: 16 },
       { formula: 'B6+C6', result: 116 },
       { formula: 'IFERROR(B6/B7*100,0)', result: 100 }
     ]);
-    expect(data[10][2]).toEqual({ formula: 'IFERROR(D11/B11,0)', result: 25 });
+    expect(data[10][2]).toEqual({ formula: 'ROUNDDOWN(IFERROR(D11/B11,0),6)', result: 25 });
   });
 
   it('delimita y rotula el reporte de compras de consumibles', async () => {

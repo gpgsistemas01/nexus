@@ -27,6 +27,8 @@ it('muestra todas las unidades convertidas con dos decimales y mantiene la preci
   expect(convertedQuantityText('1.234567', 'pza')).toBe('1.23');
   expect(convertedQuantityText('1234.567891', 'm²', { useGrouping: false })).toBe('1234.57');
   expect(numberText('1.234567')).toBe('1.234567');
-  expect(currencyText('1234.567891')).toBe('$1,234.57');
+  expect(currencyText('1234.567891')).toBe('$1,234.56');
+  expect(currencyText('0.29')).toBe('$0.29');
+  expect(currencyText('-1.001')).toBe('-$1.01');
   expect(currencyText('1234.567891', 6)).toBe('$1,234.567891');
 });

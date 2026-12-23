@@ -1,4 +1,4 @@
-import { roundTo } from '@nexus/numbers';
+import { floorCost, roundTo } from '@nexus/numbers';
 import { calculateConvertedQuantity, roundConvertedQuantity } from '@nexus/stock-quantity';
 import { isRecord } from '../../shared/utils/isRecord.js';
 import { getLookupArticle } from '../../shared/utils/articleOptions.js';
@@ -43,9 +43,8 @@ export const getIssueDetailAmounts = (detail: IssueDetail, isHistorical = false)
     if (detail.isCanceled && !isHistorical) return { requested: null, delivered: null };
 
     const cost = detail.maxUnitCost;
-    const requestedAmount = cost == null || cost <= 0 ? null : detail.convertedQuantity * cost;
-
-    const requested = requestedAmount == null ? null : roundTo(requestedAmount, 2);
+    const hasCost = cost != null && cost > 0;
+    const requested = hasCost ? floorCost([detail.convertedQuantity, cost], 2) : null;
 
     if (isHistorical) return { requested, delivered: null };
 
@@ -54,11 +53,12 @@ export const getIssueDetailAmounts = (detail: IssueDetail, isHistorical = false)
     return {
         requested,
         delivered:
-            delivered <= 0
+            detail.deliveredAmount ??
+            (delivered <= 0
                 ? 0
-                : requestedAmount == null
-                  ? null
-                  : roundTo((requestedAmount * delivered) / detail.quantity, 2),
+                : hasCost
+                  ? floorCost([detail.convertedQuantity, cost, delivered], 2, detail.quantity)
+                  : null),
     };
 };
 
@@ -76,7 +76,10 @@ export const getIssueTotals = (details: IssueDetail[], isHistorical = false) => 
             delivered == null || amounts.delivered == null ? null : delivered + amounts.delivered;
     }
 
-    return { requested, delivered };
+    return {
+        requested: requested == null ? null : roundTo(requested, 2),
+        delivered: delivered == null ? null : roundTo(delivered, 2),
+    };
 };
 
 export const updateIssueDetailSupply = (
@@ -121,12 +124,15 @@ export const createIssueDetailDraft = (
         id: createUuid(),
         itemId: String(item.id),
         supplierId:
-            resource === 'wastes'
+            resource !== 'materials'
                 ? ''
                 : String(
                       (isRecord(data.supplier) ? data.supplier.id : undefined) ?? data.supplierId,
                   ),
-        supplierName: String((isRecord(data.supplier) ? data.supplier.tradeName : '') ?? ''),
+        supplierName:
+            resource === 'consumables'
+                ? ''
+                : String((isRecord(data.supplier) ? data.supplier.tradeName : '') ?? ''),
         name: String(item.name),
         base,
         height: isStrip ? quantity : height,

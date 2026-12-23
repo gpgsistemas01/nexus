@@ -27,9 +27,45 @@ export const withIssueReturnConditions = async ({ db, page, isWaste = false }) =
     };
 };
 
+export const withConsumableIssueValuation = async ({ db, page }) => {
+    const ids = page.data.flatMap(issue => issue.details
+        .filter(line => line.supplierId == null && Number(line.suppliedQuantity) > 0)
+        .map(line => Prisma.sql`${line.id}::uuid`));
+    if (!ids.length) return page;
+
+    const amounts = await db.$queryRaw(Prisma.sql`
+        SELECT line.id,
+            FLOOR(-SUM(COALESCE(movement.quantity * cost."unitCost", returned.amount, 0))
+                * line."convertedQuantity" * 100 / line.quantity) / 100 AS "deliveredAmount",
+            SUM(movement.quantity * cost."unitCost") FILTER (WHERE movement.quantity < 0)
+                / NULLIF(SUM(movement.quantity) FILTER (WHERE movement.quantity < 0), 0) AS "suppliedUnitCost",
+            MAX(cost."unitCost") FILTER (WHERE movement.quantity < 0) AS "suppliedMaxUnitCost"
+        FROM "GoodsIssueDetail" AS line
+        JOIN "MovementDetail" AS movement ON movement."goodsIssueDetailId" = line.id
+        LEFT JOIN "MovementDetailCost" AS cost ON cost."movementDetailId" = movement.id
+        LEFT JOIN LATERAL (
+            SELECT SUM(allocation.quantity * source."unitCost") AS amount
+            FROM "MovementReturnAllocation" AS allocation
+            JOIN "MovementDetailCost" AS source ON source."movementDetailId" = allocation."sourceMovementDetailId"
+            WHERE movement.quantity > 0 AND allocation."returnMovementDetailId" = movement.id
+        ) AS returned ON true
+        WHERE line.id IN (${Prisma.join(ids)})
+        GROUP BY line.id
+    `);
+    const byId = new Map(amounts.map(({ id, ...values }) => [id, values]));
+    return {
+        ...page,
+        data: page.data.map(issue => ({
+            ...issue,
+            details: issue.details.map(line => ({ ...line, ...byId.get(line.id) }))
+        }))
+    };
+};
+
 // El índice por origen permite sumar sólo las asignaciones de los surtidos de esta partida.
-const findAvailableIssueSources = ({ tx, issueDetailId, detail, movement, cost, allocation, issueColumn }) => tx.$queryRaw(Prisma.sql`
+const findAvailableIssueSources = ({ tx, issueDetailId, detail, movement, cost, allocation, issueColumn, includeSupplier }) => tx.$queryRaw(Prisma.sql`
     SELECT source.id, movement.date, balance.quantity, cost."unitCost"
+        ${includeSupplier ? Prisma.sql`, source."supplierId"` : Prisma.empty}
     FROM ${detail} AS source
     JOIN ${movement} AS movement ON movement.id = source."movementId"
     JOIN ${cost} AS cost ON cost."movementDetailId" = source.id
@@ -50,7 +86,8 @@ export const findAvailableGoodsIssueSources = ({ tx, issueDetailId }) => findAva
     movement: Prisma.sql`"InventoryMovement"`,
     cost: Prisma.sql`"MovementDetailCost"`,
     allocation: Prisma.sql`"MovementReturnAllocation"`,
-    issueColumn: Prisma.sql`"goodsIssueDetailId"`
+    issueColumn: Prisma.sql`"goodsIssueDetailId"`,
+    includeSupplier: true
 });
 
 export const findAvailableWasteIssueSources = ({ tx, issueDetailId }) => findAvailableIssueSources({

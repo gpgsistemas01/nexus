@@ -171,6 +171,7 @@ export const validateIssueDetailsArray = ({
     itemIdField,
     minimumQuantity = 0,
     requireSupplier = false,
+    allowSupplier = false,
     allowRollGroups = false,
     allowProjectQuantity = false,
     allowDocumentChanges = false
@@ -207,7 +208,8 @@ export const validateIssueDetailsArray = ({
                 throw new Error(errorMap['details'].INVALID_FORMAT_REQUIRED);
             }
 
-            if (requireSupplier && (typeof detail.supplierId !== 'string' || !uuidV4Regex.test(detail.supplierId))) {
+            if ((requireSupplier || (allowSupplier && detail.supplierId !== undefined))
+                && (typeof detail.supplierId !== 'string' || !uuidV4Regex.test(detail.supplierId))) {
                 throw new Error(errorMap['details'].INVALID_FORMAT_SUPPLIER);
             }
 
@@ -249,13 +251,14 @@ export const validateIssueDetailsArray = ({
     })))
 ;
 
-export const validateGoodsIssueDetailsArray = ({ allowDetailId = false, allowProjectQuantity = false, allowDocumentChanges = false } = {}) =>
+export const validateGoodsIssueDetailsArray = ({ allowDetailId = false, allowProjectQuantity = false, allowDocumentChanges = false, requireSupplier = true } = {}) =>
     validateIssueDetailsArray({
         allowDetailId,
         exclusiveMinimum: false,
         itemIdField: 'materialId',
         minimumQuantity: DECIMAL_INPUT_FORMAT.minimumPositive,
-        requireSupplier: true,
+        requireSupplier,
+        allowSupplier: true,
         allowRollGroups: true,
         allowProjectQuantity,
         allowDocumentChanges

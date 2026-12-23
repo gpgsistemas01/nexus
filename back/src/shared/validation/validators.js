@@ -227,6 +227,11 @@ export const goodsIssueValidation = {
     details: validateGoodsIssueDetailsArray
 }
 
+export const consumableIssueValidation = {
+    ...issueHeaderValidation,
+    details: details => validateGoodsIssueDetailsArray(details, false)
+};
+
 export const wasteIssueValidation = {
     ...issueHeaderValidation,
     details: validateWasteIssueDetailsArray

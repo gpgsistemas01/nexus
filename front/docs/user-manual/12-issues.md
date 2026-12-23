@@ -34,12 +34,9 @@ seleccionada al limpiar filtros.
 3. En el último renglón de detalles, seleccione el artículo en su columna, capture **Cantidad** bajo **Salida** y pulse **Agregar**.
 4. Revise las partidas, pulse **Guardar** y compruebe el folio y su estado.
 
-El selector consulta el **Stock** por artículo y proveedor al abrirse y se
-refresca cada 30 segundos mientras siga abierto y la pestaña esté visible. La
-actualización conserva la búsqueda, las páginas ya cargadas y las partidas agregadas. Para un rollo,
-muestra cuántos rollos hay. Al surtir, Nexus verifica las existencias vigentes.
-En la lista, cada opción presenta en una sola línea el artículo, sus medidas y
-presentación, el proveedor y una etiqueta destacada con su stock.
+El selector consulta el **Stock** al abrirse y lo actualiza mientras está abierto.
+En Materiales, cada opción muestra el proveedor y su saldo. En Consumibles, cada
+artículo aparece una vez con el total de sus ofertas y proveedores activos.
 
 La fila de captura se valida al pulsar **Agregar**. **Guardar** y
 **Actualizar** toman las partidas que ya están en la tabla. Al agregar una partida,
@@ -47,9 +44,9 @@ el foco vuelve al campo usado para elegir el artículo. Si el formulario tiene u
 error, el modal se desplaza al primero. Las partidas surtidas y parcialmente
 surtidas se distinguen en la tabla y en las fichas móviles.
 
-En Materiales y Consumibles, escriba o escanee un código interno en **SKU / Código**.
-El `NX-INV` del libro identifica el artículo y su proveedor. Si lo elige por nombre,
-Nexus muestra el mismo SKU de la oferta. Capture la cantidad y pulse **Agregar**.
+En **SKU / Código**, use el `NX-INV` para Materiales y el `NX-ART` para Consumibles.
+Las etiquetas internas previas de oferta de consumibles también identifican su
+artículo. Capture la cantidad y pulse **Agregar**.
 
 ### Salidas a proveedores externos
 
@@ -81,7 +78,7 @@ antes de usarlos en una salida.
 
 <!-- module:end -->
 
-El nombre, las medidas, la presentación y la unidad corresponden al catálogo del artículo. El proveedor se muestra debajo del nombre en cada detalle, para distinguir las ofertas del mismo artículo. En las partidas por cantidad directa o rollos completos, repetir artículo y proveedor suma su cantidad. Cada tira tiene su propia partida. En móvil se conserva esta identificación en las fichas.
+El nombre, las medidas, la presentación y la unidad corresponden al catálogo del artículo. En Materiales, el proveedor distingue las ofertas del mismo artículo. En Consumibles, repetir el artículo suma la cantidad en una sola partida. Cada tira tiene su propia partida. En móvil se conserva esta identificación en las fichas.
 Materiales y consumibles requieren al menos una unidad; merma admite cantidades positivas menores.
 Al surtir, revise **Cantidad surtida** y **Pendiente de surtir** antes de capturar la nueva entrega. Al devolver, revise **Cantidad devuelta** y **Saldo entregado**.
 Las solicitudes pendientes conservan las existencias.
@@ -199,15 +196,20 @@ En **Materiales**, al registrar o editar, el selector incluye las ofertas
 material-proveedor registradas aunque su stock sea 0; las inactivas permanecen
 deshabilitadas y un artículo sin oferta asociada no se puede agregar. La solicitud
 puede guardarse pendiente sin stock. Si se selecciona **Surtir al guardar**, Nexus
-valida las existencias y revierte la operación si no alcanzan. En **Consumibles**
-y **Mermas**, el selector conserva el filtro de existencias mayores que cero.
+valida las existencias y revierte la operación si no alcanzan. En **Consumibles**,
+el surtido empieza por la oferta con mayor saldo y continúa con las demás según
+la cantidad pendiente. En **Consumibles** y **Mermas** se ofrecen existencias
+mayores que cero.
 
 <!-- manual:any inventory:costs-read -->
 
 En Sistemas y Almacén, **Costo máximo unitario** aparece después de **Conversión**.
-**Importes** agrupa **Monto solicitado** y **Monto entregado neto**. Este último
+**Importes** agrupa **Monto solicitado** y **Monto entregado neto**, ambos
+redondeados hacia abajo a centavos. El monto entregado
 descuenta las devoluciones. **Totales de salida** suma los importes de las partidas
-activas. Los importes usan el costo guardado en cada partida al registrar la salida.
+activas. En Consumibles se estima el monto solicitado al guardar la partida. El
+monto entregado usa el mayor costo unitario de las ofertas activas en cada
+surtido. Las devoluciones usan el costo y proveedor de origen.
 Las mermas antiguas pueden carecer de ese dato. El guion indica que el importe
 no está disponible.
 <!-- manual:end -->
@@ -266,6 +268,10 @@ Si hay surtidos con saldo por devolver y costos distintos, Nexus solicita el
 **Surtido de origen**. Pulse **Volver al formulario**, seleccione el surtido por
 fecha y referencia corta, y confirme una cantidad dentro del saldo disponible.
 Si la devolución abarca varios costos, registre una devolución por origen.
+
+En consumibles, Nexus devuelve el stock a los proveedores del surtido. Las
+cantidades regularizadas sin un proveedor de origen verificable quedan fuera
+de la devolución automática.
 
 <!-- module:any reference salidas-materiales -->
 

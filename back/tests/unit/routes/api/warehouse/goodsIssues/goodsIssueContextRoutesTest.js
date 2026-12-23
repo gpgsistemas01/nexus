@@ -29,10 +29,10 @@ describe('rutas de salida separadas por contexto', () => {
         const manage = `authorize:${PERMISSIONS.GOODS_ISSUES_MANAGE}`;
         const supply = `authorize:${PERMISSIONS.GOODS_ISSUE_DETAILS_MANAGE}`;
         expect(get).toHaveBeenCalledWith('/', verifyApiTokenRequired, manage, handlers[`getAll${label}GoodsIssues`]);
-        expect(post).toHaveBeenCalledWith('/', verifyApiTokenRequired, validators.goodsIssueValidation, validate, manage, handlers[`register${label}GoodsIssue`]);
+        expect(post).toHaveBeenCalledWith('/', verifyApiTokenRequired, (path === 'consumables' ? validators.consumableIssueValidation : validators.goodsIssueValidation), validate, manage, handlers[`register${label}GoodsIssue`]);
         expect(post).toHaveBeenCalledWith('/:id/details', verifyApiTokenRequired, manage, expect.any(Function), validate, handlers[`register${label}GoodsIssueDetails`]);
         for (const [suffix, validation, permission, handler] of [
-            ['', validators.goodsIssueUpdateValidation, manage, `edit${label}GoodsIssue`],
+            ['', path === 'consumables' ? validators.consumableIssueUpdateValidation : validators.goodsIssueUpdateValidation, manage, `edit${label}GoodsIssue`],
             ['/header', issueHeaderValidation, manage, `edit${label}GoodsIssueHeader`],
             ['/details', validators.goodsIssueDetailsValidation, supply, `edit${label}GoodsIssueDetails`],
             ['/details/:detailId/returns', issueReturnValidation, supply, `register${label}GoodsIssueDetailReturn`]

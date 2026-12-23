@@ -10,7 +10,8 @@ import { isRollPresentation, isSquareMeterUnitMeasure } from '../../../shared/in
 import { assertPieceQuantity } from "../../inventory/stockHelpers.js";
 import { findSupplierMaterialsSnapshot } from "../materials/supplierMaterialService.js";
 import { lockMaterialIdentities, lockSupplierMaterialsForIssue } from '../../../repository/warehouse/stockLockRepository.js';
-import { assertMaterialDetailMatchesInventory, createMaterialSpecification, materialDocumentDetailsWhere } from '../materials/materialDocumentSnapshot.js';
+import { summarizeConsumableOffers } from "../consumables/consumableStockService.js";
+import { MATERIAL_SPECIFICATION_SELECT, assertMaterialDetailMatchesInventory, createMaterialSpecification, materialDocumentDetailsWhere } from '../materials/materialDocumentSnapshot.js';
 
 export const buildGoodsIssueContextWhere = (type = MATERIAL_TYPES.MATERIAL) => {
     if (!Object.values(MATERIAL_TYPES).includes(type)) throw new GoodsIssueNotFound();
@@ -30,9 +31,13 @@ export const buildGoodsIssueDetails = async ({
     previousDetails = []
 }) => {
 
+    const isGeneral = type === MATERIAL_TYPES.CONSUMABLE;
+    // Cada partida nueva de consumibles se identifica por artículo.
+    if (isGeneral) details = details.map(detail => ({ ...detail, supplierId: null }));
+
     const pairs = [
         ...new Map(
-            details.map(detail => [
+            details.filter(detail => detail.supplierId).map(detail => [
                 buildStockKey(detail.materialId, detail.supplierId),
                 {
                     materialId: detail.materialId,
@@ -42,14 +47,22 @@ export const buildGoodsIssueDetails = async ({
         ).values()
     ];
 
-    await lockMaterialIdentities({ tx, materialIds: [...new Set(pairs.map(pair => pair.materialId))] });
+    const materialIds = [...new Set(details.map(detail => detail.materialId))];
+    await lockMaterialIdentities({ tx, materialIds });
 
     // El surtido de cortes adquiere juntos los bloqueos de origen y destino.
-    if (!supplyImmediately || !details.some(detail => detail.rollGroup != null)) {
+    if (pairs.length && (!supplyImmediately || !details.some(detail => detail.rollGroup != null))) {
         const locked = await lockSupplierMaterialsForIssue({ tx, pairs, supplyImmediately });
         if (locked.length !== pairs.length) throw new MaterialNotFound();
     }
-    const supplierMaterials = await findSupplierMaterialsSnapshot({ tx, pairs });
+    const supplierMaterials = isGeneral ? [] : await findSupplierMaterialsSnapshot({ tx, pairs });
+    const materials = isGeneral ? await tx.material.findMany({
+        where: { id: { in: materialIds }, type },
+        select: { id: true, name: true, ...MATERIAL_SPECIFICATION_SELECT }
+    }) : [];
+    const costSummaries = isGeneral ? await summarizeConsumableOffers({ db: tx, materialIds }) : [];
+    const articleById = new Map(materials.map(material => [material.id, material]));
+    const costById = new Map(costSummaries.map(row => [row.materialId, row._max.maxUnitCost]));
 
     const spMap = new Map(
         supplierMaterials.map(sp => [
@@ -65,21 +78,22 @@ export const buildGoodsIssueDetails = async ({
 
         const key = buildStockKey(materialId, supplierId);
         const sp = spMap.get(key);
+        const material = isGeneral ? articleById.get(materialId) : sp?.material;
         const previous = previousByPair.get(key);
 
-        if (!sp || sp.material.type !== type) throw new MaterialNotFound();
-        if (previous) assertMaterialDetailMatchesInventory(previous, sp.material);
-        if (!sp.isActive) throw new MaterialInactiveConflict();
-        if (!sp.supplier.isActive) throw new SupplierInactiveConflict();
+        if (material?.type !== type) throw new MaterialNotFound();
+        if (previous) assertMaterialDetailMatchesInventory(previous, material);
+        if (!(isGeneral ? costById.has(materialId) : sp.isActive)) throw new MaterialInactiveConflict();
+        if (sp && !sp.supplier.isActive) throw new SupplierInactiveConflict();
 
-        if (presentationId && sp.material.presentation?.id !== presentationId) throw new MaterialNotFound();
+        if (presentationId && material.presentation?.id !== presentationId) throw new MaterialNotFound();
 
-        assertPieceQuantity({ quantity, item: sp.material });
+        assertPieceQuantity({ quantity, item: material });
 
-        const { name, base, height } = sp.material;
-        const isRoll = type === MATERIAL_TYPES.MATERIAL && isRollPresentation(sp.material.presentation?.name);
+        const { name, base, height } = material;
+        const isRoll = type === MATERIAL_TYPES.MATERIAL && isRollPresentation(material.presentation?.name);
         if (rollGroup != null && (!isRoll
-            || !isSquareMeterUnitMeasure(sp.material.unitMeasure) || !(Number(base) > 0)
+            || !isSquareMeterUnitMeasure(material.unitMeasure) || !(Number(base) > 0)
             || !(Number(height) > 0) || quantity > Number(height))) {
             throw new IssueRollCutConflict();
         }
@@ -87,7 +101,8 @@ export const buildGoodsIssueDetails = async ({
             && Number(previous?.quantity) !== quantity) {
             throw new IssueRollCutConflict('Capture rollos completos con una cantidad entera o seleccione Cortar tira.');
         }
-        const { maxUnitCost } = sp;
+        const maxUnitCost = isGeneral ? costById.get(materialId) : sp.maxUnitCost;
+        const supplierName = sp?.supplier.tradeName ?? '';
         const convertedQuantity = calculateConvertedQuantity({
             quantity,
             base,
@@ -99,7 +114,7 @@ export const buildGoodsIssueDetails = async ({
                 materialName: name,
                 height,
                 base,
-                supplierName: sp.supplier.tradeName
+                supplierName
             });
         }
 
@@ -112,14 +127,14 @@ export const buildGoodsIssueDetails = async ({
             ...(supplyImmediately && projectConvertedQuantity !== undefined && { projectConvertedQuantity }),
             maxUnitCost,
             materialName: previous?.materialName ?? name,
-            supplierName: previous?.supplierName || sp.supplier.tradeName,
+            supplierName: previous?.supplierName || supplierName,
             ...(previous?.materialSpecification && {
                 materialType: previous.materialType,
                 materialSpecification: previous.materialSpecification
             }),
-            ...(rollGroup != null && !previous?.materialSpecification && {
-                materialType: sp.material.type,
-                materialSpecification: createMaterialSpecification(sp.material)
+            ...((isGeneral || rollGroup != null) && !previous?.materialSpecification && {
+                materialType: material.type,
+                materialSpecification: createMaterialSpecification(material)
             }),
             ...(initialFulfillmentStatusId ? { fulfillmentStatusId: initialFulfillmentStatusId } : {})
         };

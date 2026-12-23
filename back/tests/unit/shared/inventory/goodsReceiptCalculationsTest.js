@@ -13,14 +13,14 @@ describe('importes compartidos de compras', () => {
         expect(calculateGoodsReceiptDetailAmounts({
             quantity: 2, costPerUnitType: 100.123456, base: 2, height: 5, costIsTotal: true, costTotalByArea: true
         })).toMatchObject({
-            costPerUnitType: 100.123456, convertedQuantity: 20, conversionUnitCost: 5.006173, netPurchaseAmount: 100.123456
+            costPerUnitType: 100.123456, convertedQuantity: 20, conversionUnitCost: 5.006172, netPurchaseAmount: 100.123456
         });
     });
 
     it('conserva cantidad y costo de piezas sin medidas', () => {
         expect(calculateGoodsReceiptDetailAmounts({ quantity: 2, costPerUnitType: 1.123456, base: null, height: null })).toMatchObject({
             convertedQuantity: 2, conversionUnitCost: 1.123456,
-            netPurchaseAmount: 2.246912, grossPurchaseAmount: 2.606418
+            netPurchaseAmount: 2.246912, grossPurchaseAmount: 2.606417
         });
     });
 

@@ -572,6 +572,10 @@
         ],
         "description": "Costo por unidad de conversión guardado al registrar la partida. Sólo se incluye con inventory:costs-read. Las mermas anteriores a la captura del costo pueden devolver null. El costo permite valorar el monto solicitado de una salida regularizada."
       },
+      "deliveredAmount": {
+        "type": ["number", "string"],
+        "description": "Monto neto de la partida general de consumibles a partir de costos de surtido y devolución. Requiere inventory:costs-read."
+      },
       "materialName": {
         "type": "string",
         "description": "Nombre persistido al registrar la operación; usarlo para mostrar el detalle histórico."
@@ -2939,5 +2943,160 @@
         }
       }
     }
+  },
+  "ConsumableIssueStockList": {
+    "type": "object",
+    "required": [
+      "data",
+      "recordsTotal",
+      "recordsFiltered"
+    ],
+    "properties": {
+      "recordsTotal": {
+        "type": "integer"
+      },
+      "recordsFiltered": {
+        "type": "integer"
+      },
+      "data": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "material",
+            "currentStock",
+            "convertedQuantity"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "material": {
+              "type": "object",
+              "description": "Artículo con nombre, presentación, unidad y medidas."
+            },
+            "currentStock": {
+              "type": [
+                "number",
+                "string"
+              ]
+            },
+            "convertedQuantity": {
+              "type": [
+                "number",
+                "string"
+              ]
+            },
+            "maxUnitCost": {
+              "type": [
+                "number",
+                "string",
+                "null"
+              ],
+              "description": "Mayor costo de ofertas activas. Requiere inventory:costs-read."
+            }
+          }
+        }
+      }
+    }
+  },
+  "ConsumableIssueDetailsInput": {
+    "type": "array",
+    "items": {
+      "type": "object",
+      "required": [
+        "materialId",
+        "quantity"
+      ],
+      "properties": {
+        "materialId": {
+          "$ref": "./warehouse-schemas.json#/GoodsIssueRequest/properties/details/items/properties/materialId"
+        },
+        "quantity": {
+          "$ref": "./warehouse-schemas.json#/GoodsIssueRequest/properties/details/items/properties/quantity"
+        },
+        "presentationId": {
+          "$ref": "./warehouse-schemas.json#/GoodsIssueRequest/properties/details/items/properties/presentationId"
+        },
+        "projectConvertedQuantity": {
+          "$ref": "./warehouse-schemas.json#/GoodsIssueRequest/properties/details/items/properties/projectConvertedQuantity"
+        },
+        "supplierId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Admitido por compatibilidad. Nexus asigna el proveedor por movimiento al surtir."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "ConsumableIssueWriteRequest": {
+    "type": "object",
+    "required": [
+      "advisorId",
+      "clientId",
+      "departmentId",
+      "projectNumber",
+      "requestDate",
+      "details"
+    ],
+    "oneOf": [
+      {
+        "required": [
+          "requesterId"
+        ]
+      },
+      {
+        "required": [
+          "externalIssueProviderId"
+        ]
+      }
+    ],
+    "dependentRequired": {
+      "removedDetailIds": [
+        "expectedUpdatedAt"
+      ]
+    },
+    "properties": {
+      "advisorId": {
+        "$ref": "./warehouse-schemas.json#/GoodsIssueCreateRequest/properties/advisorId"
+      },
+      "clientId": {
+        "$ref": "./warehouse-schemas.json#/GoodsIssueCreateRequest/properties/clientId"
+      },
+      "departmentId": {
+        "$ref": "./warehouse-schemas.json#/GoodsIssueCreateRequest/properties/departmentId"
+      },
+      "projectNumber": {
+        "$ref": "./warehouse-schemas.json#/GoodsIssueCreateRequest/properties/projectNumber"
+      },
+      "requestDate": {
+        "$ref": "./warehouse-schemas.json#/GoodsIssueCreateRequest/properties/requestDate"
+      },
+      "requesterId": {
+        "$ref": "./warehouse-schemas.json#/GoodsIssueCreateRequest/properties/requesterId"
+      },
+      "externalIssueProviderId": {
+        "$ref": "./warehouse-schemas.json#/GoodsIssueCreateRequest/properties/externalIssueProviderId"
+      },
+      "observations": {
+        "$ref": "./warehouse-schemas.json#/GoodsIssueCreateRequest/properties/observations"
+      },
+      "supplyImmediately": {
+        "$ref": "./warehouse-schemas.json#/GoodsIssueCreateRequest/properties/supplyImmediately"
+      },
+      "details": {
+        "$ref": "./warehouse-schemas.json#/ConsumableIssueDetailsInput"
+      },
+      "removedDetailIds": {
+        "$ref": "./warehouse-schemas.json#/GoodsIssueDocumentEditRequest/properties/removedDetailIds"
+      },
+      "expectedUpdatedAt": {
+        "$ref": "./warehouse-schemas.json#/GoodsIssueDocumentEditRequest/properties/expectedUpdatedAt"
+      }
+    },
+    "additionalProperties": false
   }
 }

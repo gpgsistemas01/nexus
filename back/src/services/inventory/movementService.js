@@ -52,8 +52,12 @@ export const applyInventoryMovement = async ({
             if (offer) assertMaterialDetailMatchesInventory(detail, offer.material);
         }
     }
-    const balances = await updateSupplierMaterialStock({ tx, grouped, movementType, supplierMaterialsByKey });
     const isIssue = movementType === INVENTORY_MOVEMENT_TYPES.ISSUE;
+    const offerCostsRequired = isIssue ? new Set(details.filter(detail => !detail.cost)
+        .map(detail => buildStockKey(detail.materialId, detail.supplierId))) : undefined;
+    const balances = await updateSupplierMaterialStock({
+        tx, grouped, movementType, supplierMaterialsByKey, offerCostsRequired
+    });
     const movementDetails = details.map(detail => {
         const key = buildStockKey(detail.materialId, detail.supplierId);
         const balance = balances.get(key);
@@ -61,9 +65,9 @@ export const applyInventoryMovement = async ({
         const previousStock = balance.previousStock;
         const newStock = normalizeDecimal(previousStock + quantity);
         balance.previousStock = newStock;
-        const cost = isIssue && detail.goodsIssueDetailId
+        const cost = detail.cost ?? (isIssue && detail.goodsIssueDetailId
             ? { unitCost: balance.maxUnitCost }
-            : detail.cost;
+            : undefined);
 
         return buildInventoryMovementDetail({
             ...detail,

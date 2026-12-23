@@ -8,7 +8,9 @@ import {
     registerMaterialGoodsIssueDetails,
     registerMaterialGoodsIssueDetailReturn
 } from '../../../../../controllers/api/warehouse/goodsIssues/materials/materialGoodsIssueController.js';
-import { goodsIssueRouteMiddleware } from '../shared/goodsIssueRouteMiddleware.js';
+import { createGoodsIssueRouteMiddleware } from '../shared/goodsIssueRouteMiddleware.js';
+
+const goodsIssueRouteMiddleware = createGoodsIssueRouteMiddleware();
 
 const router = express.Router();
 

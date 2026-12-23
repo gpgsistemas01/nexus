@@ -9,16 +9,19 @@
       ],
       "responses": {
         "200": {
-          "description": "Listado paginado de materiales clasificados como consumibles.",
+          "description": "Existencias por proveedor, catálogo de Compras o stock total por artículo en Salidas.",
           "content": {
             "application/json": {
               "schema": {
-                "oneOf": [
+                "anyOf": [
                   {
                     "$ref": "../openapi.json#/components/schemas/MaterialList"
                   },
                   {
                     "$ref": "../openapi.json#/components/schemas/PurchaseArticleList"
+                  },
+                  {
+                    "$ref": "../components/warehouse-schemas.json#/ConsumableIssueStockList"
                   }
                 ]
               }
@@ -80,6 +83,12 @@
             "default": false
           },
           "description": "true: devuelve artículos del catálogo para Compras. Si se envía barcode, requiere supplierId y devuelve los códigos de catálogo y proveedor implicados, sin datos de stock."
+        },
+        {
+          "name": "context",
+          "in": "query",
+          "description": "issues devuelve una opción por artículo y suma las existencias de ofertas y proveedores activos. onlyInStock filtra artículos con saldo antes de paginar.",
+          "schema": { "type": "string", "enum": ["issues"] }
         },
         {
           "name": "barcode",
@@ -2013,7 +2022,7 @@
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "../openapi.json#/components/schemas/GoodsIssueCreateRequest"
+              "$ref": "../components/warehouse-schemas.json#/ConsumableIssueWriteRequest"
             }
           }
         }
@@ -2229,14 +2238,7 @@
         "content": {
           "application/json": {
             "schema": {
-              "oneOf": [
-                {
-                  "$ref": "../openapi.json#/components/schemas/GoodsIssueRequest"
-                },
-                {
-                  "$ref": "../components/warehouse-schemas.json#/GoodsIssueDocumentEditRequest"
-                }
-              ]
+              "$ref": "../components/warehouse-schemas.json#/ConsumableIssueWriteRequest"
             }
           }
         }
@@ -2680,7 +2682,7 @@
               "additionalProperties": false,
               "properties": {
                 "details": {
-                  "$ref": "../components/warehouse-schemas.json#/GoodsIssueRequest/properties/details"
+                  "$ref": "../components/warehouse-schemas.json#/ConsumableIssueDetailsInput"
                 }
               }
             }
@@ -2941,7 +2943,7 @@
           }
         },
         "409": {
-          "description": "Conflicto de cantidad, estado, confirmación histórica u origen. Con ISSUE_RETURN_COST_SOURCE_REQUIRED, meta.sources contiene el identificador, fecha y cantidad disponible de cada origen.",
+          "description": "Conflicto de cantidad, estado, confirmación histórica u origen. GOODS_ISSUE_RETURN_UNVERIFIED_SUPPLIER indica saldo de una entrega histórica sin proveedor de origen. Con ISSUE_RETURN_COST_SOURCE_REQUIRED, meta.sources contiene el identificador, fecha y cantidad disponible de cada origen.",
           "content": {
             "application/json": {
               "schema": {

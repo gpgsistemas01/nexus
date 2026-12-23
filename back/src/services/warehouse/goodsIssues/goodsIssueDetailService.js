@@ -25,6 +25,8 @@ import { getMaterialDetailSpecification } from '../materials/materialDocumentSna
 import { isRollPresentation } from '../../../shared/inventory/wasteMeasurements.js';
 import { applyGoodsIssueRollCuts } from './goodsIssueRollCutService.js';
 
+import { allocateConsumableIssueStock } from '../consumables/consumableStockService.js';
+
 const serviceLogger = createServiceLogger('warehouse.goodsIssues.goodsIssueDetailService');
 
 export const supplyGoodsIssue = async ({ id, goodsIssueDto, type, tx, userId }) => {
@@ -84,7 +86,7 @@ export const supplyGoodsIssue = async ({ id, goodsIssueDto, type, tx, userId }) 
 
         const { data, quantityToSupply } = change;
         if (quantityToSupply > 0) {
-            if (!(Number(current.maxUnitCost) > 0)) {
+            if (current.supplierId && !(Number(current.maxUnitCost) > 0)) {
                 throw new GoodsIssueMissingMaxUnitCost({ materialName: current.materialName });
             }
             data.fulfillmentStatusId = statusIds.get(resolveGoodsIssueDetailFulfillmentStatusName({ ...current, ...data }));
@@ -103,6 +105,7 @@ export const supplyGoodsIssue = async ({ id, goodsIssueDto, type, tx, userId }) 
                 }
                 movements.push({
                     materialId: current.materialId,
+                    ...(!current.supplierId && { materialName: current.materialName }),
                     supplierId: current.supplierId,
                     goodsIssueDetailId: current.id,
                     materialSpecification: current.materialSpecification,
@@ -123,7 +126,7 @@ export const supplyGoodsIssue = async ({ id, goodsIssueDto, type, tx, userId }) 
         await applyInventoryMovement({
             tx,
             reference: { goodsIssueId: id },
-            details: movements,
+            details: await allocateConsumableIssueStock({ tx, movements }),
             movementType: INVENTORY_MOVEMENT_TYPES.ISSUE
         });
     }

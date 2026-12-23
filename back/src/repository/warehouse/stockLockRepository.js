@@ -7,14 +7,21 @@ export const lockSupplierMaterialStock = ({ tx, materialId, supplierId }) => tx.
     FOR UPDATE
 `;
 
-export const lockSupplierMaterialsForIssue = ({ tx, pairs, supplyImmediately }) => {
-    if (!pairs.length) return [];
-    const values = pairs.map(({ materialId, supplierId }) => Prisma.sql`(${materialId}::uuid, ${supplierId}::uuid)`);
+export const lockSupplierMaterialsForIssue = ({ tx, pairs, materialIds = [], supplyImmediately }) => {
+    const matches = [];
+    if (pairs.length) {
+        const values = pairs.map(({ materialId, supplierId }) => Prisma.sql`(${materialId}::uuid, ${supplierId}::uuid)`);
+        matches.push(Prisma.sql`(stock."materialId", stock."supplierId") IN (${Prisma.join(values)})`);
+    }
+    if (materialIds.length) {
+        const values = materialIds.map(id => Prisma.sql`${id}::uuid`);
+        matches.push(Prisma.sql`stock."materialId" IN (${Prisma.join(values)})`);
+    }
+    if (!matches.length) return [];
     const lock = supplyImmediately ? Prisma.sql`FOR UPDATE` : Prisma.sql`FOR KEY SHARE`;
     return tx.$queryRaw`
         SELECT stock."id" FROM "SupplierMaterial" AS stock
-        JOIN (VALUES ${Prisma.join(values)}) AS pair(material_id, supplier_id)
-            ON stock."materialId" = pair.material_id AND stock."supplierId" = pair.supplier_id
+        WHERE ${Prisma.join(matches, ' OR ')}
         ORDER BY stock."materialId", stock."supplierId"
         ${lock} OF stock
     `;

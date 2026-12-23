@@ -59,6 +59,25 @@ test('artículos: imprime un libro de códigos de varias páginas para el provee
   await expect(book.getByText('NX-INV-000064', { exact: true })).toBeVisible();
   await expect(book.getByText('Mextran', { exact: true })).toHaveCount(64);
   await expect(book.locator('svg path')).toHaveCount(64);
+  const label = book.getByRole('listitem').first();
+  await expect(label).toContainText('Material · ROLLO · m²');
+  const barcode = await label.locator('svg').evaluate((element) => {
+    const svg = element as SVGSVGElement;
+    const { x, width: moduleCount } = svg.viewBox.baseVal;
+    const { width, height } = svg.getBoundingClientRect();
+    const bars = svg.querySelector('path')!.getBBox();
+    return {
+      width,
+      height,
+      moduleCount,
+      margins: [bars.x - x, x + moduleCount - bars.x - bars.width],
+    };
+  });
+  const pixelsPerMillimeter = 96 / 25.4;
+  expect(barcode.width / barcode.moduleCount / pixelsPerMillimeter).toBeCloseTo(0.34, 2);
+  expect(barcode.height / pixelsPerMillimeter).toBeCloseTo(14.96, 1);
+  expect(barcode.margins).toEqual([10, 10]);
+  expect((await label.boundingBox())?.height).toBeLessThan(42 * pixelsPerMillimeter);
   const pdf = await page.pdf({ format: 'A4' });
   expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length).toBeGreaterThan(1);
 });

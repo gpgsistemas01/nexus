@@ -59,7 +59,24 @@ antes de leer cantidades y estados. El servicio de surtido mantiene los detalles
 consultados para calcular el estado final, sin volver a consultar el mismo conjunto.
 `issueDetailRepository.js` escribe las cantidades y estados de todas las líneas
 solicitadas en una consulta parametrizada; las reglas y la transacción permanecen en
-el servicio. Los descuentos de stock siguen ordenados por relación material–proveedor.
+el servicio. Los bloqueos de stock siguen el orden artículo–proveedor.
+
+En consumibles, `GET /consumables?context=issues` pagina artículos y agrega los
+saldos activos en PostgreSQL. La partida general lleva `supplierId = null` y
+conserva su especificación. Al surtir, `consumableStockService.js` bloquea los
+saldos por proveedor, descuenta primero el mayor disponible y fija el costo
+máximo vigente en cada movimiento. Las partidas históricas con proveedor
+conservan su vínculo. Compras conserva los saldos y precios por proveedor.
+La migración `20261223120000_general_consumable_issues` se aplica antes de activar
+esta versión. Para volver al backend anterior después de registrar partidas
+generales, se requiere una base en un punto compatible con esa versión.
+
+La devolución general registra las entradas en los saldos de origen y las
+vincula con los costos congelados del surtido. La regularización histórica no
+crea movimientos; sólo el saldo de un surtido con origen verificable puede
+regresar automáticamente a existencias. La consulta calcula el monto entregado
+neto desde movimientos. El costo de proyecto en Excel usa el costo ponderado de
+los surtidos cuando una partida se entregó a costos diferentes.
 
 Cuando hay tiras, [goodsIssueRollCutService.js](../../../../../src/services/warehouse/goodsIssues/goodsIssueRollCutService.js)
 agrupa por material, proveedor y número de rollo. Valida la suma de alturas

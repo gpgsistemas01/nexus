@@ -788,7 +788,7 @@ model GoodsIssueDetail {
   id           String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   materialId   String @db.Uuid
   goodsIssueId String @db.Uuid
-  supplierId   String @db.Uuid
+  supplierId   String? @db.Uuid
 
   materialName                String   @db.VarChar(200)
   materialType                MaterialType?
@@ -809,7 +809,7 @@ model GoodsIssueDetail {
   fulfillmentStatusId         String   @db.Uuid
 
   material          Material           @relation(fields: [materialId], references: [id])
-  supplier          Supplier           @relation(fields: [supplierId], references: [id])
+  supplier          Supplier?          @relation(fields: [supplierId], references: [id], onDelete: Restrict)
   goodsIssue        GoodsIssue         @relation(fields: [goodsIssueId], references: [id])
   rollCut           GoodsIssueRollCut? @relation(fields: [rollCutId], references: [id], onDelete: Restrict)
   fulfillmentStatus FulfillmentStatus  @relation(fields: [fulfillmentStatusId], references: [id], onDelete: Restrict)
@@ -851,10 +851,11 @@ model GoodsIssueReturn {
   goodsIssueDetailId String  @db.Uuid
   movementDetailId   String? @unique @db.Uuid
   returnedById       String? @db.Uuid
+  movementId         String? @unique @db.Uuid
 
   materialId   String @db.Uuid
   materialName String @db.VarChar(200)
-  supplierId   String @db.Uuid
+  supplierId   String? @db.Uuid
 
   currentTotalReturnedQuantity Decimal @db.Decimal(18, 6)
   newTotalReturnedQuantity     Decimal @db.Decimal(18, 6)
@@ -863,6 +864,7 @@ model GoodsIssueReturn {
   goodsIssue       GoodsIssue       @relation(fields: [goodsIssueId], references: [id])
   goodsIssueDetail GoodsIssueDetail @relation(fields: [goodsIssueDetailId], references: [id])
   movementDetail   MovementDetail?  @relation(fields: [movementDetailId], references: [id], onDelete: SetNull)
+  movement         InventoryMovement? @relation(fields: [movementId], references: [id], onDelete: Restrict)
   returnedBy       User?            @relation(fields: [returnedById], references: [id], onDelete: SetNull)
 
   createdAt DateTime @default(now())
@@ -902,6 +904,7 @@ model InventoryMovement {
   stockAdjustment          StockAdjustment?          @relation(fields: [stockAdjustmentId], references: [id])
   goodsReceiptDetailChange GoodsReceiptDetailChange?
   details                  MovementDetail[]
+  goodsIssueReturn         GoodsIssueReturn?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

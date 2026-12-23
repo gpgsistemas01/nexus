@@ -2,6 +2,7 @@ import { formatDateTimeInputInTimeZone } from '@nexus/date-time';
 import { getPieceQuantityError } from '@nexus/piece-quantity';
 import {
     goodsIssueValidation,
+    consumableIssueValidation,
     wasteIssueValidation,
     issueHeaderValidation,
     issueProjectQuantityDetailsValidation,
@@ -52,9 +53,14 @@ export const createIssueValidationSchema = (options: {
     const { resource, mode, getValues } = options;
     if (mode === 'view' || mode === 'return') return {};
 
+    const issueValidation = {
+        materials: goodsIssueValidation,
+        consumables: consumableIssueValidation,
+        wastes: wasteIssueValidation,
+    }[resource];
+
     if (mode === 'append') {
-        const rule =
-            resource === 'wastes' ? wasteIssueValidation.details : goodsIssueValidation.details;
+        const rule = issueValidation.details;
         return {
             details: () => rule(mapIssueFormToRequest(getValues(), resource, mode).details) || true,
         };
@@ -85,13 +91,10 @@ export const createIssueValidationSchema = (options: {
             },
         };
 
-    const rules = (
-        mode === 'header'
-            ? issueHeaderValidation
-            : resource === 'wastes'
-              ? wasteIssueValidation
-              : goodsIssueValidation
-    ) as Record<string, (value: unknown) => string | null>;
+    const rules = (mode === 'header' ? issueHeaderValidation : issueValidation) as Record<
+        string,
+        (value: unknown) => string | null
+    >;
     return Object.fromEntries(
         Object.entries(rules).map(([field, rule]) => [
             field,

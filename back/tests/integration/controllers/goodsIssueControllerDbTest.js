@@ -11,7 +11,7 @@ import { ROLE_KEYS } from '../../../src/constants/roles.js';
 import { PERMISSIONS } from '../../../src/shared/constants/permissions.js';
 import { resolveDatabaseUrl } from '../../../src/lib/databaseUrl.js';
 import { issueReturnValidation } from '../../../src/validators/forms/issueReturnValidations.js';
-import { goodsIssueUpdateValidation } from '../../../src/validators/forms/goodsIssueValidations.js';
+import { consumableIssueUpdateValidation, goodsIssueUpdateValidation } from '../../../src/validators/forms/goodsIssueValidations.js';
 import { validate } from '../../../src/middleware/validatorMiddleware.js';
 import { validateGoodsIssueDetailsArray } from '../../../src/validators/fields/fieldsValidator.js';
 
@@ -25,6 +25,9 @@ let sessionUserId;
 const reportFinders = {};
 const rollNames = [];
 const externalProviderIds = [];
+const extraSuppliers = [];
+const extraArticles = [];
+let sessionPermissions;
 const issuePath = resource => `/goods-issues/${resource === 'consumable' ? 'consumables' : 'materials'}`;
 
 const header = () => ({
@@ -87,10 +90,10 @@ const cleanCreatedRecords = async () => {
     await prisma.goodsIssue.deleteMany({ where: { id: { in: issueIds } } });
     await prisma.issueExternalContact.deleteMany({ where: { providerId: { in: externalProviderIds } } });
     await prisma.issueExternalProvider.deleteMany({ where: { id: { in: externalProviderIds } } });
-    await prisma.supplierMaterial.deleteMany({ where: { supplierId: ids.supplier } });
-    await prisma.material.deleteMany({ where: { id: { in: [ids.material, ids.consumable] } } });
+    await prisma.supplierMaterial.deleteMany({ where: { supplierId: { in: [ids.supplier, ...extraSuppliers] } } });
+    await prisma.material.deleteMany({ where: { id: { in: [ids.material, ids.consumable, ...extraArticles] } } });
     await prisma.material.deleteMany({ where: { name: { in: rollNames } } });
-    await prisma.supplier.delete({ where: { id: ids.supplier } });
+    await prisma.supplier.deleteMany({ where: { id: { in: [ids.supplier, ...extraSuppliers] } } });
     await prisma.client.delete({ where: { id: ids.client } });
     await prisma.person.deleteMany({ where: { id: { in: [ids.requester, ids.advisor] } } });
     await prisma.department.delete({ where: { id: ids.department } });
@@ -116,7 +119,7 @@ describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles
                 req.user = {
                     id: sessionUserId ?? ids.user,
                     accesses: sessionAccesses ?? [{ roleKey: ROLE_KEYS.SYSTEM_ADMIN }],
-                    permissions: [PERMISSIONS.MATERIALS_WRITE]
+                    permissions: sessionPermissions ?? [PERMISSIONS.MATERIALS_WRITE]
                 };
                 next();
             });
@@ -129,11 +132,13 @@ describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles
                 const controller = controllers[resource];
                 router.get(`${path}/:id`, controller[`get${label}GoodsIssue`]);
                 router.get(path, controller[`getAll${label}GoodsIssues`]);
-                router.post(path, controller[`register${label}GoodsIssue`]);
-                router.patch(`${path}/:id`, goodsIssueUpdateValidation, validate, controller[`edit${label}GoodsIssue`]);
+                router.post(path, validateGoodsIssueDetailsArray({
+                    requireSupplier: resource === 'material', allowProjectQuantity: true
+                }), validate, controller[`register${label}GoodsIssue`]);
+                router.patch(`${path}/:id`, resource === 'consumable' ? consumableIssueUpdateValidation : goodsIssueUpdateValidation, validate, controller[`edit${label}GoodsIssue`]);
                 router.patch(`${path}/:id/header`, controller[`edit${label}GoodsIssueHeader`]);
                 router.patch(`${path}/:id/details`, controller[`edit${label}GoodsIssueDetails`]);
-                router.post(`${path}/:id/details`, validateGoodsIssueDetailsArray(), validate, controller[`register${label}GoodsIssueDetails`]);
+                router.post(`${path}/:id/details`, validateGoodsIssueDetailsArray({ requireSupplier: resource === 'material' }), validate, controller[`register${label}GoodsIssueDetails`]);
                 router.patch(`${path}/:id/details/:detailId/returns`, issueReturnValidation, validate, controller[`register${label}GoodsIssueDetailReturn`]);
             }
         } });
@@ -241,7 +246,7 @@ describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles
     afterAll(cleanCreatedRecords);
 
     it.each([['material', 'MATERIAL', '/materials'], ['consumable', 'CONSUMABLE', '/consumables']])(
-        'conserva el vínculo de %s con saldo cero tras registrar una salida en cualquier estado',
+        'conserva el vínculo de %s con saldo cero cuando un detalle registra proveedor',
         async (resource, type, warehousePath) => {
             const article = await prisma.material.create({ data: {
                 name: `IT GI Vínculo ${resource} ${suffix}`, type,
@@ -266,7 +271,7 @@ describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles
                 // Aísla el estado de la salida del saldo y de sus movimientos.
                 for (const { id: fulfillmentStatusId } of states) {
                     await prisma.goodsIssueDetail.update({
-                        where: { id: issue.details[0].id }, data: { fulfillmentStatusId }
+                        where: { id: issue.details[0].id }, data: { fulfillmentStatusId, supplierId: ids.supplier }
                     });
                     expect((await list()).body.data[0]).toMatchObject({ id: offer.id, canDelete: false });
                     await request(app).delete(`${warehousePath}/${offer.id}`).expect(409)
@@ -1110,6 +1115,115 @@ describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles
         expect(await getIssueCounter('EME')).toEqual(beforeCounter);
         await supplyCuts(goodsIssue).expect(200);
         expect(await prisma.waste.count({ where: { sourceMaterialId: origin.id } })).toBe(1);
+    });
+
+    it('suma existencias por artículo, descuenta por saldo, valora al máximo vigente y restituye a los proveedores de origen', async () => {
+        const article = await prisma.material.create({ data: {
+            name: `IT pooled ${suffix}`, type: 'CONSUMABLE', base: 2, height: 3,
+            presentationId: ids.presentation, unitMeasureId: ids.unit
+        } });
+        extraArticles.push(article.id);
+        const official = await prisma.supplier.findUniqueOrThrow({ where: { id: ids.supplier } });
+        const createSupplier = async (index, isActive = true) => {
+            const supplier = await prisma.supplier.create({ data: {
+                codeNumber: official.codeNumber + index, code: `GIP${index}${suffix}`,
+                legalName: `IT pooled legal ${index} ${suffix}`,
+                tradeName: `IT pooled supplier ${index} ${suffix}`, isActive
+            } });
+            extraSuppliers.push(supplier.id);
+            return supplier.id;
+        };
+        const second = await createSupplier(1);
+        const withoutStock = await createSupplier(2);
+        const inactiveSupplier = await createSupplier(3, false);
+        const inactiveOffer = await createSupplier(4);
+        const offers = await Promise.all([
+            [official.id, 7, 3, true],
+            [second, 4, 8, true],
+            [withoutStock, 0, 12, true],
+            [inactiveSupplier, 50, 99, true],
+            [inactiveOffer, 20, 80, false]
+        ].map(([supplierId, stock, maxUnitCost, isActive]) => prisma.supplierMaterial.create({
+            data: { materialId: article.id, supplierId, currentStock: stock, convertedQuantity: stock * 6, maxUnitCost, isActive }
+        })));
+        const lookup = { context: 'issues', onlyInStock: true, search: article.name, length: 1 };
+        const available = await request(app).get('/consumables').query(lookup).expect(200);
+        expect(available.body.recordsFiltered).toBe(1);
+        expect(available.body.data).toHaveLength(1);
+        expect(available.body.data[0]).toMatchObject({ id: article.id, currentStock: '11', convertedQuantity: '66' });
+        expect(available.body.data[0]).not.toHaveProperty('supplier');
+        expect(available.body.data[0]).not.toHaveProperty('maxUnitCost');
+        expect(available.body.data[0]).not.toHaveProperty('internalSku');
+
+        try {
+            sessionPermissions = [PERMISSIONS.MATERIAL_CATALOGS_MANAGE, PERMISSIONS.INVENTORY_COSTS_READ];
+            for (const barcode of [article.internalSku, offers[0].internalSku]) {
+                const scanned = await request(app).get('/consumables').query({ ...lookup, barcode }).expect(200);
+                expect(scanned.body.recordsFiltered).toBe(1);
+                expect(scanned.body.data[0]).toMatchObject({ id: article.id, internalSku: article.internalSku, maxUnitCost: '12' });
+            }
+            const purchases = await request(app).get('/consumables')
+                .query({ catalog: true, supplierId: second, search: article.name }).expect(200);
+            expect(purchases.body.data.some(row => row.id === article.id)).toBe(true);
+
+            const { body } = await request(app).post(issuePath('consumable')).send({
+                ...header(), details: [{ materialId: article.id, quantity: 9 }]
+            }).expect(200);
+            const { id, details: [line] } = body.goodsIssue;
+            const path = `${issuePath('consumable')}/${id}`;
+            expect(line).toMatchObject({ supplierId: null, maxUnitCost: '12' });
+            await prisma.supplierMaterial.update({ where: { id: offers[2].id }, data: { maxUnitCost: 15.000185 } });
+            const supply = (path, line, quantity) => request(app).patch(`${path}/details`).send({
+                details: [{ id: line.id, isSupplied: true, projectConvertedQuantity: 54, quantityToSupply: quantity, expectedSuppliedQuantity: 0 }]
+            });
+            await supply(path, line, 9).expect(200);
+            const movements = await prisma.movementDetail.findMany({
+                where: { goodsIssueDetailId: line.id }, include: { cost: true }
+            });
+            expect(movements.sort((a, b) => a.quantity.comparedTo(b.quantity))
+                .map(row => [row.supplierId, Number(row.quantity), Number(row.cost.unitCost)]))
+                .toEqual([[official.id, -7, 15.000185], [second, -2, 15.000185]]);
+            const written = await request(app).get(path).expect(200);
+            expect(written.body.goodsIssue.details[0].deliveredAmount).toBe('810');
+
+            const { body: lack } = await request(app).post(issuePath('consumable')).send({
+                ...header(), details: [{ materialId: article.id, quantity: 3 }]
+            }).expect(200);
+            const insufficient = await supply(`${issuePath('consumable')}/${lack.goodsIssue.id}`, lack.goodsIssue.details[0], 3).expect(409);
+            expect(insufficient.body.code).toBe('GOODS_ISSUE_INSUFFICIENT_STOCK');
+            expect(await prisma.inventoryMovement.count({ where: { goodsIssueId: lack.goodsIssue.id } })).toBe(0);
+            expect((await prisma.goodsIssueDetail.findUniqueOrThrow({
+                where: { id: lack.goodsIssue.details[0].id }
+            })).suppliedQuantity).toBeNull();
+
+            const { body: refunded } = await request(app).patch(`${path}/details/${line.id}/returns`)
+                .send({ returnQuantity: 9 }).expect(200);
+            const restored = await prisma.inventoryMovement.findUniqueOrThrow({
+                where: { id: refunded.goodsIssueReturn.movementId },
+                include: { details: { include: { returnAllocations: { include: { sourceCost: true } } } } }
+            });
+            expect(restored.details.sort((a, b) => b.quantity.comparedTo(a.quantity))
+                .map(row => [row.supplierId, Number(row.quantity), Number(row.newStock), Number(row.returnAllocations[0].sourceCost.unitCost), row.returnAllocations.length]))
+                .toEqual([[official.id, 7, 7, 15.000185, 1], [second, 2, 4, 15.000185, 1]]);
+            const net = await request(app).get(path).expect(200);
+            expect(net.body.goodsIssue.details[0].deliveredAmount).toBe('0');
+            const rows = await Array.fromAsync(reportFinders.consumable({
+                itemId: article.id, includeCosts: true, accesses: [{ roleKey: ROLE_KEYS.SYSTEM_ADMIN }]
+            }));
+            expect(rows.find(row => row.referenceNumber === body.goodsIssue.referenceNumber))
+                .toMatchObject({ maxUnitCost: 15.000185, projectCost: 810 });
+
+            sessionAccesses = [{ roleKey: ROLE_KEYS.SYSTEM_ADMIN, departmentKey: DEPARTMENT_KEYS.SYSTEMS }];
+            const concurrent = await Promise.all([1, 2].map(() => request(app).post(issuePath('consumable')).send({
+                ...header(), supplyImmediately: true, details: [{ materialId: article.id, quantity: 6 }]
+            })));
+            expect(concurrent.map(response => response.status).sort()).toEqual([200, 409]);
+            const afterConcurrency = await request(app).get('/consumables').query(lookup).expect(200);
+            expect(afterConcurrency.body.data[0].currentStock).toBe('5');
+        } finally {
+            sessionPermissions = undefined;
+            sessionAccesses = undefined;
+        }
     });
 
 });

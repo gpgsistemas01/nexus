@@ -427,7 +427,8 @@ describe('compras con contexto coherente en cabecera y detalles', () => {
         const corrected = await prisma.goodsReceiptDetail.findUniqueOrThrow({ where: detailWhere });
         expect(corrected.costTotalByArea).toBe(true);
         expect(corrected.costPerUnitType.toNumber()).toBe(50.123456);
-        expect(corrected.conversionUnitCost.toNumber()).toBeCloseTo(50.123456 / 10.617, 6);
+        expect(corrected.netPurchaseAmount.toNumber()).toBe(50.123456);
+        expect(corrected.conversionUnitCost.toNumber()).toBe(4.721056);
     });
 
     it.each(['material', 'consumable'])('conserva el costo total en alta, lectura, corrección, reporte y cancelación de %s', async resource => {
@@ -600,12 +601,12 @@ describe('compras con contexto coherente en cabecera y detalles', () => {
         expect(workbook.worksheets.map(item => item.name)).toEqual(['2026-10', '2026-11']);
         const november = workbook.getWorksheet('2026-11');
         expect(november.getCell('A2').value).toBe(`${prefix}-251`);
-        expect(november.getCell('O2').value).toEqual({ formula: 'I2*N2', result: 10 });
+        expect(november.getCell('O2').value).toEqual({ formula: 'ROUNDDOWN(I2*N2,6)', result: 10 });
         expect(november.getCell('B6').value).toBe(10);
         expect(values.filter(row => String(row[0]).startsWith(prefix))).toHaveLength(251);
         expect(new Set(values.filter(row => String(row[0]).startsWith(prefix)).map(row => row[0])).size).toBe(251);
-        expect(sheet.getCell('O252').value).toEqual({ formula: 'I252*N252', result: 10 });
-        expect(sheet.getCell('P252').value).toEqual({ formula: 'O252*1.16', result: 11.6 });
+        expect(sheet.getCell('O252').value).toEqual({ formula: 'ROUNDDOWN(I252*N252,6)', result: 10 });
+        expect(sheet.getCell('P252').value).toEqual({ formula: 'ROUNDDOWN(O252*1.16,6)', result: 11.6 });
         expect(sheet.getCell('B257').value).toBe(2510);
         expect(sheet.getCell('D262').value).toBe(2510);
         expect(sheet.getCell('E262').value).toBe(251);

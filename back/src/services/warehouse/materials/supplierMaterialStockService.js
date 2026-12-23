@@ -31,13 +31,14 @@ export const updateSupplierMaterialStock = async ({
     tx,
     grouped,
     movementType,
-    supplierMaterialsByKey
+    supplierMaterialsByKey,
+    offerCostsRequired
 }) => {
     const isIssue = movementType === INVENTORY_MOVEMENT_TYPES.ISSUE;
     const changes = Array.from(grouped, ([key, quantity]) => {
         const offer = supplierMaterialsByKey.get(key);
         if (!offer) throw new GoodsIssueInexistentStock(buildStockErrorMeta());
-        if (isIssue && !(Number(offer.maxUnitCost) > 0)) {
+        if (isIssue && (offerCostsRequired?.has(key) ?? true) && !(Number(offer.maxUnitCost) > 0)) {
             throw new GoodsIssueMissingMaxUnitCost(buildStockErrorMeta(offer));
         }
 
@@ -60,7 +61,7 @@ export const updateSupplierMaterialStock = async ({
         }
 
         const newStock = normalizeDecimal(updated.currentStock);
-        if (isIssue && !(Number(updated.maxUnitCost) > 0)) {
+        if (isIssue && (offerCostsRequired?.has(key) ?? true) && !(Number(updated.maxUnitCost) > 0)) {
             throw new GoodsIssueMissingMaxUnitCost(buildStockErrorMeta(supplierMaterialsByKey.get(key)));
         }
         balances.set(key, {

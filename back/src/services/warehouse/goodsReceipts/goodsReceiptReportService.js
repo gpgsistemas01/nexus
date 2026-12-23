@@ -34,6 +34,7 @@ const mapGoodsReceiptDetailRows = function* (goodsReceipts = [], { materialId = 
                 conversionUnitCost: toNumber(detail.conversionUnitCost),
                 costPerUnitType: toNumber(detail.costPerUnitType),
                 costIsTotal: detail.costIsTotal,
+                ...(detail.costTotalByArea && { costTotalByArea: true }),
                 netPurchaseAmount: toNumber(detail.netPurchaseAmount),
                 grossPurchaseAmount: toNumber(detail.grossPurchaseAmount)
             };

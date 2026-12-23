@@ -4,17 +4,22 @@ import {
 } from "../fields/fieldsValidator.js";
 import { issueDocumentChangesValidation, issueHeaderValidation, issueImmediateSupplyValidation } from './issueValidations.js';
 
-export const goodsIssueValidation = [
+const register = requireSupplier => [
     issueImmediateSupplyValidation,
     ...issueHeaderValidation,
-    validateGoodsIssueDetailsArray({ allowProjectQuantity: true })
+    validateGoodsIssueDetailsArray({ allowProjectQuantity: true, requireSupplier })
 ];
 
-export const goodsIssueUpdateValidation = [
+const edit = requireSupplier => [
     ...issueHeaderValidation,
     ...issueDocumentChangesValidation,
-    validateGoodsIssueDetailsArray({ allowDetailId: true, allowDocumentChanges: true })
+    validateGoodsIssueDetailsArray({ allowDetailId: true, allowDocumentChanges: true, requireSupplier })
 ];
+
+export const goodsIssueValidation = register(true);
+export const goodsIssueUpdateValidation = edit(true);
+export const consumableIssueValidation = register(false);
+export const consumableIssueUpdateValidation = edit(false);
 
 export const goodsIssueDetailsValidation = [
     validateIssueProjectQuantityDetailsEdition

@@ -1,8 +1,8 @@
 import { PERMISSIONS } from '../shared/constants/permissions.js';
 
-const canReadCosts = user => user?.permissions?.includes(PERMISSIONS.INVENTORY_COSTS_READ);
+export const canReadCosts = user => user?.permissions?.includes(PERMISSIONS.INVENTORY_COSTS_READ);
 
-const omitCost = ({ maxUnitCost, ...fields }) => fields;
+const omitCost = ({ maxUnitCost, deliveredAmount, suppliedUnitCost, suppliedMaxUnitCost, ...fields }) => fields;
 
 const omitDetailCosts = detail => ({
     ...omitCost(detail),

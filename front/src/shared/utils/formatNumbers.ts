@@ -1,3 +1,5 @@
+import { floorCost } from '@nexus/numbers';
+
 type NumericDisplayValue = string | number | null | undefined;
 type NumberDisplayOptions = Pick<Intl.NumberFormatOptions, 'useGrouping'>;
 const QUANTITY_DECIMAL_DIGITS = 2;
@@ -9,7 +11,11 @@ export const numberText = (value: NumericDisplayValue) =>
     formatNumber(value, { maximumFractionDigits: 6 });
 
 export const currencyText = (value: NumericDisplayValue, maximumFractionDigits = 2) =>
-    formatNumber(value, { style: 'currency', currency: 'MXN', maximumFractionDigits });
+    formatNumber(value == null ? value : floorCost([value], maximumFractionDigits), {
+        style: 'currency',
+        currency: 'MXN',
+        maximumFractionDigits,
+    });
 
 export const quantityWithTwoDecimalsText = (
     value: NumericDisplayValue,

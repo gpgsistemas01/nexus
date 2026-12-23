@@ -1,12 +1,13 @@
 import { GOODS_RECEIPT_DETAIL_STATUSES } from '@nexus/purchase-statuses';
+import { roundTo } from '@nexus/numbers';
 import { calculateGoodsReceiptDetailAmounts } from '@nexus/purchase-calculations';
 import type { PurchaseDetail, PurchaseDocument } from './purchase.js';
 
 export const calculatePurchaseTotals = (
     details: PurchaseDetail[],
     { includeCanceled = false }: { includeCanceled?: boolean } = {},
-) =>
-    details
+) => {
+    const totals = details
         .filter((row) => includeCanceled || row.status === GOODS_RECEIPT_DETAIL_STATUSES.ACTIVE)
         .reduce(
             (total, row) => ({
@@ -16,6 +17,8 @@ export const calculatePurchaseTotals = (
             }),
             { quantity: 0, net: 0, gross: 0 },
         );
+    return { ...totals, net: roundTo(totals.net), gross: roundTo(totals.gross) };
+};
 
 export const calculatePurchaseCorrectionTotals = (
     document: PurchaseDocument,

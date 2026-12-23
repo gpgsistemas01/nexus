@@ -73,13 +73,14 @@ const mapWasteRows = (wastes = []) => wastes.map((item) => ({
     maxUnitCost: toNumber(item.maxUnitCost)
 }));
 
-const mapIssueCosts = (projectQuantity, maxUnitCost) => ({
+const mapIssueCosts = (projectQuantity, maxUnitCost, projectUnitCost = maxUnitCost) => ({
     maxUnitCost: toNumber(maxUnitCost),
-    projectCost: projectQuantity == null || maxUnitCost == null
+    ...(toNumber(projectUnitCost) !== toNumber(maxUnitCost) && { projectUnitCost: toNumber(projectUnitCost) }),
+    projectCost: projectQuantity == null || projectUnitCost == null
         ? null
         : new Prisma.Decimal(projectQuantity)
-            .times(maxUnitCost)
-            .toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP)
+            .times(projectUnitCost)
+            .toDecimalPlaces(2, Prisma.Decimal.ROUND_FLOOR)
             .toNumber()
 });
 
@@ -112,7 +113,10 @@ const mapIssueDetailRow = ({ issue, detail, material, requestDate, includeCosts 
         historicalDeliveryReason: issue.historicalDeliveryBatch?.reason ?? '',
         historicalDeliveryRegisteredAt: issue.historicalDeliveryBatch ? formatDateLongWithTime(issue.historicalDeliveryBatch.createdAt) : '',
         historicalDeliveryNote: issue.historicalDeliveryBatch ? 'Entrega histórica sin descuento de stock. Monto entregado y cantidad de proyecto sin verificar.' : '',
-        ...(includeCosts && mapIssueCosts(projectQuantity, detail.maxUnitCost))
+        ...(includeCosts && mapIssueCosts(
+            projectQuantity, detail.suppliedMaxUnitCost ?? detail.maxUnitCost,
+            detail.suppliedUnitCost ?? detail.maxUnitCost
+        ))
     };
 };
 
@@ -196,7 +200,7 @@ export const findGoodsIssueReportRows = async function* ({
 } = {}) {
     for await (const page of findBatches({
         batchSize: QUERY_BATCH_SIZES.DOCUMENTS,
-        fetchPage: async query => (await findAllGoodsIssues({ ...query, includeCounts: false })).data,
+        fetchPage: async query => (await findAllGoodsIssues({ ...query, includeCounts: false, includeCosts })).data,
         query: {
             type,
             search,

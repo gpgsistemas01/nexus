@@ -4,7 +4,7 @@ export const createGoodsIssueItemsDto = details =>
     createIssueDetailsDto(details, {
         itemIdField: 'materialId',
         mapAdditionalFields: detail => ({
-            supplierId: detail.supplierId.trim(),
+            ...(detail.supplierId && { supplierId: detail.supplierId.trim() }),
             ...(detail.rollGroup !== undefined && { rollGroup: detail.rollGroup }),
             ...(detail.presentationId && {
                 presentationId: detail.presentationId.trim()

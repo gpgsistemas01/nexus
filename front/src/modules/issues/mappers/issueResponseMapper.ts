@@ -138,7 +138,10 @@ const normalizeIssueDetail = (value: unknown, resource: IssueResource): IssueDet
     return {
         id: value.id,
         itemId: readText(value, resource === 'wastes' ? 'wasteId' : 'materialId'),
-        supplierId: resource === 'wastes' ? '' : readText(value, 'supplierId'),
+        supplierId:
+            resource === 'wastes' || (resource === 'consumables' && value.supplierId == null)
+                ? ''
+                : readText(value, 'supplierId'),
         supplierName: readText(value, 'supplierName'),
         name: readText(value, 'materialName'),
         base: item.base == null ? null : readIssueDecimal(item.base),
@@ -157,6 +160,9 @@ const normalizeIssueDetail = (value: unknown, resource: IssueResource): IssueDet
                 : readIssueDecimal(value.suppliedQuantity),
         returnedQuantity: readIssueDecimal(value.returnedQuantity),
         maxUnitCost: value.maxUnitCost == null ? null : readIssueDecimal(value.maxUnitCost),
+        ...(value.deliveredAmount != null && {
+            deliveredAmount: readIssueDecimal(value.deliveredAmount),
+        }),
         projectConvertedQuantity:
             value.projectConvertedQuantity == null
                 ? ''
@@ -222,10 +228,10 @@ export const mapIssueItemOption = (
 
     const id = readText(item, 'id');
     const supplier = readOptionalRelation(row.supplier);
-    const supplierId = resource === 'wastes' ? '' : readText(supplier, 'id');
+    const supplierId = resource === 'materials' ? readText(supplier, 'id') : '';
     const name = readText(item, 'name');
     const presentation = readText(readOptionalRelation(item.presentation), 'name');
-    const supplierName = readText(supplier, 'tradeName');
+    const supplierName = resource === 'consumables' ? '' : readText(supplier, 'tradeName');
     const subtitle = showStock ? issueItemStockText(row.currentStock, presentation) : undefined;
     return {
         id: supplierId ? `${id}:${supplierId}` : id,
@@ -233,7 +239,7 @@ export const mapIssueItemOption = (
             name,
             item.base != null && item.height != null ? `${item.base} × ${item.height}` : '',
             presentation,
-            resource !== 'wastes' || (showStock && supplierName)
+            resource === 'materials' || (resource === 'wastes' && showStock)
                 ? supplierName
                     ? `Proveedor: ${supplierName}`
                     : ''

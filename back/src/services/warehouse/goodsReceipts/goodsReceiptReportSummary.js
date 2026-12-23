@@ -1,5 +1,5 @@
 import { toNumber } from '../../../utils/formattersUtils.js';
-import { roundTo } from '../../../shared/utils/numberUtils.js';
+import { floorCost, roundTo } from '../../../shared/utils/numberUtils.js';
 import { VAT_RATE } from '../../../shared/inventory/goodsReceiptCalculations.js';
 
 const sum = (rows, field) => rows.reduce((total, row) => total + toNumber(row[field]), 0);
@@ -49,33 +49,41 @@ export const createMonthlyGoodsReceiptSummary = () => {
     };
     const finish = () => {
         const supplierRows = [...suppliers.values()].map((supplier) => {
-            const vatAmount = roundTo(supplier.netPurchaseAmount * VAT_RATE);
+            const netPurchaseAmount = roundTo(supplier.netPurchaseAmount);
+            const vatAmount = floorCost([netPurchaseAmount, VAT_RATE]);
 
             return {
                 ...supplier,
+                netPurchaseAmount,
                 vatAmount,
-                grossPurchaseAmount: roundTo(supplier.netPurchaseAmount + vatAmount),
+                grossPurchaseAmount: roundTo(netPurchaseAmount + vatAmount),
                 monthlyPercentage: divideOrZero(supplier.netPurchaseAmount * 100, monthlyNetPurchaseAmount)
             };
         });
-        const materialRows = [...materials.values()].map((material) => ({
-            ...material,
-            costPerSquareMeter: roundTo(divideOrZero(material.netPurchaseAmount, material.squareMeters))
-        }));
+        const materialRows = [...materials.values()].map(material => {
+            const netPurchaseAmount = roundTo(material.netPurchaseAmount);
+            const squareMeters = roundTo(material.squareMeters);
+            return {
+                ...material,
+                netPurchaseAmount,
+                squareMeters,
+                costPerSquareMeter: squareMeters > 0 ? floorCost([netPurchaseAmount], 6, squareMeters) : 0
+            };
+        });
 
         return {
             supplierRows,
             materialRows,
             supplierTotals: {
-                netPurchaseAmount: monthlyNetPurchaseAmount,
-                vatAmount: sum(supplierRows, 'vatAmount'),
-                grossPurchaseAmount: sum(supplierRows, 'grossPurchaseAmount'),
+                netPurchaseAmount: roundTo(monthlyNetPurchaseAmount),
+                vatAmount: roundTo(sum(supplierRows, 'vatAmount')),
+                grossPurchaseAmount: roundTo(sum(supplierRows, 'grossPurchaseAmount')),
                 monthlyPercentage: monthlyNetPurchaseAmount ? 100 : 0
             },
             materialTotals: {
                 squareMeters: sum(materialRows, 'squareMeters'),
                 costPerSquareMeter: roundTo(sum(materialRows, 'costPerSquareMeter')),
-                netPurchaseAmount: monthlyNetPurchaseAmount,
+                netPurchaseAmount: roundTo(monthlyNetPurchaseAmount),
                 quantity: sum(materialRows, 'quantity')
             }
         };

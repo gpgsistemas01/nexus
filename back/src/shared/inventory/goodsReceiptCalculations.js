@@ -1,5 +1,5 @@
 import { isFixedUnitPresentation } from './wasteMeasurements.js';
-import { roundTo, normalizeDecimal } from '../utils/numberUtils.js';
+import { floorCost, normalizeDecimal } from '../utils/numberUtils.js';
 
 export const usesAutomaticTotalCost = ({ base, height, presentation } = {}) =>
     isFixedUnitPresentation(presentation) && Number(base) === 1 && Number(height) === 1;
@@ -14,7 +14,7 @@ export const calculateGoodsReceiptDetailAmounts = ({ quantity, costPerUnitType, 
         ? normalizeDecimal(Number(base) * Number(height) * numericQuantity)
         : normalizeDecimal(numericQuantity);
     const unitQuantity = costIsTotal && !costTotalByArea ? numericQuantity : convertedQuantity;
-    const netPurchaseAmount = roundTo(costIsTotal ? numericCost : numericQuantity * numericCost);
+    const netPurchaseAmount = costIsTotal ? numericCost : floorCost([quantity, costPerUnitType]);
 
     return {
         ...(costIsTotal && { costIsTotal: true }),
@@ -22,8 +22,8 @@ export const calculateGoodsReceiptDetailAmounts = ({ quantity, costPerUnitType, 
         quantity: numericQuantity,
         costPerUnitType: numericCost,
         convertedQuantity,
-        conversionUnitCost: unitQuantity > 0 ? roundTo(netPurchaseAmount / unitQuantity) : 0,
+        conversionUnitCost: unitQuantity > 0 ? floorCost([netPurchaseAmount], 6, unitQuantity) : 0,
         netPurchaseAmount,
-        grossPurchaseAmount: roundTo(netPurchaseAmount * VAT_MULTIPLIER)
+        grossPurchaseAmount: floorCost([netPurchaseAmount, VAT_MULTIPLIER])
     };
 };

@@ -405,7 +405,7 @@ erDiagram
         String id PK
     }
     Material ||..o{ GoodsIssueDetail : "materialId = Material.id"
-    Supplier ||..o{ GoodsIssueDetail : "supplierId = Supplier.id"
+    Supplier o|..o{ GoodsIssueDetail : "supplierId = Supplier.id"
     GoodsIssue ||..o{ GoodsIssueDetail : "goodsIssueId = GoodsIssue.id"
     GoodsIssueRollCut o|..o{ GoodsIssueDetail : "rollCutId = GoodsIssueRollCut.id"
     FulfillmentStatus ||..o{ GoodsIssueDetail : "fulfillmentStatusId = FulfillmentStatus.id"
@@ -448,6 +448,7 @@ erDiagram
         String goodsIssueDetailId FK
         String movementDetailId UK,FK
         String returnedById FK
+        String movementId UK,FK
     }
     GoodsIssue {
         String id PK
@@ -458,12 +459,16 @@ erDiagram
     MovementDetail {
         String id PK
     }
+    InventoryMovement {
+        String id PK
+    }
     User {
         String id PK
     }
     GoodsIssue ||..o{ GoodsIssueReturn : "goodsIssueId = GoodsIssue.id"
     GoodsIssueDetail ||..o{ GoodsIssueReturn : "goodsIssueDetailId = GoodsIssueDetail.id"
     MovementDetail o|..o| GoodsIssueReturn : "movementDetailId = MovementDetail.id"
+    InventoryMovement o|..o| GoodsIssueReturn : "movementId = InventoryMovement.id"
     User o|..o{ GoodsIssueReturn : "returnedById = User.id"
 ```
 
@@ -1014,7 +1019,7 @@ forma parte de la PK del dependiente; la discontinua, una relación no identific
 | `GoodsIssue.externalIssueContactId`, `GoodsIssue.externalIssueProviderId` | `IssueExternalContact.id`, `IssueExternalContact.providerId` | 0..1 | 0..N |
 | `GoodsIssue.externalIssueProviderId` | `IssueExternalProvider.id` | 0..1 | 0..N |
 | `GoodsIssueDetail.materialId` | `Material.id` | 1 | 0..N |
-| `GoodsIssueDetail.supplierId` | `Supplier.id` | 1 | 0..N |
+| `GoodsIssueDetail.supplierId` | `Supplier.id` | 0..1 | 0..N |
 | `GoodsIssueDetail.goodsIssueId` | `GoodsIssue.id` | 1 | 0..N |
 | `GoodsIssueDetail.rollCutId` | `GoodsIssueRollCut.id` | 0..1 | 0..N |
 | `GoodsIssueDetail.fulfillmentStatusId` | `FulfillmentStatus.id` | 1 | 0..N |
@@ -1025,6 +1030,7 @@ forma parte de la PK del dependiente; la discontinua, una relación no identific
 | `GoodsIssueReturn.goodsIssueId` | `GoodsIssue.id` | 1 | 0..N |
 | `GoodsIssueReturn.goodsIssueDetailId` | `GoodsIssueDetail.id` | 1 | 0..N |
 | `GoodsIssueReturn.movementDetailId` | `MovementDetail.id` | 0..1 | 0..1 |
+| `GoodsIssueReturn.movementId` | `InventoryMovement.id` | 0..1 | 0..1 |
 | `GoodsIssueReturn.returnedById` | `User.id` | 0..1 | 0..N |
 | `InventoryMovement.goodsReceiptId` | `GoodsReceipt.id` | 0..1 | 0..N |
 | `InventoryMovement.goodsIssueId` | `GoodsIssue.id` | 0..1 | 0..N |
