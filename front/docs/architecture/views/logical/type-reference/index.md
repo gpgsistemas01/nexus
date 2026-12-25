@@ -8,7 +8,7 @@ Se inspeccionan 225 archivos TS/SFC y se describen 290 contratos declarados.
 | --- | --- | --- |
 | [app](app.md) | 11 | 26 |
 | [auth](auth.md) | 11 | 22 |
-| [catalogs](catalogs.md) | 22 | 90 |
+| [catalogs](catalogs.md) | 22 | 92 |
 | [directory](directory.md) | 13 | 37 |
 | [identity](identity.md) | 21 | 89 |
 | [issues](issues.md) | 58 | 291 |

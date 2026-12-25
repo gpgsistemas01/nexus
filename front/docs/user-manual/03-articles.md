@@ -14,18 +14,12 @@ Pulse **Buscar** para ver las coincidencias desde la primera página y use
 ## Libro de códigos
 
 1. Pulse **Libro de códigos** y elija **Compras** o **Salidas**. Los consumibles tienen una sola etiqueta `NX-ART`, válida en ambas operaciones. Para materiales, **Compras** imprime `NX-ART` por artículo y **Salidas** imprime `NX-INV` por proveedor vinculado.
-2. Elija el **Tipo de artículo**. Abra **Opciones avanzadas** para filtrar por nombre o, en **Salidas de materiales**, por proveedor. Los filtros activos se indican al plegar la sección.
+2. Elija el **Tipo de artículo**. Abra **Opciones avanzadas** para filtrar por nombre, SKU o proveedor. Escriba el SKU completo o su inicio. El filtro de proveedor está disponible en **Salidas de materiales**. Los filtros activos se indican al plegar la sección.
 3. Pulse **Imprimir o guardar PDF**. Nexus prepara el libro y abre el diálogo de impresión del navegador. El PDF agrupa los artículos por familia y muestra subtítulos para las variantes reconocidas. Si el nombre solo indica un color, se usa **Materiales** o **Consumibles** según el tipo del artículo.
 
 Imprima al 100 % para conservar el tamaño de las barras y su margen blanco.
 
 Vuelva a imprimir las páginas afectadas si cambia el catálogo o se unifican artículos. Consulte el stock en Nexus.
-
-Para personalizar un código, abra **Opciones avanzadas** y pulse **Editar SKU**.
-Elija un registro y guarde un sufijo con letras, números y guiones. Use al menos una letra.
-Deje el campo vacío para volver al SKU automático. Las etiquetas anteriores
-siguen identificando el mismo artículo u oferta. Pulse **Volver a impresión**
-para imprimir el código vigente.
 
 Los SKU internos se imprimen en **Code 128**. Un lector USB en modo teclado
 entrega el valor leído a Compras y Salidas. Una etiqueta externa puede usar un
@@ -42,6 +36,11 @@ La lectura exacta conserva los ceros iniciales.
 5. Para editar, pulse **Editar registro**. Si el artículo no tiene proveedores vinculados, todos sus campos están habilitados. Con un proveedor vinculado, puede cambiar **Nombre** y, si no hay salidas o ajustes pendientes, **Tipo**. La presentación, unidad y medidas quedan protegidas. Pulse **Actualizar**. El nombre actualizado aparece en Existencias y en las partidas nuevas. Las partidas registradas conservan su nombre, tipo y medidas originales si se corrige la ficha.
 
 6. Use **Eliminar artículo** para retirar un registro sin proveedores vinculados ni historial de inventario. Revise el nombre y confirme la baja.
+
+Para cambiar un SKU, abra **Códigos internos** en **Editar artículo**. Elija
+**Compras** o **Salidas** y pulse **Buscar códigos**. Seleccione el código y guarde
+un sufijo con letras, números y guiones. Use al menos una letra o deje el campo
+vacío para volver al SKU automático. Las etiquetas anteriores siguen vinculadas.
 
 Una compra o salida registrada impide retirar el vínculo de esa oferta, aunque el saldo
 llegue a cero o el documento se cancele. Para dejar de usarla en operaciones nuevas,

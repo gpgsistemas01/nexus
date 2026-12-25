@@ -161,6 +161,9 @@ const emit = defineEmits<{
             :disabled="isSubmitting || isConflicted"
             @update:model-value="emit('update', 'isActive', $event === true)"
         />
+        <template #actions>
+            <slot name="actions" />
+        </template>
     </RecordEditorDialog>
 </template>
 

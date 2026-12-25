@@ -237,15 +237,17 @@ Required<CatalogValues>
 | Miembro | Firma completa |
 | --- | --- |
 | `initialType` | `initialType: ArticleFilters['type'];` |
-| `initialSearch` | `initialSearch: string` |
+| `initialSearch` | `initialSearch: string;` |
+| `article` | `article?: Pick<CatalogEntry, 'id' \| 'name'>;` |
 
 | Relación | Destino | Origen de la referencia |
 | --- | --- | --- |
 | dependency | [ArticleFilters](../../../../../src/modules/catalogs/catalog.ts) | `initialType` |
+| dependency | [CatalogEntry](../../../../../src/modules/catalogs/catalog.ts) | `article` |
 
 ## BarcodeDirectoryDialog.defineEmits
 
-**Fuente:** [src/modules/catalogs/pages/BarcodeDirectoryDialog.vue](../../../../../src/modules/catalogs/pages/BarcodeDirectoryDialog.vue) · línea 24, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/catalogs/pages/BarcodeDirectoryDialog.vue](../../../../../src/modules/catalogs/pages/BarcodeDirectoryDialog.vue) · línea 28, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -253,12 +255,13 @@ Required<CatalogValues>
 
 ## CatalogEditorPage.defineProps
 
-**Fuente:** [src/modules/catalogs/pages/CatalogEditorPage.vue](../../../../../src/modules/catalogs/pages/CatalogEditorPage.vue) · línea 7, columna 27. **Declaración:** SFC contract.
+**Fuente:** [src/modules/catalogs/pages/CatalogEditorPage.vue](../../../../../src/modules/catalogs/pages/CatalogEditorPage.vue) · línea 9, columna 27. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
 | `catalog` | `catalog: CatalogName;` |
-| `target` | `target: CatalogTarget` |
+| `target` | `target: CatalogTarget;` |
+| `canEditSku` | `canEditSku?: boolean` |
 
 | Relación | Destino | Origen de la referencia |
 | --- | --- | --- |
@@ -267,7 +270,7 @@ Required<CatalogValues>
 
 ## CatalogEditorPage.defineEmits
 
-**Fuente:** [src/modules/catalogs/pages/CatalogEditorPage.vue](../../../../../src/modules/catalogs/pages/CatalogEditorPage.vue) · línea 8, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/catalogs/pages/CatalogEditorPage.vue](../../../../../src/modules/catalogs/pages/CatalogEditorPage.vue) · línea 10, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |

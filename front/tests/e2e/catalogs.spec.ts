@@ -6,7 +6,7 @@ import { acknowledgeFormError } from '../helpers/formFeedback.js';
 test('artículos: imprime un libro de códigos por familias con un SKU por consumible', async ({
   page,
 }) => {
-  await mockCatalogs(page, ['material-catalogs:manage']);
+  const { store } = await mockCatalogs(page, ['material-catalogs:manage']);
   await page.addInitScript(() => {
     window.print = () => {
       const printed = document.querySelectorAll('.nexus-barcode-book code');
@@ -62,6 +62,11 @@ test('artículos: imprime un libro de códigos por familias con un SKU por consu
   });
   const material = labels[0]!;
   const consumable = labels[materialNames.length]!;
+  const articleFixture = store.get('materials')![0]!;
+  store.set('materials', [
+    { ...articleFixture, name: material.name },
+    { ...articleFixture, id: consumable.id, name: consumable.name, type: consumable.type },
+  ]);
   await page.route('**/api/admin/catalogs/materials/barcode-directory/*', (route) => {
     expect(route.request().method()).toBe('PATCH');
     const body = route.request().postDataJSON();
@@ -79,16 +84,29 @@ test('artículos: imprime un libro de códigos por familias con un SKU por consu
   await page.route('**/api/admin/catalogs/materials/barcode-directory?**', (route) => {
     const query = new URL(route.request().url()).searchParams;
     supplierFilters.push(query.get('supplier'));
+    const articleId = query.get('articleId');
+    if (articleId) {
+      const label = articleId === entryId ? material : consumable;
+      expect(articleId).toBe(label === material ? entryId : consumable.id);
+      expect(query.get('scope')).toBe(label === material ? 'offers' : 'articles');
+      expect(query.get('type')).toBe(label.type);
+      return route.fulfill({ json: { data: [label] } });
+    }
+
     if (query.get('search') === 'Sin coincidencias') return route.fulfill({ json: { data: [] } });
 
+    const sku = query.get('sku')?.toUpperCase();
+    const matching = sku
+      ? labels.filter((row) => row.generatedSku.startsWith(sku) || row.sku.startsWith(sku))
+      : labels;
     if (query.get('scope') === 'articles') {
       expect(query.get('type')).toBe('CONSUMABLE');
       expect(query.has('supplier')).toBe(false);
-      return route.fulfill({ json: { data: labels.filter((row) => row.type === 'CONSUMABLE') } });
+      return route.fulfill({ json: { data: matching.filter((row) => row.type === 'CONSUMABLE') } });
     }
 
     expect(query.get('scope')).toBe('offers');
-    return route.fulfill({ json: { data: labels } });
+    return route.fulfill({ json: { data: matching } });
   });
   await page.goto('/catalogos/materials');
   await page.getByRole('button', { name: 'Libro de códigos', exact: true }).click();
@@ -97,15 +115,14 @@ test('artículos: imprime un libro de códigos por familias con un SKU por consu
   const advanced = dialog.getByRole('button', { name: /^Opciones avanzadas/ });
   const articleFilter = dialog.getByRole('textbox', { name: 'Artículo', exact: true });
   const supplierFilter = dialog.getByRole('textbox', { name: 'Proveedor' });
-  const editSku = dialog.getByRole('button', { name: 'Editar SKU', exact: true });
-  const skuPicker = dialog.getByRole('combobox', { name: 'SKU interno para editar' });
+  const skuFilter = dialog.getByRole('textbox', { name: 'SKU', exact: true });
   const printState = page.locator('html');
   await expect(print).toBeEnabled();
   await expect(dialog.getByRole('button', { name: 'Generar libro' })).toHaveCount(0);
   await expect(advanced).toHaveAttribute('aria-expanded', 'false');
   await expect(articleFilter).toBeHidden();
   await expect(supplierFilter).toBeHidden();
-  await expect(editSku).toBeHidden();
+  await expect(skuFilter).toBeHidden();
   await print.click();
   await expect(printState).toHaveAttribute('data-print-calls', '1');
   await expect(printState).toHaveAttribute('data-printed-skus', /\bNX-INV-000001\b/);
@@ -114,29 +131,56 @@ test('artículos: imprime un libro de códigos por familias con un SKU por consu
   await advanced.click();
   await expect(articleFilter).toBeVisible();
   await supplierFilter.fill('Mextran');
-  await expect(skuPicker).toHaveCount(0);
-  await editSku.click();
-  await skuPicker.fill('NX-INV-000001');
-  await page.getByRole('option', { name: /NX-INV-000001.*Lona Front 1/ }).click();
-  const suffix = dialog.getByRole('textbox', { name: 'Nuevo SKU interno' });
-  await suffix.fill('LONA-MEX');
-  await dialog.getByRole('button', { name: 'Guardar SKU', exact: true }).click();
-  await expect(suffix).toHaveValue('LONA-MEX');
-  await expect(dialog.getByText('NX-INV-', { exact: true })).toBeVisible();
-  await skuPicker.fill(consumable.generatedSku);
-  await page.getByRole('option', { name: /NX-ART-.*Azul marino/ }).click();
-  await expect(dialog.getByText('NX-ART-', { exact: true })).toBeVisible();
-  await suffix.fill('AZUL-MARINO');
-  await dialog.getByRole('button', { name: 'Guardar SKU', exact: true }).click();
-  const backToPrint = dialog.getByRole('button', { name: 'Volver a impresión', exact: true });
-  await expect(backToPrint).toBeEnabled();
-  await expect(printState).toHaveAttribute('data-print-calls', '1');
-  await backToPrint.click();
-  await expect(skuPicker).toHaveCount(0);
+  await skuFilter.fill(material.generatedSku.toLowerCase());
+  await expect(dialog.getByRole('button', { name: /Editar SKU|Códigos internos/ })).toHaveCount(0);
+  await advanced.click();
+  await expect(advanced).toContainText(`SKU «${material.generatedSku.toLowerCase()}»`);
+  await print.click();
+  await expect(printState).toHaveAttribute('data-print-calls', '2');
+  await expect(printState).toHaveAttribute('data-printed-skus', material.generatedSku);
+  expect(supplierFilters.at(-1)).toBe('Mextran');
+
+  await dialog.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await expect(page.getByRole('button', { name: /Personalizar SKU|Códigos internos/ })).toHaveCount(
+    0,
+  );
+  for (const [label, newSuffix] of [
+    [material, 'LONA-MEX'],
+    [consumable, 'AZUL-MARINO'],
+  ] as const) {
+    await page
+      .getByRole('row')
+      .filter({ has: page.getByRole('cell', { name: label.name, exact: true }) })
+      .getByRole('button', { name: 'Editar registro' })
+      .click();
+    const articleEditor = page.getByRole('dialog', { name: 'Editar artículo', exact: true });
+    await articleEditor.getByRole('button', { name: 'Códigos internos', exact: true }).click();
+    const editor = page.getByRole('dialog', { name: 'Códigos internos', exact: true });
+    if (label === material) {
+      await editor.getByRole('combobox', { name: 'Códigos para', exact: true }).press('ArrowDown');
+      await page.getByRole('option', { name: 'Salidas', exact: true }).click();
+    }
+    await editor.getByRole('button', { name: 'Buscar códigos', exact: true }).click();
+    await editor
+      .getByRole('combobox', { name: 'SKU interno para editar' })
+      .fill(label.generatedSku);
+    await page.getByRole('option', { name: new RegExp(label.generatedSku) }).click();
+    const suffix = editor.getByRole('textbox', { name: 'Nuevo SKU interno' });
+    await suffix.fill(newSuffix);
+    await editor.getByRole('button', { name: 'Guardar SKU', exact: true }).click();
+    const closeEditor = editor.getByRole('button', { name: 'Cerrar', exact: true });
+    await expect(closeEditor).toBeEnabled();
+    await closeEditor.click();
+    await articleEditor.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  }
+  await expect(printState).toHaveAttribute('data-print-calls', '2');
+  await page.getByRole('button', { name: 'Libro de códigos', exact: true }).click();
+  await advanced.click();
+  await supplierFilter.fill('Mextran');
   await advanced.click();
   await expect(advanced).toContainText('Proveedor «Mextran»');
   await print.click();
-  await expect(printState).toHaveAttribute('data-print-calls', '2');
+  await expect(printState).toHaveAttribute('data-print-calls', '3');
   expect(supplierFilters.at(-1)).toBe('Mextran');
   await page.emulateMedia({ media: 'print' });
   const book = page.getByRole('region', { name: 'Libro de códigos para imprimir' });
@@ -231,7 +275,7 @@ test('artículos: imprime un libro de códigos por familias con un SKU por consu
   await page.getByRole('option', { name: 'Consumibles', exact: true }).click();
   await expect(advanced).not.toContainText('Mextran');
   await print.click();
-  await expect(printState).toHaveAttribute('data-print-calls', '3');
+  await expect(printState).toHaveAttribute('data-print-calls', '4');
   await page.emulateMedia({ media: 'print' });
   await expect(book.getByText('NX-ART-AZUL-MARINO', { exact: true })).toBeVisible();
   await expect(book.getByText('Mextran', { exact: true })).toHaveCount(0);
@@ -247,7 +291,7 @@ test('artículos: imprime un libro de códigos por familias con un SKU por consu
   await expect(dialog.getByRole('status')).toHaveText(
     'No hay códigos que coincidan con los filtros.',
   );
-  await expect(printState).toHaveAttribute('data-print-calls', '3');
+  await expect(printState).toHaveAttribute('data-print-calls', '4');
   await expect(page.locator('.nexus-barcode-book')).toHaveCount(0);
 });
 

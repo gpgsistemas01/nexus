@@ -205,6 +205,7 @@ onMounted(() => {
         v-if="editor"
         :catalog="catalog"
         :target="editor"
+        :can-edit-sku="canReadCodes"
         @saved="onSaved"
         @close="closeEditor"
         @reload="reloadEditor"
