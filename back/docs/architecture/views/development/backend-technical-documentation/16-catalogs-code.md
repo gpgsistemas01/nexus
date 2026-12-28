@@ -2,10 +2,8 @@
 
 ## Alcance y clasificación
 
-El módulo administrativo gestiona seis catálogos auxiliares y el catálogo de artículos.
-Artículos usa el mismo endpoint, con validaciones y persistencia propias; sus existencias
-y relaciones con proveedores pertenecen a los módulos operativos de Almacén.
-Clientes, proveedores, consumibles y mermas conservan sus módulos y permisos.
+El módulo administra seis catálogos auxiliares y la ficha de artículos, que incluye
+materiales y consumibles. Las existencias y las ofertas se gestionan en Almacén.
 El contrato funcional de Artículos y de las altas de existencias está en
 [`RF-CAT-030/031`](../../../../../../front/docs/requirements/requirements-specification/catalog/02-catalogs-operational-and-commercial.md#criterios-de-alta-de-artículos).
 
@@ -18,23 +16,30 @@ routers, controllers, servicio y validators. **Leyenda:** flechas = import entre
 ```mermaid
 flowchart TB
     api["catalogApiRoute.js"] --> controller["controllers/api/admin<br/>catalogController.js"]
-    api --> auth["authMiddleware.js<br/>permissions.js"]
+    api --> auth["authMiddleware.js"]
     api --> validators["catalogValidations.js<br/>validatorMiddleware.js"]
     controller --> service["catalogService.js<br/>consulta · creación · edición"]
-    validators --> registry["constants/catalogs.js<br/>MANAGED_CATALOGS · NAMES"]
+    validators --> registry["constants/catalogs.js<br/>MANAGED_CATALOGS"]
+    registry --> shared["shared/constants/catalogs.js<br/>PUBLIC_CATALOGS"]
     service --> registry
-    service --> db["baseRepository.js<br/>getDb()[catalog.model]"]
+    service --> db["baseRepository.js<br/>getDb()"]
     service --> material["warehouse/materials/materialCatalogService.js<br/>Artículos"]
+    controller --> material
+    api --> skuController["inventorySkuController.js"]
+    skuController --> sku["inventorySkuService.js"]
+    skuController --> audit["auditService.js"]
+    material --> sku
+    sku --> db
 ```
 
 | Responsabilidad | Archivos bajo `src/` |
 | --- | --- |
-| Registro permitido | `constants/catalogs.js` |
+| Registro permitido | `constants/catalogs.js` y `shared/constants/catalogs.js` |
 | Transporte API | `routes/api/admin/catalogApiRoute.js` |
 | Contrato JSON | `controllers/api/admin/`<br/>`catalogController.js` |
 | Selección y normalización de campos | `dtos/catalogDTO.js` |
 | Resolución, invariantes y persistencia | `services/admin/catalogService.js`<br/>`repository/baseRepository.js` |
-| Validación y acceso | `validators/forms/catalogValidations.js`<br/>`middleware/validatorMiddleware.js`<br/>`middleware/authMiddleware.js`<br/>`constants/permissions.js` |
+| Validación y acceso | `validators/forms/catalogValidations.js`<br/>`middleware/validatorMiddleware.js`<br/>`middleware/authMiddleware.js`<br/>`shared/constants/permissions.js` |
 
 ## Catálogos auxiliares
 
@@ -75,13 +80,13 @@ en el servicio, sin confundirlos con unidades UTF-16.
 
 | Frontera | Contrato verificable |
 | --- | --- |
-| Administración | El registro API monta `/api/admin/catalogs`; el router ofrece GET `/:catalog`, POST `/:catalog` y PUT `/:catalog/:id`. Exige token. Los catálogos auxiliares requieren `catalogs:manage`; Artículos acepta `catalogs:manage` o `material-catalogs:manage`. Este último también autoriza GET de presentaciones y unidades para los selectores. No declara DELETE. |
+| Administración | `/api/admin/catalogs` exige token. GET y POST `/:catalog` y PUT `/:catalog/:id` gestionan los registros. `DELETE /materials/:id` aplica las restricciones de baja de Artículos. Los catálogos auxiliares requieren `catalogs:manage`. El acceso general de Artículos acepta también `material-catalogs:manage`, que habilita la lectura de presentaciones y unidades. |
 | Listado | El controller obtiene paginación/búsqueda; `findAllCatalogEntries` ordena por nombre y devuelve `data`, `recordsTotal` y `recordsFiltered`. Incluye activos e inactivos. |
-| Escrituras | Devuelven `data` y código de éxito. Desactivar/reactivar es editar `isActive`; el servicio no implementa borrado físico ni una operación separada de desactivación. |
+| Escrituras | Las altas y ediciones devuelven `data` y un código de éxito. En los catálogos auxiliares, desactivar o reactivar cambia `isActive`. |
 | Errores | `CatalogNotFound` rechaza claves ajenas al registro; `CatalogValidationError` rechaza datos inválidos. En edición, `P2025` y `P2023` se traducen a `CatalogEntryNotFound`; otros errores se propagan. |
-| Interfaz | Vue obtiene las etiquetas y campos de `PUBLIC_CATALOGS`, compartido desde `src/shared/constants/catalogs.js`, y consulta `/api/admin/catalogs/:catalog`. `catalogs:manage` administra los catálogos auxiliares; Artículos usa `material-catalogs:manage`. |
+| Libro de códigos | GET `/materials/barcode-directory` filtra los SKU antes de limitar los resultados. PATCH `/materials/barcode-directory/:id` valida `expectedSku` y audita el cambio. Ambos exigen `material-catalogs:manage`. Véase el [contrato OpenAPI](../../../openapi/paths/admin.json). |
 
-Los nombres de roles y áreas participan en `constants/permissions.js`; crear o renombrar
+Los nombres de roles y áreas participan en `shared/constants/permissions.js`; crear o renombrar
 un registro no modifica esas políticas. Los nombres de estados se usan mediante
 `shared/constants/fulfillmentStatuses.js`, `shared/constants/goodsReceiptStatuses.js`
 y consultas de cumplimiento: administrar filas tampoco

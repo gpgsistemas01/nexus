@@ -16,27 +16,16 @@ factura, proveedor, persona, artículo o fecha y pulse **Buscar**.
 <!-- manual:any goods:receipts-manage -->
 ## Registrar una compra
 
-1. Pulse **Nueva compra**. Seleccione primero un proveedor activo para habilitar los detalles y después la persona que recibe.
-2. Elija **Factura** o **Remisión**, capture el número cuando corresponda y revise la fecha.
-3. En el último renglón, seleccione un **Material** o **Consumible** para habilitar la captura. Ingrese **Cantidad** y **Costo por presentación**, y pulse **Agregar**.
-4. El foco vuelve al campo que usó para elegir el artículo. Repita para las demás partidas y revise cantidades e importes estimados.
-5. Pulse **Guardar** y compruebe el folio y la existencia recibida.
+1. Pulse **Nueva compra**. Elija un proveedor activo y la persona que recibe.
+2. Elija **Factura** o **Remisión** y revise la fecha. Si es factura, capture el número.
+3. Seleccione **Material** o **Consumible**. Capture **Cantidad** y **Costo por presentación** sin IVA. Pulse **Agregar** por cada partida.
+4. Revise los importes, pulse **Guardar** y compruebe el folio.
 
 <!-- manual:all material-catalogs:manage -->
-En **SKU / Código**, escanee el SKU interno `NX-ART` del libro o escriba su inicio
-para elegir una sugerencia. También puede seleccionar por nombre y Nexus mostrará el SKU.
-La primera compra crea la oferta del proveedor al guardar. Si usa un código de
-proveedor y Nexus no lo reconoce, verá un aviso. Almacén y Sistemas pueden pulsar
-**Vincular código** para asociar una etiqueta verificada al proveedor elegido.
-Puede vincular varias etiquetas al mismo artículo. Revise cantidad y costo antes de agregar.
+En **SKU / Código**, escanee el `NX-ART` o busque por nombre o por el inicio del
+código. Si una etiqueta del proveedor es desconocida, identifique el artículo
+antes de usar **Vincular código** con el proveedor seleccionado.
 <!-- manual:end -->
-
-El nombre, las medidas, la presentación y la unidad de los artículos se muestran desde el catálogo de Materiales. Los importes conservan los valores de la compra.
-
-La tabla muestra **Costo por presentación** y el alcance del importe capturado.
-**Conversión** reúne la cantidad convertida y su unidad. **Importes** muestra los montos sin IVA y con IVA.
-
-Todos los detalles pertenecen al **Proveedor** del encabezado; no se repite en el nombre de cada artículo. En móvil la captura se apila y conserva los mismos valores.
 
 <!-- module:any reference compras-materiales -->
 
@@ -44,76 +33,58 @@ Todos los detalles pertenecen al **Proveedor** del encabezado; no se repite en e
 
 <!-- module:end -->
 
-En **SKU / Código**, escriba un nombre o un prefijo para elegir una coincidencia,
-o escanee el código completo. Capture el costo por presentación. Nexus conserva el valor capturado y redondea
-hacia abajo los costos e importes calculados.
-Al recibir materiales o consumibles, Nexus compara el **Costo máximo unitario**
-de cada oferta con el mayor costo unitario sin IVA entre sus partidas nuevas.
-Si el costo nuevo es mayor o la oferta no tiene costo, guarda el nuevo valor junto
-con la recepción. El máximo se mantiene por artículo y proveedor. Para corregirlo
-manualmente, use **Editar existencia** en Almacén.
+### Capturar el costo total del detalle
+
+Si el comprobante indica el importe de toda la partida, marque **Usar el costo
+por presentación como costo total**. Para calcular el costo de inventario por m²,
+active también **Calcular costo por m²** cuando esté disponible.
+
+En **KILOGRAMOS** y **METRO LINEAL**, capture la cantidad, incluidas fracciones,
+y el costo total sin IVA. Por ejemplo, `0.75 kg` con un total de `$150` da un costo
+unitario de `$200`. Nexus conserva el importe capturado y redondea hacia abajo
+los costos e importes que calcula.
+
+Una recepción puede elevar el **Costo máximo unitario** de la oferta. Para
+cambiarlo manualmente, abra **Editar existencia** en Almacén.
 
 <!-- manual:all suppliers:manage suppliers:read -->
 ### Registrar un proveedor durante la compra
 
-En **Proveedor**, escriba el **nombre comercial completo** del proveedor nuevo y
-espere a que termine la búsqueda. Si ya existe, selecciónelo. Si falta, pulse
-**Registrar proveedor «texto escrito»** al final de la lista. Con el campo vacío
-no aparece el botón. También puede presionar **Enter** después de la búsqueda.
-Complete **Razón social**, revise **Nombre comercial** y
-**Activo**, guarde y compruebe que el proveedor queda seleccionado en la compra.
+Escriba el nombre comercial en **Proveedor** y espere la búsqueda. Si no aparece,
+pulse **Registrar proveedor «texto escrito»**. Complete **Razón social**, revise
+**Nombre comercial** y **Activo**, y pulse **Guardar**. El proveedor queda seleccionado.
 <!-- manual:end -->
 
 <!-- manual:all materials:read materials:write presentations:read unit:measures-read -->
 ### Registrar un artículo durante la compra
 
-Seleccione primero el proveedor de la compra. El selector de artículos consulta el catálogo completo de Materiales o Consumibles, incluidos los que aún no están vinculados con ese proveedor. Busque y agregue sólo los artículos comprados; al guardar, Nexus crea los vínculos faltantes y recibe sus cantidades.
+Seleccione el proveedor y busque el artículo en el catálogo, aunque todavía no
+esté vinculado a ese proveedor.
 
 <!-- module:any reference compras-materiales -->
 
-En **Material**, **escriba el nombre completo** del artículo que falta, espere la
-búsqueda y revise las opciones. Si necesita el alta, pulse
-**Registrar material «texto escrito»** al final de la lista o presione **Enter**.
-Con el selector vacío
-no aparece el botón.
+Si el artículo no aparece en **Material**, pulse **Registrar material «texto escrito»**.
 
 <!-- module:end -->
 
 <!-- module:any reference compras-consumibles -->
 
-En **Consumible**, **escriba el nombre completo** del artículo que falta, espere
-la búsqueda y revise las opciones. Si necesita el alta, pulse
-**Registrar consumible «texto escrito»** al final de la lista o presione **Enter**.
-Con el selector vacío
-no aparece el botón.
+Si el artículo no aparece en **Consumible**, pulse **Registrar consumible «texto escrito»**.
 
 <!-- module:end -->
 
-También puede pulsar **Enter** en el selector para abrir el alta cuando el nombre es nuevo.
-Complete el formulario auxiliar y guarde. En consumibles, revise la sección de medidas: seleccionar la presentación KILOGRAMOS o METRO LINEAL fija ambas medidas en 1 × 1 y oculta esos campos durante el alta. Después de pulsar **Agregar**, la tabla de detalles muestra medidas, unidad y cantidad convertida. El artículo nuevo queda seleccionado;
-todavía debe capturar **Cantidad** y **Costo por presentación**,
-pulsar **Agregar** y guardar la compra. El alta auxiliar guarda sólo la identidad del catálogo: no crea vínculo con el proveedor ni existencia. Si cancela la compra, el artículo queda disponible en el catálogo. La asociación y la existencia se registran al guardar la compra.
+Complete el formulario y guarde. Con el artículo seleccionado, capture cantidad
+y costo y pulse **Agregar**. Guardar la compra crea el vínculo y recibe el stock.
+Si abandona la compra, el artículo permanece en **Artículos**.
 <!-- manual:end -->
 
 ## Editar o corregir
 
-- Desde **Consultar compra**, pulse **Editar compra** para modificar los datos autorizados del encabezado o agregar partidas. Guarde con **Actualizar**.
-- **Agregar detalles:** prepare las nuevas partidas y confirme; compruebe la existencia recibida.
-- Para corregir una partida activa, abra **Consultar compra** y pulse **Corregir detalle**. Puede cambiar la cantidad, el costo sin IVA o ambos; al menos uno debe cambiar. La cantidad debe ser positiva y no puede superar la recibida; el costo sin IVA debe ser positivo. Capture el costo en **Costo por presentación correcto** o **Costo total correcto sin IVA**, según el modo registrado. Revise los nuevos totales y confirme. Si sólo corrige el costo, conserve la cantidad original.
-- **Cancelar detalle:** compruebe la partida y confirme la reversión de su existencia.
+En **Consultar compra**, elija la acción según el cambio:
 
-| Operación | Campos habilitados | Datos de consulta o conservados |
-| --- | --- | --- |
-| Editar una compra no cancelada | Tipo de comprobante, factura cuando aplica, receptor, fecha/hora y observaciones; puede agregar nuevas partidas. | Proveedor, folio y partidas ya registradas. Los importes se calculan. |
-| Corregir detalle activo | Cantidad y costo sin IVA. | Artículo, proveedor, presentación, medidas y modo de costo. La cantidad corregida no puede superar la vigente. |
-| Cancelar detalle | Confirmación de la partida seleccionada, sin capturar otros datos. | Resto del encabezado y partidas; compruebe que la existencia permita la reversión. |
-| Consultar compra cancelada | Ninguno. | Encabezado, partidas y totales históricos; no se agregan ni corrigen detalles. |
-
-Las partidas nuevas se preparan con artículo, cantidad y costo por presentación.
-Puede retirar una partida nueva antes de guardar. Las partidas ya registradas se
-atienden con **Corregir detalle** o **Cancelar detalle**, no sobrescribiendo la fila.
-Al elegir Remisión, no se captura número de factura. Los selectores requieren los
-permisos de consulta correspondientes.
+- **Editar compra**. Cambie el comprobante, receptor, fecha u observaciones, o agregue partidas. Pulse **Actualizar**. El proveedor y el folio se conservan.
+- **Corregir detalle**. Cambie la cantidad o el costo sin IVA de una partida activa y confirme. Use valores positivos. La cantidad corregida debe ser menor o igual a la vigente.
+- **Cancelar detalle**. Seleccione la partida y confirme la reversión. Si ya se utilizó la existencia, Nexus puede rechazarla.
 
 <!-- module:any reference compras-materiales -->
 
@@ -121,24 +92,14 @@ permisos de consulta correspondientes.
 
 <!-- module:end -->
 
-Cambiar sólo el costo recalcula los importes, guarda el costo anterior y el nuevo
-en el historial de la partida, y conserva las existencias y los movimientos
-registrados. El costo máximo de la oferta se gestiona en **Editar existencia**
-en Almacén. Si reduce la cantidad, Nexus descuenta la diferencia de las existencias.
-
-Para consultar costos históricos y ajustes, use [Movimientos](13-movements.md).
-El ajuste por reducción o cancelación conserva el costo unitario que tenía la
-partida antes de ese cambio.
-
-Si la compra ya se utilizó, su reversión puede rechazarse. Cancelar la confirmación
-no modifica datos.
+Corregir sólo el costo actualiza el historial y conserva el stock. Reducir la
+cantidad descuenta la diferencia. Consulte el ajuste en [Movimientos](13-movements.md).
 <!-- manual:end -->
 
 ## Consultar una compra
 
-**Consultar compra** es la acción de cada fila del listado. Muestra encabezado,
-partidas y totales. Use **Regresar** para cerrar. En una compra nueva, el selector
-incluye artículos habilitados aunque estén agotados y omite el saldo actual.
+Abra **Consultar compra** en el listado para ver el encabezado, las partidas y
+los totales. Pulse **Regresar** para cerrar.
 
 | Situación | Qué muestra la compra |
 | --- | --- |
@@ -166,29 +127,9 @@ Las partidas canceladas se conservan sin botones de acción.
 
 <!-- module:end -->
 
-Los totales de una compra cancelada conservan el saldo que había inmediatamente
-antes de cancelar su última partida, sin sumar de nuevo las partidas canceladas antes.
-No representan existencia vigente
-ni se suman en los reportes de compras activas.
-
 <!-- manual:any warehouse:reports-read -->
 ## Exportar compras
 
 Pulse **Exportar Excel**, seleccione el alcance y confirme **Descargar Excel**.
 Consulte [Reportes](14-reports.md) para elegir periodo o filtros.
 <!-- manual:end -->
-
-Sin la opción de costo total, el importe sin IVA es Cantidad comprada × Costo por presentación. Las medidas representan la conversión de la unidad.
-
-### Capturar el costo total del detalle
-
-El campo y la columna se llaman **Costo por presentación**; capture siempre el importe sin IVA.
-Marque **Usar el costo por presentación como costo total** cuando el importe ingresado
-cubra toda la cantidad de esa partida, para cualquier presentación.
-Por ejemplo, cantidad 10 y costo total sin IVA $500 dan costo unitario $50,
-subtotal $500 y total con IVA $580. Para partidas en m² cuyo comprobante indique el importe total, active también **Calcular costo por m²**. La compra conserva el importe capturado y Nexus lo divide entre el área total recibida para valorar el inventario.
-Sin marcar, el costo se interpreta por presentación y el subtotal es cantidad × costo.
-La tabla y el Excel identifican el alcance del costo. La corrección conserva el modo
-registrado; su campo de costo muestra si corresponde al total o por presentación.
-
-Con presentación **KILOGRAMOS** o **METRO LINEAL**, las medidas son `1 × 1` y no se capturan. Puede comprar fracciones, por ejemplo `0.75`; el stock aumenta en esa misma cantidad. En KILOGRAMOS y METRO LINEAL con medidas `1 × 1`, la opción de costo total se activa automáticamente y no puede desmarcarse. En otras presentaciones se elige manualmente. Por ejemplo, `0.75 kg` con costo total de `$150` produce costo unitario de `$200`, subtotal de `$150` y total con IVA de `$174`.

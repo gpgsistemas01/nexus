@@ -36,8 +36,8 @@ checkout completo: el build incorpora los módulos públicos `@nexus/*` de `back
 | `PORT` | Arranque del contenedor Nginx. | Puerto HTTP interno; 80 por defecto. Render proporciona su propio valor. |
 
 La [configuración local](01-getting-started.md#configurar-frontenvlocal-para-vue)
-explica la plantilla y las prioridades. En Docker o hosting, proporciona los
-valores de build mediante su configuración. Los secretos y la conexión de datos
+explica cómo configurar el proxy de Vite. En Docker o hosting, proporciona los
+valores de compilación mediante su configuración. Los secretos y la conexión de datos
 pertenecen al entorno de la API.
 
 ## Servir rutas y API

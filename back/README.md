@@ -3,6 +3,11 @@
 API REST construida con Express 5 y Node.js. Prisma conecta con PostgreSQL; la
 interfaz Vue consume los contratos HTTP y los recursos compartidos del backend.
 
+## Inicio local
+
+Sigue la [guía de inicio local de Nexus](../front/docs/development/01-getting-started.md).
+Para ejecutar sólo la API, usa los pasos de instalación, conexión y arranque de `back/`.
+
 ## Preguntas sobre el sistema
 
 - **¿Qué ofrece la API?** Consulta el [contrato OpenAPI](docs/architecture/openapi/index.md).
@@ -12,7 +17,7 @@ interfaz Vue consume los contratos HTTP y los recursos compartidos del backend.
 - **¿Qué reglas y resultados implementa?** Consulta [requisitos y casos de uso](../front/docs/requirements/index.md).
 - **¿Cómo se comportan las operaciones?** Consulta las
   [secuencias y procesos](docs/architecture/views/processes/index.md).
-- **¿Cómo se inicia en desarrollo, se valida o se exporta la documentación?** Sigue
+- **¿Cómo se valida o se exporta la documentación?** Sigue
   la [guía de desarrollo backend](docs/development/index.md).
 - **¿Cómo se usa la interfaz?** Consulta los
   [manuales de Vue](../front/docs/user-manual/index.md).

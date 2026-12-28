@@ -1,62 +1,26 @@
 # Desarrollo local del backend
 
-## Requisitos
-
-- Node.js y npm compatibles con [`back/package.json`](../../package.json).
-- PostgreSQL con una base de desarrollo creada.
-- Una cuenta activa de Nexus en esa base para acceder a las rutas protegidas.
-
 ## Preparar el entorno
 
-Desde la raíz del repositorio:
+Sigue la [guía de inicio local de Nexus](../../../front/docs/development/01-getting-started.md)
+para instalar las dependencias de la API, configurar `back/.env` y aplicar las migraciones.
 
-```bash
-npm --prefix back ci --include=dev
-```
+La aplicación usa `DATABASE_URL`. Prisma prefiere `DIRECT_URL` al migrar, si está
+configurada para la misma base. Consulta la [selección de conexión por entorno](../architecture/views/development/code-structure/06-prisma-and-persistence.md)
+para las variantes de prueba y despliegue.
 
-Crea `back/.env` con las variables necesarias para el entorno local. No compartas
-secretos ni los guardes en Git.
-
-| Variable | Uso |
-| --- | --- |
-| `NODE_ENV` | Usa `development` para la ejecución local. |
-| `DATABASE_URL` | Conexión de la aplicación a PostgreSQL. |
-| `JWT_SECRET_ACCESS` | Firma de tokens de acceso y, con un prefijo exclusivo, del sello de las plantillas Excel de ajuste. Las réplicas del mismo entorno comparten el valor. Tras rotarlo, las plantillas de ajuste descargadas antes de la rotación requieren una descarga nueva. |
-| `JWT_SECRET_REFRESH` | Firma independiente para tokens de renovación. |
-| `PORT` | Puerto HTTP; por defecto `3000`. |
-| `DIRECT_URL` | Conexión directa opcional para migraciones Prisma. |
-
-Consulta [resolución de conexión y persistencia](../architecture/views/development/code-structure/06-prisma-and-persistence.md)
-para la selección de URL por entorno. No uses una base de producción para las
-migraciones ni para las pruebas.
-
-## Migraciones y cliente Prisma
-
-Confirma que `DATABASE_URL` apunta a la base de desarrollo y aplica las migraciones:
-
-```bash
-npm --prefix back run db:migrate
-```
-
-El comando aplica migraciones pendientes y genera el cliente Prisma. Si sólo
-necesitas generar el cliente:
-
-```bash
-npm --prefix back run db:generate
-```
+`JWT_SECRET_ACCESS` también firma el sello de las plantillas Excel de ajuste. Si
+se rota, vuelve a descargar las plantillas antes de importarlas. Las réplicas de
+la misma API comparten el secreto.
 
 ## Ejecutar la API
 
-Desde la raíz del repositorio, inicia el backend:
+Usa el [paso de arranque](../../../front/docs/development/01-getting-started.md#3-arranca-nexus).
+Para ejecutar sin recarga automática, usa `npm --prefix back start`. En desarrollo,
+[OpenAPI interactivo](http://localhost:3000/api-docs/) está en el puerto de la API.
 
-```bash
-npm --prefix back run dev
-```
-
-La API queda disponible por defecto en `http://localhost:3000`; la especificación
-interactiva está en `http://localhost:3000/api-docs/`. Detén el proceso con Ctrl+C.
-Para usar Vue con la API, sigue también los pasos de inicio de
-[desarrollo frontend](../../../front/docs/development/01-getting-started.md).
+[nodemon](../../nodemon.json) vigila `src/` y `.env`. Reinicia la API después de
+regenerar Prisma.
 
 ## Validar cambios
 

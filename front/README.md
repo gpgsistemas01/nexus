@@ -4,12 +4,11 @@ Cliente web construido con Vue 3, TypeScript, Composition API y Vite. Presenta l
 flujos de inventario, compras, salidas, movimientos, catálogos, personas, usuarios,
 clientes y proveedores según los permisos de la cuenta.
 
-## Desarrollo
+## Inicio local
 
-La [sección para desarrolladores](docs/development/index.md) reúne instalación,
-inicio local, comandos, comprobaciones, generación de capturas y despliegue.
-El [inicio rápido](docs/development/01-getting-started.md) explica las dependencias,
-variables locales, conexión a la API y diagnóstico.
+Sigue la [guía de inicio local de Nexus](docs/development/01-getting-started.md)
+para preparar la API, Vue y PostgreSQL. Las pruebas, las capturas y el despliegue
+se consultan en [Desarrollo](docs/development/index.md).
 
 ## Cómo está construido
 

@@ -4,39 +4,10 @@ Consulta rápida para Vue, API, pruebas y documentación. Todos los comandos de 
 página se ejecutan desde la **raíz del repositorio**. Los manifiestos de
 [Vue](../../package.json) y [Express](../../../back/package.json) son la fuente de los scripts.
 
-## Comprobar Node
+## Iniciar Nexus
 
-Usa **Node 24 LTS**, desde 24.14.1, para ejecutar ambas aplicaciones.
-Comprueba `node -v` y `npm -v`. Si todavía aparece Node 22, instala Node 24 desde
-[nodejs.org](https://nodejs.org/), abre una terminal nueva y repite la comprobación
-antes de instalar las dependencias. `npm ci` no actualiza Node.
-Docker y Render usan su propia versión; consulta [despliegue](03-build-and-deployment.md).
-
-## Iniciar el sistema y acceder desde la red local
-
-| Acción | Comando |
-| --- | --- |
-| Instalar API | `npm --prefix back ci --include=dev` |
-| Instalar Vue | `npm --prefix front ci --include=dev` |
-| Aplicar migraciones de desarrollo y generar Prisma | `npm --prefix back run db:migrate` |
-| Generar sólo Prisma | `npm --prefix back run db:generate` |
-| Iniciar API, primera terminal | `npm --prefix back run dev` |
-| Iniciar Vue, segunda terminal | `npm --prefix front run dev` |
-| Iniciar API sin recarga | `npm --prefix back start` |
-
-Prepara la conexión y los secretos locales según la [guía de inicio](01-getting-started.md).
-Comprueba la base seleccionada antes de migrar.
-
-En el equipo servidor abre `http://localhost:5173/inicio-sesion`. Desde un móvil
-en la misma red abre `http://<IP_LOCAL_DEL_EQUIPO>:5173/inicio-sesion`. Vite ya
-escucha en todas las interfaces; permite el puerto 5173 en el firewall local.
-El proxy de Vite conecta con la API en ese mismo equipo, normalmente por
-`http://127.0.0.1:3000`. No cambies su destino por la IP del móvil. Conserva el mismo
-host durante la sesión.
-
-La API usa [nodemon.json](../../../back/nodemon.json) para vigilar `src/` y `.env`.
-Las dependencias de `node_modules/` y el cliente generado no provocan reinicios
-durante el primer acceso a Prisma. Después de regenerar Prisma, reinicia la API.
+La [guía de inicio local](01-getting-started.md) reúne las versiones de Node,
+la instalación, PostgreSQL y los comandos para iniciar la API y Vue.
 
 ## Comprobar y compilar Vue
 

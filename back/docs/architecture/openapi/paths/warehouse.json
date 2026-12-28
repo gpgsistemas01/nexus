@@ -93,7 +93,7 @@
         {
           "name": "barcode",
           "in": "query",
-          "description": "Requiere material-catalogs:manage. Busca el código exacto, incluso si fue sustituido, y conserva ceros iniciales. Con catalog=true acepta los códigos externos del proveedor y los SKU internos. En existencias busca sólo SKU internos de ofertas y proveedores activos.",
+          "description": "Requiere material-catalogs:manage. Sin barcodePrefix busca el código exacto y conserva ceros iniciales. Con catalog=true busca SKU internos o códigos externos del proveedor. En summary e issues, los SKU de artículo y de oferta se resuelven al consumible. En la vista por proveedor busca SKU internos de ofertas y proveedores activos.",
           "schema": { "type": "string", "maxLength": 200 }
         },
         {
