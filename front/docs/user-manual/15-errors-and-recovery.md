@@ -38,12 +38,21 @@ Un costo vacío o cero impide guardar la edición.
 <!-- manual:any goods:issues-page-view waste:issues-page-view -->
 ## Una salida antigua entregada sigue pendiente
 
-Anote el folio y solicite su regularización al responsable de Almacén.
-No vuelva a usar **Surtir** para una entrega ya realizada: puede descontar el stock dos veces.
+Anote el folio y los artículos entregados. Pida a Almacén que revise la
+regularización de la salida. El registro histórico actualiza el estado y
+conserva las existencias.
 
-<!-- manual:any materials:adjust-stock wastes:adjust-stock -->
-Para corregir el saldo, compruebe el conteo físico y use **Ajustar stock**.
-El ajuste no cierra la salida pendiente.
+<!-- manual:any issues:reconcile -->
+En el listado de **Salidas**, pulse **Registrar entregas históricas** para
+revisar los documentos elegibles.
+<!-- manual:end -->
+
+Si el conteo físico también muestra una diferencia, informe por separado a
+Almacén el artículo, proveedor, saldo contado y motivo.
+
+<!-- manual:any inventory:adjust-stock-manual -->
+Para aplicar el saldo contado desde Salidas, marque **Ajuste de inventario** y
+seleccione la existencia.
 <!-- manual:end -->
 <!-- manual:end -->
 

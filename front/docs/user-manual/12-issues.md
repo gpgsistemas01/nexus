@@ -17,14 +17,31 @@ seleccionada al limpiar filtros.
 
 <!-- module:end -->
 
+<!-- manual:any inventory:adjust-stock-manual -->
+
+## Corregir una diferencia de inventario
+
+En el listado, marque **Ajuste de inventario** y seleccione la existencia.
+Capture el saldo contado en **Nuevo stock**, seleccione el motivo y pulse
+**Aplicar ajuste**. Consulte el ajuste en [Movimientos](13-movements.md).
+
+<!-- manual:end -->
+
 <!-- manual:any goods:issues-manage waste:issues-manage -->
 
 ## Registrar una solicitud
 
-1. Pulse **Nueva salida**. Elija cliente, asesor y área. Para una solicitud interna, elija a la persona en **Solicitante**.
-2. Capture proyecto, fecha y observaciones. En **GPG INTERNO**, revise el área y el proyecto propuestos al elegir al coordinador.
-3. Seleccione el artículo, capture **Cantidad** en **Salida** y pulse **Agregar** por cada partida.
-4. Revise la tabla, pulse **Guardar** y compruebe el folio.
+Use **Salidas** para solicitar y registrar entregas.
+
+1. Abra **Salidas**, elija el tipo de inventario y pulse **Nueva salida**.
+2. Elija cliente, asesor y área. Para una solicitud interna, elija a la persona en
+   **Solicitante**.
+3. Capture proyecto, fecha y observaciones. En **GPG INTERNO**, revise el área y el
+   proyecto propuestos al elegir al coordinador.
+4. Seleccione el artículo, capture **Cantidad** en **Salida** y pulse **Agregar**
+   por cada partida.
+5. Revise la tabla, pulse **Guardar** y compruebe el folio y el estado de surtido.
+   Una solicitud pendiente conserva las existencias.
 
 Si tiene una sola área autorizada, Nexus la deja seleccionada. Un asesor vinculado
 y activo aparece como **Recomendado** si cumple los filtros de la salida. El
@@ -270,10 +287,16 @@ Al confirmar, revise la cantidad devuelta y el saldo entregado en la consulta.
 
 ## Registrar entregas históricas ya realizadas
 
-1. Pulse **Registrar entregas históricas**. La apertura del diálogo fija la fecha de corte.
-2. Seleccione hasta 100 salidas entregadas por completo antes del corte.
-3. Escriba el **Motivo de la regularización**, confirme la entrega física y pulse **Registrar entregas seleccionadas**.
-4. Guarde el recibo. Para registrar más salidas, abra el diálogo de nuevo.
+Use este recorrido para cerrar solicitudes vigentes que ya se entregaron por
+completo. Para una entrega que va a realizar ahora, abra **Surtir salida**.
+
+1. Abra el listado de **Salidas** y pulse **Registrar entregas históricas**.
+   La apertura del diálogo fija la fecha y hora de corte.
+2. Seleccione hasta 100 salidas pendientes o parciales, entregadas por completo
+   antes del corte. Para salidas con tiras de rollo, solicite revisión de su folio.
+3. Escriba el **Motivo de la regularización** y confirme que ya hizo la entrega
+   física. Pulse **Registrar entregas seleccionadas**.
+4. Compruebe el estado y guarde el recibo. Para registrar más salidas, abra un lote nuevo.
 
 <!-- manual:any goods:issues-page-view -->
 <!-- module:any reference salidas-materiales -->
@@ -303,9 +326,9 @@ La regularización conserva el stock, llena **Cantidad de proyecto** con la
 conversión total y deja el **Monto entregado neto** como **Sin verificar**.
 Si el lote queda pendiente, pulse **Revisar y reintentar registro**.
 
-Si el saldo aún difiere del conteo físico, use [Ajustar existencias](03-materials.md#importar-materiales-o-consumibles-desde-excel)
-con el saldo final, incluidos los movimientos posteriores al conteo. Registre una
-devolución sólo cuando el material vuelva físicamente al almacén.
+Si el saldo aún difiere del conteo físico, entregue a Sistemas el saldo final
+y los movimientos posteriores al conteo. Registre una devolución cuando el
+material vuelva físicamente al almacén.
 <!-- manual:end -->
 
 <!-- manual:any warehouse:reports-read -->

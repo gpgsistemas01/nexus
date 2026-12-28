@@ -18,6 +18,36 @@ Prisma y sus migraciones son la fuente técnica. El
 define el significado de negocio; los procedimientos de migración y cuentas pertenecen
 a la [vista física](../../physical/index.md).
 
+## Origen del cambio de existencias
+
+El flujo elegido determina el documento, el efecto sobre el saldo y el vínculo
+que conserva el historial.
+
+```mermaid
+flowchart TB
+    Operation["Operación en Nexus"]
+    Operation --> Receipt["Recibir compra"]
+    Operation --> Supply["Surtir salida"]
+    Operation --> Count["Aplicar conteo"]
+    Operation --> Historical["Reconocer entrega histórica"]
+    Receipt --> Entry["Entrada asociada a la compra<br/>Suma unidades recibidas"]
+    Supply --> Issue["Movimiento asociado a la salida<br/>Descuenta unidades entregadas"]
+    Count --> Adjustment["Ajuste AJU o AME<br/>Aplica el saldo contado"]
+    Historical --> Reconcile["Completa el pendiente<br/>Conserva el saldo"]
+```
+
+En materiales y consumibles, una reducción o cancelación de una partida de
+compra también genera un movimiento de tipo `ADJUSTMENT`. El vínculo queda en
+`goodsReceiptId` y el folio mostrado es el de la compra. Un conteo se vincula
+mediante `stockAdjustmentId` en materiales y consumibles o mediante el ajuste
+de merma en su movimiento. Lea el vínculo de origen junto con el tipo del
+movimiento para distinguirlos.
+
+Una solicitud de salida pendiente conserva el saldo. El descuento ocurre al
+surtir, ya sea al guardar la salida o en una entrega posterior. La devolución
+reintegra existencias a partir de las partidas surtidas y la regularización
+histórica registra una entrega previa sin generar otro movimiento.
+
 ## Costo unitario de movimientos
 
 `MovementDetailCost` y `WasteMovementDetailCost` guardan a lo sumo un costo propio
@@ -145,16 +175,20 @@ no elimina los casos de uso propios de cada tipo de inventario.
 
 ### SKU internos de inventario
 
-`Material.internalSku` identifica el artículo mediante `NX-ART-` y
-`SupplierMaterial.internalSku` identifica la oferta mediante `NX-INV-`. La migración
-`20261218150000_add_inventory_internal_skus` asigna ambos a las filas existentes.
-Las secuencias, valores por defecto e índices únicos los mantienen en las altas
-manuales, importaciones y compras. Se conservan los campos `sku` anteriores.
+PostgreSQL asigna un `NX-ART-` único y obligatorio a cada artículo nuevo, incluido
+el alta sin proveedor, desde Compras o por importación. La columna `Material.sku`
+corresponde a `internalSku` en Prisma. El identificador de oferta es
+`SupplierMaterial.internalSku` (`NX-INV-`).
 
-La migración reescribe las dos tablas para asignar los consecutivos y toma un
-bloqueo exclusivo mientras se aplica. Se ejecuta antes de iniciar la versión nueva.
-La lectura del libro reutiliza esos valores. Al unificar ofertas, el SKU interno
-de la oferta que permanece se conserva.
+`20261218150000_add_inventory_internal_skus` asignó los códigos internos a los
+registros anteriores. `20261228180000_require_material_sku` conserva esos códigos y
+la secuencia, repone valores en blanco y los rechaza en adelante. El código anterior
+se conserva como `Material.legacyBarcode` y sigue disponible en la búsqueda de
+códigos externos. El libro de códigos utiliza el SKU interno vigente.
+
+La segunda migración bloquea `Material` al renombrar las columnas y validar la
+restricción. Aplique la migración y arranque el backend con el cliente Prisma
+generado para este esquema en la misma actualización.
 
 ## Trazabilidad y mantenimiento
 

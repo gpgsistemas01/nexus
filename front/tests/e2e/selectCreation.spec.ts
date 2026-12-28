@@ -108,6 +108,41 @@ for (const [path, resource, title] of [
       const term = `Proveedor compra ${resource}`;
       const name = `Artículo nuevo ${resource}`;
       const captures: Record<string, unknown>[] = [];
+      const generatedSku = 'NX-ART-001620';
+      const editedSku = 'NX-ART-COMPRA-A';
+      const type = resource === 'materials' ? 'MATERIAL' : 'CONSUMABLE';
+      const skuChanges: unknown[] = [];
+      await page.route('**/api/admin/catalogs/materials/barcode-directory?**', (route) => {
+        const query = new URL(route.request().url()).searchParams;
+        expect(query.get('articleId')).toBe(createdItemId);
+        expect(query.get('scope')).toBe('articles');
+        return route.fulfill({
+          json: {
+            data: [
+              {
+                id: createdItemId,
+                name,
+                type,
+                supplier: null,
+                presentation: 'ROLLO',
+                unitSymbol: 'm²',
+                base: null,
+                height: null,
+                generatedSku,
+                sku: generatedSku,
+              },
+            ],
+          },
+        });
+      });
+      await page.route(
+        `**/api/admin/catalogs/materials/barcode-directory/${createdItemId}`,
+        (route) => {
+          expect(route.request().method()).toBe('PATCH');
+          skuChanges.push(route.request().postDataJSON());
+          return route.fulfill({ json: { sku: editedSku } });
+        },
+      );
       await page.route('**/api/warehouse/suppliers', (route) =>
         route.fulfill({
           json: {
@@ -128,15 +163,13 @@ for (const [path, resource, title] of [
           json: {
             code: 'CREATED_MATERIAL',
             material: {
-              ...purchaseItem,
-              version: 0,
-              supplier: { id: createdSupplierId, tradeName: term },
               material: {
                 ...purchaseItem.material,
                 id: createdItemId,
                 name,
+                type,
                 version: 0,
-                type: resource === 'materials' ? 'MATERIAL' : 'CONSUMABLE',
+                internalSku: generatedSku,
                 base: resource === 'materials' ? 2 : null,
                 height: resource === 'materials' ? 50 : null,
               },
@@ -173,6 +206,27 @@ for (const [path, resource, title] of [
       await expect(parent.getByLabel('Observaciones', { exact: true })).toHaveValue(
         'Compra sin guardar',
       );
+      const code = parent.getByRole('combobox', { name: 'SKU / Código', exact: true });
+      await expect(code).toHaveValue(generatedSku);
+      const quantity = parent.getByRole('spinbutton', { name: 'Cantidad', exact: true });
+      await quantity.fill('2');
+      await parent
+        .getByRole('spinbutton', { name: 'Costo por presentación', exact: true })
+        .fill('15');
+      await parent.getByRole('button', { name: 'Editar SKU', exact: true }).click();
+      const skuEditor = page.getByRole('dialog', { name: 'Editar SKU del artículo', exact: true });
+      await skuEditor
+        .getByRole('textbox', { name: 'Nuevo SKU interno', exact: true })
+        .fill('COMPRA-A');
+      await skuEditor.getByRole('button', { name: 'Guardar SKU', exact: true }).click();
+      await expect(skuEditor).toBeHidden();
+      await expect(code).toHaveValue(editedSku);
+      await expect(quantity).toHaveValue('2');
+      await parent.getByRole('button', { name: 'Agregar', exact: true }).click();
+      await expect(parent.getByRole('cell', { name: editedSku, exact: true })).toBeVisible();
+      expect(skuChanges).toEqual([
+        { scope: 'articles', expectedSku: generatedSku, suffix: 'COMPRA-A' },
+      ]);
       expect(captures).toHaveLength(1);
       expect(captures[0]).toMatchObject({
         supplierId: createdSupplierId,

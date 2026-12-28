@@ -67,21 +67,21 @@ export const INVENTORY_CONFIG = {
         singular: 'material',
         read: PERMISSIONS.MATERIALS_READ,
         write: PERMISSIONS.MATERIALS_WRITE,
-        adjust: PERMISSIONS.MATERIALS_ADJUST_STOCK,
+        importAdjust: PERMISSIONS.MATERIALS_ADJUST_STOCK,
     },
     consumables: {
         title: 'Existencias de consumibles',
         singular: 'consumible',
         read: PERMISSIONS.MATERIALS_READ,
         write: PERMISSIONS.MATERIALS_WRITE,
-        adjust: PERMISSIONS.MATERIALS_ADJUST_STOCK,
+        importAdjust: PERMISSIONS.MATERIALS_ADJUST_STOCK,
     },
     wastes: {
         title: 'Mermas',
         singular: 'merma',
         read: PERMISSIONS.WASTES_READ,
         write: PERMISSIONS.WASTES_WRITE,
-        adjust: PERMISSIONS.WASTES_ADJUST_STOCK,
+        importAdjust: PERMISSIONS.WASTES_ADJUST_STOCK,
     },
 } as const;
 

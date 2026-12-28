@@ -21,6 +21,29 @@ describe('políticas funcionales de acceso', () => {
             { roleKey: ROLE_KEYS.AUXILIARY, departmentKey: DEPARTMENT_KEYS.WAREHOUSE_AND_SUPPLY }
         ])).not.toContain(PERMISSIONS.ISSUES_RECONCILE);
     });
+    it.each([
+        [ROLE_KEYS.SYSTEM_ADMIN, DEPARTMENT_KEYS.SYSTEMS, true],
+        [ROLE_KEYS.COORDINATOR, DEPARTMENT_KEYS.WAREHOUSE_AND_SUPPLY, true],
+        [ROLE_KEYS.AUXILIARY, DEPARTMENT_KEYS.WAREHOUSE_AND_SUPPLY, false],
+        [ROLE_KEYS.WAREHOUSE_KEEPER, DEPARTMENT_KEYS.WAREHOUSE_AND_SUPPLY, false],
+        [ROLE_KEYS.COORDINATOR, DEPARTMENT_KEYS.PRINTING, false],
+        [ROLE_KEYS.COORDINATOR, DEPARTMENT_KEYS.SYSTEMS, false],
+        [ROLE_KEYS.SYSTEM_ADMIN, DEPARTMENT_KEYS.WAREHOUSE_AND_SUPPLY, false]
+    ])('ajuste manual según asignación %s / %s = %s', (roleKey, departmentKey, expected) => {
+        const permissions = getGrantedPermissions([{ roleKey, departmentKey }]);
+        const canImportAdjustments = roleKey === ROLE_KEYS.SYSTEM_ADMIN && departmentKey === DEPARTMENT_KEYS.SYSTEMS;
+        expect(permissions.includes(PERMISSIONS.INVENTORY_ADJUST_STOCK_MANUAL)).toBe(expected);
+        expect(permissions.includes(PERMISSIONS.MATERIALS_ADJUST_STOCK)).toBe(canImportAdjustments);
+        expect(permissions.includes(PERMISSIONS.WASTES_ADJUST_STOCK)).toBe(canImportAdjustments);
+    });
+
+    it('requiere el rol y el área autorizados en la misma asignación para el ajuste manual', () => {
+        expect(getGrantedPermissions([
+            { roleKey: ROLE_KEYS.COORDINATOR, departmentKey: DEPARTMENT_KEYS.SYSTEMS },
+            { roleKey: ROLE_KEYS.AUXILIARY, departmentKey: DEPARTMENT_KEYS.WAREHOUSE_AND_SUPPLY }
+        ])).not.toContain(PERMISSIONS.INVENTORY_ADJUST_STOCK_MANUAL);
+    });
+
     it('el surtido automático requiere una asignación autorizada de Almacén', () => {
         const systems = { roleKey: ROLE_KEYS.SYSTEM_ADMIN, departmentKey: DEPARTMENT_KEYS.SYSTEMS };
         const warehouseOperator = { roleKey: ROLE_KEYS.OPERATOR, departmentKey: DEPARTMENT_KEYS.WAREHOUSE_AND_SUPPLY };

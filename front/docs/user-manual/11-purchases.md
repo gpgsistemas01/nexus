@@ -13,13 +13,28 @@ factura, proveedor, persona, artículo o fecha y pulse **Buscar**.
 
 <!-- module:end -->
 
+<!-- manual:any inventory:adjust-stock-manual -->
+
+## Corregir una diferencia de inventario
+
+En el listado, marque **Ajuste de inventario** y seleccione la existencia.
+Capture el saldo contado en **Nuevo stock**, seleccione el motivo y pulse
+**Aplicar ajuste**. Consulte el ajuste en [Movimientos](13-movements.md).
+
+<!-- manual:end -->
+
 <!-- manual:any goods:receipts-manage -->
 ## Registrar una compra
 
-1. Pulse **Nueva compra**. Elija un proveedor activo y la persona que recibe.
-2. Elija **Factura** o **Remisión** y revise la fecha. Si es factura, capture el número.
-3. Seleccione **Material** o **Consumible**. Capture **Cantidad** y **Costo por presentación** sin IVA. Pulse **Agregar** por cada partida.
-4. Revise los importes, pulse **Guardar** y compruebe el folio.
+Use este recorrido cuando reciba material o consumibles de un proveedor.
+
+1. Abra **Compras**, elija **Materiales** o **Consumibles** y pulse **Nueva compra**.
+2. Elija el proveedor activo y la persona que recibe. Revise la fecha y seleccione
+   **Factura** o **Remisión**. Si es factura, capture el número.
+3. Seleccione el artículo, capture la cantidad recibida y el **Costo por presentación**
+   sin IVA. Pulse **Agregar** por cada partida.
+4. Revise cantidades e importes y pulse **Guardar**.
+5. Compruebe el folio en el listado. Al guardar, Nexus suma las unidades recibidas.
 
 <!-- manual:all material-catalogs:manage -->
 En **SKU / Código**, escanee el `NX-ART` o busque por nombre o por el inicio del
@@ -73,8 +88,15 @@ Si el artículo no aparece en **Consumible**, pulse **Registrar consumible «tex
 
 <!-- module:end -->
 
-Complete el formulario y guarde. Con el artículo seleccionado, capture cantidad
-y costo y pulse **Agregar**. Guardar la compra crea el vínculo y recibe el stock.
+Complete el formulario y guarde. Nexus selecciona el artículo.
+
+<!-- manual:all material-catalogs:manage -->
+Revise el código en **SKU / Código**. Pulse **Editar SKU** si necesita
+personalizarlo. **Guardar SKU** aplica el cambio en Artículos y actualiza la partida.
+<!-- manual:end -->
+
+Capture cantidad y costo y pulse **Agregar**. Guardar la compra crea el vínculo
+con el proveedor y recibe el stock.
 Si abandona la compra, el artículo permanece en **Artículos**.
 <!-- manual:end -->
 

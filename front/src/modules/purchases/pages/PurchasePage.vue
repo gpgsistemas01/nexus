@@ -18,6 +18,7 @@ import { initialRecordQuery } from '../../../shared/list.js';
 import { dateRangeError } from '../../../shared/report.js';
 import RecordListPanel from '../../../shared/components/RecordListPanel.vue';
 import ReportScopeDialog from '../../../shared/components/ReportScopeDialog.vue';
+import ManualAdjustmentAction from '../../warehouse/pages/ManualAdjustmentAction.vue';
 import DocumentReadDialog from '../../../shared/components/DocumentReadDialog.vue';
 import { purchaseService } from '../services/purchaseService.js';
 import { usePurchaseFilters } from '../composables/usePurchaseFilters.js';
@@ -157,6 +158,7 @@ onMounted(() => {
         @refresh="list.load"
     >
         <template #actions>
+            <ManualAdjustmentAction :resource="resource" />
             <VBtn
                 v-if="canExport"
                 variant="outlined"

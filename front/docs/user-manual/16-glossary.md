@@ -114,7 +114,7 @@
 | Stock mínimo | Umbral de cada vínculo artículo–proveedor o merma. Cero desactiva la alerta. |
 | Activo / Inactivo | Disponibilidad para nuevas operaciones; desactivar conserva historia y stock. |
 
-<!-- manual:any materials:adjust-stock wastes:adjust-stock -->
+<!-- manual:any inventory:adjust-stock-manual -->
 
 **Nuevo stock:** saldo final que debe quedar después de un ajuste. Si hay 8 y captura 3, el saldo queda en 3: se reduce en 5. Compruebe el conteo y el motivo.
 

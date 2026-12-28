@@ -61,7 +61,7 @@ para cambiar el nombre y **Editar proveedor** para cambiar sus datos comerciales
 ![Edición de oferta con datos de referencia y campos editables.](images/07a-consumable-offer-edit.png)
 <!-- manual:end -->
 
-<!-- manual:any materials:adjust-stock -->
+<!-- manual:any inventory:adjust-stock-manual -->
 ## Ajustar el saldo
 
 Para corregir un conteo:
@@ -69,7 +69,7 @@ Para corregir un conteo:
 1. Abra **Por proveedor** y pulse **Ajustar stock** en la oferta correspondiente.
 2. En **Existencias**, revise el saldo actual y seleccione **Motivo del ajuste**.
 3. Escriba el saldo final en **Nuevo stock**, no la diferencia.
-4. Explique la corrección en **Observaciones** y pulse **Guardar**.
+4. Explique la corrección en **Observaciones** y pulse **Aplicar ajuste**.
 5. Compruebe el saldo actualizado y, cuando corresponda, su movimiento.
 
 Utilice **Compras → Consumibles** para recepciones y **Salidas → Consumibles**

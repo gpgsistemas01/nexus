@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import JsBarcode from 'jsbarcode';
 import { VAutocomplete } from 'vuetify/components/VAutocomplete';
 import { VBtn } from 'vuetify/components/VBtn';
@@ -24,8 +24,9 @@ const props = defineProps<{
     initialType: ArticleFilters['type'];
     initialSearch: string;
     article?: Pick<CatalogEntry, 'id' | 'name'>;
+    articleOnly?: boolean;
 }>();
-const emit = defineEmits<{ close: [] }>();
+const emit = defineEmits<{ close: []; skuSaved: [id: string, sku: string] }>();
 const { onDenied } = usePageAccess();
 
 const scope = ref<'articles' | 'offers'>(props.article ? 'articles' : 'offers');
@@ -82,7 +83,19 @@ const skuOptions = computed(
             label: [row.sku, row.name, row.supplier].filter(Boolean).join(' · '),
         })) ?? [],
 );
-const editing = computed(() => rows.value?.find((row) => row.id === editingId.value));
+const editing = computed(() =>
+    rows.value?.find((row) => row.id === (props.articleOnly ? props.article?.id : editingId.value)),
+);
+const title = computed(() => {
+    if (props.articleOnly) return 'Editar SKU del artículo';
+
+    return isEditingSku.value ? 'Códigos internos' : 'Libro de códigos';
+});
+const submitLabel = computed(() => {
+    if (props.articleOnly && editing.value) return 'Guardar SKU';
+
+    return isEditingSku.value ? 'Buscar códigos' : 'Imprimir o guardar PDF';
+});
 const skuPrefix = computed(() => (editing.value?.supplier === null ? 'NX-ART-' : 'NX-INV-'));
 watch(editing, (row) => {
     editedSuffix.value =
@@ -124,11 +137,18 @@ const saveSku = async () => {
     saveError.value = '';
 
     try {
-        await saveInventorySku(row.id, {
+        const sku = await saveInventorySku(row.id, {
             scope: row.supplier === null ? 'articles' : 'offers',
             expectedSku: row.sku,
             suffix: editedSuffix.value,
         });
+
+        if (props.articleOnly) {
+            emit('skuSaved', row.id, sku);
+            emit('close');
+            return;
+        }
+
         directory.close();
         await directory.load(params.value);
     } catch (cause) {
@@ -143,6 +163,11 @@ const saveSku = async () => {
 const submit = async () => {
     if (isBusy.value) return;
 
+    if (props.articleOnly && editing.value) {
+        await saveSku();
+        return;
+    }
+
     saveError.value = '';
     directory.close();
     const result = await directory.load(params.value);
@@ -152,21 +177,26 @@ const submit = async () => {
     await nextTick();
     if (rows.value === result) window.print();
 };
+
+onMounted(() => {
+    if (props.articleOnly) void submit();
+});
 </script>
 
 <template>
     <RecordEditorDialog
-        :title="isEditingSku ? 'Códigos internos' : 'Libro de códigos'"
+        :title="title"
         :context="article?.name"
         eyebrow="Artículos"
         :message="readError || saveError"
         :is-submitting="isBusy"
         :is-conflicted="false"
-        :submit-label="isEditingSku ? 'Buscar códigos' : 'Imprimir o guardar PDF'"
+        :submit-label="submitLabel"
         @submit="submit"
         @close="emit('close')"
     >
         <VSelect
+            v-if="!articleOnly"
             v-model="scope"
             label="Códigos para"
             :items="[
@@ -190,7 +220,10 @@ const submit = async () => {
             :disabled="isBusy"
             hide-details
         />
-        <VExpansionPanels variant="accordion">
+        <VExpansionPanels
+            v-if="!articleOnly"
+            variant="accordion"
+        >
             <VExpansionPanel :disabled="isBusy">
                 <VExpansionPanelTitle>
                     <template #default="{ expanded }">
@@ -235,7 +268,7 @@ const submit = async () => {
             </VExpansionPanel>
         </VExpansionPanels>
         <VAutocomplete
-            v-if="isEditingSku && skuOptions.length"
+            v-if="!articleOnly && isEditingSku && skuOptions.length"
             v-model="editingId"
             label="SKU interno para editar"
             :items="skuOptions"
@@ -245,6 +278,10 @@ const submit = async () => {
             clearable
         />
         <template v-if="isEditingSku && editing">
+            <p v-if="articleOnly">
+                SKU actual:
+                <strong>{{ editing.sku }}</strong>
+            </p>
             <VTextField
                 v-model="editedSuffix"
                 label="Nuevo SKU interno"
@@ -256,6 +293,7 @@ const submit = async () => {
                 @keydown.enter.stop.prevent="saveSku"
             />
             <VBtn
+                v-if="!articleOnly"
                 type="button"
                 variant="outlined"
                 :disabled="isBusy"

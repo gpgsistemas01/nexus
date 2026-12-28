@@ -65,7 +65,7 @@ router.patch(
     verifyApiTokenRequired,
     wasteStockAdjustmentValidation,
     validate,
-    authorizeUserApi(PERMISSIONS.WASTES_ADJUST_STOCK),
+    authorizeUserApi(PERMISSIONS.INVENTORY_ADJUST_STOCK_MANUAL),
     editWasteStock
 );
 

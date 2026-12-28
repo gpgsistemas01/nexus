@@ -264,11 +264,15 @@ describe('compras con contexto coherente en cabecera y detalles', () => {
         const created = await purchase(2).expect(200);
         const where = { supplierId_materialId: { supplierId: ids.supplier, materialId: catalog[0].id } };
         let offer = await prisma.supplierMaterial.findUniqueOrThrow({ where });
+        const offerSku = offer.internalSku;
+        expect(offerSku).toMatch(/^NX-INV-\d{6,}$/);
+        expect(created.body.goodsReceipt.details[0].material.internalSku).toBe(catalog[0].internalSku);
         expect(Number(offer.currentStock)).toBe(2);
         expect(offer.maxUnitCost === null ? null : Number(offer.maxUnitCost)).toBe(10);
         expect(await prisma.supplierMaterial.count({ where: { materialId: { in: [catalog[2].id, catalog[3].id] } } })).toBe(0);
         await purchase(0.5).expect(200);
         offer = await prisma.supplierMaterial.findUniqueOrThrow({ where });
+        expect(offer.internalSku).toBe(offerSku);
         expect(Number(offer.currentStock)).toBe(2.5);
         expect(await prisma.supplierMaterial.count({ where: { supplierId: ids.supplier, materialId: catalog[0].id } })).toBe(1);
         await request(app).patch(`${path(resource)}/${created.body.goodsReceipt.id}`).send({ ...purchaseBody(resource), details: [{ materialId: catalog[2].id, quantity: 1, costPerUnitType: 10 }] }).expect(200);

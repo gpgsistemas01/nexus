@@ -57,7 +57,7 @@ describe('consumableApiRoute', () => {
   it('reutiliza validaciones y permisos de las escrituras de materiales', () => {
     expect(post).toHaveBeenCalledWith('/', verifyApiTokenRequired, materialValidation, validate, `authorize:${ PERMISSIONS.MATERIALS_WRITE }`, registerConsumable);
     expect(patch).toHaveBeenCalledWith('/:id', verifyApiTokenRequired, materialEditValidation, validate, `authorize:${ PERMISSIONS.MATERIALS_WRITE }`, editConsumable);
-    expect(patch).toHaveBeenCalledWith('/:id/stock', verifyApiTokenRequired, materialStockValidation, validate, `authorize:${ PERMISSIONS.MATERIALS_ADJUST_STOCK }`, editConsumableStock);
+    expect(patch).toHaveBeenCalledWith('/:id/stock', verifyApiTokenRequired, materialStockValidation, validate, `authorize:${ PERMISSIONS.INVENTORY_ADJUST_STOCK_MANUAL }`, editConsumableStock);
     expect(remove).toHaveBeenCalledWith('/:id', verifyApiTokenRequired, `authorize:${ PERMISSIONS.MATERIALS_WRITE }`, removeConsumable);
   });
 });

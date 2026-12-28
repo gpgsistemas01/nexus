@@ -201,11 +201,22 @@ describe('registro de materiales con y sin medidas', () => {
 
   it.each(['direct', 'goodsReceipt'])('registra piezas sin medidas desde %s y conserva su cantidad', async context => {
     const data = { ...body(context), ...(context === 'goodsReceipt' ? { creationContext: context } : {}) };
-    await request(app).post('/materials').send(data).expect(200);
+    const { body: registered } = await request(app).post('/materials').send(data).expect(200);
     const material = await prisma.material.findFirstOrThrow({ where: { name: data.name } });
     expect(material).toMatchObject({ base: null, height: null, unitMeasureId: ids.piece });
     const saved = await prisma.supplierMaterial.findFirst({ where: { materialId: material.id, supplierId: ids.supplier } });
-    if (context === 'goodsReceipt') expect(saved).toBeNull();
+    if (context === 'goodsReceipt') {
+      expect(saved).toBeNull();
+      expect(material.internalSku).toMatch(/^NX-ART-\d{6,}$/);
+      expect(registered.material.material).toMatchObject({ id: material.id, internalSku: material.internalSku, skuOverrides: [] });
+      const code = `NX-ART-COMPRA-${suffix.toUpperCase()}`;
+      await prisma.inventorySkuOverride.create({ data: { materialId: material.id, code, isCurrent: true } });
+      await request(app).post('/materials').send(data).expect(200).expect(res => {
+        expect(res.body.material.material).toMatchObject({
+          id: material.id, internalSku: material.internalSku, skuOverrides: [{ code, isCurrent: true }]
+        });
+      });
+    }
     else {
       expect(Number(saved.currentStock)).toBe(7);
       expect(Number(saved.convertedQuantity)).toBe(7);

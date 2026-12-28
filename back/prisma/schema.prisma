@@ -188,8 +188,10 @@ model Material {
   version                            Int                        @default(0)
   id                                 String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name                               String                     @db.VarChar(200)
-  sku                                String?                    @unique @db.VarChar(200)
-  internalSku                        String                     @unique @default(dbgenerated("nexus_inventory_sku('NX-ART-'::text, nextval('material_internal_sku_seq'::regclass))")) @db.VarChar(32)
+  /// Código histórico de búsqueda, expuesto como sku en el contrato de códigos externos.
+  sku                                String?                    @unique @map("legacyBarcode") @db.VarChar(200)
+  /// SKU interno obligatorio de la columna Material.sku.
+  internalSku                        String                     @unique @default(dbgenerated("nexus_inventory_sku('NX-ART-'::text, nextval('material_internal_sku_seq'::regclass))")) @map("sku") @db.VarChar(32)
   presentationId                     String                     @db.Uuid
   unitMeasureId                      String                     @db.Uuid
   base                               Decimal?                   @db.Decimal(18, 6)

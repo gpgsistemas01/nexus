@@ -84,9 +84,9 @@ export const inventoryService = {
                 'No se pudo identificar el artículo registrado. Actualiza las opciones antes de continuar.',
             );
 
-        return mapMaterialOption(
-            result.material,
-            resource === 'materials' ? 'MATERIAL' : 'CONSUMABLE',
-        );
+        const article = isRecord(result.material.material)
+            ? result.material.material
+            : result.material;
+        return mapMaterialOption(article, resource === 'materials' ? 'MATERIAL' : 'CONSUMABLE');
     },
 };

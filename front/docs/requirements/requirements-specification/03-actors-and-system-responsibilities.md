@@ -2,7 +2,7 @@
 
 | Actor | Operaciones permitidas | Restricciones |
 | --- | --- | --- |
-| Personal de Almacén: Auxiliar y Coordinador | Mantener el inventario autorizado, registrar compras y solicitudes, surtir y devolver. Consultar y preparar salidas para todas las áreas. | Sin ajustes administrativos de existencias ni mantenimiento independiente de Clientes/Proveedores. |
+| Personal de Almacén: Auxiliar y Coordinador | Mantener el inventario autorizado, registrar compras y solicitudes, surtir y devolver. Consultar y preparar salidas para todas las áreas. | Sólo el Coordinador puede aplicar ajustes manuales. La importación de ajustes por Excel corresponde a Sistemas. Sin mantenimiento independiente de Clientes/Proveedores. |
 | Usuario de área operativa | Consultar inventario y crear o editar solicitudes de materiales, consumibles y mermas para sus áreas autorizadas. | Sin cambios de inventario, surtidos, devoluciones ni administración de catálogos. |
 | Administrador del sistema, en Sistemas | Todas las capacidades vigentes, incluidos ajustes, Personas, Usuarios, Directorio, catálogos y consulta independiente de movimientos. | La API comprueba la autorización en cada operación. |
 

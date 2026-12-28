@@ -148,6 +148,19 @@ describe('acceso operativo a salidas e inventario con sesión y políticas reale
             await prisma.goodsIssue.deleteMany({ where: issueWhere });
             await prisma.wasteIssue.deleteMany({ where: issueWhere });
             await prisma.issueExternalProvider.deleteMany({ where: { id: { in: externalProviders } } });
+            if (ids.adjustmentReason) {
+                const adjustment = { reasonId: ids.adjustmentReason };
+                const inventoryMovement = { stockAdjustment: adjustment };
+                const wasteMovement = { wasteStockAdjustment: adjustment };
+                await prisma.movementDetail.deleteMany({ where: { movement: inventoryMovement } });
+                await prisma.inventoryMovement.deleteMany({ where: inventoryMovement });
+                await prisma.wasteMovementDetail.deleteMany({ where: { movement: wasteMovement } });
+                await prisma.wasteMovement.deleteMany({ where: wasteMovement });
+                await prisma.stockAdjustmentDetail.deleteMany({ where: { stockAdjustment: adjustment } });
+                await prisma.stockAdjustment.deleteMany({ where: adjustment });
+                await prisma.wasteStockAdjustment.deleteMany({ where: adjustment });
+                await prisma.stockAdjustmentReason.delete({ where: { id: ids.adjustmentReason } });
+            }
             if (ids.waste) await prisma.waste.delete({ where: { id: ids.waste } });
             if (ids.supplier) {
                 await prisma.supplierMaterial.deleteMany({ where: { supplierId: ids.supplier } });
@@ -559,5 +572,58 @@ describe('acceso operativo a salidas e inventario con sesión y políticas reale
             await request(app).get(`/api/warehouse/${resource}`).set('Cookie', ids.deniedCookie).expect(403);
         }
         expect(await stockSnapshot()).toEqual(before);
+    });
+
+    it('aplica el ajuste manual sólo con la asignación autorizada y conserva una sola operación', async () => {
+        ids.adjustmentReason = (await prisma.stockAdjustmentReason.create({
+            data: { name: `IT Access Quantity ${suffix}` }
+        })).id;
+        const before = await stockSnapshot();
+        const receipts = await prisma.goodsReceipt.count({ where: { supplierId: ids.supplier } });
+
+        for (const [resource, actor] of [
+            ['materials', ROLE_KEYS.COORDINATOR],
+            ['consumables', ROLE_KEYS.SYSTEM_ADMIN],
+            ['wastes', ROLE_KEYS.COORDINATOR]
+        ]) {
+            const isWaste = resource === 'wastes';
+            const id = isWaste ? ids.waste : ids[resource];
+            const getStock = () => isWaste
+                ? prisma.waste.findUniqueOrThrow({ where: { id } })
+                : prisma.supplierMaterial.findUniqueOrThrow({
+                    where: { supplierId_materialId: { supplierId: ids.supplier, materialId: id } }
+                });
+            const original = await getStock();
+            const payload = {
+                expectedVersion: original.version,
+                newStock: Number(original.currentStock) - 1,
+                reasonId: ids.adjustmentReason,
+                observations: 'Conteo físico verificado',
+                ...(isWaste ? {} : { supplierId: ids.supplier })
+            };
+            const patch = session => request(app).patch(`/api/warehouse/${resource}/${id}/stock`)
+                .set('Cookie', session.cookie).send(payload);
+
+            await patch(sessions[ROLE_KEYS.AUXILIARY]).expect(403);
+            await patch(sessions.printingCoordinator).expect(403);
+            expect((await getStock()).version).toBe(original.version);
+            await patch(sessions[actor]).expect(200);
+            await patch(sessions[actor]).expect(409).expect(response =>
+                expect(response.body.code).toBe('RECORD_VERSION_CONFLICT'));
+            expect(Number((await getStock()).currentStock)).toBe(payload.newStock);
+        }
+
+        const where = { reasonId: ids.adjustmentReason };
+        const adjustments = await prisma.stockAdjustment.findMany({ where, include: { movement: true } });
+        const wasteAdjustments = await prisma.wasteStockAdjustment.findMany({ where, include: { movement: true } });
+        expect(adjustments).toHaveLength(2);
+        expect(wasteAdjustments).toHaveLength(1);
+        expect(adjustments.every(row => row.referenceNumber.startsWith('AJU-') && row.movement)).toBe(true);
+        expect(wasteAdjustments[0].referenceNumber).toMatch(/^AME-/);
+        expect(wasteAdjustments[0].movement).not.toBeNull();
+        expect((await stockSnapshot()).slice(2)).toEqual(before.slice(2));
+        expect(await prisma.goodsReceipt.count({ where: { supplierId: ids.supplier } })).toBe(receipts);
+        await request(app).get('/api/warehouse/inventory-imports/materials/template?mode=adjust')
+            .set('Cookie', sessions[ROLE_KEYS.COORDINATOR].cookie).expect(403);
     });
 });

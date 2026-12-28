@@ -96,7 +96,7 @@ describe('wasteApiRoute', () => {
       verifyApiTokenRequired,
       wasteStockAdjustmentValidation,
       validate,
-      `authorize:${ PERMISSIONS.WASTES_ADJUST_STOCK }`,
+      `authorize:${ PERMISSIONS.INVENTORY_ADJUST_STOCK_MANUAL }`,
       editWasteStock
     );
   });

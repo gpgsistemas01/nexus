@@ -8,6 +8,7 @@ export const PERMISSIONS = Object.freeze({
     MATERIAL_CATALOGS_MANAGE: 'material-catalogs:manage',
     MATERIALS_MERGE: 'materials:merge',
     CATALOGS_MANAGE: 'catalogs:manage',
+    INVENTORY_ADJUST_STOCK_MANUAL: 'inventory:adjust-stock-manual',
     INVENTORY_COSTS_READ: 'inventory:costs-read',
     DEPARTMENTS_READ: 'departments:read',
     MOVEMENTS_READ: 'movements:read',

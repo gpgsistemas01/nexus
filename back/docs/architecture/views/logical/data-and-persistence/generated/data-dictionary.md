@@ -223,8 +223,8 @@ usuarios y responsables se mantiene en el
 | `version` | `Int` | Sí | — | `0` | — |
 | `id` | `String` | Sí | PK | `dbgenerated("gen_random_uuid()")` | `@db.Uuid` |
 | `name` | `String` | Sí | — | — | `@db.VarChar(200)` |
-| `sku` | `String?` | No | UK | — | `@db.VarChar(200)` |
-| `internalSku` | `String` | Sí | UK | `dbgenerated("nexus_inventory_sku('NX-ART-'::text, nextval('material_internal_sku_seq'::regclass))")` | `@db.VarChar(32)` |
+| `sku` | `String?` | No | UK | — | `@db.VarChar(200) @map("legacyBarcode")` |
+| `internalSku` | `String` | Sí | UK | `dbgenerated("nexus_inventory_sku('NX-ART-'::text, nextval('material_internal_sku_seq'::regclass))")` | `@db.VarChar(32) @map("sku")` |
 | `presentationId` | `String` | Sí | FK | — | `@db.Uuid` |
 | `unitMeasureId` | `String` | Sí | FK | — | `@db.Uuid` |
 | `base` | `Decimal?` | No | — | — | `@db.Decimal(18, 6)` |

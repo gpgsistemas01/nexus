@@ -10,6 +10,7 @@ import type { LookupItem, LookupState } from '../../../shared/lookup.js';
 
 defineProps<{
     title: string;
+    submitLabel?: string;
     context?: string;
     sections: InventoryFormSection[];
     values: InventoryValues;
@@ -54,7 +55,7 @@ const emit = defineEmits<{
         :message="message"
         :retain-focus="!isConfirmingDuplicate"
         :is-submit-disabled="isConflicted && !isPending"
-        :submit-label="isPending ? 'Recuperar captura' : 'Guardar'"
+        :submit-label="isPending ? 'Recuperar captura' : submitLabel"
         :note="isPending ? 'Captura protegida para recuperación' : undefined"
         @close="emit('close')"
         @submit="emit('submit')"

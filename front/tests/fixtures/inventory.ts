@@ -16,6 +16,7 @@ export const user = {
     'materials:read',
     'materials:write',
     'materials:adjust-stock',
+    'inventory:adjust-stock-manual',
     'wastes:read',
     'wastes:page-view',
     'wastes:write',

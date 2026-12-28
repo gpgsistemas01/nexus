@@ -5,8 +5,9 @@
 Las relaciones de alta auxiliar se detallan en [Altas desde selectores](09-contextual-creation.md).
 Los ajustes y reportes son extensiones opcionales de la consulta. `«extend»` indica
 que se inician desde ella; las asociaciones actor–caso fijan quién puede ejecutarlos.
-El ajuste se asocia sólo con el Administrador. El reporte se asocia con Personal de
-almacén y el Administrador hereda esa participación.
+El Coordinador de Almacén y el Administrador de Sistemas pueden aplicar ajustes manuales
+desde inventario o mediante la casilla en Compras y Salidas. El reporte se asocia con
+Personal de almacén y el Administrador hereda esa participación.
 
 El mantenimiento del catálogo de Artículos es una capacidad independiente de las
 existencias por proveedor. Sólo los usuarios con `material-catalogs:manage` pueden
@@ -27,6 +28,8 @@ direction LR
     actor operational("Usuario de área operativa")
     actor warehouse("Personal de almacén")
     actor admin("Administrador del sistema")
+    actor coordinator("Coordinador de almacén")
+    coordinator --|> warehouse
     admin --|> warehouse
 
     systemBoundary warehousePackage1["Nexus · Materiales"]
@@ -40,6 +43,7 @@ direction LR
 
     warehouse -- ucMaterialQuery
     admin -- ucMaterialStock
+    coordinator -- ucMaterialStock
     operational -- ucMaterialQuery
     warehouse -- ucMaterialInventoryReport
 
@@ -97,6 +101,8 @@ direction LR
     actor operational("Usuario de área operativa")
     actor warehouse("Personal de almacén")
     actor admin("Administrador del sistema")
+    actor coordinator("Coordinador de almacén")
+    coordinator --|> warehouse
     admin --|> warehouse
 
     systemBoundary warehousePackage2["Nexus · Mermas"]
@@ -110,6 +116,7 @@ direction LR
 
     warehouse -- ucWasteQuery
     admin -- ucWasteStock
+    coordinator -- ucWasteStock
     operational -- ucWasteQuery
     warehouse -- ucWasteReport
 
@@ -133,6 +140,8 @@ direction LR
     actor operational("Usuario de área operativa")
     actor warehouse("Personal de almacén")
     actor admin("Administrador del sistema")
+    actor coordinator("Coordinador de almacén")
+    coordinator --|> warehouse
     admin --|> warehouse
 
     systemBoundary warehousePackage3["Nexus · Consumibles"]
@@ -146,6 +155,7 @@ direction LR
 
     warehouse -- ucConsumableQuery
     admin -- ucConsumableStock
+    coordinator -- ucConsumableStock
     operational -- ucConsumableQuery
     warehouse -- ucConsumableReport
 

@@ -82,6 +82,7 @@ const editSupplier = () => {
 <template>
     <InventoryEditor
         :title="title"
+        :submit-label="target.action === 'stock' ? 'Aplicar ajuste' : undefined"
         :context="context"
         :sections="sections"
         :values="values"

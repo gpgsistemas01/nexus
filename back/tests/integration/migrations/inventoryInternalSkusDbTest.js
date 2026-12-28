@@ -7,6 +7,9 @@ import { resolveDatabaseUrl } from '../../../src/lib/databaseUrl.js';
 const migration = readFileSync(new URL(
     '../../../prisma/migrations/20261218150000_add_inventory_internal_skus/migration.sql', import.meta.url
 ), 'utf8');
+const requiredSkuMigration = readFileSync(new URL(
+    '../../../prisma/migrations/20261228180000_require_material_sku/migration.sql', import.meta.url
+), 'utf8');
 
 it('asigna SKU únicos a registros históricos y nuevos sin sustituir claves ni saldos', async () => {
     const db = new pg.Client({ connectionString: resolveDatabaseUrl({ nodeEnv: 'test', preferDirectUrl: true }) });
@@ -15,6 +18,7 @@ it('asigna SKU únicos a registros históricos y nuevos sin sustituir claves ni 
     try {
         await db.query(`CREATE SCHEMA ${schema}; SET search_path TO ${schema};
             CREATE TABLE "Material" (id int PRIMARY KEY, sku text, version int NOT NULL);
+            CREATE UNIQUE INDEX "Material_sku_key" ON "Material"(sku);
             CREATE TABLE "SupplierMaterial" (id int PRIMARY KEY, sku text, stock int, cost int);
             INSERT INTO "Material" VALUES (1, 'ART-ANTERIOR', 3), (2, NULL, 1);
             INSERT INTO "SupplierMaterial" VALUES (1, 'OFERTA-ANTERIOR', 5, 99), (2, NULL, 0, 13);`);
@@ -36,6 +40,22 @@ it('asigna SKU únicos a registros históricos y nuevos sin sustituir claves ni 
         expect(rows[0].internalSku).toBe('NX-ART-1000000');
         await expect(db.query('UPDATE "Material" SET "internalSku" = $1 WHERE id = 4', [articles[0].internalSku]))
             .rejects.toMatchObject({ code: '23505' });
+
+        await db.query(`UPDATE "Material" SET "internalSku" = '  ' WHERE id = 4`);
+        await db.query(requiredSkuMigration);
+        const { rows: migrated } = await db.query('SELECT * FROM "Material" ORDER BY id');
+        expect(migrated).toEqual([
+            ...articles.map(({ sku, internalSku, ...article }) => ({
+                ...article, sku: internalSku, legacyBarcode: sku
+            })),
+            { id: 4, version: 0, sku: 'NX-ART-1000001', legacyBarcode: null }
+        ]);
+        const inserted = await db.query('INSERT INTO "Material" (id, version) VALUES (5, 0) RETURNING sku');
+        expect(inserted.rows[0].sku).toBe('NX-ART-1000002');
+        for (const [sku, code] of [[null, '23502'], ['  ', '23514'], [articles[0].internalSku, '23505']]) {
+            await expect(db.query('INSERT INTO "Material" (id, sku, version) VALUES (6, $1, 0)', [sku]))
+                .rejects.toMatchObject({ code });
+        }
     } finally {
         await db.query('ROLLBACK');
         await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);

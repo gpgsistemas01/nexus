@@ -104,18 +104,18 @@ cuando la cuenta tiene el permiso correspondiente.
 ![Edición de oferta con los datos del artículo y el proveedor como referencia.](images/05a-material-offer-edit.png)
 <!-- manual:end -->
 
-<!-- manual:any materials:adjust-stock -->
+<!-- manual:any inventory:adjust-stock-manual -->
 ## Ajustar el saldo
 
-**Antes de confirmar.** El ajuste reemplaza el saldo. Compruebe el conteo y el
-motivo; las recepciones se registran en Compras.
+Use este recorrido si el conteo físico difiere del saldo. Compruebe el artículo,
+el proveedor y la causa de la diferencia.
 
-1. Pulse **Ajustar stock** en el registro correcto.
+1. Abra **Almacén → Materiales** y pulse **Ajustar stock** en la oferta correspondiente.
 2. En **Existencias**, compruebe **Stock actual** y **Cantidad convertida actual**.
 3. Seleccione **Motivo del ajuste**.
 4. En **Nuevo stock**, escriba el saldo final que debe quedar y capture las
    **Observaciones** que explican la corrección.
-5. Pulse **Guardar**, confirme si se solicita y compruebe el nuevo saldo.
+5. Pulse **Aplicar ajuste**, confirme si se solicita y compruebe el nuevo saldo.
 
 ![Ajuste de existencias con saldo actual, motivo y nuevo saldo.](images/05-material-stock.png)
 
@@ -148,6 +148,6 @@ registra en **Cantidad inicial**; **Costo máximo unitario** y **Activo** corres
 a las columnas del mismo nombre.
 <!-- manual:end -->
 
-<!-- manual:any materials:adjust-stock -->
+<!-- manual:any inventory:adjust-stock-manual -->
 El stock se modifica mediante **Ajustar stock**.
 <!-- manual:end -->

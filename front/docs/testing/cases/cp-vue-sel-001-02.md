@@ -2,17 +2,17 @@
 
 ## Diseño y trazabilidad
 
-`CU-CAT-02`, `CU-ALM-02/18`, soporte de `CU-ENT-02/08`; `DP-VUE-SEL-001`. Variantes por recurso con el mismo oráculo de contexto.
+`CU-CAT-02`, `CU-ALM-02/18`, `CU-ENT-02/08`, `RF-CAT-035/036` y `DP-VUE-SEL-001`. Variantes para Materiales y Consumibles.
 
 ## Especificación del caso y datos
 
 | ID de caso | Precondiciones y estado inicial | Datos de prueba | Acción / pasos | Resultado esperado | Limpieza |
 | --- | --- | --- | --- | --- | --- |
-| `CP-VUE-SEL-001-02` | Chromium con mockPurchases nuevo por recurso; permisos de proveedor/artículo y compra sin guardar. | Observaciones Compra sin guardar; búsqueda Proveedor compra materials/consumables y Artículo nuevo materials/consumables. Presentación ROLLO, unidad Metros cuadrados; sólo Materiales 2 × 50. | Registrar proveedor desde su desplegable y guardarlo. Desde Material/Consumible abrir Registrar, comprobar nombre y proveedor fijado, completar datos y guardar. | Ambos registros quedan seleccionados con los IDs de respuesta. Alta del artículo envía el proveedor creado y `creationContext=goodsReceipt`, omite `newStock` y no registra la compra. La captura de observaciones del origen permanece. | Contexto Playwright y estado del harness descartados al terminar; sin escrituras SQL. |
+| `CP-VUE-SEL-001-02` | Chromium con API simulada y permisos de Compras, Proveedores y Artículos. | Compra sin guardar, proveedor y artículo nuevos, SKU generado y sufijo personalizado. | Crear ambos registros desde los selectores. Capturar cantidad y costo, editar el SKU del artículo y agregar la partida. | Quedan seleccionados los registros nuevos. El alta envía `creationContext=goodsReceipt` y omite `newStock`. La partida muestra el SKU devuelto por la edición y conserva la captura. | Se cierra el contexto de Playwright. |
 
 ## Fuente ejecutable y alcance
 
-[selectCreation.spec.ts](../../../tests/e2e/selectCreation.spec.ts), `select compras materials: crea proveedor y artículo desde el desplegable con contexto de compra` y variante `consumables`. Contextos aislados y API simulada. No demuestra alta o stock persistidos.
+[selectCreation.spec.ts](../../../tests/e2e/selectCreation.spec.ts), `select compras materials: crea proveedor y artículo desde el desplegable con contexto de compra` y variante `consumables`. Contextos aislados y API simulada. Comprueba el SKU devuelto por el alta, su edición en la captura y el código en la partida. La persistencia se verifica en `materialControllerDbTest.js` y `goodsReceiptContextDbTest.js`.
 
 [purchases.spec.ts](../../../tests/e2e/purchases.spec.ts) comprueba también que no
 haya botones de alta separados de los selectores. Los recorridos de alta con detalles

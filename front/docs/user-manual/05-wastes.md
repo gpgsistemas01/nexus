@@ -124,7 +124,7 @@ muestra la muestra guardada; no debe recapturarla. Guarde y compruebe los datos 
 ![Edición de una merma y sus campos modificables.](images/08b-waste-edit.png)
 <!-- manual:end -->
 
-<!-- manual:any wastes:adjust-stock -->
+<!-- manual:any inventory:adjust-stock-manual -->
 ## Ajustar el saldo
 
 El ajuste reemplaza el saldo con un conteo comprobado. Para recibir otras unidades,
@@ -135,7 +135,7 @@ use **Agregar stock**.
 3. Seleccione **Motivo del ajuste**.
 4. Capture en **Nuevo stock** la cantidad total que debe quedar. Puede ser cero;
    no escriba la diferencia que desea sumar o restar.
-5. Explique la corrección en **Observaciones** y pulse **Guardar**.
+5. Explique la corrección en **Observaciones** y pulse **Aplicar ajuste**.
 6. Espere la confirmación, compruebe el saldo y consulte su movimiento cuando tenga acceso.
 
 ![Formulario de ajuste con el saldo actual y el nuevo stock.](images/08c-waste-adjust.png)
