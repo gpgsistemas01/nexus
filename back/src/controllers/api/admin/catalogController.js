@@ -8,8 +8,8 @@ import { deleteMaterialCatalogEntry, findMaterialBarcodeDirectory } from '../../
 import { getDataTablePaging, getDataTableSearch } from '../../../utils/requestQueryUtils.js';
 
 export const getMaterialBarcodeDirectory = async (req, res) => {
-    const { scope, type, search, supplier } = req.query;
-    return res.json(await findMaterialBarcodeDirectory({ scope, type, search, supplier }));
+    const { scope, type, search, supplier, sku, articleId } = req.query;
+    return res.json(await findMaterialBarcodeDirectory({ scope, type, search, supplier, sku, articleId }));
 };
 
 export const getAllCatalogEntries = async (req, res, next) => {

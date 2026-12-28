@@ -125,26 +125,31 @@ const BARCODE_ARTICLE_SELECT = {
     unitMeasure: { select: { symbol: true } }
 };
 
-export const findMaterialBarcodeDirectory = async ({ scope = 'offers', type, search = '', supplier = '' }) => {
+export const findMaterialBarcodeDirectory = async ({ scope = 'offers', type, search = '', supplier = '', sku = '', articleId }) => {
     if (!['articles', 'offers'].includes(scope)
         || typeof search !== 'string' || search.length > 200
         || typeof supplier !== 'string' || supplier.length > 100
+        || typeof sku !== 'string' || sku.length > 32
+        || (articleId !== undefined && (typeof articleId !== 'string' || !UUID_V4_PATTERN.test(articleId)))
         || (scope === 'articles' && supplier.trim())) throw new CatalogFilterInvalid();
 
     const where = {
         ...materialFilterWhere({ type }),
+        ...(articleId && { id: articleId }),
         ...(search.trim() && { name: { contains: search.trim(), mode: 'insensitive' } })
     };
     const db = getDb();
     const take = BARCODE_DIRECTORY_LIMIT + 1;
+    const skuMatch = sku.trim() ? materialBarcodeMatch(sku.trim(), { prefix: true, internalOnly: true }) : null;
     const findArticles = articleWhere => db.material.findMany({
-        where: articleWhere, take,
+        where: { ...articleWhere, ...(skuMatch && { OR: skuMatch.article }) }, take,
         select: { ...BARCODE_ARTICLE_SELECT, ...inventorySkuSelect },
         orderBy: [{ name: 'asc' }, { internalSku: 'asc' }]
     });
     const findMaterialOffers = () => db.supplierMaterial.findMany({
         where: {
             isActive: true,
+            ...(skuMatch && { OR: skuMatch.offer }),
             material: { ...where, type: MATERIAL_TYPES.MATERIAL },
             supplier: {
                 isActive: true,
@@ -168,7 +173,7 @@ export const findMaterialBarcodeDirectory = async ({ scope = 'offers', type, sea
         ])).flat();
 
     if (rows.length > BARCODE_DIRECTORY_LIMIT) {
-        throw new AppError('El directorio supera 2.500 registros. Filtra por tipo, artículo o proveedor.', 'BARCODE_DIRECTORY_LIMIT', 400);
+        throw new AppError('El directorio supera 2.500 registros. Filtra por tipo, artículo, proveedor o SKU.', 'BARCODE_DIRECTORY_LIMIT', 400);
     }
 
     return { data: rows.map(row => {

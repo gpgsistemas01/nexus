@@ -1,3 +1,4 @@
+import { getDocumentOperation } from '../../documentOperation.js';
 import {
     createGoodsIssueDetailsDtoForEdit,
     createGoodsIssueDtoForEdit,
@@ -43,6 +44,7 @@ export const buildRegisterHandler = createGoodsIssue => async (req, res) => {
     const sanitizedGoodsIssueDto = sanitizeEmptyStrings(goodsIssueDto);
 
     const goodsIssue = await createGoodsIssue({
+        ...getDocumentOperation(req, res),
         accesses: req.user?.accesses,
         userId: req.user?.id,
         goodsIssueDto: sanitizedGoodsIssueDto
@@ -60,6 +62,7 @@ export const buildEditHandler = updateGoodsIssue => async (req, res) => {
     const sanitizedGoodsIssueDto = sanitizeEmptyStrings(goodsIssueDto);
 
     const goodsIssue = await updateGoodsIssue({
+        ...getDocumentOperation(req, res),
         accesses: req.user?.accesses,
         goodsIssueDto: sanitizedGoodsIssueDto,
         id: req.params.id
@@ -73,6 +76,7 @@ export const buildEditHandler = updateGoodsIssue => async (req, res) => {
 
 export const buildAppendHandler = appendDetails => async (req, res) => {
     await appendDetails({
+        ...getDocumentOperation(req, res),
         accesses: req.user?.accesses,
         id: req.params.id,
         details: createGoodsIssueItemsDto(req.body.details)
@@ -86,6 +90,7 @@ export const buildHeaderHandler = updateGoodsIssueHeader => async (req, res) => 
     const sanitizedGoodsIssueDto = sanitizeEmptyStrings(goodsIssueDto);
 
     const goodsIssue = await updateGoodsIssueHeader({
+        ...getDocumentOperation(req, res),
         accesses: req.user?.accesses,
         goodsIssueDto: sanitizedGoodsIssueDto,
         id: req.params.id
@@ -103,6 +108,7 @@ export const buildDetailsHandler = ({ updateGoodsIssueDetails }) => async (req, 
     const sanitizedGoodsIssueDto = sanitizeEmptyStrings(goodsIssueDto);
 
     const goodsIssue = await updateGoodsIssueDetails({
+        ...getDocumentOperation(req, res),
         userId: req.user?.id,
         goodsIssueDto: sanitizedGoodsIssueDto,
         id: req.params.id
@@ -120,6 +126,7 @@ export const buildReturnHandler = ({ returnGoodsIssueDetail }) => async (req, re
     const sanitizedReturnDto = sanitizeEmptyStrings(returnDto);
 
     const goodsIssueReturn = await returnGoodsIssueDetail({
+        ...getDocumentOperation(req, res),
         id: req.params.id,
         detailId: req.params.detailId,
         returnDto: sanitizedReturnDto,

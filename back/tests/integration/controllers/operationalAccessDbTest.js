@@ -463,6 +463,10 @@ describe('acceso operativo a salidas e inventario con sesión y políticas reale
         expect(book.data).toEqual(expect.arrayContaining([
             expect.objectContaining({ id: offer.id, sku: changed.sku, generatedSku: offer.internalSku })
         ]));
+        for (const sku of [offer.internalSku, edited.sku, changed.sku]) {
+            const { body: matching } = await request(app).get(path).set('Cookie', systems).query({ sku }).expect(200);
+            expect(matching.data).toMatchObject([{ id: offer.id, sku: changed.sku }]);
+        }
 
         const articlePayload = { scope: 'articles', expectedSku: article.internalSku, suffix: alias };
         const { body: named } = await request(app).patch(`${path}/${article.id}`).set('Cookie', warehouse).send(articlePayload).expect(200);

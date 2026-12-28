@@ -1,3 +1,4 @@
+import { executeDocumentOperation } from '../documentOperationService.js';
 import { supplyWasteIssue } from './wasteIssueDetailService.js';
 import { buildInitialIssueSupplyDetails } from '../issues/issueSupplyRules.js';
 import { PERMISSIONS } from '../../../shared/constants/permissions.js';
@@ -101,7 +102,7 @@ export const findAllWasteIssues = async ({
     return includeReturnCondition ? withIssueReturnConditions({ db, page: normalized, isWaste: true }) : normalized;
 };
 
-const createWasteIssueTransaction = async ({ wasteIssueDto, userId, supplyImmediately, accesses }) => getDb().$transaction(async tx => {
+const createWasteIssueInTransaction = async ({ tx, wasteIssueDto, userId, supplyImmediately, accesses }) => {
 
     const statusIds = await findWasteIssueFulfillmentStatusIds(tx);
     const pendingStatusId = statusIds.get(FULFILLMENT_STATUS_NAMES.PENDING);
@@ -131,9 +132,9 @@ const createWasteIssueTransaction = async ({ wasteIssueDto, userId, supplyImmedi
         wasteIssueDto: { details: buildInitialIssueSupplyDetails(issue.details) }
     });
     return normalizeWasteIssueResponse(issue);
-});
+};
 
-export const createWasteIssue = async ({ wasteIssueDto, userId, accesses = [] }) => executeServiceOperation({
+export const createWasteIssue = async ({ wasteIssueDto, userId, accesses = [], operation }) => executeServiceOperation({
     logger: serviceLogger,
     operation: 'warehouse.wasteIssues.wasteIssueService.createWasteIssue',
     model: 'wasteIssue',
@@ -145,11 +146,22 @@ export const createWasteIssue = async ({ wasteIssueDto, userId, accesses = [] })
         const supplyImmediately = resolveIssueImmediateSupply({
             accesses, requested, permission: PERMISSIONS.WASTE_ISSUES_SUPPLY
         });
-        return createWasteIssueTransaction({ wasteIssueDto: issueData, userId, supplyImmediately, accesses });
+        return executeDocumentOperation({
+            operation,
+            command: { action: 'waste-issue:create', wasteIssueDto }
+        }, tx => createWasteIssueInTransaction({ tx, wasteIssueDto: issueData, userId, supplyImmediately, accesses }));
     }
 });
 
-const updateWasteIssueTransaction = async ({ id, wasteIssueDto, accesses }) => getDb().$transaction(async tx => {
+const authorizeWasteIssueReplay = ({ id, accesses }) => async tx => {
+    const issue = await tx.wasteIssue.findUnique({
+        where: { id, ...buildIssueDepartmentWhere({ accesses }) },
+        select: { id: true }
+    });
+    if (!issue) throw new WasteIssueNotFound();
+};
+
+const updateWasteIssueInTransaction = async ({ tx, id, wasteIssueDto, accesses }) => {
     await lockWasteIssue({ tx, id });
 
     const current = await tx.wasteIssue.findUnique({
@@ -200,24 +212,32 @@ const updateWasteIssueTransaction = async ({ id, wasteIssueDto, accesses }) => g
     });
 
     return normalizeWasteIssueResponse(issue);
-});
+};
 
-export const updateWasteIssue = async ({ id, wasteIssueDto, accesses = [] }) => executeServiceOperation({
+export const updateWasteIssue = async ({ id, wasteIssueDto, accesses = [], operation }) => executeServiceOperation({
     logger: serviceLogger,
     operation: 'warehouse.wasteIssues.wasteIssueService.updateWasteIssue',
     model: 'wasteIssue',
     data: { id, ...wasteIssueDto },
     fallbackError: new WasteIssueUpdateDatabaseError(),
-    action: () => updateWasteIssueTransaction({ id, wasteIssueDto, accesses })
+    action: () => executeDocumentOperation({
+        operation,
+        command: { action: 'waste-issue:update', id, wasteIssueDto },
+        authorizeReplay: authorizeWasteIssueReplay({ id, accesses })
+    }, tx => updateWasteIssueInTransaction({ tx, id, wasteIssueDto, accesses }))
 });
 
-export const appendWasteIssueDetails = ({ id, details, accesses = [] }) => executeServiceOperation({
+export const appendWasteIssueDetails = ({ id, details, accesses = [], operation }) => executeServiceOperation({
     logger: serviceLogger,
     operation: 'warehouse.wasteIssues.wasteIssueService.appendWasteIssueDetails',
     model: 'wasteIssue',
     data: { id, details },
     fallbackError: new WasteIssueUpdateDatabaseError(),
-    action: () => getDb().$transaction(async tx => {
+    action: () => executeDocumentOperation({
+        operation,
+        command: { action: 'waste-issue:append', id, details },
+        authorizeReplay: authorizeWasteIssueReplay({ id, accesses })
+    }, async tx => {
         await lockWasteIssue({ tx, id });
         const issue = await tx.wasteIssue.findUnique({
             where: { id, ...buildIssueDepartmentWhere({ accesses }) },
@@ -250,14 +270,18 @@ export const appendWasteIssueDetails = ({ id, details, accesses = [] }) => execu
     })
 });
 
-export const updateWasteIssueHeader = async ({ id, wasteIssueDto, accesses = [] }) => {
+export const updateWasteIssueHeader = async ({ id, wasteIssueDto, accesses = [], operation }) => {
     return executeServiceOperation({
         logger: serviceLogger,
         operation: 'warehouse.wasteIssues.wasteIssueService.updateWasteIssueHeader',
         model: 'wasteIssue',
         data: { id, ...wasteIssueDto },
         fallbackError: new WasteIssueUpdateDatabaseError(),
-        action: () => getDb().$transaction(async tx => {
+        action: () => executeDocumentOperation({
+            operation,
+            command: { action: 'waste-issue:header', id, wasteIssueDto },
+            authorizeReplay: authorizeWasteIssueReplay({ id, accesses })
+        }, async tx => {
             await lockWasteIssue({ tx, id });
             const current = await tx.wasteIssue.findUnique({
                 where: { id, ...buildIssueDepartmentWhere({ accesses }) },

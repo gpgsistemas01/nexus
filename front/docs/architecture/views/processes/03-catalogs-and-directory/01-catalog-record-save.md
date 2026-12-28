@@ -89,6 +89,46 @@ sequenceDiagram
 [recordContract.ts](../../../../../src/shared/http/recordContract.ts),
 [apiClient.ts](../../../../../src/shared/http/apiClient.ts).
 
+## Impresión y edición de códigos internos
+
+**Identificador:** `DIA-VUE-SEQ-059`. **Requisito:** `RF-CAT-035`.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Usuario
+    participant D@{ "type": "control" } as Diálogo de códigos
+    participant S@{ "type": "boundary" } as Servicio de códigos
+    participant API@{ "type": "boundary" } as API de Catálogos
+    participant N@{ "type": "boundary" } as Navegador
+
+    U->>D: nowrap: Imprimir o buscar códigos
+    D->>S: nowrap: Consultar con los filtros
+    S->>API: nowrap: GET del directorio
+    API-->>S: nowrap: Filas o error
+    S-->>D: nowrap: Resultado
+    alt nowrap: Impresión con resultados
+        D->>N: nowrap: Imprimir etiquetas agrupadas
+    else nowrap: Edición con resultados
+        U->>D: nowrap: Elegir código y guardar sufijo
+        D->>S: nowrap: Enviar el cambio
+        S->>API: nowrap: PATCH del SKU
+        API-->>S: nowrap: SKU vigente o error
+        S-->>D: nowrap: Resultado
+        opt nowrap: Guardado confirmado
+            D->>S: nowrap: Consultar de nuevo
+        end
+    else nowrap: Consulta vacía o fallida
+        D-->>U: nowrap: Mostrar aviso o error
+    end
+```
+
+**Códigos internos** se abre desde la ficha y añade `articleId` a la consulta.
+Ambos recorridos requieren `material-catalogs:manage`.
+[Diálogo](../../../../../src/modules/catalogs/pages/BarcodeDirectoryDialog.vue) ·
+[Servicio](../../../../../src/modules/catalogs/services/barcodeDirectoryService.ts) ·
+[Prueba de navegador](../../../../../tests/e2e/catalogs.spec.ts).
+
 ## Secuencias relacionadas
 
 [DIA-VUE-SEQ-051](../02-shared-runtime/08-record-save.md).

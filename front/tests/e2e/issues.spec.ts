@@ -351,6 +351,47 @@ for (const [path, resource] of [
   });
 }
 
+test('salidas: recupera una devolución total después de perder la respuesta y recargar', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const { docs } = await mockIssues(page, undefined, 'Surtido');
+  const line = docs.materials.details[0]!;
+  const sent: { key: string | undefined; data: unknown }[] = [];
+  await page.route('**/api/warehouse/goods-issues/materials/*/details/*/returns', (route) => {
+    const request = route.request();
+    sent.push({ key: request.headers()['idempotency-key'], data: request.postDataJSON() });
+    if (sent.length === 1) {
+      line.returnedQuantity = String(request.postDataJSON().returnQuantity);
+      return route.abort('failed');
+    }
+    return route.fulfill({ json: { code: 'UPDATED_GOODS_ISSUE' } });
+  });
+
+  await page.goto('/salidas/materiales');
+  await page.getByRole('button', { name: 'Consultar salida', exact: true }).click();
+  const main = page.getByRole('dialog', { name: 'Consultar salida - Folio SAL-001' });
+  await main.getByRole('button', { name: 'Devolver detalle de salida', exact: true }).click();
+  const modal = page.getByRole('dialog', { name: 'Devolver detalle de salida', exact: true });
+  await modal.getByLabel('Cantidad a devolver', { exact: true }).fill('2');
+  await modal.getByRole('button', { name: 'Devolver', exact: true }).click();
+  await expect(
+    page.getByRole('alertdialog').getByText(/El guardado está pendiente de confirmación/),
+  ).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole('cell', { name: /Devolución total/ })).toBeVisible({
+    timeout: 25_000,
+  });
+  const recover = page.getByRole('button', { name: 'Recuperar guardado', exact: true });
+  await recover.click();
+  await expect(recover).toHaveCount(0);
+  expect(sent).toHaveLength(2);
+  expect(sent[0]?.key).toMatch(/^[0-9a-f-]{36}$/);
+  expect(sent[1]).toEqual(sent[0]);
+  await expect(page.getByRole('cell', { name: /Devolución total/ })).toBeVisible();
+});
+
 test('salidas: permite elegir el surtido de origen y reintentar la devolución', async ({
   page,
 }) => {

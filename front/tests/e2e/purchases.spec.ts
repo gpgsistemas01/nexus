@@ -229,16 +229,15 @@ for (const [path, title, item] of [
       await expect(article).toBeFocused();
       await expect(presentation).toHaveValue('');
       for (const control of detailControls) await expect(control).toBeDisabled();
-      await expect(dialog.getByRole('cell', { name: 'Lona', exact: true })).toBeVisible();
+      const materialCell = dialog.getByRole('cell', { name: 'Lona', exact: true });
+      await expect(materialCell).toBeVisible();
       await expect(dialog.getByRole('columnheader', { name: 'Material', exact: true })).toHaveCSS(
         'position',
         'sticky',
       );
-      await expect(dialog.locator('tbody tr').first().locator('td').first()).toHaveCSS(
-        'position',
-        'sticky',
-      );
+      await expect(materialCell).toHaveCSS('position', 'sticky');
       await expect(dialog.getByRole('columnheader')).toHaveText([
+        'SKU / Código',
         'Material',
         'Medidas',
         'Presentación',
@@ -276,10 +275,16 @@ for (const [path, title, item] of [
       ).toHaveAttribute('colspan', '2');
       await expect(dialog.getByLabel('Totales de compra')).toContainText('$232');
       expect(writes).toHaveLength(0);
+      const saving = page.waitForRequest(
+        (request) => request.method() === 'POST' && request.url().includes('/goods-receipts/'),
+      );
       await dialog.getByRole('button', { name: 'Guardar', exact: true }).click();
+      expect((await saving).headers()['idempotency-key']).toMatch(/^[0-9a-f-]{36}$/);
       await expect(dialog).toBeHidden();
       await expect(
-        page.getByText('¡Entrada de mercancía creada exitosamente!', { exact: true }),
+        page.getByText('¡Entrada de mercancía creada exitosamente! Folio COM-001.', {
+          exact: true,
+        }),
       ).toBeVisible();
       expect(writes).toHaveLength(1);
       expect(writes[0]!.data).toMatchObject({

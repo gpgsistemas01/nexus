@@ -1,37 +1,21 @@
 # Artículos
 
-Abra **Almacén → Artículos**. La tabla muestra materiales y consumibles una sola
-vez por identidad; no incluye proveedor, stock, costo ni estado activo. Combine
-**Nombre**, **Tipo**, **Presentación** y **Unidad de medida** en los filtros; las
-opciones inactivas también se pueden buscar. Para consultar stock por proveedor,
-abra **Existencias de materiales** o **Existencias de consumibles**.
-
-Pulse **Buscar** para ver las coincidencias desde la primera página y use
-**Limpiar filtros** para volver a la consulta general.
+Abra **Almacén → Artículos**. La tabla muestra una fila por artículo. Combine
+**Nombre**, **Tipo**, **Presentación** y **Unidad de medida**, y pulse **Buscar**.
+Los filtros de presentación y unidad también admiten opciones inactivas.
+Para consultar stock, abra **Existencias de materiales** o **Existencias de consumibles**.
 
 ![Listado de artículos sin proveedor ni existencia.](images/11a-articles-list.png)
 
 ## Libro de códigos
 
-1. Pulse **Libro de códigos** y elija **Compras** o **Salidas**. Los consumibles tienen una sola etiqueta `NX-ART`, válida en ambas operaciones. Para materiales, **Compras** imprime `NX-ART` por artículo y **Salidas** imprime `NX-INV` por proveedor vinculado.
-2. Elija el **Tipo de artículo**. Abra **Opciones avanzadas** para filtrar por nombre o, en **Salidas de materiales**, por proveedor. Los filtros activos se indican al plegar la sección.
-3. Pulse **Imprimir o guardar PDF**. Nexus prepara el libro y abre el diálogo de impresión del navegador. El PDF agrupa los artículos por familia y muestra subtítulos para las variantes reconocidas. Si el nombre solo indica un color, se usa **Materiales** o **Consumibles** según el tipo del artículo.
+1. Pulse **Libro de códigos**. Elija **Compras** o **Salidas** y el **Tipo de artículo**.
+2. En **Opciones avanzadas**, use **Artículo** y **SKU** para filtrar. Escriba el SKU completo o su inicio. En **Salidas**, **Proveedor** filtra materiales.
+3. Pulse **Imprimir o guardar PDF**. Imprima al 100 % para conservar el tamaño de las etiquetas.
 
-Imprima al 100 % para conservar el tamaño de las barras y su margen blanco.
-
-Vuelva a imprimir las páginas afectadas si cambia el catálogo o se unifican artículos. Consulte el stock en Nexus.
-
-Para personalizar un código, abra **Opciones avanzadas** y pulse **Editar SKU**.
-Elija un registro y guarde un sufijo con letras, números y guiones. Use al menos una letra.
-Deje el campo vacío para volver al SKU automático. Las etiquetas anteriores
-siguen identificando el mismo artículo u oferta. Pulse **Volver a impresión**
-para imprimir el código vigente.
-
-Los SKU internos se imprimen en **Code 128**. Un lector USB en modo teclado
-entrega el valor leído a Compras y Salidas. Una etiqueta externa puede usar un
-GTIN de GS1 si el fabricante lo asignó. Compras permite vincular varias etiquetas
-al mismo artículo para un proveedor. Salidas utiliza los códigos internos.
-La lectura exacta conserva los ceros iniciales.
+Los consumibles usan la misma etiqueta, `NX-ART`, en [Compras](11-purchases.md)
+y [Salidas](12-issues.md). Para materiales, el libro de Salidas usa `NX-INV`
+por proveedor.
 
 ## Registrar y editar artículos
 
@@ -39,20 +23,25 @@ La lectura exacta conserva los ceros iniciales.
 2. Capture **Nombre**, seleccione **Tipo**, **Presentación** y **Unidad de medida**.
 3. Deje **Base** y **Altura** vacías cuando no apliquen, o capture ambas. KILOGRAMOS y METRO LINEAL fijan `1 × 1` y ocultan estas entradas durante el alta.
 4. Pulse **Guardar**. El alta no crea proveedor, existencia ni movimiento.
-5. Para editar, pulse **Editar registro**. Si el artículo no tiene proveedores vinculados, todos sus campos están habilitados. Con un proveedor vinculado, puede cambiar **Nombre** y, si no hay salidas o ajustes pendientes, **Tipo**. La presentación, unidad y medidas quedan protegidas. Pulse **Actualizar**. El nombre actualizado aparece en Existencias y en las partidas nuevas. Las partidas registradas conservan su nombre, tipo y medidas originales si se corrige la ficha.
+5. Para cambiar la ficha, pulse **Editar registro**. Revise los campos habilitados y pulse **Actualizar**.
 
-6. Use **Eliminar artículo** para retirar un registro sin proveedores vinculados ni historial de inventario. Revise el nombre y confirme la baja.
+Cambie el tipo sólo si el artículo carece de salidas y ajustes pendientes. Use
+**Eliminar artículo** sólo si carece de proveedores vinculados e historial.
 
-Una compra o salida registrada impide retirar el vínculo de esa oferta, aunque el saldo
-llegue a cero o el documento se cancele. Para dejar de usarla en operaciones nuevas,
-desmarque **Activo** desde **Editar existencia** en Existencias. Las partidas históricas
-conservan su artículo, proveedor y especificaciones.
-
-Si necesita cambiar la presentación, unidad o medidas de un artículo con proveedor vinculado, registre otro artículo con los datos correctos. En Catálogos, una presentación o unidad vinculada conserva su nombre y, cuando aplica, su símbolo. Se puede cambiar su estado.
-
-Almacén y Sistemas acceden a esta sección según su rol. El proveedor se vincula al registrar el artículo en Almacén o confirmar una compra; los ajustes de stock se realizan en Almacén. Si otro usuario modificó el artículo, actualice el catálogo y vuelva a abrir la edición.
+Si necesita otra presentación, unidad o medida para un artículo con proveedor,
+registre un artículo nuevo. Gestione las ofertas en [Existencias de materiales](03-materials.md)
+o [Existencias de consumibles](04-consumables.md). Si otro usuario modificó la ficha,
+actualice el catálogo y vuelva a abrir la edición.
 
 ![Formulario de alta de un artículo.](images/12a-article-form.png)
+
+## Cambiar un SKU
+
+1. En **Editar artículo**, abra **Códigos internos**.
+2. Elija **Compras** o **Salidas**, pulse **Buscar códigos** y seleccione el código.
+3. Escriba un sufijo con al menos una letra y pulse **Guardar SKU**. Puede usar números y guiones. Deje el campo vacío para volver al SKU automático.
+
+Las etiquetas anteriores siguen identificando el mismo artículo u oferta.
 
 <!-- manual:all materials:merge -->
 ## Unificar artículos similares
@@ -75,7 +64,3 @@ Si los datos cambiaron desde la vista previa, genere otra revisión antes de con
 5. Pulse **Confirmar importación**. El lote admite hasta 500 filas y 2 MiB. Trabaja sólo con el catálogo de artículos.
 
 ![Selección de operación y plantilla para importar artículos.](images/12b-article-import.png)
-
-Para registrar existencias, vincular proveedores, definir su mínimo o ajustar stock, utilice
-**Existencias de materiales** o **Existencias de consumibles**. Proveedores continúa
-en **Directorio comercial** y las clasificaciones auxiliares en **Catálogos**.

@@ -313,6 +313,15 @@ abrir Agregar stock. Consumibles y unidades distintas de m² no originan mermas.
 
 ## Concurrencia y recuperación de escrituras
 
+`DocumentOperation` registra la confirmación de altas y ediciones de compras y de
+altas, ediciones, partidas nuevas, surtidos y devoluciones de salidas. Con
+`Idempotency-Key` (UUID v4), el recibo, la auditoría de la escritura y sus cambios
+de inventario se confirman juntos. La clave se limita al actor y verifica acción,
+documento, detalle y captura. Repetir la misma clave devuelve el resultado original;
+cambiar la captura con esa clave devuelve `409 OPERATION_KEY_CONFLICT`. Cuando
+`meta.operationRejected` es `true`, la escritura se revirtió. Los recibos forman
+parte del respaldo de PostgreSQL.
+
 `WasteOperation` conserva un recibo por `(userId, operationId)`: huella de la captura
 normalizada y resultado confirmado. El INSERT del recibo, la merma, su entrada EME y
 el movimiento pertenecen a la misma transacción. Un reintento del mismo actor espera

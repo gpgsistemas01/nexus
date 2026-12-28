@@ -453,16 +453,16 @@ de espacios cubre `3 mm` y `3mm` en ambos sentidos y distingue `4mm` y `3cm`.
 
 Para `RF-CAT-035`, `inventoryInternalSkusDbTest.js` comprueba los SKU únicos de
 filas antiguas y nuevas, la continuidad al superar seis dígitos y la conservación
-de claves, versiones, costos y saldos. `catalogControllersDbTest.js` verifica los
-filtros y una única etiqueta por consumible en ambas vistas, aunque tenga varias
+de claves, versiones, costos y saldos. `catalogControllersDbTest.js` verifica el
+filtro por prefijo de SKU y una única etiqueta por consumible en ambas vistas, aunque tenga varias
 ofertas. `goodsIssueControllerDbTest.js` comprueba que ese SKU se resuelve en
 Compras con distintos proveedores y en Salidas. `catalogs.spec.ts` cubre las
-familias, la impresión en varias páginas y las dimensiones y márgenes de las barras.
+familias, la impresión filtrada por SKU y las dimensiones y márgenes de las barras en varias páginas.
 
 Para la edición de `RF-CAT-035`, `operationalAccessDbTest.js` comprueba acceso de
 Almacén y Sistemas, rechazo a perfiles operativos, conflictos y lectura de
-etiquetas anteriores. `catalogs.spec.ts` verifica la edición y la impresión del
-código vigente.
+etiquetas anteriores y su búsqueda en el libro. `catalogs.spec.ts` verifica la
+edición desde Artículos y la impresión del código vigente.
 
 Para `RF-CAT-036`, `materialControllerDbTest.js` verifica búsqueda exacta y por
 prefijo, ceros iniciales, alcance por proveedor y disponibilidad. Comprueba varios

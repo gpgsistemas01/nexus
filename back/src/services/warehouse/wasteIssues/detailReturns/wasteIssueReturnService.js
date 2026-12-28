@@ -9,7 +9,7 @@ import {
     WasteIssueReturnQuantityConflict,
     WasteIssueReturnStatusConflict
 } from '../../../../errors/warehouse/wasteIssueError.js';
-import { getDb } from '../../../../repository/baseRepository.js';
+import { executeDocumentOperation } from '../../documentOperationService.js';
 import { createServiceLogger } from '../../../../utils/logger.js';
 import { executeServiceOperation } from '../../../serviceErrorHandler.js';
 import { applyWasteMovement } from '../../wastes/wasteMovementService.js';
@@ -19,7 +19,7 @@ import { roundTo } from '../../../../shared/utils/numberUtils.js';
 
 const serviceLogger = createServiceLogger('warehouse.wasteIssues.wasteIssueReturnService');
 
-const returnWasteIssueDetailTransaction = ({ id, detailId, returnDto, userId }) => getDb().$transaction(async tx => {
+const returnWasteIssueDetailInTransaction = async ({ tx, id, detailId, returnDto, userId }) => {
     await lockWasteIssue({ tx, id });
     const detail = await tx.wasteIssueDetail.findFirst({
         where: { id: detailId, wasteIssueId: id },
@@ -87,13 +87,16 @@ const returnWasteIssueDetailTransaction = ({ id, detailId, returnDto, userId }) 
     });
 
     return { ...wasteIssueReturn, detail: updatedDetail };
-});
+};
 
-export const returnWasteIssueDetail = ({ id, detailId, returnDto, userId }) => executeServiceOperation({
+export const returnWasteIssueDetail = ({ id, detailId, returnDto, userId, operation }) => executeServiceOperation({
     logger: serviceLogger,
     operation: 'warehouse.wasteIssues.wasteIssueReturnService.returnWasteIssueDetail',
     model: 'wasteIssueReturn',
     data: { id, detailId, ...returnDto },
     fallbackError: new WasteIssueReturnDatabaseError(),
-    action: () => returnWasteIssueDetailTransaction({ id, detailId, returnDto, userId })
+    action: () => executeDocumentOperation({
+        operation,
+        command: { action: 'waste-issue:return', id, detailId, returnDto }
+    }, tx => returnWasteIssueDetailInTransaction({ tx, id, detailId, returnDto, userId }))
 });

@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { API_PATHS } from '../../../shared/http/apiPaths.js';
+import {
+    documentWriteRequestKey,
+    useDocumentWriteRecovery,
+} from '../../../shared/composables/useDocumentWriteRecovery.js';
+import DocumentWriteRecoveryNotice from '../../../shared/components/DocumentWriteRecoveryNotice.vue';
+import { computed, onMounted, provide, ref } from 'vue';
 import { VBtn } from 'vuetify/components/VBtn';
 import { VAlert } from 'vuetify/components/VAlert';
 import { PERMISSIONS } from '@nexus/permissions';
@@ -32,7 +38,12 @@ const emit = defineEmits<{
     createItem: [request: ItemCreation];
 }>();
 const config = PURCHASE_CONFIG[props.resource];
-const { has, onDenied, onError } = usePageAccess();
+const { session, has, onDenied, onError } = usePageAccess();
+const recovery = useDocumentWriteRecovery(
+    API_PATHS.purchases[props.resource],
+    () => session.user.value?.id,
+);
+provide(documentWriteRequestKey, recovery.request);
 const canManage = computed(() => has(PERMISSIONS.GOODS_RECEIPTS_MANAGE));
 const canExport = computed(() => has(PERMISSIONS.WAREHOUSE_REPORTS_READ));
 const filters = usePurchaseFilters(props.resource, has);
@@ -107,6 +118,11 @@ onMounted(() => {
 </script>
 
 <template>
+    <DocumentWriteRecoveryNotice
+        :recovery="recovery"
+        @saved="actions.handleSaved"
+        @denied="onDenied"
+    />
     <PurchaseFilters
         v-model:search="search"
         :values="filters.values"

@@ -13,7 +13,7 @@ import {
 import { canReturnFromFulfillmentStatus, FULFILLMENT_STATUS_NAMES, GOODS_ISSUE_STATUS_NAMES } from '../../../../shared/constants/fulfillmentStatuses.js';
 import { INVENTORY_MOVEMENT_TYPES } from '../../../../constants/inventory.js';
 import { MATERIAL_TYPES } from '../../../../shared/constants/inventory.js';
-import { getDb } from '../../../../repository/baseRepository.js';
+import { executeDocumentOperation } from '../../documentOperationService.js';
 import { normalizeDecimal } from '../../../../shared/utils/numberUtils.js';
 import { createServiceLogger } from '../../../../utils/logger.js';
 import { handleServiceError } from '../../../serviceErrorHandler.js';
@@ -29,11 +29,14 @@ import { returnGoodsIssueStrip } from '../goodsIssueRollCutService.js';
 const FLOAT_EPSILON = 0.000001;
 const serviceLogger = createServiceLogger('warehouse.goodsIssues.goodsIssueReturnService');
 
-export const returnGoodsIssueDetail = async ({ id, detailId, returnDto, userId, type = MATERIAL_TYPES.MATERIAL }) => {
+export const returnGoodsIssueDetail = async ({ id, detailId, returnDto, userId, operation, type = MATERIAL_TYPES.MATERIAL }) => {
     const { returnQuantity: requestedReturnQuantityInput, observations = null } = returnDto;
 
     try {
-        return await getDb().$transaction(async tx => {
+        return await executeDocumentOperation({
+            operation,
+            command: { action: 'issue:return', type, id, detailId, returnDto }
+        }, async tx => {
             await lockGoodsIssue({ tx, id });
             const detail = await tx.goodsIssueDetail.findFirst({
                 where: { id: detailId, goodsIssueId: id, goodsIssue: buildGoodsIssueContextWhere(type) },

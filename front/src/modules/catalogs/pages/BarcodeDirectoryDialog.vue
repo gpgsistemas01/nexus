@@ -18,50 +18,62 @@ import { ApiError } from '../../../shared/http/apiError.js';
 import { numberText } from '../../../shared/utils/formatNumbers.js';
 import { requestBarcodeDirectory, saveInventorySku } from '../services/barcodeDirectoryService.js';
 import { groupBarcodeLabels } from '../barcodeLabelGroups.js';
-import type { ArticleFilters } from '../catalog.js';
+import type { ArticleFilters, CatalogEntry } from '../catalog.js';
 
-const props = defineProps<{ initialType: ArticleFilters['type']; initialSearch: string }>();
+const props = defineProps<{
+    initialType: ArticleFilters['type'];
+    initialSearch: string;
+    article?: Pick<CatalogEntry, 'id' | 'name'>;
+}>();
 const emit = defineEmits<{ close: [] }>();
 const { onDenied } = usePageAccess();
 
-const scope = ref<'articles' | 'offers'>('offers');
+const scope = ref<'articles' | 'offers'>(props.article ? 'articles' : 'offers');
 const type = ref(props.initialType);
 const search = ref(props.initialSearch);
 const supplier = ref('');
+const sku = ref('');
+const isEditingSku = computed(() => !!props.article);
 const showSupplier = computed(() => scope.value === 'offers' && type.value !== 'CONSUMABLE');
 const articleSearch = computed(() => search.value.trim());
 const supplierSearch = computed(() => (showSupplier.value ? supplier.value.trim() : ''));
+const skuSearch = computed(() => sku.value.trim());
 const advancedSummary = computed(() =>
     [
         articleSearch.value && `Artículo «${articleSearch.value}»`,
         supplierSearch.value && `Proveedor «${supplierSearch.value}»`,
+        skuSearch.value && `SKU «${skuSearch.value}»`,
     ]
         .filter(Boolean)
         .join(' · '),
 );
 const params = computed(() => {
     const query = new URLSearchParams({ scope: scope.value });
+    if (props.article) query.set('articleId', props.article.id);
+
     if (type.value) query.set('type', type.value);
 
     if (articleSearch.value) query.set('search', articleSearch.value);
 
     if (supplierSearch.value) query.set('supplier', supplierSearch.value);
 
+    if (skuSearch.value) query.set('sku', skuSearch.value);
+
     return query.toString();
 });
 
 const directory = useDocumentRead({
     request: requestBarcodeDirectory,
-    errorMessage: 'No se pudo generar el libro de códigos.',
+    errorMessage: 'No se pudieron consultar los códigos.',
     onError: (cause) => {
         if (cause instanceof ApiError && [401, 403].includes(cause.status)) onDenied(cause.status);
     },
 });
 const { document: rows, isReading, readError } = directory;
-const isEditingSku = ref(false);
 const editingId = ref('');
 const editedSuffix = ref('');
 const isSaving = ref(false);
+const isBusy = computed(() => isReading.value || isSaving.value);
 const saveError = ref('');
 const skuOptions = computed(
     () =>
@@ -76,7 +88,15 @@ watch(editing, (row) => {
     editedSuffix.value =
         row && row.sku !== row.generatedSku ? row.sku.slice(skuPrefix.value.length) : '';
 });
-watch(params, directory.close, { flush: 'sync' });
+watch(
+    params,
+    () => {
+        editingId.value = '';
+        saveError.value = '';
+        directory.close();
+    },
+    { flush: 'sync' },
+);
 
 const labels = computed(() =>
     rows.value?.map((row) => {
@@ -95,14 +115,6 @@ const families = computed(() => groupBarcodeLabels(labels.value ?? []));
 
 const formatDate = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium' });
 const generatedAt = ref('');
-
-const toggleSkuEditor = () => {
-    directory.close();
-    editingId.value = '';
-    saveError.value = '';
-    isEditingSku.value = !isEditingSku.value;
-    if (isEditingSku.value) void directory.load(params.value);
-};
 
 const saveSku = async () => {
     const row = editing.value;
@@ -129,8 +141,9 @@ const saveSku = async () => {
 };
 
 const submit = async () => {
-    if (isReading.value || isSaving.value || (isEditingSku.value && !readError.value)) return;
+    if (isBusy.value) return;
 
+    saveError.value = '';
     directory.close();
     const result = await directory.load(params.value);
     if (isEditingSku.value || !result?.length) return;
@@ -143,13 +156,13 @@ const submit = async () => {
 
 <template>
     <RecordEditorDialog
-        title="Libro de códigos"
+        :title="isEditingSku ? 'Códigos internos' : 'Libro de códigos'"
+        :context="article?.name"
         eyebrow="Artículos"
         :message="readError || saveError"
-        :is-submitting="isReading || isSaving"
+        :is-submitting="isBusy"
         :is-conflicted="false"
-        :submit-label="isEditingSku ? 'Reintentar' : 'Imprimir o guardar PDF'"
-        :show-submit="!isEditingSku || Boolean(readError)"
+        :submit-label="isEditingSku ? 'Buscar códigos' : 'Imprimir o guardar PDF'"
         @submit="submit"
         @close="emit('close')"
     >
@@ -161,10 +174,11 @@ const submit = async () => {
                 { title: 'Compras', value: 'articles' },
             ]"
             density="compact"
-            :disabled="isEditingSku || isReading"
+            :disabled="isBusy"
             hide-details
         />
         <VSelect
+            v-if="!isEditingSku"
             v-model="type"
             label="Tipo de artículo"
             :items="[
@@ -173,11 +187,11 @@ const submit = async () => {
                 { title: 'Consumibles', value: 'CONSUMABLE' },
             ]"
             density="compact"
-            :disabled="isEditingSku || isReading"
+            :disabled="isBusy"
             hide-details
         />
         <VExpansionPanels variant="accordion">
-            <VExpansionPanel :disabled="isEditingSku || isReading">
+            <VExpansionPanel :disabled="isBusy">
                 <VExpansionPanelTitle>
                     <template #default="{ expanded }">
                         <span class="barcode-advanced-title">
@@ -189,11 +203,12 @@ const submit = async () => {
                 <VExpansionPanelText>
                     <div class="barcode-advanced-fields">
                         <VTextField
+                            v-if="!isEditingSku"
                             v-model="search"
                             label="Artículo"
                             maxlength="200"
                             density="compact"
-                            :disabled="isEditingSku || isReading"
+                            :disabled="isBusy"
                             hide-details
                         />
                         <VTextField
@@ -202,52 +217,53 @@ const submit = async () => {
                             label="Proveedor"
                             maxlength="100"
                             density="compact"
-                            :disabled="isEditingSku || isReading"
+                            :disabled="isBusy"
                             hint="Filtra las etiquetas de materiales."
                             persistent-hint
                         />
-                        <VAutocomplete
-                            v-if="isEditingSku && skuOptions.length"
-                            v-model="editingId"
-                            label="SKU interno para editar"
-                            :items="skuOptions"
-                            item-title="label"
-                            item-value="id"
-                            :disabled="isReading || isSaving"
-                            clearable
+                        <VTextField
+                            v-model="sku"
+                            label="SKU"
+                            maxlength="32"
+                            density="compact"
+                            :disabled="isBusy"
+                            hint="Escribe el código completo o su inicio."
+                            persistent-hint
                         />
-                        <template v-if="isEditingSku && editing">
-                            <VTextField
-                                v-model="editedSuffix"
-                                label="Nuevo SKU interno"
-                                :prefix="skuPrefix"
-                                :disabled="isSaving || isReading"
-                                maxlength="25"
-                                hint="Usa al menos una letra. Deja vacío para mostrar el SKU automático."
-                                persistent-hint
-                                @keydown.enter.stop.prevent="saveSku"
-                            />
-                            <VBtn
-                                type="button"
-                                variant="outlined"
-                                :disabled="isSaving || isReading"
-                                @click="saveSku"
-                            >
-                                Guardar SKU
-                            </VBtn>
-                        </template>
-                        <VBtn
-                            type="button"
-                            :disabled="isReading || isSaving"
-                            variant="text"
-                            @click="toggleSkuEditor"
-                        >
-                            {{ isEditingSku ? 'Volver a impresión' : 'Editar SKU' }}
-                        </VBtn>
                     </div>
                 </VExpansionPanelText>
             </VExpansionPanel>
         </VExpansionPanels>
+        <VAutocomplete
+            v-if="isEditingSku && skuOptions.length"
+            v-model="editingId"
+            label="SKU interno para editar"
+            :items="skuOptions"
+            item-title="label"
+            item-value="id"
+            :disabled="isBusy"
+            clearable
+        />
+        <template v-if="isEditingSku && editing">
+            <VTextField
+                v-model="editedSuffix"
+                label="Nuevo SKU interno"
+                :prefix="skuPrefix"
+                :disabled="isBusy"
+                maxlength="25"
+                hint="Usa al menos una letra. Deja vacío para mostrar el SKU automático."
+                persistent-hint
+                @keydown.enter.stop.prevent="saveSku"
+            />
+            <VBtn
+                type="button"
+                variant="outlined"
+                :disabled="isBusy"
+                @click="saveSku"
+            >
+                Guardar SKU
+            </VBtn>
+        </template>
         <p
             v-if="rows?.length === 0"
             role="status"
@@ -331,10 +347,6 @@ const submit = async () => {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 0.75rem;
-}
-
-.barcode-advanced-fields .v-btn {
-    justify-self: start;
 }
 
 .nexus-barcode-book {

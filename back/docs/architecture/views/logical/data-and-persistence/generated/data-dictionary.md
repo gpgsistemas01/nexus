@@ -119,6 +119,20 @@ usuarios y responsables se mantiene en el
 | --- | --- | --- | --- |
 | `actor` | `User` | `actorId` | Cero o uno |
 
+### `DocumentOperation`
+
+| Campo | Tipo Prisma | Obligatorio | Claves | Predeterminado | Reglas Prisma/BD |
+| --- | --- | --- | --- | --- | --- |
+| `userId` | `String` | Sí | PK,FK | — | `@db.Uuid` |
+| `operationId` | `String` | Sí | PK | — | `@db.Uuid` |
+| `requestHash` | `String` | Sí | — | — | `@db.VarChar(64)` |
+| `result` | `Json?` | No | — | — | — |
+| `createdAt` | `DateTime` | Sí | — | `now()` | — |
+
+| Relación Prisma | Destino | Campos FK | Cardinalidad desde este modelo |
+| --- | --- | --- | --- |
+| `user` | `User` | `userId` | Exactamente uno |
+
 ## Catálogos y relaciones comerciales
 
 ### `Status`

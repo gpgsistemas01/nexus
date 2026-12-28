@@ -1,7 +1,6 @@
 # 15. Errores y recuperación
 
-Use la tabla para elegir una acción según el mensaje o estado. Antes de reenviar,
-compruebe si la operación ya se registró.
+Use la tabla para elegir una acción según el mensaje o estado.
 
 ## Elegir la acción adecuada
 
@@ -58,13 +57,16 @@ de preparar otra corrección.
 
 ## Resultado incierto al guardar
 
-El cambio puede haberse guardado aunque no haya recibido la confirmación.
+El cambio puede haberse guardado aunque se haya perdido la respuesta.
 
-1. Espere a que el servicio vuelva a responder.
-2. Consulte el documento por folio, fecha, proveedor o proyecto, según el módulo.
-3. Revise cantidades, estado, inventario e historial correspondientes.
-4. Si ya está aplicado, continúe sin registrarlo otra vez.
-5. Si no puede determinar el resultado, solicite soporte antes de repetir la operación.
+<!-- manual:any goods:receipts-manage goods:issues-manage goods:issue-details-manage waste:issues-manage waste:issues-supply -->
+En **Compras** o **Salidas**, cierre el formulario y pulse **Recuperar guardado**
+en el listado. Use la misma pestaña y cuenta, incluso si tuvo que volver a iniciar
+sesión. Nexus recupera el resultado del envío anterior y actualiza el listado.
+<!-- manual:end -->
+
+Si el listado no ofrece recuperación, consulte el folio, las partidas y el historial
+antes de repetir la captura. Pida ayuda si sigue sin poder confirmar el resultado.
 
 <!-- manual:any wastes:write wastes:add-stock -->
 En Mermas, use **Recuperar captura** cuando aparezca. Conserva el intento anterior;

@@ -1,3 +1,4 @@
+import { requestDocumentWrite } from '../../../shared/http/documentWrite.js';
 import { ResponseContractError } from '../../../shared/clientError.js';
 import { successCodeMessages } from '@nexus/api-success-codes';
 import { apiClient } from '../../../shared/http/apiClient.js';
@@ -45,24 +46,29 @@ export const purchaseService = {
 
         return document;
     },
-    async save(options: {
-        resource: PurchaseResource;
-        target: PurchaseWriteTarget;
-        payload: Record<string, unknown>;
-        signal: AbortSignal;
-    }) {
+    async save(
+        options: {
+            resource: PurchaseResource;
+            target: PurchaseWriteTarget;
+            payload: Record<string, unknown>;
+            signal: AbortSignal;
+        },
+        write = requestDocumentWrite,
+    ) {
         const { resource, target, payload, signal } = options;
         const documentPath =
             target.action === 'edit' ? `/${encodeURIComponent(target.document.id)}` : '';
-        const response = await apiClient.request(
-            `${API_PATHS.purchases[resource]}${documentPath}`,
-            { method: target.action === 'edit' ? 'PATCH' : 'POST', data: payload, signal },
-        );
-        return confirmMutation(
-            response,
-            target.action === 'edit'
-                ? successCodeMessages.UPDATED_GOODS_RECEIPT
-                : successCodeMessages.CREATED_GOODS_RECEIPT,
+        return write(
+            {
+                path: `${API_PATHS.purchases[resource]}${documentPath}`,
+                method: target.action === 'edit' ? 'PATCH' : 'POST',
+                payload,
+                successCode:
+                    target.action === 'edit'
+                        ? successCodeMessages.UPDATED_GOODS_RECEIPT
+                        : successCodeMessages.CREATED_GOODS_RECEIPT,
+            },
+            signal,
         );
     },
     async changeDetail(options: {

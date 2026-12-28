@@ -46,7 +46,7 @@ partida no recalcula el costo máximo. Dentro del callback se usa `tx` directame
 o se propaga a sus colaboradores.
 
 En las altas de salidas con surtido inmediato, `createGoodsIssue` y
-`createWasteIssueTransaction` crean la salida y reutilizan el servicio de surtido
+`createWasteIssueInTransaction` crean la salida y reutilizan el servicio de surtido
 con el mismo `tx`. Folio, entrega, descuento y movimiento se confirman juntos.
 Un error de existencias revierte el alta completa. El controller publica el cambio
 de inventario después del commit.
@@ -75,9 +75,10 @@ reutilizan el movimiento por diferencia y mantienen costos y auditoría en el mi
 La separación mantiene una transacción por caso de uso: surtido en servicios de
 detalle, consultas de estados en servicios de cumplimiento, cálculos de compras en
 `goodsReceiptHelpers.js` y escrituras de totales
-en `goodsReceiptTotalsService.js`. No se reserva un documento durante la captura en
-pantalla ni se deduplican entradas independientes; esos contratos necesitarían una
-versión de formulario o una clave de idempotencia adicional.
+en `goodsReceiptTotalsService.js`. El recibo `DocumentOperation` vincula la clave del
+envío a la confirmación de la compra, salida o devolución. El recibo, la auditoría
+y el movimiento se confirman en el mismo `tx`. Cada captura nueva tiene su propia
+clave.
 
 Los servicios de detalle validan pertenencia y duplicados en un recorrido del lote;
 `issueDetailRepository.js` ejecuta una actualización parametrizada para sus distintos

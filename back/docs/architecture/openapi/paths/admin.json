@@ -2170,7 +2170,9 @@
         { "in": "query", "name": "scope", "schema": { "type": "string", "enum": ["articles", "offers"], "default": "offers" } },
         { "in": "query", "name": "type", "schema": { "type": "string", "enum": ["MATERIAL", "CONSUMABLE"] } },
         { "in": "query", "name": "search", "schema": { "type": "string", "maxLength": 200 } },
-        { "in": "query", "name": "supplier", "description": "Nombre comercial parcial. En offers solo filtra materiales.", "schema": { "type": "string", "maxLength": 100 } }
+        { "in": "query", "name": "supplier", "description": "Nombre comercial parcial. En offers solo filtra materiales.", "schema": { "type": "string", "maxLength": 100 } },
+        { "in": "query", "name": "sku", "description": "SKU interno completo o por prefijo, sin distinguir mayúsculas. Incluye códigos anteriores y devuelve el SKU vigente.", "schema": { "type": "string", "maxLength": 32 } },
+        { "in": "query", "name": "articleId", "description": "Restringe la consulta a un artículo y sus ofertas.", "schema": { "type": "string", "format": "uuid" } }
       ],
       "responses": {
         "200": {

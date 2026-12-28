@@ -132,6 +132,14 @@ Fuentes: [Compras](../../../src/modules/purchases/mappers/purchaseRequestMapper.
 `confirmMutation` exige el código de éxito esperado; sólo entonces se muestra su mensaje
 del catálogo público, como texto.
 
+Compras (alta y edición) y Salidas (alta, edición, partidas nuevas, surtido y
+devolución) conservan la solicitud y su `Idempotency-Key` en `sessionStorage` por
+cuenta y listado. Cada formulario usa la función de guardado del listado mediante
+el contexto de Vue. **Recuperar guardado** envía los datos originales tras un fallo de
+red. El cliente elimina la captura al confirmar el resultado o al recibir un
+rechazo definitivo. El backend debe aplicar la migración de `DocumentOperation`
+y quedar en servicio antes de publicar este cliente.
+
 Los lectores validan ID, versión, campos y estado; los mappers, estructura y recurso.
 Estas comprobaciones validan el JSON recibido, que TypeScript no verifica en ejecución.
 Una respuesta incompleta se rechaza, sin inventar costos, versiones o detalles.

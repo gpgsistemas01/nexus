@@ -1,14 +1,13 @@
 # Desarrollo backend
 
-Esta sección reúne los pasos para preparar, iniciar y validar la API en un entorno
-local. Las variables de entorno, base de datos, migraciones y comandos se documentan
-en una sola guía; arquitectura explica el diseño del sistema.
+La [guía de inicio local de Nexus](../../../front/docs/development/01-getting-started.md)
+describe cómo preparar y arrancar ambas aplicaciones.
 
 ## Guías
 
 | Necesidad | Documento |
 | --- | --- |
-| Preparar dependencias y entorno, ejecutar API, migrar datos y validar cambios | [Desarrollo local](local-development.md) |
+| Variables de la API, pruebas y logs locales | [Desarrollo del backend](local-development.md) |
 | Entender capas, módulos, persistencia y contratos | [Arquitectura](../architecture/index.md) |
 | Consultar rutas, permisos, cuerpos y respuestas HTTP | [OpenAPI](../architecture/openapi/index.md) |
 | Ejecutar o interpretar las pruebas | [Plan de pruebas](../testing/test-plan.md) |

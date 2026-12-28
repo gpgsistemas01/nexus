@@ -1,4 +1,5 @@
-import { shallowRef } from 'vue';
+import { documentWriteRequestKey } from '../../../shared/composables/useDocumentWriteRecovery.js';
+import { inject, shallowRef } from 'vue';
 import { useForm } from 'vee-validate';
 import { issueReturnValidation } from '@nexus/form-validation';
 import { getPieceQuantityError } from '@nexus/piece-quantity';
@@ -29,6 +30,7 @@ export const useIssueReturn = (options: {
     onSaved: (result: MutationConfirmation) => void;
     onDenied: (status: number) => void;
 }) => {
+    const write = inject(documentWriteRequestKey, undefined);
     const availableQuantity = getIssueReturnableQuantity(options.detail);
     const sources = shallowRef<IssueReturnSource[]>([]);
     const form = useForm({
@@ -67,22 +69,25 @@ export const useIssueReturn = (options: {
     });
     const submit = record.handleSubmit(async (values, signal) => {
         try {
-            return await issueService.returnDetail({
-                resource: options.resource,
-                documentId: options.document.id,
-                detailId: options.detail.id,
-                payload: {
-                    returnQuantity: Number(values.returnQuantity),
-                    observations: values.observations.trim(),
-                    ...(options.document.historicalDelivery && {
-                        physicalReturnConfirmed: values.physicalReturnConfirmed,
-                    }),
-                    ...(values.sourceMovementDetailId && {
-                        sourceMovementDetailId: values.sourceMovementDetailId,
-                    }),
+            return await issueService.returnDetail(
+                {
+                    resource: options.resource,
+                    documentId: options.document.id,
+                    detailId: options.detail.id,
+                    payload: {
+                        returnQuantity: Number(values.returnQuantity),
+                        observations: values.observations.trim(),
+                        ...(options.document.historicalDelivery && {
+                            physicalReturnConfirmed: values.physicalReturnConfirmed,
+                        }),
+                        ...(values.sourceMovementDetailId && {
+                            sourceMovementDetailId: values.sourceMovementDetailId,
+                        }),
+                    },
+                    signal,
                 },
-                signal,
-            });
+                write,
+            );
         } catch (error) {
             if (
                 error instanceof ApiError &&

@@ -86,3 +86,10 @@ La integración HTTP cubre los tres recursos y el saldo suministrado nulo.
 `DP-VUE-ISS-006` incluye un recibo incompleto después de confirmar: el adaptador
 lanza `ApiError` local y el coordinador conserva captura/clave; recuperar confirma
 la misma captura y limpia el pendiente únicamente al recibir un recibo válido.
+
+`DP-VUE-ISS-002` comprueba la recuperación de una devolución total tras recargar
+el listado. Las integraciones PostgreSQL repiten altas surtidas y devoluciones
+en los tres contextos y verifican cantidades y movimientos.
+[issues.spec.ts](../../../tests/e2e/issues.spec.ts),
+[goodsIssueControllerDbTest.js](../../../../back/tests/integration/controllers/goodsIssueControllerDbTest.js)
+y [wasteIssueControllerDbTest.js](../../../../back/tests/integration/controllers/wasteIssueControllerDbTest.js).

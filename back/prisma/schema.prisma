@@ -47,6 +47,7 @@ model User {
   createdWasteStockAdjustments  WasteStockAdjustment[]     @relation("CreatedWasteStockAdjustments")
   approvedWasteStockAdjustments WasteStockAdjustment[]     @relation("ApprovedWasteStockAdjustments")
   wasteOperations               WasteOperation[]
+  documentOperations            DocumentOperation[]
   wasteStockEntries             WasteStockEntry[]
   criticalWriteAudits           CriticalWriteAudit[]
   wasteIssues                   WasteIssue[]
@@ -429,8 +430,6 @@ model WasteMovement {
   @@index([date])
 }
 
-/// Entrada inicial o incremental de merma con folio EME-AAAA-consecutivo.
-/// Conserva el folio, actor, captura y saldos; el movimiento relacionado permanece inmutable.
 /// Recibo durable de una operación de merma; sobrevive a la pérdida de la respuesta HTTP.
 model WasteOperation {
   userId      String   @db.Uuid
@@ -443,6 +442,20 @@ model WasteOperation {
   @@id([userId, operationId])
 }
 
+/// Confirmación de un guardado de compra, salida o devolución.
+model DocumentOperation {
+  userId      String   @db.Uuid
+  operationId String   @db.Uuid
+  requestHash String   @db.VarChar(64)
+  result      Json?
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@id([userId, operationId])
+}
+
+/// Entrada inicial o incremental de merma con folio EME-AAAA-consecutivo.
+/// Conserva el folio, actor, captura y saldos; el movimiento relacionado permanece inmutable.
 model WasteStockEntry {
   id              String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   referenceNumber String @unique @db.VarChar(50)

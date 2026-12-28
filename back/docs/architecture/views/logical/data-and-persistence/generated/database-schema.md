@@ -82,7 +82,7 @@ erDiagram
     Role ||--o{ PersonRoleDepartment : "roleId = Role.id"
 ```
 
-### CriticalWriteAudit
+### CriticalWriteAudit · DocumentOperation
 
 ```mermaid
 erDiagram
@@ -91,10 +91,15 @@ erDiagram
         String id PK
         String actorId FK
     }
+    DocumentOperation {
+        String userId PK,FK
+        String operationId PK
+    }
     User {
         String id PK
     }
     User o|..o{ CriticalWriteAudit : "actorId = User.id"
+    User ||--o{ DocumentOperation : "userId = User.id"
 ```
 
 ## Catálogos y relaciones comerciales
@@ -972,6 +977,7 @@ forma parte de la PK del dependiente; la discontinua, una relación no identific
 | `WasteStockAdjustmentDetail.reasonId` | `StockAdjustmentReason.id` | 0..1 | 0..N |
 | `WasteMovement.wasteIssueId` | `WasteIssue.id` | 0..1 | 0..N |
 | `WasteOperation.userId` | `User.id` | 1 | 0..N |
+| `DocumentOperation.userId` | `User.id` | 1 | 0..N |
 | `WasteStockEntry.wasteId` | `Waste.id` | 1 | 0..N |
 | `WasteStockEntry.createdById` | `User.id` | 1 | 0..N |
 | `WasteStockEntry.wasteMovementId` | `WasteMovement.id` | 1 | 0..1 |

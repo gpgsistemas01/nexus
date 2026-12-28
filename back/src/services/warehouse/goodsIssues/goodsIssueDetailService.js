@@ -4,7 +4,7 @@ import {
     GoodsIssueNotPendingConflict,
     GoodsIssueUpdateDatabaseError
 } from '../../../errors/warehouse/goodsIssueError.js';
-import { getDb } from '../../../repository/baseRepository.js';
+import { executeDocumentOperation } from '../documentOperationService.js';
 import { GoodsIssueMissingMaxUnitCost } from '../../../errors/inventory/stockError.js';
 import { IssueRollCutConflict } from '../../../errors/warehouse/issueSupplyError.js';
 import { lockGoodsIssue } from '../../../repository/warehouse/documentLockRepository.js';
@@ -148,11 +148,14 @@ export const supplyGoodsIssue = async ({ id, goodsIssueDto, type, tx, userId }) 
     return updatedIssue;
 };
 
-export const updateGoodsIssueDetails = ({ id, goodsIssueDto, type = MATERIAL_TYPES.MATERIAL, userId }) => executeServiceOperation({
+export const updateGoodsIssueDetails = ({ id, goodsIssueDto, type = MATERIAL_TYPES.MATERIAL, userId, operation }) => executeServiceOperation({
     logger: serviceLogger,
     operation: 'warehouse.goodsIssues.goodsIssueDetailService.updateGoodsIssueDetails',
     model: 'goodsIssue',
     data: { id, ...goodsIssueDto },
     fallbackError: new GoodsIssueUpdateDatabaseError(),
-    action: () => getDb().$transaction(tx => supplyGoodsIssue({ id, goodsIssueDto, type, tx, userId }))
+    action: () => executeDocumentOperation({
+        operation,
+        command: { action: 'issue:supply', type, id, goodsIssueDto }
+    }, tx => supplyGoodsIssue({ id, goodsIssueDto, type, tx, userId }))
 });

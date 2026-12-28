@@ -327,7 +327,7 @@
         "$ref": "./components/responses.json#/WriteConflict"
       },
       "ValidationError": {
-        "description": "Datos de captura inválidos (VALIDATION_ERROR con errors por campo) o rechazo global de la solicitud (code y message), incluido RECORD_ID_INVALID.",
+        "description": "Datos de captura inválidos (VALIDATION_ERROR con errors por campo) o rechazo global de la solicitud (code y message), incluidos RECORD_ID_INVALID e INVALID_IDEMPOTENCY_KEY.",
         "content": {
           "application/json": {
             "schema": {
@@ -695,6 +695,9 @@
       }
     },
     "parameters": {
+      "IdempotencyKey": {
+        "$ref": "./components/parameters.json#/IdempotencyKey"
+      },
       "Start": {
         "$ref": "./components/parameters.json#/Start"
       },

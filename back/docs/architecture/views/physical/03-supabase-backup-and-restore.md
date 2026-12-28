@@ -162,6 +162,7 @@ UNION ALL SELECT 'SupplierMaterial', count(*) FROM public."SupplierMaterial"
 UNION ALL SELECT 'Waste', count(*) FROM public."Waste"
 UNION ALL SELECT 'WasteStockEntry', count(*) FROM public."WasteStockEntry"
 UNION ALL SELECT 'WasteOperation', count(*) FROM public."WasteOperation"
+UNION ALL SELECT 'DocumentOperation', count(*) FROM public."DocumentOperation"
 UNION ALL SELECT 'GoodsReceipt', count(*) FROM public."GoodsReceipt"
 UNION ALL SELECT 'GoodsIssue', count(*) FROM public."GoodsIssue";
 
@@ -183,7 +184,7 @@ secuencias o folios manualmente: el respaldo nativo conserva sus estados.
 Arrancar una instancia aislada de Nexus apuntando al destino, comprobar acceso,
 inventario, documentos y exportación. Probar una escritura sólo sobre una copia de
 ensayo, incluyendo que un reintento recupere su recibo sin duplicar stock. Los recibos
-`WasteOperation` se respaldan para conservar esa protección tras recuperar la base.
+`WasteOperation` y `DocumentOperation` se respaldan para conservar esa protección tras recuperar la base.
 Sólo después se puede planear un cambio de conexión de producción, con respaldo final
 y una ventana de corte que evite escrituras en ambos destinos. Este manual no ejecuta
 ni autoriza ese corte.

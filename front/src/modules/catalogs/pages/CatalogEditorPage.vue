@@ -1,16 +1,20 @@
 <script setup lang="ts">
+import { defineAsyncComponent, ref } from 'vue';
+import { VBtn } from 'vuetify/components/VBtn';
 import CatalogForm from '../components/CatalogForm.vue';
 import { catalogDefinition } from '../catalog.js';
 import { useCatalogEditor } from '../composables/useCatalogEditor.js';
 import type { CatalogName, CatalogTarget, CatalogEntry } from '../catalog.js';
 
-const props = defineProps<{ catalog: CatalogName; target: CatalogTarget }>();
+const props = defineProps<{ catalog: CatalogName; target: CatalogTarget; canEditSku?: boolean }>();
 const emit = defineEmits<{
     saved: [entry: CatalogEntry];
     close: [];
     reload: [];
     denied: [status: number];
 }>();
+const BarcodeDirectoryDialog = defineAsyncComponent(() => import('./BarcodeDirectoryDialog.vue'));
+const isSkuOpen = ref(false);
 const definition = catalogDefinition(props.catalog);
 const editor = useCatalogEditor({
     ...props,
@@ -56,5 +60,28 @@ const title = `${isEditing ? 'Editar' : 'Registrar'} ${entityLabel}`;
         @submit="editor.submit"
         @close="emit('close')"
         @reload="emit('reload')"
+    >
+        <template #actions>
+            <VBtn
+                v-if="canEditSku && isEditing"
+                type="button"
+                variant="text"
+                :disabled="isSubmitting || isConflicted"
+                @click="isSkuOpen = true"
+            >
+                Códigos internos
+            </VBtn>
+        </template>
+    </CatalogForm>
+    <BarcodeDirectoryDialog
+        v-if="canEditSku && isSkuOpen && target.action === 'edit'"
+        :article="target.row"
+        :initial-type="
+            target.row.type === 'MATERIAL' || target.row.type === 'CONSUMABLE'
+                ? target.row.type
+                : ''
+        "
+        initial-search=""
+        @close="isSkuOpen = false"
     />
 </template>

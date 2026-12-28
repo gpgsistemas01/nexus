@@ -137,6 +137,21 @@ describe('catalog controllers database integration', () => {
       expect(issues.body.data).toEqual(purchases.body.data);
       const mixed = await request(app).get(path).query({ search: testSuffix, supplier: providers[0].tradeName }).expect(200);
       expect(mixed.body.data).toEqual([...offers.body.data, ...purchases.body.data]);
+      const articleOffers = await request(app).get(path).query({ articleId: article.id }).expect(200);
+      expect(articleOffers.body.data).toEqual(offers.body.data);
+      const articleCodes = await request(app).get(path).query({ scope: 'articles', articleId: article.id }).expect(200);
+      expect(articleCodes.body.data).toEqual(articles.body.data);
+      await request(app).get(path).query({ articleId: 'inválido' }).expect(400);
+      const offerPrefix = offers.body.data[0].sku.slice(0, -1).toLowerCase();
+      const matchingOffer = await request(app).get(path).query({ sku: offerPrefix, supplier: providers[0].tradeName }).expect(200);
+      expect(matchingOffer.body.data).toEqual(offers.body.data);
+      const matchingConsumable = await request(app).get(path).query({ sku: consumable.internalSku }).expect(200);
+      expect(matchingConsumable.body.data).toEqual(purchases.body.data);
+      for (const sku of [article.internalSku, article.sku, 'NX-INV-%']) {
+        const unmatched = await request(app).get(path).query({ sku, search: testSuffix }).expect(200);
+        expect(unmatched.body.data).toEqual([]);
+      }
+      await request(app).get(path).query({ sku: 'X'.repeat(33) }).expect(400);
       const onlyConsumables = await request(app).get(path).query({ search: testSuffix, supplier: 'desconocido' }).expect(200);
       expect(onlyConsumables.body.data).toEqual(purchases.body.data);
       await request(app).get(path).query({ scope: 'articles', supplier: 'indebido' }).expect(400);

@@ -22,7 +22,7 @@ import {
 } from '../../../shared/constants/inventory.js';
 
 import { assertRecordVersion, updateVersionedRecord } from '../../../repository/versionRepository.js';
-import { executeWasteOperation, markWasteOperationRejected } from './wasteOperationService.js';
+import { executeInventoryOperation, markInventoryOperationRejected } from '../inventoryOperationService.js';
 import { assertPieceQuantity } from '../../inventory/stockHelpers.js';
 
 const serviceLogger = createServiceLogger('warehouse.wasteService');
@@ -31,7 +31,7 @@ const handleWasteServiceError = ({ err, fallbackError, operationId }) => {
     let error = resolveServiceError(err, fallbackError);
     if (err.code === PRISMA_ERROR_CODES.RECORD_NOT_FOUND) error = new WasteNotFound();
     if (err.code === PRISMA_ERROR_CODES.RECORD_NOT_UNIQUE) error = new WasteAlreadyExists();
-    throw markWasteOperationRejected({ err: error, operationId });
+    throw markInventoryOperationRejected({ err: error, operationId });
 };
 
 const WASTE_INCLUDE = {
@@ -166,7 +166,8 @@ export const createWaste = async ({
     let identity;
     try {
 
-        const waste = await executeWasteOperation({
+        const waste = await executeInventoryOperation({
+            model: 'wasteOperation',
             operationId, userId, command: { action: WASTE_OPERATION_ACTIONS.CREATE, ...wasteDto },
             execute: async tx => {
                 const offer = await findSupplierMaterialByIds({
@@ -232,7 +233,7 @@ export const createWaste = async ({
         // Después del rollback se puede consultar al ganador de una identidad única.
         if (err.code === PRISMA_ERROR_CODES.RECORD_NOT_UNIQUE && identity) {
             const existingWaste = await findWasteByIdentity(identity);
-            if (existingWaste) throw markWasteOperationRejected({ err: new WasteAlreadyExists({ waste: existingWaste }), operationId });
+            if (existingWaste) throw markInventoryOperationRejected({ err: new WasteAlreadyExists({ waste: existingWaste }), operationId });
         }
 
         handleWasteServiceError({
@@ -318,7 +319,8 @@ export const updateWasteStock = async ({
 
 export const addWasteStock = async ({ id, stockEntryDto, userId, operationId }) => {
     try {
-        const waste = await executeWasteOperation({
+        const waste = await executeInventoryOperation({
+            model: 'wasteOperation',
             operationId, userId, command: { action: WASTE_OPERATION_ACTIONS.ADD_STOCK, id, ...stockEntryDto },
             execute: async tx => {
                 const currentWaste = await findWasteById({ tx, id });
