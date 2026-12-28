@@ -7,7 +7,7 @@ import {
     WasteIssueStateConflict,
     WasteIssueUpdateDatabaseError
 } from '../../../errors/warehouse/wasteIssueError.js';
-import { getDb } from '../../../repository/baseRepository.js';
+import { executeDocumentOperation } from '../documentOperationService.js';
 import { lockWasteIssue } from '../../../repository/warehouse/documentLockRepository.js';
 import { updateWasteIssueDetails as persistWasteIssueDetails } from '../../../repository/warehouse/issueDetailRepository.js';
 import { createServiceLogger } from '../../../utils/logger.js';
@@ -102,11 +102,14 @@ export const supplyWasteIssue = async ({ id, wasteIssueDto, tx }) => {
     return normalizeWasteIssueResponse(updatedIssue);
 };
 
-export const updateWasteIssueDetails = ({ id, wasteIssueDto }) => executeServiceOperation({
+export const updateWasteIssueDetails = ({ id, wasteIssueDto, operation }) => executeServiceOperation({
     logger: serviceLogger,
     operation: 'warehouse.wasteIssues.wasteIssueDetailService.updateWasteIssueDetails',
     model: 'wasteIssue',
     data: { id, ...wasteIssueDto },
     fallbackError: new WasteIssueUpdateDatabaseError(),
-    action: () => getDb().$transaction(tx => supplyWasteIssue({ id, wasteIssueDto, tx }))
+    action: () => executeDocumentOperation({
+        operation,
+        command: { action: 'waste-issue:supply', id, wasteIssueDto }
+    }, tx => supplyWasteIssue({ id, wasteIssueDto, tx }))
 });

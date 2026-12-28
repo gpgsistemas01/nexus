@@ -28,6 +28,7 @@ uno tiene un nodo propio, aunque no ejecute una delegación durante la petición
 | `ErrorHandler` | control | [`errorMiddleware.js`](../../../../../../src/middleware/errorMiddleware.js) |
 | `ValidationRules` | control | [`wasteIssueValidations.js`](../../../../../../src/validators/forms/wasteIssueValidations.js) |
 | `Formatter` | control | [`formattersUtils.js`](../../../../../../src/utils/formattersUtils.js) |
+| `Receipts` | control | [`documentOperationService.js`](../../../../../../src/services/warehouse/documentOperationService.js) |
 | `FileBaseRepository` | control | [`baseRepository.js`](../../../../../../src/repository/baseRepository.js) |
 | `FileDatabaseUrl` | control | [`databaseUrl.js`](../../../../../../src/lib/databaseUrl.js) |
 | `FilePrisma` | control | [`prisma.js`](../../../../../../src/lib/prisma.js) |
@@ -104,7 +105,7 @@ sequenceDiagram
     participant Prisma@{ "type": "database" } as Prisma / PostgreSQL
     participant ErrorHandler@{ "type": "control" } as errorMiddleware.js
 
-    participant FileBaseRepository@{ "type": "control" } as baseRepository.js
+    participant Receipts@{ "type": "control" } as documentOperationService.js
 
     activate Controller
 
@@ -115,11 +116,11 @@ sequenceDiagram
     Controller->>Formatter: sanitizeEmptyStrings(wasteIssueDto)
     Controller->>Domain: createWasteIssue({ wasteIssueDto: sanitizedWasteIssueDto, userId: req.user.id })
     activate Domain
-    Domain->>Operation: executeServiceOperation({ action: createWasteIssueTransaction, fallbackError })
-    Operation->>Domain: createWasteIssueTransaction({ wasteIssueDto, userId })
-    Domain->>FileBaseRepository: getDb()
-    FileBaseRepository-->>Domain: getDb(): PrismaClient | TransactionClient — tx si se recibió
-    Domain->>Prisma: db.$transaction(async tx => ...)
+    Domain->>Operation: executeServiceOperation({ action, fallbackError })
+    Domain->>Receipts: executeDocumentOperation({ operation, command }, execute)
+    Receipts->>Prisma: db.$transaction(async tx => ...)
+    Note over Receipts,Prisma: Si la clave ya está confirmada se devuelve el resultado guardado.<br/>El nuevo recibo y la auditoría se confirman con los cambios.
+    Receipts->>Domain: createWasteIssueInTransaction({ tx, wasteIssueDto, userId })
     alt Datos relacionados, detalles y persistencia válidos
         Domain->>Fulfillment: findWasteIssueFulfillmentStatusIds(tx)
         Fulfillment->>Prisma: tx.fulfillmentStatus.findMany(...)
@@ -157,7 +158,7 @@ sequenceDiagram
             Note over Domain,Prisma: supplyWasteIssue reutiliza tx: detalles, stock y movimiento.<br/>Un fallo revierte también el alta.
         end
         Prisma-->>Domain: commit
-        Domain-->>Operation: createWasteIssueTransaction(): Promise[WasteIssue]
+        Domain-->>Operation: createWasteIssueInTransaction(): Promise[WasteIssue]
         Operation-->>Domain: executeServiceOperation(): Promise[WasteIssue]
         Domain-->>Controller: createWasteIssue(): Promise[WasteIssue]
         Controller-->>Client: HTTP 201 { wasteIssue, code: CREATED_WASTE_ISSUE }

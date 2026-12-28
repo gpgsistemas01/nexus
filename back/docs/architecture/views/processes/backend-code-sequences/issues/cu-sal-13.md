@@ -22,6 +22,7 @@ uno tiene un nodo propio, aunque no ejecute una delegación durante la petición
 | `Service` | control | [`wasteIssueReturnService.js`](../../../../../../src/services/warehouse/wasteIssues/detailReturns/wasteIssueReturnService.js) |
 | `Movement` | control | [`wasteMovementService.js`](../../../../../../src/services/warehouse/wastes/wasteMovementService.js) |
 | `ValidationRules` | control | [`issueReturnValidations.js`](../../../../../../src/validators/forms/issueReturnValidations.js) |
+| `Receipts` | control | [`documentOperationService.js`](../../../../../../src/services/warehouse/documentOperationService.js) |
 | `FileBaseRepository` | control | [`baseRepository.js`](../../../../../../src/repository/baseRepository.js) |
 | `FileDatabaseUrl` | control | [`databaseUrl.js`](../../../../../../src/lib/databaseUrl.js) |
 | `FilePrisma` | control | [`prisma.js`](../../../../../../src/lib/prisma.js) |
@@ -90,18 +91,18 @@ sequenceDiagram
     participant Movement@{ "type": "control" } as wasteMovementService.js
     participant Prisma@{ "type": "database" } as Prisma / PostgreSQL
 
-    participant FileBaseRepository@{ "type": "control" } as baseRepository.js
+    participant Receipts@{ "type": "control" } as documentOperationService.js
 
     Controller->>ReturnDto: createWasteIssueDtoForReturn(req.body)
     activate ReturnDto
     ReturnDto-->>Controller: createWasteIssueDtoForReturn(): Object (returnDto)
     deactivate ReturnDto
     Controller->>Service: returnWasteIssueDetail({ id, detailId, returnDto, userId })
-    Service->>FileBaseRepository: getDb()
-    FileBaseRepository-->>Service: getDb(): PrismaClient | TransactionClient — tx si se recibió
-    Service->>Prisma: db.$transaction(async tx => ...)
+    Service->>Receipts: executeDocumentOperation({ operation, command }, execute)
+    Receipts->>Prisma: db.$transaction(async tx => ...)
+    Note over Receipts,Prisma: Si la clave ya está confirmada se devuelve el resultado guardado.<br/>El nuevo recibo y la auditoría se confirman con los cambios.
     Service->>Prisma: tx.wasteIssueDetail.findFirst({ where: { id: detailId, wasteIssueId: id } })
-    Service->>Service: returnWasteIssueDetailTransaction({ id, detailId, returnDto, userId }) valida estado y cantidad
+    Service->>Service: returnWasteIssueDetailInTransaction({ tx, id, detailId, returnDto, userId }) valida estado y cantidad
     alt Cantidad de merma no retornable
         Service-->>Service: error de dominio
         Service-->>Controller: rollback y error

@@ -99,6 +99,8 @@ const cleanCreatedRecords = async () => {
     await prisma.department.delete({ where: { id: ids.department } });
     await prisma.presentation.delete({ where: { id: ids.presentation } });
     await prisma.unitMeasure.delete({ where: { id: ids.unit } });
+    await prisma.documentOperation.deleteMany({ where: { userId: ids.user } });
+    await prisma.criticalWriteAudit.deleteMany({ where: { actorId: ids.user } });
     await prisma.user.delete({ where: { id: ids.user } });
 };
 
@@ -1231,6 +1233,49 @@ describe('aislamiento HTTP y persistencia de salidas de materiales y consumibles
         } finally {
             sessionPermissions = undefined;
             sessionAccesses = undefined;
+        }
+    });
+
+
+    it.each(['material', 'consumable'])('recupera la salida surtida de %s y su devolución parcial sin repetir movimientos', async resource => {
+        const where = { supplierId_materialId: { supplierId: ids.supplier, materialId: ids[resource] } };
+        const before = await stockOf(ids[resource]);
+        sessionAccesses = [{ roleKey: ROLE_KEYS.SYSTEM_ADMIN, departmentKey: DEPARTMENT_KEYS.SYSTEMS }];
+        const createKey = randomUUID();
+        const returnKey = randomUUID();
+        try {
+            await prisma.supplierMaterial.update({ where, data: { currentStock: 8, convertedQuantity: 8 } });
+            const payload = { ...header(), supplyImmediately: true, details: [detail(resource)] };
+            const create = () => request(app).post(issuePath(resource))
+                .set('Idempotency-Key', createKey).send(payload).expect(200);
+            const saved = await create();
+            const { id, details: [line] } = saved.body.goodsIssue;
+            expect((await create()).body).toEqual(saved.body);
+            expect(Number((await stockOf(ids[resource])).currentStock)).toBe(6);
+
+            const returnLine = (quantity, key) => request(app)
+                .patch(`${issuePath(resource)}/${id}/details/${line.id}/returns`)
+                .set('Idempotency-Key', key).send({ returnQuantity: quantity });
+            const returned = await returnLine(1, returnKey).expect(200);
+            expect((await returnLine(1, returnKey).expect(200)).body).toEqual(returned.body);
+            expect(Number((await stockOf(ids[resource])).currentStock)).toBe(7);
+            expect(await prisma.goodsIssueReturn.count({ where: { goodsIssueId: id } })).toBe(1);
+            expect(await prisma.inventoryMovement.count({ where: { goodsIssueId: id } })).toBe(2);
+
+            const rejectedKey = randomUUID();
+            const rejected = await returnLine(2, rejectedKey).expect(409);
+            expect(rejected.body.meta.operationRejected).toBe(true);
+            expect(await prisma.documentOperation.count({ where: { operationId: rejectedKey } })).toBe(0);
+
+            const fullReturn = await returnLine(1, rejectedKey).expect(200);
+            expect((await returnLine(1, rejectedKey).expect(200)).body).toEqual(fullReturn.body);
+            expect(Number((await stockOf(ids[resource])).currentStock)).toBe(8);
+            expect(await prisma.goodsIssueReturn.count({ where: { goodsIssueId: id } })).toBe(2);
+        } finally {
+            sessionAccesses = undefined;
+            await prisma.supplierMaterial.update({
+                where, data: { currentStock: before.currentStock, convertedQuantity: before.convertedQuantity }
+            });
         }
     });
 

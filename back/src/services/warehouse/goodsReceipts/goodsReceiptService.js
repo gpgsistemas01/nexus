@@ -1,3 +1,4 @@
+import { executeDocumentOperation } from '../documentOperationService.js';
 import { MATERIAL_DOCUMENT_DISPLAY_SELECT } from '../materials/materialDocumentSnapshot.js';
 import { normalizeDatabaseError } from '../../../errors/databaseError.js';
 import { findPage } from '../../../repository/paginationRepository.js';
@@ -161,7 +162,7 @@ export const findAllGoodsReceipts = async ({
     });
 };
 
-export const createGoodsReceipt = async ({ goodsReceiptDto, type = null }) => {
+export const createGoodsReceipt = async ({ goodsReceiptDto, type = null, operation }) => {
 
     let referenceNumber = null;
 
@@ -169,24 +170,21 @@ export const createGoodsReceipt = async ({ goodsReceiptDto, type = null }) => {
 
         const { receivedById, supplierId, details, ...goodsReceiptData } = goodsReceiptDto;
 
-        const supplier = await findUniqueSupplier({ id: supplierId });
-
-        if (supplier?.isActive === false) throw new SupplierInactiveConflict();
-
-        await assertGoodsReceiptInvoiceAvailable({
-            supplierId,
-            invoice: goodsReceiptData.invoice
-        });
-
-        const receivedBy = await findPersonById({ id: receivedById });
-
-        if (!receivedBy) throw new PersonReceivedByNotFound();
-
         const referenceType = type === MATERIAL_TYPES.CONSUMABLE
             ? DOCUMENT_REFERENCE_TYPES.CONSUMABLE_GOODS_RECEIPT
             : DOCUMENT_REFERENCE_TYPES.GOODS_RECEIPT;
 
-        const result = await getDb().$transaction(async (tx) => {
+        const result = await executeDocumentOperation({
+            operation,
+            command: { action: 'purchase:create', type, goodsReceiptDto }
+        }, async tx => {
+            const supplier = await findUniqueSupplier({ id: supplierId, tx });
+            if (supplier?.isActive === false) throw new SupplierInactiveConflict();
+
+            await assertGoodsReceiptInvoiceAvailable({ tx, supplierId, invoice: goodsReceiptData.invoice });
+
+            const receivedBy = await findPersonById({ id: receivedById, tx });
+            if (!receivedBy) throw new PersonReceivedByNotFound();
 
             const processedDetails = await prepareGoodsReceiptDetails({ tx, supplierId, type, details });
             const totals = calculateGoodsReceiptTotals(processedDetails);
@@ -252,14 +250,17 @@ export const createGoodsReceipt = async ({ goodsReceiptDto, type = null }) => {
     }
 }
 
-export const updateGoodsReceipt = async ({ id, goodsReceiptDto, type = null }) => {
+export const updateGoodsReceipt = async ({ id, goodsReceiptDto, type = null, operation }) => {
 
     try {
 
         const { receivedById, supplierId, details = [], userId, ...goodsReceiptData } = goodsReceiptDto;
         const newDetails = details.filter(detail => !detail.id);
 
-        const updatedGoodsReceipt = await getDb().$transaction(async tx => {
+        const updatedGoodsReceipt = await executeDocumentOperation({
+            operation,
+            command: { action: 'purchase:update', type, id, goodsReceiptDto }
+        }, async tx => {
             await lockGoodsReceipt({ tx, id });
             const goodsReceipt = await tx.goodsReceipt.findUnique({
                 where: { id, ...buildGoodsReceiptContextWhere(type) },

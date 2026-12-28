@@ -17,7 +17,7 @@ const SOURCE_AREAS = [
     'middleware', 'repository', 'routes', 'services', 'shared', 'utils', 'validators'
 ];
 const DATABASE_AREAS = [
-    ['Identidad, acceso y auditoría', ['Department', 'Role', 'User', 'Person', 'UserRoleDepartment', 'PersonRoleDepartment', 'CriticalWriteAudit']],
+    ['Identidad, acceso y auditoría', ['Department', 'Role', 'User', 'Person', 'UserRoleDepartment', 'PersonRoleDepartment', 'CriticalWriteAudit', 'DocumentOperation']],
     ['Catálogos y relaciones comerciales', ['Status', 'FulfillmentStatus', 'Project', 'Client', 'Supplier', 'IssueExternalProvider', 'IssueExternalContact', 'Material', 'UnitMeasure', 'Presentation', 'SupplierMaterial', 'SupplierArticleBarcode', 'InventorySkuOverride', 'ReferenceNumberCounter']],
     ['Compras e inventario de materiales', ['GoodsReceipt', 'GoodsReceiptDetail', 'GoodsReceiptDetailChange', 'GoodsIssue', 'GoodsIssueDetail', 'GoodsIssueRollCut', 'GoodsIssueRollCutWaste', 'GoodsIssueReturn', 'InventoryMovement', 'MovementDetail', 'MovementDetailCost', 'MovementReturnAllocation', 'StockAdjustment', 'StockAdjustmentDetail', 'StockAdjustmentReason']],
     ['Mermas e inventario de merma', ['Waste', 'WasteIssue', 'WasteIssueDetail', 'WasteIssueReturn', 'WasteMovement', 'WasteMovementDetail', 'WasteMovementDetailCost', 'WasteMovementReturnAllocation', 'WasteStockEntry', 'WasteOperation', 'WasteStockAdjustment', 'WasteStockAdjustmentDetail']],

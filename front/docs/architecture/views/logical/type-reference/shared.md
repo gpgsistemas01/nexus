@@ -98,6 +98,45 @@ Generado con `npm run docs:generate`. No editar manualmente.
 | `retry` | `retry: [];` |
 | `cancel` | `cancel: []` |
 
+## RecoveryResult
+
+**Fuente:** [src/shared/components/DocumentWriteRecoveryNotice.vue](../../../../../src/shared/components/DocumentWriteRecoveryNotice.vue) · línea 7, columna 1. **Declaración:** type.
+
+**Definición completa:**
+
+```typescript
+Awaited<ReturnType<DocumentWriteRecovery['recover']>>
+```
+
+| Relación | Destino | Origen de la referencia |
+| --- | --- | --- |
+| dependency | [DocumentWriteRecovery](../../../../../src/shared/composables/useDocumentWriteRecovery.ts) | `type` |
+
+## DocumentWriteRecoveryNotice.defineProps
+
+**Fuente:** [src/shared/components/DocumentWriteRecoveryNotice.vue](../../../../../src/shared/components/DocumentWriteRecoveryNotice.vue) · línea 9, columna 13. **Declaración:** SFC contract.
+
+| Miembro | Firma completa |
+| --- | --- |
+| `recovery` | `recovery: DocumentWriteRecovery` |
+
+| Relación | Destino | Origen de la referencia |
+| --- | --- | --- |
+| dependency | [DocumentWriteRecovery](../../../../../src/shared/composables/useDocumentWriteRecovery.ts) | `recovery` |
+
+## DocumentWriteRecoveryNotice.defineEmits
+
+**Fuente:** [src/shared/components/DocumentWriteRecoveryNotice.vue](../../../../../src/shared/components/DocumentWriteRecoveryNotice.vue) · línea 10, columna 26. **Declaración:** SFC contract.
+
+| Miembro | Firma completa |
+| --- | --- |
+| `saved` | `saved: [confirmation: RecoveryResult];` |
+| `denied` | `denied: [status: number];` |
+
+| Relación | Destino | Origen de la referencia |
+| --- | --- | --- |
+| dependency | [RecoveryResult](../../../../../src/shared/components/DocumentWriteRecoveryNotice.vue) | `saved` |
+
 ## EditorDialog.defineProps
 
 **Fuente:** [src/shared/components/EditorDialog.vue](../../../../../src/shared/components/EditorDialog.vue) · línea 12, columna 17. **Declaración:** SFC contract.
@@ -471,6 +510,29 @@ Generado con `npm run docs:generate`. No editar manualmente.
 | --- | --- |
 | `readonly` | `readonly?: boolean` |
 
+## PendingWrite
+
+**Fuente:** [src/shared/composables/useDocumentWriteRecovery.ts](../../../../../src/shared/composables/useDocumentWriteRecovery.ts) · línea 15, columna 1. **Declaración:** interface.
+
+| Miembro | Firma completa |
+| --- | --- |
+| `operationId` | `operationId: string;` |
+| `request` | `request: DocumentWrite;` |
+
+| Relación | Destino | Origen de la referencia |
+| --- | --- | --- |
+| association | [DocumentWrite](../../../../../src/shared/http/documentWrite.ts) | `request` |
+
+## DocumentWriteRecovery
+
+**Fuente:** [src/shared/composables/useDocumentWriteRecovery.ts](../../../../../src/shared/composables/useDocumentWriteRecovery.ts) · línea 145, columna 1. **Declaración:** type.
+
+**Definición completa:**
+
+```typescript
+ReturnType<typeof useDocumentWriteRecovery>
+```
+
 ## FileExportOptions
 
 **Fuente:** [src/shared/composables/useFileExport.ts](../../../../../src/shared/composables/useFileExport.ts) · línea 5, columna 1. **Declaración:** interface.
@@ -623,6 +685,17 @@ keyof typeof API_PATHS.inventoryCatalogs
 | Miembro | Firma completa |
 | --- | --- |
 | `connectionRetries` | `connectionRetries?: number;` |
+
+## DocumentWrite
+
+**Fuente:** [src/shared/http/documentWrite.ts](../../../../../src/shared/http/documentWrite.ts) · línea 6, columna 1. **Declaración:** interface.
+
+| Miembro | Firma completa |
+| --- | --- |
+| `path` | `path: string;` |
+| `method` | `method: 'POST' \| 'PATCH';` |
+| `payload` | `payload: Record<string, unknown>;` |
+| `successCode` | `successCode: string;` |
 
 ## PageResult
 

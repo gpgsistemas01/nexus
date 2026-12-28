@@ -97,6 +97,8 @@ describe('compras con contexto coherente en cabecera y detalles', () => {
         await prisma.person.delete({ where: { id: ids.person } });
         await prisma.presentation.delete({ where: { id: ids.presentation } });
         await prisma.unitMeasure.delete({ where: { id: ids.unit } });
+        await prisma.documentOperation.deleteMany({ where: { userId: ids.user } });
+        await prisma.criticalWriteAudit.deleteMany({ where: { actorId: ids.user } });
         await prisma.user.delete({ where: { id: ids.user } });
     });
 
@@ -610,6 +612,49 @@ describe('compras con contexto coherente en cabecera y detalles', () => {
         expect(sheet.getCell('B257').value).toBe(2510);
         expect(sheet.getCell('D262').value).toBe(2510);
         expect(sheet.getCell('E262').value).toBe(251);
+    });
+
+
+    it.each(['material', 'consumable'])('recupera la compra de %s sin factura y evita duplicados incluso en paralelo', async resource => {
+        const key = randomUUID();
+        const body = purchaseBody(resource);
+        const offer = () => prisma.supplierMaterial.findUniqueOrThrow({
+            where: { supplierId_materialId: { supplierId: ids.supplier, materialId: ids[resource] } }
+        });
+        const before = Number((await offer()).currentStock);
+        const send = payload => request(app).post(path(resource)).set('Idempotency-Key', key).send(payload);
+        const [saved, retry] = await Promise.all([send(body).expect(200), send(body).expect(200)]);
+
+        expect(retry.body).toEqual(saved.body);
+        expect(Number((await offer()).currentStock)).toBe(before + 2);
+        expect(await prisma.inventoryMovement.count({
+            where: { goodsReceiptId: saved.body.goodsReceipt.id }
+        })).toBe(1);
+        expect(await prisma.criticalWriteAudit.count({
+            where: { actorId: ids.user, method: 'POST', path: path(resource) }
+        })).toBe(1);
+        const conflict = await send({ ...body, observations: 'Una compra distinta' }).expect(409);
+        expect(conflict.body.code).toBe('OPERATION_KEY_CONFLICT');
+        expect(Number((await offer()).currentStock)).toBe(before + 2);
+        await request(app).post(path(resource)).set('Idempotency-Key', 'invalid').send(body).expect(400);
+    });
+
+    it('recupera la edición de la compra que agrega una partida y recibe existencias', async () => {
+        const key = randomUUID();
+        const saved = await request(app).post(path('material')).send(purchaseBody('material')).expect(200);
+        const { goodsReceipt } = saved.body;
+        const body = { ...purchaseBody('material'), invoice: goodsReceipt.invoice };
+        const send = () => request(app).patch(`${path('material')}/${goodsReceipt.id}`)
+            .set('Idempotency-Key', key).send(body).expect(200);
+
+        const edited = await send();
+        expect((await send()).body).toEqual(edited.body);
+        expect(await prisma.goodsReceiptDetail.count({
+            where: { goodsReceiptId: goodsReceipt.id }
+        })).toBe(2);
+        expect(await prisma.inventoryMovement.count({
+            where: { goodsReceiptId: goodsReceipt.id }
+        })).toBe(2);
     });
 
 });

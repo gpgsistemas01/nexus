@@ -1,4 +1,14 @@
 {
+  "IdempotencyKey": {
+    "name": "Idempotency-Key",
+    "in": "header",
+    "required": false,
+    "description": "UUID v4 generado antes del envío. El mismo usuario puede repetir la misma acción y captura con la misma clave para recuperar la respuesta confirmada. Una clave repetida con datos distintos devuelve 409 OPERATION_KEY_CONFLICT. Si se omite, la escritura no ofrece recuperación.",
+    "schema": {
+      "type": "string",
+      "format": "uuid"
+    }
+  },
   "Start": {
     "name": "start",
     "in": "query",

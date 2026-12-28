@@ -1,3 +1,4 @@
+import { getDocumentOperation } from './documentOperation.js';
 import { updateWasteIssueDetails } from '../../../services/warehouse/wasteIssues/wasteIssueDetailService.js';
 import {
     createWasteIssueDetailsDtoForEdit,
@@ -55,6 +56,7 @@ export const registerWasteIssue = async (req, res) => {
     const sanitizedWasteIssueDto = sanitizeEmptyStrings(wasteIssueDto);
 
     const wasteIssue = await createWasteIssue({
+        ...getDocumentOperation(req, res, 201),
         accesses: req.user?.accesses,
         wasteIssueDto: sanitizedWasteIssueDto,
         userId: req.user.id
@@ -72,6 +74,7 @@ export const editWasteIssue = async (req, res) => {
     const sanitizedWasteIssueDto = sanitizeEmptyStrings(wasteIssueDto);
 
     const wasteIssue = await updateWasteIssue({
+        ...getDocumentOperation(req, res),
         accesses: req.user?.accesses,
         id: req.params.id,
         wasteIssueDto: sanitizedWasteIssueDto
@@ -85,6 +88,7 @@ export const editWasteIssue = async (req, res) => {
 
 export const registerWasteIssueDetails = async (req, res) => {
     await appendWasteIssueDetails({
+        ...getDocumentOperation(req, res),
         accesses: req.user?.accesses,
         id: req.params.id,
         details: createIssueDetailsDto(req.body.details, { itemIdField: 'wasteId' })
@@ -98,6 +102,7 @@ export const editWasteIssueHeader = async (req, res) => {
     const sanitizedWasteIssueDto = sanitizeEmptyStrings(wasteIssueDto);
 
     const wasteIssue = await updateWasteIssueHeader({
+        ...getDocumentOperation(req, res),
         accesses: req.user?.accesses,
         id: req.params.id,
         wasteIssueDto: sanitizedWasteIssueDto
@@ -115,6 +120,7 @@ export const editWasteIssueDetails = async (req, res) => {
     const sanitizedWasteIssueDto = sanitizeEmptyStrings(wasteIssueDto);
 
     const wasteIssue = await updateWasteIssueDetails({
+        ...getDocumentOperation(req, res),
         id: req.params.id,
         wasteIssueDto: sanitizedWasteIssueDto
     });
@@ -129,6 +135,7 @@ export const registerWasteIssueDetailReturn = async (req, res) => {
 
     const returnDto = sanitizeEmptyStrings(createWasteIssueDtoForReturn(req.body));
     const wasteIssueReturn = await returnWasteIssueDetail({
+        ...getDocumentOperation(req, res),
         id: req.params.id,
         detailId: req.params.detailId,
         returnDto,

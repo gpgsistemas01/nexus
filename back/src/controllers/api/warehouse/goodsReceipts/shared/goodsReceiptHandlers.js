@@ -1,3 +1,4 @@
+import { getDocumentOperation } from '../../documentOperation.js';
 import { createGoodsReceiptDtoForCorrection, createGoodsReceiptDtoForEdit, createGoodsReceiptDtoForRegister } from '../../../../../dtos/goodsReceiptDTO.js';
 import { successCodeMessages } from '../../../../../shared/constants/apiSuccessCodes.js';
 import { getDataTableOrder, getDataTablePaging, getDataTableSearch, getDocumentItemId } from '../../../../../utils/requestQueryUtils.js';
@@ -34,7 +35,7 @@ export const buildListHandler = findGoodsReceipts => async (req, res) => {
 
 export const buildRegisterHandler = ({ createGoodsReceipt }) => async (req, res) => {
     const goodsReceiptDto = sanitizeEmptyStrings(createGoodsReceiptDtoForRegister(req.body));
-    const goodsReceipt = await createGoodsReceipt({ goodsReceiptDto });
+    const goodsReceipt = await createGoodsReceipt({ goodsReceiptDto, ...getDocumentOperation(req, res) });
 
     return res.status(200).json({
         goodsReceipt,
@@ -45,6 +46,7 @@ export const buildRegisterHandler = ({ createGoodsReceipt }) => async (req, res)
 export const buildEditHandler = ({ updateGoodsReceipt }) => async (req, res) => {
     const goodsReceiptDto = sanitizeEmptyStrings(createGoodsReceiptDtoForEdit(req.body));
     const goodsReceipt = await updateGoodsReceipt({
+        ...getDocumentOperation(req, res),
         id: req.params.id,
         goodsReceiptDto: {
             ...goodsReceiptDto,

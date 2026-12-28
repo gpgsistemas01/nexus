@@ -365,7 +365,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## IssueReturnSource
 
-**Fuente:** [src/modules/issues/composables/useIssueReturn.ts](../../../../../src/modules/issues/composables/useIssueReturn.ts) · línea 13, columna 1. **Declaración:** interface.
+**Fuente:** [src/modules/issues/composables/useIssueReturn.ts](../../../../../src/modules/issues/composables/useIssueReturn.ts) · línea 14, columna 1. **Declaración:** interface.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -862,7 +862,7 @@ RecordQuery & IssueFilters
 
 ## IssuePage.defineProps
 
-**Fuente:** [src/modules/issues/pages/IssuePage.vue](../../../../../src/modules/issues/pages/IssuePage.vue) · línea 27, columna 27. **Declaración:** SFC contract.
+**Fuente:** [src/modules/issues/pages/IssuePage.vue](../../../../../src/modules/issues/pages/IssuePage.vue) · línea 33, columna 27. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -874,7 +874,7 @@ RecordQuery & IssueFilters
 
 ## IssuePage.defineEmits
 
-**Fuente:** [src/modules/issues/pages/IssuePage.vue](../../../../../src/modules/issues/pages/IssuePage.vue) · línea 28, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/issues/pages/IssuePage.vue](../../../../../src/modules/issues/pages/IssuePage.vue) · línea 34, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |

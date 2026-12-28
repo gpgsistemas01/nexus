@@ -1,5 +1,6 @@
+import { documentWriteRequestKey } from '../../../shared/composables/useDocumentWriteRecovery.js';
 import { GOODS_RECEIPT_STATUS_NAMES } from '@nexus/purchase-statuses';
-import { computed, watch } from 'vue';
+import { computed, inject, watch } from 'vue';
 import { useForm } from 'vee-validate';
 import { PERMISSIONS } from '@nexus/permissions';
 import { useRecordForm } from '../../../shared/composables/useRecordForm.js';
@@ -27,6 +28,7 @@ export const usePurchaseEditor = (options: {
     onSaved: (confirmation: MutationConfirmation) => void;
     onDenied: (status: number) => void;
 }) => {
+    const write = inject(documentWriteRequestKey, undefined);
     const document = options.target.action === 'create' ? undefined : options.target.document;
     const isReadOnly = options.target.action === 'view';
     const validationSchema = createPurchaseValidationSchema(() => form.values, document);
@@ -117,12 +119,15 @@ export const usePurchaseEditor = (options: {
         target.action === 'view'
             ? () => undefined
             : record.handleSubmit((values, signal) =>
-                  purchaseService.save({
-                      resource: options.resource,
-                      target,
-                      payload: mapPurchaseFormToRequest(values, document),
-                      signal,
-                  }),
+                  purchaseService.save(
+                      {
+                          resource: options.resource,
+                          target,
+                          payload: mapPurchaseFormToRequest(values, document),
+                          signal,
+                      },
+                      write,
+                  ),
               );
 
     return {

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { DEPARTMENT_KEYS } from '../../../src/constants/departments.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
@@ -30,6 +31,8 @@ const cleanCreatedRecords = async () => {
   await prisma.supplierMaterial.deleteMany({ where: { id: ids.supplierMaterial } });
   await prisma.material.deleteMany({ where: { id: ids.material } });
   await prisma.supplier.deleteMany({ where: { id: ids.supplier } });
+  await prisma.documentOperation.deleteMany({ where: { userId: ids.user } });
+  await prisma.criticalWriteAudit.deleteMany({ where: { actorId: ids.user } });
   await prisma.user.deleteMany({ where: { id: ids.user } });
   await prisma.client.deleteMany({ where: { id: ids.client } });
   await prisma.person.deleteMany({ where: { id: { in: [ids.requester, ids.advisor] } } });
@@ -583,6 +586,39 @@ describe('waste issue controller database integration', () => {
         where: { id: ids.waste },
         data: { currentStock: before.currentStock, base: before.base, height: before.height }
       });
+    }
+  });
+
+
+  it('recupera la salida de merma y su devolución sin duplicar existencias ni movimientos', async () => {
+    const where = { id: ids.waste };
+    const stock = async () => Number((await prisma.waste.findUniqueOrThrow({ where })).currentStock);
+    const before = await stock();
+    const createKey = randomUUID();
+    const returnKey = randomUUID();
+    const payload = {
+      requesterId: ids.requester, advisorId: ids.advisor, clientId: ids.client,
+      departmentId: ids.department, projectNumber: 'RECUPERA', requestDate: '2026-08-11T12:30:00.000Z',
+      supplyImmediately: true, details: [{ wasteId: ids.waste, quantity: 0.5 }]
+    };
+    try {
+      await prisma.waste.update({ where, data: { currentStock: 1 } });
+      const create = () => request(app).post('/waste-issues')
+        .set('Idempotency-Key', createKey).send(payload).expect(201);
+      const saved = await create();
+      const { id, details: [line] } = saved.body.wasteIssue;
+      expect((await create()).body).toEqual(saved.body);
+      expect(await stock()).toBe(0.5);
+
+      const returnLine = () => request(app).patch(`/waste-issues/${id}/details/${line.id}/returns`)
+        .set('Idempotency-Key', returnKey).send({ returnQuantity: 0.5 }).expect(200);
+      const returned = await returnLine();
+      expect((await returnLine()).body).toEqual(returned.body);
+      expect(await stock()).toBe(1);
+      expect(await prisma.wasteIssueReturn.count({ where: { wasteIssueId: id } })).toBe(1);
+      expect(await prisma.wasteMovement.count({ where: { wasteIssueId: id } })).toBe(2);
+    } finally {
+      await prisma.waste.update({ where, data: { currentStock: before } });
     }
   });
 

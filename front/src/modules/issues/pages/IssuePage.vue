@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onMounted, ref } from 'vue';
+import { API_PATHS } from '../../../shared/http/apiPaths.js';
+import {
+    documentWriteRequestKey,
+    useDocumentWriteRecovery,
+} from '../../../shared/composables/useDocumentWriteRecovery.js';
+import DocumentWriteRecoveryNotice from '../../../shared/components/DocumentWriteRecoveryNotice.vue';
+import { computed, defineAsyncComponent, onMounted, provide, ref } from 'vue';
 import { VBtn } from 'vuetify/components/VBtn';
 import { VAlert } from 'vuetify/components/VAlert';
 import { PERMISSIONS } from '@nexus/permissions';
@@ -28,6 +34,11 @@ const props = defineProps<{ resource: IssueResource }>();
 const emit = defineEmits<{ createClient: [request: LookupCreation] }>();
 const config = ISSUE_CONFIG[props.resource];
 const { session, has, onDenied, onError } = usePageAccess();
+const recovery = useDocumentWriteRecovery(
+    API_PATHS.issues[props.resource],
+    () => session.user.value?.id,
+);
+provide(documentWriteRequestKey, recovery.request);
 const canManage = computed(() => has(config.managePermission));
 const canSupply = computed(() => has(config.supplyPermission));
 const canExport = computed(() => has(PERMISSIONS.WAREHOUSE_REPORTS_READ));
@@ -118,6 +129,11 @@ onMounted(() => {
 </script>
 
 <template>
+    <DocumentWriteRecoveryNotice
+        :recovery="recovery"
+        @saved="actions.handleSaved"
+        @denied="onDenied"
+    />
     <IssueFilters
         v-model:search="search"
         :values="filters.values"

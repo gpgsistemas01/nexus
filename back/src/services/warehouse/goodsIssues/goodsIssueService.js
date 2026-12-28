@@ -1,3 +1,4 @@
+import { executeDocumentOperation } from '../documentOperationService.js';
 import { supplyGoodsIssue } from './goodsIssueDetailService.js';
 import { buildInitialIssueSupplyDetails } from '../issues/issueSupplyRules.js';
 import { PERMISSIONS } from '../../../shared/constants/permissions.js';
@@ -149,7 +150,7 @@ export const findAllGoodsIssues = async ({
     return includeReturnCondition ? withIssueReturnConditions({ db, page: valuedPage }) : valuedPage;
 };
 
-export const createGoodsIssue = async ({ goodsIssueDto, type = MATERIAL_TYPES.MATERIAL, accesses = [], userId }) => {
+export const createGoodsIssue = async ({ goodsIssueDto, type = MATERIAL_TYPES.MATERIAL, accesses = [], userId, operation }) => {
 
     let referenceNumber = null;
 
@@ -164,7 +165,10 @@ export const createGoodsIssue = async ({ goodsIssueDto, type = MATERIAL_TYPES.MA
             ? DOCUMENT_REFERENCE_TYPES.CONSUMABLE_GOODS_ISSUE
             : DOCUMENT_REFERENCE_TYPES.GOODS_ISSUE;
 
-        const result = await getDb().$transaction(async (tx) => {
+        const result = await executeDocumentOperation({
+            operation,
+            command: { action: 'issue:create', type, goodsIssueDto }
+        }, async tx => {
             const headerData = await resolveIssueHeaderData({
                 tx,
                 requesterId,
@@ -238,13 +242,25 @@ export const createGoodsIssue = async ({ goodsIssueDto, type = MATERIAL_TYPES.MA
     }
 };
 
-export const updateGoodsIssue = async ({ id, goodsIssueDto, type = MATERIAL_TYPES.MATERIAL, accesses = [] }) => {
+const authorizeGoodsIssueReplay = ({ id, accesses, type }) => async tx => {
+    const issue = await tx.goodsIssue.findUnique({
+        where: { id, ...buildGoodsIssueContextWhere(type), ...buildIssueDepartmentWhere({ accesses }) },
+        select: { id: true }
+    });
+    if (!issue) throw new GoodsIssueNotFound();
+};
+
+export const updateGoodsIssue = async ({ id, goodsIssueDto, type = MATERIAL_TYPES.MATERIAL, accesses = [], operation }) => {
 
     try {
 
         const { requesterId, advisorId, departmentId, clientId, details, removedDetailIds, expectedUpdatedAt, ...goodsIssueData } = goodsIssueDto;
 
-        const updatedGoodsIssue = await getDb().$transaction(async tx => {
+        const updatedGoodsIssue = await executeDocumentOperation({
+            operation,
+            command: { action: 'issue:update', type, id, goodsIssueDto },
+            authorizeReplay: authorizeGoodsIssueReplay({ id, accesses, type })
+        }, async tx => {
             await lockGoodsIssue({ tx, id });
             const goodsIssue = await tx.goodsIssue.findUnique({
                 where: { id, ...buildGoodsIssueContextWhere(type), ...buildIssueDepartmentWhere({ accesses }) },
@@ -357,13 +373,17 @@ export const updateGoodsIssue = async ({ id, goodsIssueDto, type = MATERIAL_TYPE
     }
 };
 
-export const appendGoodsIssueDetails = ({ id, details, type, accesses = [] }) => executeServiceOperation({
+export const appendGoodsIssueDetails = ({ id, details, type, accesses = [], operation }) => executeServiceOperation({
     logger: serviceLogger,
     operation: 'warehouse.goodsIssues.goodsIssueService.appendGoodsIssueDetails',
     model: 'goodsIssue',
     data: { id, details },
     fallbackError: new GoodsIssueUpdateDatabaseError(),
-    action: () => getDb().$transaction(async tx => {
+    action: () => executeDocumentOperation({
+        operation,
+        command: { action: 'issue:append', type, id, details },
+        authorizeReplay: authorizeGoodsIssueReplay({ id, accesses, type })
+    }, async tx => {
         await lockGoodsIssue({ tx, id });
         const issue = await tx.goodsIssue.findUnique({
             where: { id, ...buildGoodsIssueContextWhere(type), ...buildIssueDepartmentWhere({ accesses }) },
@@ -388,13 +408,17 @@ export const appendGoodsIssueDetails = ({ id, details, type, accesses = [] }) =>
     })
 });
 
-export const updateGoodsIssueHeader = async ({ id, goodsIssueDto, type = MATERIAL_TYPES.MATERIAL, accesses = [] }) => {
+export const updateGoodsIssueHeader = async ({ id, goodsIssueDto, type = MATERIAL_TYPES.MATERIAL, accesses = [], operation }) => {
 
     try {
 
         const { requesterId, advisorId, departmentId, clientId, ...goodsIssueData } = goodsIssueDto;
 
-        const updatedGoodsIssue = await getDb().$transaction(async tx => {
+        const updatedGoodsIssue = await executeDocumentOperation({
+            operation,
+            command: { action: 'issue:header', type, id, goodsIssueDto },
+            authorizeReplay: authorizeGoodsIssueReplay({ id, accesses, type })
+        }, async tx => {
             await lockGoodsIssue({ tx, id });
             const goodsIssue = await tx.goodsIssue.findUnique({
                 where: { id, ...buildGoodsIssueContextWhere(type), ...buildIssueDepartmentWhere({ accesses }) },

@@ -1,4 +1,5 @@
-import { computed, ref } from 'vue';
+import { documentWriteRequestKey } from '../../../shared/composables/useDocumentWriteRecovery.js';
+import { computed, inject, ref } from 'vue';
 import { PERMISSIONS } from '@nexus/permissions';
 import { ISSUE_CONFIG } from '../issueConfig.js';
 import { useForm } from 'vee-validate';
@@ -27,6 +28,7 @@ export const useIssueEditor = (options: {
     onSaved: (result: MutationConfirmation) => void;
     onDenied: (status: number) => void;
 }) => {
+    const write = inject(documentWriteRequestKey, undefined);
     const { mode, document } = options.target;
     const canSupplyOnCreate = computed(
         () => mode === 'create' && options.has(ISSUE_CONFIG[options.resource].supplyPermission),
@@ -97,23 +99,26 @@ export const useIssueEditor = (options: {
     const target = options.target;
     const submit = isIssueWriteTarget(target)
         ? record.handleSubmit((values, signal) =>
-              issueService.save({
-                  resource: options.resource,
-                  target,
-                  payload: {
-                      ...mapIssueFormToRequest(
-                          values,
-                          options.resource,
-                          target.mode,
-                          willSupplyOnCreate.value,
-                          target.mode === 'edit' ? target.document : undefined,
-                      ),
-                      ...(canSupplyOnCreate.value && {
-                          supplyImmediately: willSupplyOnCreate.value,
-                      }),
+              issueService.save(
+                  {
+                      resource: options.resource,
+                      target,
+                      payload: {
+                          ...mapIssueFormToRequest(
+                              values,
+                              options.resource,
+                              target.mode,
+                              willSupplyOnCreate.value,
+                              target.mode === 'edit' ? target.document : undefined,
+                          ),
+                          ...(canSupplyOnCreate.value && {
+                              supplyImmediately: willSupplyOnCreate.value,
+                          }),
+                      },
+                      signal,
                   },
-                  signal,
-              }),
+                  write,
+              ),
           )
         : () => undefined;
 

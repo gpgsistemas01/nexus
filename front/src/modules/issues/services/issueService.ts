@@ -1,10 +1,10 @@
+import { requestDocumentWrite } from '../../../shared/http/documentWrite.js';
 import { ResponseContractError } from '../../../shared/clientError.js';
 import { successCodeMessages } from '@nexus/api-success-codes';
 import { apiClient } from '../../../shared/http/apiClient.js';
 import { API_PATHS } from '../../../shared/http/apiPaths.js';
 import { requestPage } from '../../../shared/http/pageRequest.js';
 import { recordParams } from '../../../shared/http/recordParams.js';
-import { confirmMutation } from '../../../shared/http/recordContract.js';
 import { requestExcel } from '../../../shared/http/requestExcel.js';
 import { reportParams } from '../../../shared/report.js';
 import type { ReportScope } from '../../../shared/report.js';
@@ -59,12 +59,15 @@ export const issueService = {
 
         return document;
     },
-    async save(options: {
-        resource: IssueResource;
-        target: IssueWriteTarget;
-        payload: Record<string, unknown>;
-        signal: AbortSignal;
-    }) {
+    async save(
+        options: {
+            resource: IssueResource;
+            target: IssueWriteTarget;
+            payload: Record<string, unknown>;
+            signal: AbortSignal;
+        },
+        write = requestDocumentWrite,
+    ) {
         const { resource, target, payload, signal } = options;
         const isCreating = target.mode === 'create';
         const documentPath = isCreating ? '' : `/${encodeURIComponent(target.document.id)}`;
@@ -74,36 +77,39 @@ export const issueService = {
                 : ['append', 'supply'].includes(target.mode)
                   ? '/details'
                   : '';
-        const response = await apiClient.request(
-            `${API_PATHS.issues[resource]}${documentPath}${section}`,
+        return write(
             {
+                path: `${API_PATHS.issues[resource]}${documentPath}${section}`,
                 method: isCreating || target.mode === 'append' ? 'POST' : 'PATCH',
-                data: payload,
-                signal,
+                payload,
+                successCode:
+                    ISSUE_SUCCESS_CODES[resource === 'wastes' ? 'wastes' : 'goods'][
+                        isCreating ? 'created' : 'updated'
+                    ],
             },
-        );
-        return confirmMutation(
-            response,
-            ISSUE_SUCCESS_CODES[resource === 'wastes' ? 'wastes' : 'goods'][
-                isCreating ? 'created' : 'updated'
-            ],
+            signal,
         );
     },
-    async returnDetail(options: {
-        resource: IssueResource;
-        documentId: string;
-        detailId: string;
-        payload: Record<string, unknown>;
-        signal: AbortSignal;
-    }) {
+    async returnDetail(
+        options: {
+            resource: IssueResource;
+            documentId: string;
+            detailId: string;
+            payload: Record<string, unknown>;
+            signal: AbortSignal;
+        },
+        write = requestDocumentWrite,
+    ) {
         const { resource, documentId, detailId, payload, signal } = options;
-        const response = await apiClient.request(
-            `${API_PATHS.issues[resource]}/${encodeURIComponent(documentId)}/details/${encodeURIComponent(detailId)}/returns`,
-            { method: 'PATCH', data: payload, signal },
-        );
-        return confirmMutation(
-            response,
-            ISSUE_SUCCESS_CODES[resource === 'wastes' ? 'wastes' : 'goods'].updated,
+        return write(
+            {
+                path: `${API_PATHS.issues[resource]}/${encodeURIComponent(documentId)}/details/${encodeURIComponent(detailId)}/returns`,
+                method: 'PATCH',
+                payload,
+                successCode:
+                    ISSUE_SUCCESS_CODES[resource === 'wastes' ? 'wastes' : 'goods'].updated,
+            },
+            signal,
         );
     },
     export(resource: IssueResource, query: IssueQuery, scope: ReportScope, signal: AbortSignal) {
