@@ -235,7 +235,7 @@ it('identifica el capítulo y la línea de una directiva inválida antes de publ
   ).rejects.toMatchObject({ code: 'ENOENT' });
 });
 
-it('ordena el acceso antes de la navegación y los tres cortes de Mermas antes de Agregar stock', async () => {
+it('ordena el acceso antes de la navegación y el alta de Mermas antes de Agregar stock', async () => {
   const root = await manualRoot();
   const profile = { ...DEMO_PROFILES[0]!, mode: 'demo' };
   const manifest = await prepareManual(root, profile, demoSession(profile));
@@ -244,12 +244,7 @@ it('ordena el acceso antes de la navegación y los tres cortes de Mermas antes d
     manifest.images.filter(
       (name: string) => name.startsWith('09') || name === '10-waste-add-stock.png',
     ),
-  ).toEqual([
-    '09-waste-create.png',
-    '09a-waste-measurements.png',
-    '09b-waste-stock.png',
-    '10-waste-add-stock.png',
-  ]);
+  ).toEqual(['09-waste-create.png', '10-waste-add-stock.png']);
 });
 
 it('dos cuentas del mismo env y con igual rol y área reciben manuales y carpetas propios', async () => {

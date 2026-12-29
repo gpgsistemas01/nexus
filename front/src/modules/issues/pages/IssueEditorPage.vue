@@ -17,6 +17,7 @@ import type { ExternalIssueProvider } from '../services/issueExternalDirectorySe
 import ExternalIssueProviderEditorPage from './ExternalIssueProviderEditorPage.vue';
 import type { LookupCreation, LookupItem } from '../../../shared/lookup.js';
 import IssueEditor from '../components/IssueEditor.vue';
+import ManualAdjustmentAction from '../../warehouse/pages/ManualAdjustmentAction.vue';
 import IssueLineEntryPage from './IssueLineEntryPage.vue';
 import IssueReturnPage from './IssueReturnPage.vue';
 
@@ -221,6 +222,16 @@ const openReturnDialog = (line: IssueDetail) => {
         @close="emit('close')"
         @reload="emit('reload')"
     >
+        <template
+            v-if="mode === 'create'"
+            #registration-option
+        >
+            <ManualAdjustmentAction
+                :resource="resource"
+                :is-disabled="editor.isSubmitting.value"
+                @applied="emit('close')"
+            />
+        </template>
         <template #document-actions>
             <div
                 v-if="mode === 'view' && issueDocument && (canEditDocument || canSupplyDocument)"

@@ -507,6 +507,59 @@ it('alta, edición y ajuste comparten la sección Existencias con los campos de 
   expect(inventory(additionSections).fields[0]?.name).toBe('quantity');
 });
 
+it('mermas usa las mismas tres secciones en alta, edición, ajuste y entrada', () => {
+  const origin = { id: ids.material, title: template.name, data: template };
+  const createTarget = { action: 'create' as const };
+  const row = normalizeInventoryRow(waste);
+  const preview = previewWaste(
+    {
+      ...initialInventoryValues(createTarget),
+      coneWeightKg: '0.25',
+      totalWeightKg: '2.75',
+      referenceRollTotalWeightKg: '10.25',
+    },
+    origin,
+  );
+  const sectionsFor = (target: EditorTarget) =>
+    inventorySections('wastes', target, preview, {
+      hasSupplier: true,
+      usesMeasurements: false,
+      template: origin,
+      initialStock: '3',
+    });
+  const states: [EditorTarget, string[]][] = [
+    [createTarget, ['initialQuantity', 'observations']],
+    [{ action: 'edit', row }, ['minStock', 'maxUnitCost', 'isActive']],
+    [{ action: 'stock', row }, ['newStock', 'reasonId', 'observations']],
+    [{ action: 'add-stock', row }, ['quantity', 'observations']],
+  ];
+  for (const [target, editableFields] of states) {
+    const sections = sectionsFor(target);
+    expect(sections.map(({ title }) => title)).toEqual([
+      'Merma y proveedor',
+      'Datos de la merma',
+      'Existencias',
+    ]);
+    const editable = sections[2]!.fields
+      .filter(({ isReadOnly }) => !isReadOnly)
+      .map(({ name }) => name);
+    if (target.action === 'create') {
+      expect(sections[2]!.summary).toEqual([
+        { label: 'Cantidad convertida inicial', value: '75.00' },
+      ]);
+      expect(editable).toEqual([
+        editableFields[0],
+        'minStock',
+        'maxUnitCost',
+        'isActive',
+        editableFields[1],
+      ]);
+    } else {
+      expect(editable).toEqual(editableFields);
+    }
+  }
+});
+
 it.each(['KILOGRAMOS', 'METRO LINEAL'])(
   'la presentación %s fija 1 × 1 sin depender de la unidad seleccionada',
   async (name) => {

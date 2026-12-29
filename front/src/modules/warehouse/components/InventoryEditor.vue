@@ -11,7 +11,6 @@ import type { LookupItem, LookupState } from '../../../shared/lookup.js';
 defineProps<{
     title: string;
     submitLabel?: string;
-    context?: string;
     sections: InventoryFormSection[];
     values: InventoryValues;
     errors: Partial<Record<InventoryField, string>>;
@@ -50,7 +49,6 @@ const emit = defineEmits<{
 <template>
     <EditorDialog
         :title="title"
-        :context="context"
         :is-submitting="isSubmitting"
         :message="message"
         :retain-focus="!isConfirmingDuplicate"
@@ -112,7 +110,8 @@ const emit = defineEmits<{
                 Hay una captura pendiente de confirmar. Recuperar enviará exactamente la captura
                 anterior para comprobar su resultado, sin crear otra operación.
                 <p>
-                    {{ values.name || context }} · Cantidad:
+                    <template v-if="values.name">{{ values.name }} ·</template>
+                    Cantidad:
                     {{ values.quantity || values.initialQuantity }}
                 </p>
             </VAlert>

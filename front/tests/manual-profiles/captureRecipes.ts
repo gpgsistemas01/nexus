@@ -370,19 +370,9 @@ export const captureRecipe = async (
           ['Cantidad inicial', '2'],
         ])
           await dialog.getByLabel(label!, { exact: true }).fill(value!);
-        if (filename.startsWith('09a'))
-          await dialog
-            .getByRole('heading', {
-              name: 'Referencia del rollo completo de origen',
-              exact: true,
-            })
-            .evaluate((element) => element.scrollIntoView({ block: 'start' }));
-        else if (filename.startsWith('09b'))
-          await dialog.getByLabel('Observaciones', { exact: true }).scrollIntoViewIfNeeded();
-        else
-          await dialog
-            .getByRole('heading', { name: 'Material de origen', exact: true })
-            .evaluate((element) => element.scrollIntoView({ block: 'start' }));
+        await dialog
+          .getByRole('heading', { name: 'Merma y proveedor', exact: true })
+          .evaluate((element) => element.scrollIntoView({ block: 'start' }));
       }
     }
   } else if (

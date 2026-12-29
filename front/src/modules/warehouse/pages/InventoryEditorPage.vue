@@ -52,7 +52,7 @@ const sections = computed(() =>
     inventorySections(props.resource, props.target, preview.value, {
         template: editor.selectedTemplate.value,
         article: editor.selectedArticle.value,
-        initialStock: values.newStock,
+        initialStock: props.resource === 'wastes' ? values.initialQuantity : values.newStock,
         presentationName: editor.presentationName.value,
         usesMeasurements: editor.usesMeasurements.value,
         isPerPiece: editor.isPerPiece.value,
@@ -65,10 +65,6 @@ const title = computed(() =>
     inventoryActionTitle(props.resource, props.target.action, props.creationContext),
 );
 const isEditingOffer = props.target.action === 'edit' && props.resource !== 'wastes';
-const context =
-    props.target.row && props.resource === 'wastes'
-        ? `${props.target.row.name} · ${props.target.row.supplierName} · Stock actual: ${props.target.row.currentStock}`
-        : '';
 
 const editArticle = () => {
     if (props.target.action === 'edit' && props.target.row) emit('editArticle', props.target.row);
@@ -83,7 +79,6 @@ const editSupplier = () => {
     <InventoryEditor
         :title="title"
         :submit-label="target.action === 'stock' ? 'Aplicar ajuste' : undefined"
-        :context="context"
         :sections="sections"
         :values="values"
         :errors="errors"

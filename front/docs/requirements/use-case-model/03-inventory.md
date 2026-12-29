@@ -6,7 +6,7 @@ Las relaciones de alta auxiliar se detallan en [Altas desde selectores](09-conte
 Los ajustes y reportes son extensiones opcionales de la consulta. `«extend»` indica
 que se inician desde ella; las asociaciones actor–caso fijan quién puede ejecutarlos.
 El Coordinador de Almacén y el Administrador de Sistemas pueden aplicar ajustes manuales
-desde inventario o mediante la casilla en Compras y Salidas. El reporte se asocia con
+desde inventario o mediante la casilla en **Nueva compra** y **Nueva salida**. El reporte se asocia con
 Personal de almacén y el Administrador hereda esa participación.
 
 El mantenimiento del catálogo de Artículos es una capacidad independiente de las

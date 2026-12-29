@@ -10,6 +10,8 @@ import { chooseOption } from './warehouseFixtures.js';
 const cases = [
   {
     path: '/compras/materiales',
+    newLabel: 'Nueva compra',
+    formTitle: 'Registrar compra',
     resource: 'materials',
     label: 'Material',
     itemName: /Lona/,
@@ -20,6 +22,8 @@ const cases = [
   },
   {
     path: '/salidas/mermas',
+    newLabel: 'Nueva salida',
+    formTitle: 'Registrar salida de merma',
     resource: 'wastes',
     label: 'Merma',
     itemName: /Sobrante de lona/,
@@ -52,11 +56,26 @@ for (const scenario of cases) {
     });
 
     await page.goto(scenario.path);
-    const checkbox = page.getByRole('checkbox', { name: 'Ajuste de inventario', exact: true });
+    await expect(
+      page.getByRole('checkbox', { name: 'Ajuste de inventario', exact: true }),
+    ).toHaveCount(0);
+    await page.getByRole('button', { name: scenario.newLabel, exact: true }).click();
+    const registration = page.getByRole('dialog', { name: scenario.formTitle, exact: true });
+    const observations = registration.getByLabel('Observaciones', { exact: true });
+    await observations.fill('Captura en curso');
+    const checkbox = registration.getByRole('checkbox', {
+      name: 'Ajuste de inventario',
+      exact: true,
+    });
     await expect(checkbox).toBeVisible();
     await expect(checkbox).not.toBeChecked();
-    await checkbox.check();
     const picker = page.getByRole('dialog', { name: 'Ajuste de inventario', exact: true });
+    await checkbox.check();
+    await picker.getByRole('button', { name: 'Cerrar', exact: true }).click();
+    await expect(registration).toBeVisible();
+    await expect(observations).toHaveValue('Captura en curso');
+    await expect(checkbox).not.toBeChecked();
+    await checkbox.check();
     await picker.getByRole('combobox', { name: scenario.label, exact: true }).click();
     await page
       .getByRole('listbox', { name: scenario.label })
@@ -64,11 +83,12 @@ for (const scenario of cases) {
       .click();
 
     const editor = page.getByRole('dialog', { name: /^Ajustar stock/ });
-    await editor.getByRole('spinbutton', { name: 'Nuevo stock', exact: true }).fill('6');
+    const stock = editor.getByRole('region', { name: 'Existencias', exact: true });
+    await stock.getByRole('spinbutton', { name: 'Nuevo stock', exact: true }).fill('6');
     await chooseOption(page, 'Motivo del ajuste', 'Conteo físico', editor);
     await editor.getByRole('button', { name: 'Aplicar ajuste', exact: true }).click();
     await expect(editor).toBeHidden();
-    await expect(checkbox).not.toBeChecked();
+    await expect(registration).toBeHidden();
     expect(adjustments).toEqual([
       expect.objectContaining({
         expectedVersion: scenario.version,
@@ -88,8 +108,10 @@ test('la casilla no se ofrece con los permisos ordinarios de compra', async ({ p
     ),
   );
   await page.goto('/compras/materiales');
-  await expect(page.getByRole('button', { name: 'Nueva compra', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Nueva compra', exact: true }).click();
+  const registration = page.getByRole('dialog', { name: 'Registrar compra', exact: true });
+  await expect(registration).toBeVisible();
   await expect(
-    page.getByRole('checkbox', { name: 'Ajuste de inventario', exact: true }),
+    registration.getByRole('checkbox', { name: 'Ajuste de inventario', exact: true }),
   ).toHaveCount(0);
 });

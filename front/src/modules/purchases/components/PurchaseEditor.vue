@@ -69,6 +69,7 @@ const emit = defineEmits<{
         @close="emit('close')"
         @reload="emit('reload')"
     >
+        <slot name="registration-option" />
         <section aria-label="Encabezado de compra">
             <h3 class="purchase-section-title">Datos de la compra</h3>
             <VRow>

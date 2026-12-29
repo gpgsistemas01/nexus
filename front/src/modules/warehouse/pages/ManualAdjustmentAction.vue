@@ -12,7 +12,8 @@ import { inventoryLabels } from '../inventoryDisplay.js';
 import { inventoryService } from '../services/inventoryService.js';
 import type { InventoryResource, InventoryRow, EditorTarget } from '../inventory.js';
 
-const props = defineProps<{ resource: InventoryResource }>();
+const props = defineProps<{ resource: InventoryResource; isDisabled: boolean }>();
+const emit = defineEmits<{ applied: [] }>();
 const InventoryEditorPage = defineAsyncComponent(() => import('./InventoryEditorPage.vue'));
 const { session, has, onDenied } = usePageAccess();
 const canAdjust = computed(() => has(PERMISSIONS.INVENTORY_ADJUST_STOCK_MANUAL));
@@ -59,6 +60,7 @@ const close = () => {
 
 const saved = () => {
     close();
+    emit('applied');
     void showSuccess('Ajuste de inventario aplicado.');
 };
 </script>
@@ -68,6 +70,7 @@ const saved = () => {
         <VCheckbox
             label="Ajuste de inventario"
             :model-value="isOpen"
+            :disabled="isDisabled"
             density="compact"
             hide-details
             @update:model-value="isOpen = $event === true"
