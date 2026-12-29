@@ -179,7 +179,7 @@ for (const [path, resource, title] of [
       });
       await page.goto(`/compras/${path}`);
       await page.getByRole('button', { name: 'Nueva compra', exact: true }).click();
-      const parent = page.getByRole('dialog', { name: 'Registrar compra', exact: true });
+      const parent = page.getByRole('dialog', { name: `Registrar compra de ${path}`, exact: true });
       await parent.getByLabel('Observaciones', { exact: true }).fill('Compra sin guardar');
       await openCreation(page, parent, 'Proveedor', 'Registrar proveedor', term);
       const supplier = page.getByRole('dialog', { name: 'Registrar proveedor', exact: true });
@@ -265,7 +265,7 @@ for (const path of ['materiales', 'consumibles', 'mermas']) {
     await page.goto(`/salidas/${path}`);
     await page.getByRole('button', { name: 'Nueva salida', exact: true }).click();
     const parent = page.getByRole('dialog', {
-      name: path === 'mermas' ? 'Registrar salida de merma' : 'Registrar salida',
+      name: `Registrar salida de ${path}`,
       exact: true,
     });
     await parent.getByLabel('Observaciones', { exact: true }).fill('Salida sin guardar');
@@ -297,7 +297,7 @@ test('select: permisos y catálogos de consulta no ofrecen altas', async ({ page
   await page.goto('/compras/materiales');
   await page.getByRole('button', { name: 'Nueva compra', exact: true }).click();
   await page
-    .getByRole('dialog', { name: 'Registrar compra', exact: true })
+    .getByRole('dialog', { name: 'Registrar compra de materiales', exact: true })
     .getByRole('combobox', { name: 'Proveedor', exact: true })
     .click();
   await page.getByRole('option', { name: 'Proveedor Central', exact: true }).click();
@@ -310,7 +310,7 @@ test('select: permisos y catálogos de consulta no ofrecen altas', async ({ page
   await page.goto('/salidas/materiales');
   await page.getByRole('button', { name: 'Nueva salida', exact: true }).click();
   await page
-    .getByRole('dialog', { name: 'Registrar salida', exact: true })
+    .getByRole('dialog', { name: 'Registrar salida de materiales', exact: true })
     .getByRole('combobox', { name: 'Cliente', exact: true })
     .fill('Cliente sin permiso');
   await expect(page.getByRole('button', { name: /Registrar cliente/ })).toHaveCount(0);

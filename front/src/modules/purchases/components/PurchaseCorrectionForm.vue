@@ -6,6 +6,7 @@ import RecordEditorDialog from '../../../shared/components/RecordEditorDialog.vu
 
 defineProps<{
     context: string;
+    eyebrow: string;
     presentation: string;
     costIsTotal?: boolean;
     quantityLimit: number;
@@ -28,8 +29,8 @@ const emit = defineEmits<{
 <template>
     <RecordEditorDialog
         title="Corregir detalle de compra"
-        eyebrow="COMPRAS"
-        :context="`Material a corregir: ${context}`"
+        :eyebrow="eyebrow"
+        :context="context"
         :message="message"
         :is-submitting="isSubmitting"
         :retain-focus="!isSubmitting"

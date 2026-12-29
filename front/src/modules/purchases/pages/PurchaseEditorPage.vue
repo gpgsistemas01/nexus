@@ -4,6 +4,7 @@ import { VBtn } from 'vuetify/components/VBtn';
 import { PERMISSIONS } from '@nexus/permissions';
 import { usePageAccess } from '../../../app/composables/usePageAccess.js';
 import { usePurchaseEditor } from '../composables/usePurchaseEditor.js';
+import { PURCHASE_CONFIG } from '../purchaseConfig.js';
 import PurchaseEditor from '../components/PurchaseEditor.vue';
 import ManualAdjustmentAction from '../../warehouse/pages/ManualAdjustmentAction.vue';
 import PurchaseLineEntryPage from './PurchaseLineEntryPage.vue';
@@ -59,15 +60,18 @@ const canCreateItem = computed(
         has(PERMISSIONS.PRESENTATIONS_READ) &&
         has(PERMISSIONS.UNIT_MEASURES_READ),
 );
+const purchase = PURCHASE_CONFIG[props.resource];
+const entityLabel = `compra de ${purchase.label.toLowerCase()}`;
 const title = document
-    ? `${props.target.action === 'edit' ? 'Editar' : 'Consultar'} compra - Folio ${document.referenceNumber}`
-    : 'Registrar compra';
+    ? `${props.target.action === 'edit' ? 'Editar' : 'Consultar'} ${entityLabel} - Folio ${document.referenceNumber}`
+    : `Registrar ${entityLabel}`;
 </script>
 
 <template>
     <PurchaseEditor
         :show-sku="has(PERMISSIONS.MATERIAL_CATALOGS_MANAGE)"
         :title="title"
+        :item-label="purchase.item"
         :values="values"
         :errors="errors"
         :message="message"

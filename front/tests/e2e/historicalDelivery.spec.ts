@@ -272,7 +272,7 @@ test('la devolución de una entrega histórica exige declarar la entrada física
   ).toHaveCount(0);
   await expect(
     page
-      .getByRole('dialog', { name: /^Consultar salida - Folio SAL-001$/ })
+      .getByRole('dialog', { name: /^Consultar salida de materiales - Folio SAL-001$/ })
       .getByText('Regularizada por entrega histórica', { exact: true }),
   ).toBeVisible();
   const totals = page.getByRole('dialog').getByLabel('Totales de salida');

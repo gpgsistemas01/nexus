@@ -11,7 +11,7 @@ const cases = [
   {
     path: '/compras/materiales',
     newLabel: 'Nueva compra',
-    formTitle: 'Registrar compra',
+    formTitle: 'Registrar compra de materiales',
     resource: 'materials',
     label: 'Material',
     itemName: /Lona/,
@@ -23,7 +23,7 @@ const cases = [
   {
     path: '/salidas/mermas',
     newLabel: 'Nueva salida',
-    formTitle: 'Registrar salida de merma',
+    formTitle: 'Registrar salida de mermas',
     resource: 'wastes',
     label: 'Merma',
     itemName: /Sobrante de lona/,
@@ -109,7 +109,10 @@ test('la casilla no se ofrece con los permisos ordinarios de compra', async ({ p
   );
   await page.goto('/compras/materiales');
   await page.getByRole('button', { name: 'Nueva compra', exact: true }).click();
-  const registration = page.getByRole('dialog', { name: 'Registrar compra', exact: true });
+  const registration = page.getByRole('dialog', {
+    name: 'Registrar compra de materiales',
+    exact: true,
+  });
   await expect(registration).toBeVisible();
   await expect(
     registration.getByRole('checkbox', { name: 'Ajuste de inventario', exact: true }),

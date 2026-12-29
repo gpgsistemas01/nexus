@@ -33,7 +33,8 @@ Capture el saldo contado en **Nuevo stock**, seleccione el motivo y pulse
 
 Use **Salidas** para solicitar y registrar entregas.
 
-1. Abra **Salidas**, elija el tipo de inventario y pulse **Nueva salida**.
+1. Abra **Salidas**, elija **Materiales**, **Consumibles** o **Mermas** y pulse
+   **Nueva salida**. El título del formulario indica el tipo seleccionado.
 2. Elija cliente, asesor y área. Para una solicitud interna, elija a la persona en
    **Solicitante**.
 3. Capture proyecto, fecha y observaciones. En **GPG INTERNO**, revise el área y el

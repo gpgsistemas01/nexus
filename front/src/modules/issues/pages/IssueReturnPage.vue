@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useIssueReturn } from '../composables/useIssueReturn.js';
+import { ISSUE_CONFIG } from '../issueConfig.js';
 import type { IssueResource, IssueDocument, IssueDetail } from '../issue.js';
 import type { MutationConfirmation } from '../../../shared/http/recordContract.js';
 import IssueReturnForm from '../components/IssueReturnForm.vue';
@@ -23,6 +24,7 @@ const form = useIssueReturn({
 
 <template>
     <IssueReturnForm
+        :eyebrow="ISSUE_CONFIG[resource].title"
         :context="
             [`Folio ${document.referenceNumber}`, detail.name, detail.supplierName]
                 .filter(Boolean)

@@ -16,6 +16,7 @@ import type { PurchaseDetail } from '../purchase.js';
 
 const props = defineProps<{
     rows: PurchaseDetail[];
+    itemLabel: string;
     showSku: boolean;
     canChange: boolean;
     canRemove: boolean;
@@ -33,7 +34,7 @@ const headers = computed<DataTableHeader<PurchaseDetail>[]>(() => [
     ...(slots.entry && props.showSku
         ? [{ title: 'SKU / Código', key: 'sku', align: 'start' as const }]
         : []),
-    { title: 'Material', key: 'name', align: 'start' as const, nowrap: true, fixed: 'start' },
+    { title: props.itemLabel, key: 'name', align: 'start' as const, nowrap: true, fixed: 'start' },
     {
         title: 'Medidas',
         children: [

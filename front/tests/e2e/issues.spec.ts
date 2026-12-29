@@ -27,7 +27,7 @@ test('salidas: buscar un cliente sin acentos ofrece el registro existente', asyn
   });
   await page.goto('/salidas/materiales');
   await page.getByRole('button', { name: 'Nueva salida', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Registrar salida', exact: true });
+  const dialog = page.getByRole('dialog', { name: 'Registrar salida de materiales', exact: true });
   const client = dialog.getByRole('combobox', { name: 'Cliente', exact: true });
   await client.fill('Jose  Garcia');
   const existing = page.getByRole('option', { name: 'José García', exact: true });
@@ -76,7 +76,7 @@ test('salidas: seleccionar un coordinador de GPG INTERNO completa área y proyec
   });
   await page.goto('/salidas/materiales');
   await page.getByRole('button', { name: 'Nueva salida', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Registrar salida', exact: true });
+  const dialog = page.getByRole('dialog', { name: 'Registrar salida de materiales', exact: true });
   await chooseOption(page, 'Cliente', 'GPG INTERNO', dialog);
   await chooseOption(page, 'Asesor', personData.fullName, dialog);
   await expect(dialog.getByRole('combobox', { name: 'Área', exact: true })).toHaveValue('ROUTER');
@@ -118,7 +118,10 @@ for (const isWarehouse of [true, false]) {
     );
     await page.goto('/salidas/materiales');
     await page.getByRole('button', { name: 'Nueva salida', exact: true }).click();
-    const dialog = page.getByRole('dialog', { name: 'Registrar salida', exact: true });
+    const dialog = page.getByRole('dialog', {
+      name: 'Registrar salida de materiales',
+      exact: true,
+    });
     const item = dialog.getByRole('combobox', { name: 'Material', exact: true });
     const chooseMaterial = async (name: string) => {
       await item.click();
@@ -184,7 +187,7 @@ test('salidas: muestra fichas en móvil y tabla desplazable desde 600 px', async
   await expect(listCard.getByRole('button')).toHaveCount(1);
   await listCard.getByRole('button', { name: 'Consultar salida', exact: true }).click();
   const dialog = page.getByRole('dialog', {
-    name: 'Consultar salida - Folio SAL-001',
+    name: 'Consultar salida de materiales - Folio SAL-001',
     exact: true,
   });
   const detailCards = dialog.locator('.responsive-table-cards');
@@ -252,7 +255,7 @@ test('salidas: mantiene accesibles los inputs en fichas móviles y tabla desde 6
   await openIssueMode(page, 'Surtir salida');
 
   const dialog = page.getByRole('dialog', {
-    name: /^Surtir salida - Folio SAL-001$/,
+    name: /^Surtir salida de materiales - Folio SAL-001$/,
   });
   const details = dialog.locator('.responsive-table-cards');
   await expect(details).toBeVisible();
@@ -370,7 +373,7 @@ test('salidas: recupera una devolución total después de perder la respuesta y 
 
   await page.goto('/salidas/materiales');
   await page.getByRole('button', { name: 'Consultar salida', exact: true }).click();
-  const main = page.getByRole('dialog', { name: 'Consultar salida - Folio SAL-001' });
+  const main = page.getByRole('dialog', { name: 'Consultar salida de materiales - Folio SAL-001' });
   await main.getByRole('button', { name: 'Devolver detalle de salida', exact: true }).click();
   const modal = page.getByRole('dialog', { name: 'Devolver detalle de salida', exact: true });
   await modal.getByLabel('Cantidad a devolver', { exact: true }).fill('2');
@@ -475,7 +478,7 @@ for (const [path, resource, title, label] of [
     await expect(page.getByRole('combobox', { name: 'Área', exact: true })).toBeDisabled();
     await page.getByRole('button', { name: 'Nueva salida', exact: true }).click();
     const dialog = page.getByRole('dialog', {
-      name: resource === 'wastes' ? 'Registrar salida de merma' : 'Registrar salida',
+      name: `Registrar salida de ${path}`,
       exact: true,
     });
     await expect(dialog.locator('[aria-invalid="true"]')).toHaveCount(0);
@@ -533,6 +536,7 @@ for (const [path, resource, title, label] of [
     await dialog.getByRole('spinbutton', { name: /^Cantidad de proyecto:/ }).fill('80.5');
     await expect(dialog.getByRole('columnheader', { name: 'Salida', exact: true })).toBeVisible();
     await expect(dialog.getByRole('columnheader')).toHaveText([
+      ...(resource === 'wastes' ? [] : ['SKU / Código']),
       label,
       'Medidas',
       'Presentación',
@@ -572,7 +576,7 @@ for (const [path, resource, title, label] of [
         : [
             {
               materialId: ids.material,
-              supplierId: ids.supplier,
+              ...(resource === 'materials' && { supplierId: ids.supplier }),
               quantity: 2,
               ...(!savePending && { projectConvertedQuantity: 80.5 }),
             },
@@ -653,7 +657,7 @@ for (const [path, resource, label] of [
     await page.goto(`/salidas/${path}`);
     await openIssueMode(page, 'Surtir salida');
     const dialog = page.getByRole('dialog', {
-      name: /^Surtir salida( de merma)? - Folio SAL-001$/,
+      name: `Surtir salida de ${path} - Folio SAL-001`,
     });
     await expect(
       dialog.locator('.v-table__wrapper').getByText('Completamente surtido', { exact: true }),
@@ -691,7 +695,7 @@ for (const [path, label] of [
       for (const [quantity, expected] of deliveries) {
         await openIssueMode(page, 'Surtir salida');
         const dialog = page.getByRole('dialog', {
-          name: /^Surtir salida( de merma)? - Folio SAL-001$/,
+          name: `Surtir salida de ${path} - Folio SAL-001`,
         });
         await expect(dialog.getByRole('columnheader').first()).toHaveCSS('position', 'sticky');
         await expect(dialog.locator('tbody tr').first().locator('td').first()).toHaveCSS(
@@ -1025,7 +1029,7 @@ test(
       });
     });
     await openIssueMode(page, 'Editar');
-    const editDialog = page.getByRole('dialog', { name: /^Editar salida - Folio/ });
+    const editDialog = page.getByRole('dialog', { name: /^Editar salida de materiales - Folio/ });
     const editArea = editDialog.getByRole('combobox', { name: 'Área', exact: true });
     await expect(editArea).toHaveValue('IMPRESIÓN');
     await expect(editArea).toBeDisabled();
@@ -1207,7 +1211,7 @@ test('salidas: registra y selecciona un proveedor externo desde el catálogo vac
 
   await page.goto('/salidas/materiales');
   await page.getByRole('button', { name: 'Nueva salida', exact: true }).click();
-  const issue = page.getByRole('dialog', { name: 'Registrar salida', exact: true });
+  const issue = page.getByRole('dialog', { name: 'Registrar salida de materiales', exact: true });
   const observations = issue.getByLabel('Observaciones', { exact: true });
   await observations.fill('Entregar a taller');
   await chooseRequesterType(page, issue, 'Proveedor externo');
@@ -1320,7 +1324,7 @@ test('salidas: filtros aplicados y Excel; modal usable en móvil', async ({ page
   expect(reports[0]!.searchParams.has('length')).toBe(false);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole('button', { name: 'Nueva salida', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Registrar salida de merma', exact: true });
+  const dialog = page.getByRole('dialog', { name: 'Registrar salida de mermas', exact: true });
   await expect(dialog.getByRole('button', { name: 'Guardar', exact: true })).toBeVisible();
   await page.screenshot({
     path: test.info().outputPath('issues-mobile.png'),

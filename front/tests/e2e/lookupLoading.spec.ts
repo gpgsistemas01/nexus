@@ -23,7 +23,7 @@ test('opciones: espera a abrir, recupera el error y reutiliza resultados sin per
   });
   await page.goto('/compras/materiales');
   await page.getByRole('button', { name: 'Nueva compra', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Registrar compra', exact: true });
+  const dialog = page.getByRole('dialog', { name: 'Registrar compra de materiales', exact: true });
   await expect(dialog).toBeVisible();
   expect(supplierReads).toBe(0);
   expect(personReads).toBe(0);

@@ -11,6 +11,7 @@ import type { IssueReturnSource } from '../composables/useIssueReturn.js';
 
 defineProps<{
     context: string;
+    eyebrow: string;
     presentation: string;
     supplied: number;
     returned: number;
@@ -49,7 +50,7 @@ const sourceTitle = ({ id, date, quantity }: IssueReturnSource) => {
 <template>
     <RecordEditorDialog
         title="Devolver detalle de salida"
-        eyebrow="SALIDAS"
+        :eyebrow="eyebrow"
         :context="context"
         :message="message"
         :is-submitting="isSubmitting"

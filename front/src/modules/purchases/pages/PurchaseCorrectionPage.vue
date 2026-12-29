@@ -2,6 +2,7 @@
 import { usePageAccess } from '../../../app/composables/usePageAccess.js';
 import { usePurchaseCorrection } from '../composables/usePurchaseCorrection.js';
 import PurchaseCorrectionForm from '../components/PurchaseCorrectionForm.vue';
+import { PURCHASE_CONFIG } from '../purchaseConfig.js';
 import type { PurchaseResource, PurchaseDetail, PurchaseDocument } from '../purchase.js';
 import type { MutationConfirmation } from '../../../shared/http/recordContract.js';
 
@@ -22,7 +23,8 @@ const { values, errors, message, isSubmitting, isConflicted } = editor;
 
 <template>
     <PurchaseCorrectionForm
-        :context="detail.name"
+        :eyebrow="PURCHASE_CONFIG[resource].title"
+        :context="`${PURCHASE_CONFIG[resource].item} a corregir: ${detail.name}`"
         :presentation="detail.presentation"
         :cost-is-total="detail.costIsTotal"
         :quantity-limit="Number(detail.quantity)"
