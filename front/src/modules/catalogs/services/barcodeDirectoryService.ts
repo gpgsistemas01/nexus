@@ -6,6 +6,12 @@ import { isRecord } from '../../../shared/utils/isRecord.js';
 const invalidDirectory = () =>
     new ResponseContractError('El servidor devolvió un directorio de códigos incompleto.');
 
+const isInventorySku = (value: unknown, isArticle: boolean): value is string =>
+    typeof value === 'string' &&
+    (isArticle ? /^NX-ART-[A-Z0-9]+(?:-[A-Z0-9]+)*$/ : /^NX-INV-[A-Z0-9]+(?:-[A-Z0-9]+)*$/).test(
+        value,
+    );
+
 const readMeasure = (value: unknown) => {
     if (value === null) return null;
 
@@ -26,17 +32,12 @@ export const requestBarcodeDirectory = async (params: string, signal: AbortSigna
             !isRecord(row) ||
             typeof row.id !== 'string' ||
             typeof row.generatedSku !== 'string' ||
-            typeof row.sku !== 'string' ||
+            !isInventorySku(row.sku, row.supplier === null) ||
             typeof row.name !== 'string' ||
             typeof row.presentation !== 'string' ||
             typeof row.unitSymbol !== 'string' ||
             (row.supplier !== null && typeof row.supplier !== 'string') ||
-            (row.type !== 'MATERIAL' && row.type !== 'CONSUMABLE') ||
-            !(
-                row.supplier === null
-                    ? /^NX-ART-[A-Z0-9]+(?:-[A-Z0-9]+)*$/
-                    : /^NX-INV-[A-Z0-9]+(?:-[A-Z0-9]+)*$/
-            ).test(row.sku)
+            (row.type !== 'MATERIAL' && row.type !== 'CONSUMABLE')
         )
             throw invalidDirectory();
 
@@ -55,11 +56,16 @@ export const requestBarcodeDirectory = async (params: string, signal: AbortSigna
     });
 };
 
-export const saveInventorySku = (
+export const saveInventorySku = async (
     id: string,
     data: { scope: 'articles' | 'offers'; expectedSku: string; suffix: string },
-) =>
-    apiClient.request<{ sku: string }>(
+) => {
+    const result = await apiClient.request<unknown>(
         `${API_PATHS.catalogs}/materials/barcode-directory/${encodeURIComponent(id)}`,
         { method: 'PATCH', data },
     );
+    if (!isRecord(result) || !isInventorySku(result.sku, data.scope === 'articles'))
+        throw new ResponseContractError('No se pudo confirmar el SKU. Consulta el código vigente.');
+
+    return result.sku;
+};

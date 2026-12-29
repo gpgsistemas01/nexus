@@ -2456,8 +2456,8 @@
             "id": { "type": "string", "format": "uuid" },
             "name": { "type": "string" },
             "type": { "enum": ["MATERIAL", "CONSUMABLE"] },
-            "internalSku": { "type": "string" },
-            "sku": { "type": ["string", "null"] },
+            "internalSku": { "type": "string", "description": "SKU interno del artículo, generado por PostgreSQL al darlo de alta." },
+            "sku": { "type": ["string", "null"], "description": "Código histórico para búsqueda de códigos externos, almacenado en legacyBarcode." },
             "presentation": { "type": "object" },
             "unitMeasure": { "type": "object" },
             "supplierMaterials": {
@@ -2494,6 +2494,8 @@
             "type": "string",
             "format": "uuid"
           },
+          "internalSku": { "type": "string" },
+          "skuOverrides": { "type": "array", "items": { "type": "object" } },
           "version": {
             "type": "integer"
           },
@@ -2547,7 +2549,7 @@
       "material"
     ],
     "additionalProperties": false,
-    "description": "Identidad de catálogo, sin oferta, stock ni proveedor."
+    "description": "Identidad de catálogo, sin oferta, stock ni proveedor. El alta desde Compras devuelve el SKU generado y su personalización vigente, si existe."
   },
   "MaterialCatalogList": {
     "type": "object",

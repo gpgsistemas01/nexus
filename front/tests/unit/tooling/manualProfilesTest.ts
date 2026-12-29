@@ -165,12 +165,13 @@ it.each(DEMO_PROFILES)(
     ).join('\n');
     const isAdmin = profile.id === 'sistemas-admin';
     const isWarehouse = profile.departmentKey === 'warehouse_and_supply';
-    expect(content.includes('**Ajustar stock**')).toBe(isAdmin);
+    const canAdjust = isAdmin || profile.id === 'almacen-coordinador';
+    expect(content.includes('**Ajustar stock**')).toBe(canAdjust);
     expect(content.includes('**Cambiar contraseña**')).toBe(isAdmin);
     expect(content.includes('**Usuarios**')).toBe(isAdmin);
     expect(content.includes('**Exportar Excel**')).toBe(isAdmin || isWarehouse);
     expect(content.includes('**Descargar Excel**')).toBe(isAdmin || isWarehouse);
-    expect(manifest.images.includes('05-material-stock.png')).toBe(isAdmin);
+    expect(manifest.images.includes('05-material-stock.png')).toBe(canAdjust);
     expect(manifest.images.includes('15-user-password.png')).toBe(isAdmin);
     expect(manifest.images.includes('27-report.png')).toBe(isAdmin || isWarehouse);
     expect(manifest.images).not.toContain('20a-purchase-mixed.png');
@@ -449,7 +450,7 @@ it.each(
   },
 );
 
-it('Almacén conserva surtido y devolución, mientras sólo administración recibe ajustes y usuarios', async () => {
+it('Almacén conserva surtido y devolución con permisos separados para ajustes y usuarios', async () => {
   const warehouse = demoSession(DEMO_PROFILES.find(({ id }) => id === 'almacen-auxiliar')!);
   const admin = demoSession(DEMO_PROFILES[0]!);
   const issues = await readFile(path.resolve('docs/user-manual/12-issues.md'), 'utf8');
@@ -471,7 +472,11 @@ it('Almacén conserva surtido y devolución, mientras sólo administración reci
   );
   expect(filterManualContent(glossary, warehouse.permissions)).not.toContain('el saldo queda en 3');
   expect(filterManualContent(glossary, admin.permissions)).toContain('el saldo queda en 3');
-  expect(warehouse.permissions).not.toContain('materials:adjust-stock');
+  const coordinator = demoSession(DEMO_PROFILES.find(({ id }) => id === 'almacen-coordinador')!);
+  expect(warehouse.permissions).not.toContain('inventory:adjust-stock-manual');
+  expect(coordinator.permissions).toContain('inventory:adjust-stock-manual');
+  expect(coordinator.permissions).not.toContain('materials:adjust-stock');
+  expect(admin.permissions).toContain('inventory:adjust-stock-manual');
   expect(selectedChapters(warehouse.permissions).map(({ file }) => file)).not.toContain(
     '08-users.md',
   );

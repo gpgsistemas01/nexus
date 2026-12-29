@@ -661,7 +661,12 @@ const renderDataDictionaryModel = (name, model) => {
     const fields = model.fields.map((field) => {
         const defaultValue = getAttributeCall(field.attributes, '@default');
         const databaseType = field.attributes.match(/@db\.\w+(?:\([^)]*\))?/)?.[0] ?? '';
-        const rules = [databaseType, field.attributes.includes('@updatedAt') ? '@updatedAt' : ''].filter(Boolean).join(' ');
+        const columnMapping = getAttributeCall(field.attributes, '@map');
+        const rules = [
+            databaseType,
+            columnMapping && `@map(${columnMapping})`,
+            field.attributes.includes('@updatedAt') ? '@updatedAt' : ''
+        ].filter(Boolean).join(' ');
         return `| \`${field.name}\` | \`${field.type}${field.modifier}\` | ${field.modifier === '?' ? 'No' : 'Sí'} | ${field.keys || '—'} | ${markdownValue(defaultValue)} | ${markdownValue(rules)} |`;
     });
     const relations = model.relations.length

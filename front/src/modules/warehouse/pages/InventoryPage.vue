@@ -44,6 +44,7 @@ const inventory = useInventory(props.resource, session.user.value!, () => {
 const {
     config,
     permissions,
+    canImportAdjust,
     query,
     rows,
     total,
@@ -224,7 +225,7 @@ onMounted(() => {
             <VBtn
                 v-if="
                     permissions.canRead &&
-                    ((permissions.canWrite && permissions.canReadCosts) || permissions.canAdjust)
+                    ((permissions.canWrite && permissions.canReadCosts) || canImportAdjust)
                 "
                 variant="outlined"
                 @click="isImportOpen = true"
@@ -339,7 +340,7 @@ onMounted(() => {
         :user-id="session.user.value!.id"
         :can-read-suppliers="session.user.value!.permissions.includes(PERMISSIONS.SUPPLIERS_READ)"
         :can-edit-data="permissions.canWrite && permissions.canReadCosts"
-        :can-adjust="permissions.canAdjust"
+        :can-adjust="canImportAdjust"
         :initial-supplier-id="query.supplierId"
         :initial-search="query.search"
         @close="isImportOpen = false"

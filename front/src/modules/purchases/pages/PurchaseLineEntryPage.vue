@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
+import { computed, defineAsyncComponent, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { VBtn } from 'vuetify/components/VBtn';
 import { PERMISSIONS } from '@nexus/permissions';
 import { usePurchaseLineEntry } from '../composables/usePurchaseLineEntry.js';
@@ -24,6 +24,9 @@ const props = defineProps<{
     canCreate: boolean;
 }>();
 const emit = defineEmits<{ add: [line: PurchaseDetail]; create: [request: ItemCreation] }>();
+const BarcodeDirectoryDialog = defineAsyncComponent(
+    () => import('../../catalogs/pages/BarcodeDirectoryDialog.vue'),
+);
 const form = useTemplateRef<InstanceType<typeof PurchaseLineEntryForm>>('form');
 const scanner = useTemplateRef<InstanceType<typeof BarcodeLookup>>('scanner');
 const line = usePurchaseLineEntry({
@@ -45,6 +48,15 @@ const { values, errors, items, item } = line;
 
 const { has, onDenied } = usePageAccess();
 const codeToLink = ref('');
+const editingSku = ref(false);
+const canEditSku = computed(
+    () =>
+        props.canRead &&
+        !props.isDisabled &&
+        !!item.value &&
+        props.columns.includes('sku') &&
+        has(PERMISSIONS.MATERIAL_CATALOGS_MANAGE),
+);
 const canLinkCode = computed(
     () =>
         props.canRead &&
@@ -85,6 +97,27 @@ const update = (...args: Parameters<typeof line.update>) => {
     if (args[0] === 'materialId') scan.fromName();
 
     line.update(...args);
+};
+
+const requestArticle = (search: string) => {
+    emit('create', {
+        supplier: props.supplier,
+        search,
+        onCreated: (created) => {
+            if (!created.isDisabled) scan.fromName();
+
+            line.selectCreatedItem(created);
+            if (!created.isDisabled && values.materialId === created.id)
+                void nextTick(() => form.value?.focusQuantity());
+        },
+    });
+};
+
+const applyEditedSku = (id: string, sku: string) => {
+    if (item.value?.id === id) {
+        scan.choose(item.value, sku);
+        void items.refresh('');
+    }
 };
 
 const linkableCode = computed(() =>
@@ -130,7 +163,7 @@ const closeCodeDialog = () => {
         @more="items.loadMore"
         @retry="items.retry"
         @add="line.add"
-        @create="emit('create', { supplier, search: $event, onCreated: line.selectCreatedItem })"
+        @create="requestArticle"
     >
         <template #sku>
             <BarcodeLookup
@@ -163,8 +196,26 @@ const closeCodeDialog = () => {
             >
                 Vincular código
             </VBtn>
+            <VBtn
+                v-if="canEditSku"
+                type="button"
+                size="small"
+                variant="text"
+                @click="editingSku = true"
+            >
+                Editar SKU
+            </VBtn>
         </template>
     </PurchaseLineEntryForm>
+    <BarcodeDirectoryDialog
+        v-if="editingSku && canEditSku && item"
+        :article="{ id: item.id, name: item.title }"
+        :initial-type="resource === 'materials' ? 'MATERIAL' : 'CONSUMABLE'"
+        initial-search=""
+        article-only
+        @sku-saved="applyEditedSku"
+        @close="editingSku = false"
+    />
     <SupplierBarcodeDialog
         v-if="codeToLink && canLinkCode"
         :code="codeToLink"

@@ -496,6 +496,7 @@
   "/api/warehouse/materials/{id}/stock": {
     "patch": {
       "operationId": "patchWarehouseMaterialsIdStock",
+      "description": "Aplica el saldo contado y registra el ajuste y su movimiento. Requiere inventory:adjust-stock-manual, asignado al Coordinador de Almacén y al Administrador de Sistemas.",
       "security": [
         {
           "cookieAuth": []
@@ -829,6 +830,7 @@
   "/api/warehouse/wastes/{id}/stock": {
     "patch": {
       "operationId": "patchWarehouseWastesIdStock",
+      "description": "Aplica el saldo contado y registra el ajuste y su movimiento. Requiere inventory:adjust-stock-manual, asignado al Coordinador de Almacén y al Administrador de Sistemas.",
       "security": [
         {
           "cookieAuth": []
@@ -4057,6 +4059,7 @@
   "/api/warehouse/consumables/{id}/stock": {
     "patch": {
       "operationId": "patchWarehouseConsumablesIdStock",
+      "description": "Aplica el saldo contado y registra el ajuste y su movimiento. Requiere inventory:adjust-stock-manual, asignado al Coordinador de Almacén y al Administrador de Sistemas.",
       "security": [
         {
           "cookieAuth": []

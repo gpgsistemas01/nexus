@@ -239,6 +239,7 @@ Required<CatalogValues>
 | `initialType` | `initialType: ArticleFilters['type'];` |
 | `initialSearch` | `initialSearch: string;` |
 | `article` | `article?: Pick<CatalogEntry, 'id' \| 'name'>;` |
+| `articleOnly` | `articleOnly?: boolean;` |
 
 | Relación | Destino | Origen de la referencia |
 | --- | --- | --- |
@@ -247,11 +248,12 @@ Required<CatalogValues>
 
 ## BarcodeDirectoryDialog.defineEmits
 
-**Fuente:** [src/modules/catalogs/pages/BarcodeDirectoryDialog.vue](../../../../../src/modules/catalogs/pages/BarcodeDirectoryDialog.vue) · línea 28, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/catalogs/pages/BarcodeDirectoryDialog.vue](../../../../../src/modules/catalogs/pages/BarcodeDirectoryDialog.vue) · línea 29, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
-| `close` | `close: []` |
+| `close` | `close: [];` |
+| `skuSaved` | `skuSaved: [id: string, sku: string]` |
 
 ## CatalogEditorPage.defineProps
 

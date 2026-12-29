@@ -56,8 +56,13 @@ historial es de consulta; no modifica existencias.
 **Sin verificar** indica que el historial disponible no permite recuperar el
 costo del movimiento. Un guion indica que la operación no tiene valoración.
 
-Revise fecha, orden y artículo: puede haber movimientos posteriores al saldo
-mostrado. Compare movimientos del mismo artículo y proveedor.
+Lea **Tipo** y **Folio** juntos. Una recepción aparece como **Entrada** con el
+folio de compra. Un surtido aparece como **Salida** con el folio de la solicitud.
+**Ajuste** puede corresponder a un conteo (folio **AJU** o **AME**) o a una corrección
+o cancelación vinculada a una compra.
+
+Compare movimientos del mismo artículo y proveedor. Revise la fecha y el orden
+para identificar movimientos posteriores al saldo que consulta.
 
 ## Investigar una diferencia
 

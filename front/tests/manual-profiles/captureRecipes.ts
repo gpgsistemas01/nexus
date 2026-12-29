@@ -126,7 +126,7 @@ export const verifyInventoryAccess = async (page: Page, user: SessionUser) => {
         exact: true,
       }),
     ).toHaveCount(0);
-  if (!user.permissions.includes(P.MATERIALS_ADJUST_STOCK))
+  if (!user.permissions.includes(P.INVENTORY_ADJUST_STOCK_MANUAL))
     await expect(page.getByRole('button', { name: 'Ajustar stock', exact: true })).toHaveCount(0);
 };
 

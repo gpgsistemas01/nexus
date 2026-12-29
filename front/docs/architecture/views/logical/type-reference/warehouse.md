@@ -11,6 +11,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 | Miembro | Firma completa |
 | --- | --- |
 | `title` | `title: string;` |
+| `submitLabel` | `submitLabel?: string;` |
 | `context` | `context?: string;` |
 | `sections` | `sections: InventoryFormSection[];` |
 | `values` | `values: InventoryValues;` |
@@ -42,7 +43,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## InventoryEditor.defineEmits
 
-**Fuente:** [src/modules/warehouse/components/InventoryEditor.vue](../../../../../src/modules/warehouse/components/InventoryEditor.vue) · línea 33, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/warehouse/components/InventoryEditor.vue](../../../../../src/modules/warehouse/components/InventoryEditor.vue) · línea 34, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -725,6 +726,18 @@ string | number | boolean | null
 | --- | --- | --- |
 | dependency | [LookupCreation](../../../../../src/shared/lookup.ts) | `createSupplier` |
 | dependency | [LookupCreation](../../../../../src/shared/lookup.ts) | `createArticle` |
+
+## ManualAdjustmentAction.defineProps
+
+**Fuente:** [src/modules/warehouse/pages/ManualAdjustmentAction.vue](../../../../../src/modules/warehouse/pages/ManualAdjustmentAction.vue) · línea 15, columna 27. **Declaración:** SFC contract.
+
+| Miembro | Firma completa |
+| --- | --- |
+| `resource` | `resource: InventoryResource` |
+
+| Relación | Destino | Origen de la referencia |
+| --- | --- | --- |
+| dependency | [InventoryResource](../../../../../src/modules/warehouse/inventory.ts) | `resource` |
 
 ## InventoryLookupRequest
 

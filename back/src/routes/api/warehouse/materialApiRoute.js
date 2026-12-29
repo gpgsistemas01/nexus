@@ -57,7 +57,7 @@ router.patch(
     verifyApiTokenRequired,
     materialStockValidation,
     validate,
-    authorizeUserApi(PERMISSIONS.MATERIALS_ADJUST_STOCK),
+    authorizeUserApi(PERMISSIONS.INVENTORY_ADJUST_STOCK_MANUAL),
     editMaterialStock
 );
 

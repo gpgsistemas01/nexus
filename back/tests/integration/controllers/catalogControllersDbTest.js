@@ -409,6 +409,11 @@ describe('catalog controllers database integration', () => {
     const input = { name: `IT Catalog Material ${type} ${testSuffix}`, type, presentationId: presentation.id, unitMeasureId: unit.id, base: type === 'MATERIAL' ? 2 : null, height: type === 'MATERIAL' ? 3 : null, minStock: 0, supplierId: 'ignored', newStock: 999, currentStock: 999, maxUnitCost: 999 };
     const created = await request(app).post('/managed/materials').send(input).expect(201);
     const id = created.body.data.id;
+    const savedSku = created.body.data.internalSku;
+    expect(savedSku).toMatch(/^NX-ART-\d{6,}$/);
+    const directory = await request(app).get('/managed/materials/barcode-directory')
+      .query({ scope: 'articles', articleId: id }).expect(200);
+    expect(directory.body.data).toMatchObject([{ id, sku: savedSku, generatedSku: savedSku }]);
     await request(app).put(`/managed/presentations/${presentation.id}`)
       .send({ name: 'Nueva presentación', isActive: true, expectedVersion: presentation.version }).expect(409)
       .expect(response => expect(response.body.code).toBe('CATALOG_MEASUREMENT_IN_USE'));

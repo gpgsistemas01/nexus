@@ -22,7 +22,8 @@ por proveedor.
 1. Busque el nombre antes de registrar. Pulse **Nuevo artículo**.
 2. Capture **Nombre**, seleccione **Tipo**, **Presentación** y **Unidad de medida**.
 3. Deje **Base** y **Altura** vacías cuando no apliquen, o capture ambas. KILOGRAMOS y METRO LINEAL fijan `1 × 1` y ocultan estas entradas durante el alta.
-4. Pulse **Guardar**. El alta no crea proveedor, existencia ni movimiento.
+4. Pulse **Guardar**. Nexus asigna el SKU interno. Consúltelo en **Códigos internos**
+   desde la ficha del artículo. El alta no crea proveedor, existencia ni movimiento.
 5. Para cambiar la ficha, pulse **Editar registro**. Revise los campos habilitados y pulse **Actualizar**.
 
 Cambie el tipo sólo si el artículo carece de salidas y ajustes pendientes. Use

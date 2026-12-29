@@ -30,6 +30,7 @@ import {
     prepareMaterialData,
     throwMaterialWriteError
 } from './materialHelpers.js';
+import { inventorySkuSelect } from './inventorySkuService.js';
 import { createStockAdjustment } from "../adjustmentService.js";
 import { createServiceLogger, getModelLogContext, logServiceError } from "../../../utils/logger.js";
 import { PRISMA_ERROR_CODES } from "../../../constants/prisma.js";
@@ -182,7 +183,7 @@ export const createMaterial = async ({
             if (catalogOnly) {
                 return { material: await tx.material.findUniqueOrThrow({
                     where: { id: materialId },
-                    select: { ...DEFAULT_MATERIAL_SNAPSHOT_SELECT, internalSku: true, version: true, unitMeasure: true }
+                    select: { ...DEFAULT_MATERIAL_SNAPSHOT_SELECT, ...inventorySkuSelect, version: true, unitMeasure: true }
                 }) };
             }
 

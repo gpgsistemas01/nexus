@@ -67,10 +67,8 @@ it.each(['materials', 'consumables'] as const)(
     expect(item.id).toBe(ids.material);
     expect(item.id).not.toBe(ids.offer);
     expect(item.data).toEqual({
-      material: {
-        ...purchaseItem.material,
-        type: resource === 'materials' ? 'MATERIAL' : 'CONSUMABLE',
-      },
+      ...purchaseItem.material,
+      type: resource === 'materials' ? 'MATERIAL' : 'CONSUMABLE',
     });
   },
 );

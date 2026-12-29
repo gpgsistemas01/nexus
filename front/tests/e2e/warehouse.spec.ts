@@ -46,7 +46,7 @@ test('presentación: m² con dos decimales en tabla y formulario conserva el env
       true,
     );
   }
-  await dialog.getByRole('button', { name: 'Guardar', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Aplicar ajuste', exact: true }).click();
   await expect(dialog).toBeHidden();
   expect(writes).toEqual([
     {
@@ -409,9 +409,11 @@ test(
     await expect(referenceValue(dialog, 'Stock actual')).toHaveText('10');
     await dialog.getByRole('spinbutton', { name: 'Nuevo stock' }).fill('8');
     await chooseOption(page, 'Motivo del ajuste', 'Conteo físico');
-    await dialog.getByRole('button', { name: 'Guardar', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Aplicar ajuste', exact: true }).click();
     await acknowledgeFormError(page, 'El registro cambió');
-    await expect(dialog.getByRole('button', { name: 'Guardar', exact: true })).toBeDisabled();
+    await expect(
+      dialog.getByRole('button', { name: 'Aplicar ajuste', exact: true }),
+    ).toBeDisabled();
     expect(writes).toEqual([
       {
         expectedVersion: 3,

@@ -20,12 +20,13 @@ export const useInventory = (
     const permissions = {
         canRead: permits(config.read),
         canWrite: permits(config.write),
-        canAdjust: permits(config.adjust),
+        canAdjust: permits(PERMISSIONS.INVENTORY_ADJUST_STOCK_MANUAL),
         canAdd: resource === 'wastes' && permits(PERMISSIONS.WASTES_ADD_STOCK),
         canReadCosts: permits(PERMISSIONS.INVENTORY_COSTS_READ),
         canReadState: permits(PERMISSIONS.CATALOGS_MANAGE),
         canExport: permits(PERMISSIONS.WAREHOUSE_REPORTS_READ),
     };
+    const canImportAdjust = permits(config.importAdjust);
     const editor = shallowRef<EditorTarget | null>(null);
     const isImportOpen = shallowRef(false);
     const removal = useInventoryRemoval({ resource, onSaved: () => onSaved(), onUnauthorized });
@@ -69,5 +70,15 @@ export const useInventory = (
         void list.load();
     };
 
-    return { config, permissions, editor, isImportOpen, ...list, ...report, openEditor, onSaved };
+    return {
+        config,
+        permissions,
+        canImportAdjust,
+        editor,
+        isImportOpen,
+        ...list,
+        ...report,
+        openEditor,
+        onSaved,
+    };
 };
