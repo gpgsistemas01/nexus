@@ -14,9 +14,9 @@ const scenarios = [
     endpoint: `/api/warehouse/goods-issues/${resource}/${issueFor(resource).id}`,
     openLabel: 'Consultar salida',
     loadingLabel: 'Cargando salida…',
-    viewTitle: 'Consultar salida - Folio SAL-001',
+    viewTitle: 'Consultar salida de materiales - Folio SAL-001',
     createLabel: 'Nueva salida',
-    createTitle: 'Registrar salida',
+    createTitle: 'Registrar salida de materiales',
   })),
   {
     name: 'compras materiales',
@@ -27,9 +27,9 @@ const scenarios = [
     endpoint: `/api/warehouse/goods-receipts/materials/${purchase.id}`,
     openLabel: 'Consultar compra',
     loadingLabel: 'Cargando compra…',
-    viewTitle: 'Consultar compra - Folio COM-001',
+    viewTitle: 'Consultar compra de materiales - Folio COM-001',
     createLabel: 'Nueva compra',
-    createTitle: 'Registrar compra',
+    createTitle: 'Registrar compra de materiales',
   },
 ];
 
@@ -108,8 +108,8 @@ for (const scenario of scenarios) {
 }
 
 for (const [action, state, title] of [
-  ['Editar', 'Pendiente', 'Editar salida - Folio SAL-001'],
-  ['Surtir salida', 'Pendiente', 'Surtir salida - Folio SAL-001'],
+  ['Editar', 'Pendiente', 'Editar salida de materiales - Folio SAL-001'],
+  ['Surtir salida', 'Pendiente', 'Surtir salida de materiales - Folio SAL-001'],
   ['Devolver detalle de salida', 'Surtido', 'Devolver detalle de salida'],
 ] as const) {
   test(`salidas: ${action} comparte la lectura y el reintento antes de abrir`, async ({ page }) => {
@@ -162,7 +162,7 @@ test('compra: editar consulta el documento antes de abrir y conserva el reintent
     .getByRole('button', { name: 'Editar compra', exact: true })
     .click();
   await expect(
-    page.getByRole('dialog', { name: 'Editar compra - Folio COM-001', exact: true }),
+    page.getByRole('dialog', { name: 'Editar compra de materiales - Folio COM-001', exact: true }),
   ).toBeVisible();
   expect(writes).toHaveLength(0);
 });

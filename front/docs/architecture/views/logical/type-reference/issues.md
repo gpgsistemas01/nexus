@@ -233,6 +233,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 | Miembro | Firma completa |
 | --- | --- |
 | `context` | `context: string;` |
+| `eyebrow` | `eyebrow: string;` |
 | `presentation` | `presentation: string;` |
 | `supplied` | `supplied: number;` |
 | `returned` | `returned: number;` |
@@ -256,7 +257,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## IssueReturnForm.defineEmits
 
-**Fuente:** [src/modules/issues/components/IssueReturnForm.vue](../../../../../src/modules/issues/components/IssueReturnForm.vue) · línea 31, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/issues/components/IssueReturnForm.vue](../../../../../src/modules/issues/components/IssueReturnForm.vue) · línea 32, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -886,7 +887,7 @@ RecordQuery & IssueFilters
 
 ## IssueReturnPage.defineProps
 
-**Fuente:** [src/modules/issues/pages/IssueReturnPage.vue](../../../../../src/modules/issues/pages/IssueReturnPage.vue) · línea 7, columna 27. **Declaración:** SFC contract.
+**Fuente:** [src/modules/issues/pages/IssueReturnPage.vue](../../../../../src/modules/issues/pages/IssueReturnPage.vue) · línea 8, columna 27. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -902,7 +903,7 @@ RecordQuery & IssueFilters
 
 ## IssueReturnPage.defineEmits
 
-**Fuente:** [src/modules/issues/pages/IssueReturnPage.vue](../../../../../src/modules/issues/pages/IssueReturnPage.vue) · línea 12, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/issues/pages/IssueReturnPage.vue](../../../../../src/modules/issues/pages/IssueReturnPage.vue) · línea 13, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |

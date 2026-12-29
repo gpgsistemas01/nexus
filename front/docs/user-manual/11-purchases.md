@@ -29,6 +29,7 @@ Capture el saldo contado en **Nuevo stock**, seleccione el motivo y pulse
 Use este recorrido cuando reciba material o consumibles de un proveedor.
 
 1. Abra **Compras**, elija **Materiales** o **Consumibles** y pulse **Nueva compra**.
+   El título del formulario indica el tipo seleccionado.
 2. Elija el proveedor activo y la persona que recibe. Revise la fecha y seleccione
    **Factura** o **Remisión**. Si es factura, capture el número.
 3. Seleccione el artículo, capture la cantidad recibida y el **Costo por presentación**

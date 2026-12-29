@@ -11,6 +11,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 | Miembro | Firma completa |
 | --- | --- |
 | `context` | `context: string;` |
+| `eyebrow` | `eyebrow: string;` |
 | `presentation` | `presentation: string;` |
 | `costIsTotal` | `costIsTotal?: boolean;` |
 | `quantityLimit` | `quantityLimit: number;` |
@@ -23,7 +24,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## PurchaseCorrectionForm.defineEmits
 
-**Fuente:** [src/modules/purchases/components/PurchaseCorrectionForm.vue](../../../../../src/modules/purchases/components/PurchaseCorrectionForm.vue) · línea 19, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/purchases/components/PurchaseCorrectionForm.vue](../../../../../src/modules/purchases/components/PurchaseCorrectionForm.vue) · línea 20, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -40,6 +41,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 | Miembro | Firma completa |
 | --- | --- |
 | `rows` | `rows: PurchaseDetail[];` |
+| `itemLabel` | `itemLabel: string;` |
 | `showSku` | `showSku: boolean;` |
 | `canChange` | `canChange: boolean;` |
 | `canRemove` | `canRemove: boolean;` |
@@ -51,7 +53,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## PurchaseDetailsTable.defineEmits
 
-**Fuente:** [src/modules/purchases/components/PurchaseDetailsTable.vue](../../../../../src/modules/purchases/components/PurchaseDetailsTable.vue) · línea 24, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/purchases/components/PurchaseDetailsTable.vue](../../../../../src/modules/purchases/components/PurchaseDetailsTable.vue) · línea 25, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -71,6 +73,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 | Miembro | Firma completa |
 | --- | --- |
 | `title` | `title: string;` |
+| `itemLabel` | `itemLabel: string;` |
 | `showSku` | `showSku: boolean;` |
 | `values` | `values: PurchaseValues;` |
 | `errors` | `errors: Partial<Record<PurchaseField, string>>;` |
@@ -103,7 +106,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## PurchaseEditor.defineEmits
 
-**Fuente:** [src/modules/purchases/components/PurchaseEditor.vue](../../../../../src/modules/purchases/components/PurchaseEditor.vue) · línea 40, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/purchases/components/PurchaseEditor.vue](../../../../../src/modules/purchases/components/PurchaseEditor.vue) · línea 41, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -274,7 +277,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## PurchaseCorrectionPage.defineProps
 
-**Fuente:** [src/modules/purchases/pages/PurchaseCorrectionPage.vue](../../../../../src/modules/purchases/pages/PurchaseCorrectionPage.vue) · línea 8, columna 27. **Declaración:** SFC contract.
+**Fuente:** [src/modules/purchases/pages/PurchaseCorrectionPage.vue](../../../../../src/modules/purchases/pages/PurchaseCorrectionPage.vue) · línea 9, columna 27. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -290,7 +293,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## PurchaseCorrectionPage.defineEmits
 
-**Fuente:** [src/modules/purchases/pages/PurchaseCorrectionPage.vue](../../../../../src/modules/purchases/pages/PurchaseCorrectionPage.vue) · línea 13, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/purchases/pages/PurchaseCorrectionPage.vue](../../../../../src/modules/purchases/pages/PurchaseCorrectionPage.vue) · línea 14, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -304,7 +307,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## PurchaseEditorPage.defineProps
 
-**Fuente:** [src/modules/purchases/pages/PurchaseEditorPage.vue](../../../../../src/modules/purchases/pages/PurchaseEditorPage.vue) · línea 16, columna 27. **Declaración:** SFC contract.
+**Fuente:** [src/modules/purchases/pages/PurchaseEditorPage.vue](../../../../../src/modules/purchases/pages/PurchaseEditorPage.vue) · línea 17, columna 27. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -320,7 +323,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## PurchaseEditorPage.defineEmits
 
-**Fuente:** [src/modules/purchases/pages/PurchaseEditorPage.vue](../../../../../src/modules/purchases/pages/PurchaseEditorPage.vue) · línea 22, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/purchases/pages/PurchaseEditorPage.vue](../../../../../src/modules/purchases/pages/PurchaseEditorPage.vue) · línea 23, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |

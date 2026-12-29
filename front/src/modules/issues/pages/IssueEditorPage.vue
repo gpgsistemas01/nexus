@@ -142,7 +142,7 @@ const selects = computed<IssueHeaderSelect[]>(() => [
 ]);
 const issueDocument = props.target.document;
 const mode = props.target.mode;
-const entityLabel = props.resource === 'wastes' ? 'salida de merma' : 'salida';
+const entityLabel = `salida de ${ISSUE_CONFIG[props.resource].label.toLowerCase()}`;
 const editorActionLabels = {
     create: 'Registrar',
     edit: 'Editar',

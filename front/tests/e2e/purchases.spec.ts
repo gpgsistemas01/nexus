@@ -15,7 +15,7 @@ test('compras: muestra el nombre completo del proveedor en alta y consulta', asy
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/compras/materiales');
   await page.getByRole('button', { name: 'Nueva compra', exact: true }).click();
-  const editor = page.getByRole('dialog', { name: 'Registrar compra', exact: true });
+  const editor = page.getByRole('dialog', { name: 'Registrar compra de materiales', exact: true });
   const supplier = editor.getByRole('combobox', { name: 'Proveedor', exact: true });
   await supplier.click();
   await page.getByRole('option', { name, exact: true }).click();
@@ -40,7 +40,7 @@ test('compras: muestra el nombre completo del proveedor en alta y consulta', asy
 
   await page.getByRole('button', { name: 'Consultar compra', exact: true }).first().click();
   const detail = page.getByRole('dialog', {
-    name: 'Consultar compra - Folio COM-001',
+    name: 'Consultar compra de materiales - Folio COM-001',
     exact: true,
   });
   const field = detail.getByRole('textbox', { name: 'Proveedor', exact: true });
@@ -76,7 +76,7 @@ test('compras: usa fichas en móvil y tabla desplazable desde 600 px', async ({ 
   await page.getByRole('button', { name: 'Consultar compra', exact: true }).first().click();
 
   const dialog = page.getByRole('dialog', {
-    name: 'Consultar compra - Folio COM-001',
+    name: 'Consultar compra de materiales - Folio COM-001',
     exact: true,
   });
   const details = dialog.locator('.responsive-table-cards');
@@ -114,7 +114,10 @@ test('compras: corregir PIEZA valida cantidad entera y límite sin cerrar la con
   document.details[0]!.material.presentation.name = 'PIEZA';
   await page.goto('/compras/materiales');
   await page.getByRole('button', { name: 'Consultar compra', exact: true }).first().click();
-  const main = page.getByRole('dialog', { name: 'Consultar compra - Folio COM-001', exact: true });
+  const main = page.getByRole('dialog', {
+    name: 'Consultar compra de materiales - Folio COM-001',
+    exact: true,
+  });
   await main.getByRole('button', { name: 'Corregir detalle', exact: true }).click();
   const detail = page.getByRole('dialog', { name: 'Corregir detalle de compra', exact: true });
   const quantity = detail.getByLabel('Cantidad correcta', { exact: true });
@@ -168,7 +171,7 @@ for (const [path, title, item] of [
         page.getByRole('heading', { name: `Tabla de Compras de ${title}`, exact: true }),
       ).toBeVisible();
       await page.getByRole('button', { name: 'Nueva compra', exact: true }).click();
-      const dialog = page.getByRole('dialog', { name: 'Registrar compra', exact: true });
+      const dialog = page.getByRole('dialog', { name: `Registrar compra de ${path}`, exact: true });
       await expect(dialog.locator('[aria-invalid="true"]')).toHaveCount(0);
       const prerequisite = dialog.getByText(
         'Selecciona primero un proveedor para agregar detalles.',
@@ -231,14 +234,14 @@ for (const [path, title, item] of [
       for (const control of detailControls) await expect(control).toBeDisabled();
       const materialCell = dialog.getByRole('cell', { name: 'Lona', exact: true });
       await expect(materialCell).toBeVisible();
-      await expect(dialog.getByRole('columnheader', { name: 'Material', exact: true })).toHaveCSS(
+      await expect(dialog.getByRole('columnheader', { name: item, exact: true })).toHaveCSS(
         'position',
         'sticky',
       );
       await expect(materialCell).toHaveCSS('position', 'sticky');
       await expect(dialog.getByRole('columnheader')).toHaveText([
         'SKU / Código',
-        'Material',
+        item,
         'Medidas',
         'Presentación',
         'Compra',
@@ -304,7 +307,7 @@ for (const [path, title, item] of [
     await page.goto(`/compras/${path}`);
     await page.getByRole('button', { name: 'Consultar compra', exact: true }).first().click();
     const dialog = page.getByRole('dialog', {
-      name: 'Consultar compra - Folio COM-001',
+      name: `Consultar compra de ${path} - Folio COM-001`,
       exact: true,
     });
     const canceled = dialog.getByRole('row').filter({
@@ -345,7 +348,10 @@ test('compras: edición de encabezado conserva proveedor, observaciones y detall
     .getByRole('dialog', { name: /^Consultar compra/ })
     .getByRole('button', { name: 'Editar compra', exact: true })
     .click();
-  const dialog = page.getByRole('dialog', { name: 'Editar compra - Folio COM-001', exact: true });
+  const dialog = page.getByRole('dialog', {
+    name: 'Editar compra de materiales - Folio COM-001',
+    exact: true,
+  });
   await expect(
     dialog.getByRole('button', { name: 'Volver a cargar compra', exact: true }),
   ).toHaveCount(0);
@@ -394,7 +400,10 @@ test('compras: rechazar una edición conserva captura y exige otro envío explí
     .getByRole('dialog', { name: /^Consultar compra/ })
     .getByRole('button', { name: 'Editar compra', exact: true })
     .click();
-  const dialog = page.getByRole('dialog', { name: 'Editar compra - Folio COM-001', exact: true });
+  const dialog = page.getByRole('dialog', {
+    name: 'Editar compra de materiales - Folio COM-001',
+    exact: true,
+  });
   await dialog.getByLabel('Observaciones', { exact: true }).fill('Conservar mi captura');
   await dialog.getByRole('button', { name: 'Actualizar', exact: true }).click();
   await acknowledgeFormError(page, /factura/i);
@@ -420,7 +429,7 @@ test(
     await page.goto('/compras/materiales');
     await page.getByRole('button', { name: 'Consultar compra', exact: true }).first().click();
     const dialog = page.getByRole('dialog', {
-      name: 'Consultar compra - Folio COM-001',
+      name: 'Consultar compra de materiales - Folio COM-001',
       exact: true,
     });
     await expect(dialog.getByRole('button', { name: 'Guardar', exact: true })).toHaveCount(0);
@@ -576,7 +585,7 @@ test('compras: altas rápidas reutilizan editores y seleccionan registros fuera 
   });
   await page.goto('/compras/materiales');
   await page.getByRole('button', { name: 'Nueva compra', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Registrar compra', exact: true });
+  const dialog = page.getByRole('dialog', { name: 'Registrar compra de materiales', exact: true });
   await expect(
     dialog.getByRole('button', { name: 'Registrar proveedor', exact: true }),
   ).toHaveCount(0);
@@ -643,7 +652,7 @@ test('compras: acceso, menú Vue y diálogo móvil sin desbordamiento global', a
   await menu.getByRole('link', { name: 'Consumibles', exact: true }).click();
   await expect(page).toHaveURL(/\/compras\/consumibles$/);
   await page.getByRole('button', { name: 'Nueva compra', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Registrar compra', exact: true });
+  const dialog = page.getByRole('dialog', { name: 'Registrar compra de consumibles', exact: true });
   await expect(dialog.getByRole('combobox', { name: 'Proveedor', exact: true })).toBeDisabled();
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
@@ -689,7 +698,7 @@ for (const [path, label] of [
         );
       await page.goto(`/compras/${path}`);
       await page.getByRole('button', { name: 'Nueva compra', exact: true }).click();
-      const dialog = page.getByRole('dialog', { name: 'Registrar compra', exact: true });
+      const dialog = page.getByRole('dialog', { name: `Registrar compra de ${path}`, exact: true });
       await dialog.getByRole('combobox', { name: 'Proveedor', exact: true }).click();
       await page.getByRole('option', { name: 'Proveedor Central', exact: true }).click();
       await dialog.getByRole('combobox', { name: 'Persona que recibe', exact: true }).click();

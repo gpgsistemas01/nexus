@@ -295,7 +295,10 @@ test('compras: consulta, borrador local y corrección sin confirmar', async ({ p
   await chooseOption(page, 'Proveedor', 'Proveedor Central', page.getByRole('dialog'));
   await chooseOption(page, 'Persona que recibe', 'Ana Pérez', page.getByRole('dialog'));
   await page.getByRole('radio', { name: 'Remisión', exact: true }).check();
-  const creating = page.getByRole('dialog', { name: 'Registrar compra', exact: true });
+  const creating = page.getByRole('dialog', {
+    name: 'Registrar compra de materiales',
+    exact: true,
+  });
   await chooseOption(page, 'Material', 'Lona · 2 × 50 · ROLLO', creating);
   await creating.getByLabel('Cantidad', { exact: true }).fill('2');
   await creating.getByLabel('Costo por presentación', { exact: true }).fill('100');
@@ -305,7 +308,10 @@ test('compras: consulta, borrador local y corrección sin confirmar', async ({ p
   await creating.getByRole('button', { name: 'Regresar', exact: true }).click();
   await page.getByRole('button', { name: 'Consultar compra', exact: true }).first().click();
   await expect(
-    page.getByRole('dialog', { name: 'Consultar compra - Folio COM-001', exact: true }),
+    page.getByRole('dialog', {
+      name: 'Consultar compra de materiales - Folio COM-001',
+      exact: true,
+    }),
   ).toBeVisible();
   await capture(page, '20-purchase-view');
   await page.getByRole('button', { name: 'Corregir detalle', exact: true }).click();
@@ -334,7 +340,10 @@ test('salidas: consulta, borrador local y selección de surtido', async ({ page 
     ['Solicitante', 'Ana Pérez'],
   ])
     await chooseOption(page, label!, option!, page.getByRole('dialog'));
-  const creating = page.getByRole('dialog', { name: 'Registrar salida', exact: true });
+  const creating = page.getByRole('dialog', {
+    name: 'Registrar salida de materiales',
+    exact: true,
+  });
   await creating.getByLabel('Número de proyecto', { exact: true }).fill('120010');
   await creating.getByRole('combobox', { name: 'Material', exact: true }).click();
   await page.getByRole('option').filter({ hasText: 'Lona' }).click();

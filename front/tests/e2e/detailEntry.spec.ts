@@ -30,7 +30,7 @@ test('compras: usa el SKU interno y vincula códigos externos sólo al confirmar
   });
   await page.goto('/compras/materiales');
   await page.getByRole('button', { name: 'Nueva compra', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Registrar compra', exact: true });
+  const dialog = page.getByRole('dialog', { name: 'Registrar compra de materiales', exact: true });
   await chooseOption(page, 'Proveedor', 'Proveedor Central', dialog);
   const code = dialog.getByRole('combobox', { name: 'SKU / Código', exact: true });
   await expect(
@@ -107,7 +107,7 @@ test('salidas: el SKU interno sincroniza el nombre, el proveedor y la fila', asy
   });
   await page.goto('/salidas/materiales');
   await page.getByRole('button', { name: 'Nueva salida', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Registrar salida', exact: true });
+  const dialog = page.getByRole('dialog', { name: 'Registrar salida de materiales', exact: true });
   const code = dialog.getByRole('combobox', { name: 'SKU / Código', exact: true });
   await dialog.getByRole('combobox', { name: 'Material', exact: true }).click();
   await page
@@ -169,7 +169,7 @@ test('salidas de consumibles: selecciona por artículo y muestra el stock total'
   });
   await page.goto('/salidas/consumibles');
   await page.getByRole('button', { name: 'Nueva salida', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Registrar salida', exact: true });
+  const dialog = page.getByRole('dialog', { name: 'Registrar salida de consumibles', exact: true });
   const field = dialog.getByRole('combobox', { name: 'Consumible', exact: true });
   const code = dialog.getByRole('combobox', { name: 'SKU / Código', exact: true });
   await code.fill('Cinta');
@@ -201,7 +201,10 @@ test(
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/compras/materiales');
     await page.getByRole('button', { name: 'Nueva compra', exact: true }).click();
-    const dialog = page.getByRole('dialog', { name: 'Registrar compra', exact: true });
+    const dialog = page.getByRole('dialog', {
+      name: 'Registrar compra de materiales',
+      exact: true,
+    });
     const observations = dialog.getByRole('textbox', { name: 'Observaciones', exact: true });
     const initialHeight = await observations.evaluate((field) => field.clientHeight);
     const note = Array.from({ length: 8 }, (_, index) => `Observación ${index + 1}`).join('\n');
@@ -292,7 +295,7 @@ test('una salida nueva agrega materiales sin stock y refresca el selector', asyn
     new URL(request.url()).pathname.endsWith('/api/warehouse/materials'),
   );
   await page.getByRole('button', { name: 'Nueva salida', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Registrar salida', exact: true });
+  const dialog = page.getByRole('dialog', { name: 'Registrar salida de materiales', exact: true });
   const field = dialog.getByRole('combobox', { name: 'Material', exact: true });
   await field.click();
   expect(new URL((await lookup).url()).searchParams.get('onlyInStock')).toBeNull();
