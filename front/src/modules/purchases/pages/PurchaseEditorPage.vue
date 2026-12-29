@@ -5,6 +5,7 @@ import { PERMISSIONS } from '@nexus/permissions';
 import { usePageAccess } from '../../../app/composables/usePageAccess.js';
 import { usePurchaseEditor } from '../composables/usePurchaseEditor.js';
 import PurchaseEditor from '../components/PurchaseEditor.vue';
+import ManualAdjustmentAction from '../../warehouse/pages/ManualAdjustmentAction.vue';
 import PurchaseLineEntryPage from './PurchaseLineEntryPage.vue';
 import { canEditPurchase } from '../purchaseRules.js';
 import type { PurchaseResource, PurchaseTarget, PurchaseDetail } from '../purchase.js';
@@ -102,6 +103,16 @@ const title = document
             emit('createSupplier', { search: $event, onCreated: editor.selectCreatedSupplier })
         "
     >
+        <template
+            v-if="target.action === 'create'"
+            #registration-option
+        >
+            <ManualAdjustmentAction
+                :resource="resource"
+                :is-disabled="isSubmitting"
+                @applied="emit('close')"
+            />
+        </template>
         <template #actions>
             <VBtn
                 v-if="target.action === 'view' && document && canEditPurchase(document)"

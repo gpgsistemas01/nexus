@@ -173,7 +173,8 @@ regla de precisión.
   conservando el cumplimiento del detalle y el estado de la salida de merma.
 - **CA-RF-ADJ-001-1:** la cantidad indicada es el saldo final, no un incremento. Puede
   ser cero; la diferencia con la existencia anterior puede ser positiva, negativa o cero.
-  La casilla **Ajuste de inventario** de Compras y Salidas abre el mismo ajuste manual.
+  La casilla **Ajuste de inventario** en **Nueva compra** y **Nueva salida** abre el mismo
+  ajuste manual. Si se cancela, se conserva la captura del documento.
   Al aplicarlo se registra un ajuste y su movimiento. La importación de ajustes por Excel
   conserva sus permisos de Sistemas. Verificación: `CP-INT-AUT-003`.
 

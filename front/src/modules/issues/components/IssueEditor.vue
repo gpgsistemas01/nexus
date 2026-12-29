@@ -108,6 +108,7 @@ const stripsToSupply = computed(() => {
         @close="emit('close')"
         @reload="emit('reload')"
     >
+        <slot name="registration-option" />
         <VAlert
             v-if="historicalDelivery"
             type="info"

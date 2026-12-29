@@ -4,7 +4,8 @@ import { materialOfferCreateValidation } from '@nexus/form-validation';
 import { calculateConvertedQuantity } from '@nexus/stock-quantity';
 import { getLookupArticle } from '../../shared/utils/articleOptions.js';
 import { isRecord } from '../../shared/utils/isRecord.js';
-import { numberText, convertedQuantityText } from '../../shared/utils/formatNumbers.js';
+import { numberText } from '../../shared/utils/formatNumbers.js';
+import { inventoryStockSection } from './inventoryStockSection.js';
 import type { EditorTarget, InventoryField, InventoryResource } from './inventory.js';
 import type { InventoryFieldSpec, InventoryFormSection } from './inventoryFormTypes.js';
 import type { LookupItem } from '../../shared/lookup.js';
@@ -18,12 +19,12 @@ const readOnlyField = (
 
 export const inventoryOfferSections = (
     resource: Exclude<InventoryResource, 'wastes'>,
-    { action, row }: EditorTarget,
+    target: EditorTarget,
     options: { article?: LookupItem; initialStock?: string; presentationName?: string },
 ): InventoryFormSection[] => {
+    const { action, row } = target;
     const labels = inventoryLabels(resource);
     const isCreating = action === 'create';
-    const isStock = action === 'stock' || action === 'add-stock';
     const quantityStep = isPiecePresentation(
         isCreating ? options.presentationName : row?.presentation,
     )
@@ -71,79 +72,13 @@ export const inventoryOfferSections = (
             readOnlyField('height', labels.height, numberText(height)),
         ],
     };
-    const inventory: InventoryFormSection = {
-        id: 'inventory',
-        title: 'Existencias',
-        summary: isCreating
-            ? [
-                  {
-                      label: 'Cantidad convertida inicial',
-                      value: convertedQuantityText(initialConvertedQuantity, unitName),
-                  },
-                  { label: 'Motivo del movimiento', value: 'Stock inicial' },
-              ]
-            : [
-                  { label: labels.currentStock, value: numberText(row?.currentStock) },
-                  {
-                      label: 'Cantidad convertida actual',
-                      value: convertedQuantityText(row?.convertedQuantity, unitName),
-                  },
-              ],
-        fields: [
-            ...(isCreating || isStock
-                ? [
-                      {
-                          name: action === 'add-stock' ? 'quantity' : 'newStock',
-                          label:
-                              action === 'add-stock'
-                                  ? 'Cantidad a agregar'
-                                  : isCreating
-                                    ? 'Cantidad inicial'
-                                    : 'Nuevo stock',
-                          type: 'number',
-                          step: quantityStep,
-                      } satisfies InventoryFieldSpec,
-                  ]
-                : []),
-            {
-                name: 'minStock',
-                label: labels.minStock,
-                type: 'number',
-                step: quantityStep,
-                isReadOnly: isStock,
-            },
-            ...(!isStock || row?.maxUnitCost !== undefined
-                ? [
-                      {
-                          name: 'maxUnitCost',
-                          label: labels.maxUnitCost,
-                          type: 'number',
-                          isReadOnly: isStock,
-                      } satisfies InventoryFieldSpec,
-                  ]
-                : []),
-            { name: 'isActive', label: labels.isActive, type: 'checkbox', isReadOnly: isStock },
-            ...(action === 'stock'
-                ? [
-                      {
-                          name: 'reasonId',
-                          label: 'Motivo del ajuste',
-                          type: 'lookup',
-                      } satisfies InventoryFieldSpec,
-                  ]
-                : []),
-            ...(isCreating || isStock
-                ? [
-                      {
-                          name: 'observations',
-                          label: 'Observaciones',
-                          type: 'textarea',
-                          isWide: true,
-                      } satisfies InventoryFieldSpec,
-                  ]
-                : []),
-        ],
-    };
-
-    return [identity, reference, inventory];
+    return [
+        identity,
+        reference,
+        inventoryStockSection(resource, target, {
+            quantityStep,
+            initialConvertedQuantity,
+            unitName,
+        }),
+    ];
 };

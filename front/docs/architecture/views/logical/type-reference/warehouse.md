@@ -12,7 +12,6 @@ Generado con `npm run docs:generate`. No editar manualmente.
 | --- | --- |
 | `title` | `title: string;` |
 | `submitLabel` | `submitLabel?: string;` |
-| `context` | `context?: string;` |
 | `sections` | `sections: InventoryFormSection[];` |
 | `values` | `values: InventoryValues;` |
 | `errors` | `errors: Partial<Record<InventoryField, string>>;` |
@@ -43,7 +42,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## InventoryEditor.defineEmits
 
-**Fuente:** [src/modules/warehouse/components/InventoryEditor.vue](../../../../../src/modules/warehouse/components/InventoryEditor.vue) · línea 34, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/warehouse/components/InventoryEditor.vue](../../../../../src/modules/warehouse/components/InventoryEditor.vue) · línea 33, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -449,21 +448,12 @@ Record<string, string | number | boolean | null>
 **Definición completa:**
 
 ```typescript
-| 'origin'
-    | 'identity'
-    | 'measurements'
-    | 'reference'
-    | 'weights'
-    | 'history'
-    | 'presentation'
-    | 'inventory'
-    | 'stock'
-    | 'notes'
+'identity' | 'measurements' | 'reference' | 'presentation' | 'inventory'
 ```
 
 ## InventoryFieldSpec
 
-**Fuente:** [src/modules/warehouse/inventoryFormTypes.ts](../../../../../src/modules/warehouse/inventoryFormTypes.ts) · línea 15, columna 1. **Declaración:** interface.
+**Fuente:** [src/modules/warehouse/inventoryFormTypes.ts](../../../../../src/modules/warehouse/inventoryFormTypes.ts) · línea 5, columna 1. **Declaración:** interface.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -483,7 +473,7 @@ Record<string, string | number | boolean | null>
 
 ## InventorySummaryItem
 
-**Fuente:** [src/modules/warehouse/inventoryFormTypes.ts](../../../../../src/modules/warehouse/inventoryFormTypes.ts) · línea 26, columna 1. **Declaración:** interface.
+**Fuente:** [src/modules/warehouse/inventoryFormTypes.ts](../../../../../src/modules/warehouse/inventoryFormTypes.ts) · línea 16, columna 1. **Declaración:** interface.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -492,7 +482,7 @@ Record<string, string | number | boolean | null>
 
 ## InventoryFormSection
 
-**Fuente:** [src/modules/warehouse/inventoryFormTypes.ts](../../../../../src/modules/warehouse/inventoryFormTypes.ts) · línea 30, columna 1. **Declaración:** interface.
+**Fuente:** [src/modules/warehouse/inventoryFormTypes.ts](../../../../../src/modules/warehouse/inventoryFormTypes.ts) · línea 20, columna 1. **Declaración:** interface.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -733,11 +723,20 @@ string | number | boolean | null
 
 | Miembro | Firma completa |
 | --- | --- |
-| `resource` | `resource: InventoryResource` |
+| `resource` | `resource: InventoryResource;` |
+| `isDisabled` | `isDisabled: boolean` |
 
 | Relación | Destino | Origen de la referencia |
 | --- | --- | --- |
 | dependency | [InventoryResource](../../../../../src/modules/warehouse/inventory.ts) | `resource` |
+
+## ManualAdjustmentAction.defineEmits
+
+**Fuente:** [src/modules/warehouse/pages/ManualAdjustmentAction.vue](../../../../../src/modules/warehouse/pages/ManualAdjustmentAction.vue) · línea 16, columna 26. **Declaración:** SFC contract.
+
+| Miembro | Firma completa |
+| --- | --- |
+| `applied` | `applied: []` |
 
 ## InventoryLookupRequest
 

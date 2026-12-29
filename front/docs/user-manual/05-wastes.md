@@ -65,12 +65,13 @@ rollos, capture pesos en kg y medidas en metros; el peso del rollo es de referen
 y los otros pesos corresponden a una unidad de merma.
 
 1. Pulse **Nueva merma**.
-2. Seleccione **Proveedor** y luego **Material de referencia del proveedor**.
-3. Confirme presentación y unidad; el nombre se toma del material de referencia.
-4. Capture los pesos o las medidas habilitadas y revise la vista previa.
-5. Capture **Stock mínimo**, **Costo máximo unitario**, **Activo**,
-   **Cantidad inicial** y **Observaciones**, según corresponda. Pulse **Guardar**
-   una vez y confirme el registro y su existencia.
+2. En **Merma y proveedor**, seleccione **Proveedor** y luego
+   **Material de referencia del proveedor**. El nombre se toma de ese material.
+3. En **Datos de la merma**, compruebe la presentación y la unidad. Capture los
+   pesos del rollo y revise las medidas calculadas, o complete las medidas habilitadas.
+4. En **Existencias**, capture **Cantidad inicial**, **Stock mínimo**,
+   **Costo máximo unitario** y **Observaciones**. Revise **Activo** y la
+   **Cantidad convertida inicial**, y pulse **Guardar**.
 
 | Campo para rollos | Significado |
 | --- | --- |
@@ -81,11 +82,7 @@ y los otros pesos corresponden a una unidad de merma.
 | Base, Altura | Se calculan para rollos; en otros casos se capturan cuando están habilitadas. |
 | Cantidad inicial | Número de unidades de esa merma, distinto del peso por unidad. |
 
-![Selección del material de origen e identidad de la merma.](images/09-waste-create.png)
-
-![Referencia del rollo, pesos y medidas calculadas de la merma.](images/09a-waste-measurements.png)
-
-![Existencia inicial y observaciones de la merma antes de guardar.](images/09b-waste-stock.png)
+![Alta de merma con referencia del proveedor, medidas, pesos y existencias.](images/09-waste-create.png)
 
 Capture los pesos de una unidad. Los pesos con cono deben superar el peso del cono;
 revise las medidas calculadas antes de guardar.
@@ -102,7 +99,7 @@ ya registrada; compruebe el resultado si se interrumpió el envío.
 Para una entrada posterior, use **Agregar stock** cuando esté disponible en el registro:
 
 1. Compruebe el nombre y las características de la merma.
-2. En **Cantidad a agregar**, capture la entrada positiva.
+2. En **Existencias**, capture la entrada positiva en **Cantidad a agregar**.
 3. Explique la entrada en **Observaciones** y pulse **Guardar**.
 4. Compruebe el saldo incrementado y el movimiento correspondiente.
 
@@ -115,11 +112,11 @@ avise al responsable del inventario.
 <!-- manual:any wastes:write -->
 ## Editar datos
 
-Use **Editar** para cambiar **Stock mínimo**, **Costo máximo unitario** y **Activo**.
-El nombre procede del material de referencia y no se edita. Proveedor, presentación,
-unidad, medidas y pesos permanecen de consulta. El material de origen y la existencia
-se conservan. **Referencia histórica**
-muestra la muestra guardada; no debe recapturarla. Guarde y compruebe los datos actualizados.
+Pulse **Editar merma**. Consulte la identidad en **Merma y proveedor**, y la
+presentación, medidas y pesos en **Datos de la merma**. Si el registro tiene una
+referencia histórica, sus valores aparecen en esa sección.
+En **Existencias**, cambie **Stock mínimo**, **Costo máximo unitario** o **Activo**
+y pulse **Guardar**.
 
 ![Edición de una merma y sus campos modificables.](images/08b-waste-edit.png)
 <!-- manual:end -->

@@ -51,8 +51,8 @@ Si el conteo físico también muestra una diferencia, informe por separado a
 Almacén el artículo, proveedor, saldo contado y motivo.
 
 <!-- manual:any inventory:adjust-stock-manual -->
-Para aplicar el saldo contado desde Salidas, marque **Ajuste de inventario** y
-seleccione la existencia.
+Para aplicar el saldo contado desde Salidas, abra **Nueva salida**, marque
+**Ajuste de inventario** y seleccione la existencia.
 <!-- manual:end -->
 <!-- manual:end -->
 

@@ -21,7 +21,7 @@ seleccionada al limpiar filtros.
 
 ## Corregir una diferencia de inventario
 
-En el listado, marque **Ajuste de inventario** y seleccione la existencia.
+En **Nueva salida**, marque **Ajuste de inventario** y seleccione la existencia.
 Capture el saldo contado en **Nuevo stock**, seleccione el motivo y pulse
 **Aplicar ajuste**. Consulte el ajuste en [Movimientos](13-movements.md).
 

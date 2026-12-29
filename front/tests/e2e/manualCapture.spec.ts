@@ -73,29 +73,24 @@ const prepareCatalogs = async (page: Page, hasRoll: boolean, status = 200) => {
   return writes;
 };
 
-test('manual: captura Mermas en orden con otro proveedor y un ROLLO de la segunda página', async ({
-  context,
+test('manual: captura el alta de Mermas con otro proveedor y un ROLLO de la segunda página', async ({
+  page,
 }) => {
   test.setTimeout(60_000);
   const root = await destination();
-  for (const filename of [
-    '09-waste-create.png',
-    '09a-waste-measurements.png',
-    '09b-waste-stock.png',
-  ]) {
-    const page = await context.newPage();
-    const writes = await prepareCatalogs(page, true);
-    await captureRecipe(page, filename, root, user);
-    await expect(page.getByRole('combobox', { name: 'Proveedor', exact: true })).toHaveValue(
-      'Proveedor de rollos',
-    );
-    await expect(
-      page.getByRole('combobox', { name: 'Material de referencia del proveedor', exact: true }),
-    ).toHaveValue('Lona · ROLLO · 2 × 50');
-    await access(path.join(root, 'images', filename));
-    expect(writes).toEqual([]);
-    await page.close();
-  }
+  const filename = '09-waste-create.png';
+  const writes = await prepareCatalogs(page, true);
+  await captureRecipe(page, filename, root, user);
+  await expect(page.getByRole('combobox', { name: 'Proveedor', exact: true })).toHaveValue(
+    'Proveedor de rollos',
+  );
+  await expect(
+    page.getByRole('combobox', { name: 'Material de referencia del proveedor', exact: true }),
+  ).toHaveValue('Lona · ROLLO · 2 × 50');
+  await expect(page.getByRole('region', { name: 'Datos de la merma' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Existencias' })).toBeVisible();
+  await access(path.join(root, 'images', filename));
+  expect(writes).toEqual([]);
 });
 
 test('manual: informa la preparación pendiente cuando no existe ROLLO y no genera una imagen falsa', async ({

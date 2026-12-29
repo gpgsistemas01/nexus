@@ -214,15 +214,9 @@ test('mermas: consulta, pesos de una captura y entrada adicional', async ({ page
       .filter({ has: page.getByText('Peso neto de la merma (kg)', { exact: true }) }),
   ).toContainText('4');
   await dialog
-    .getByRole('heading', { name: 'Material de origen', exact: true })
+    .getByRole('heading', { name: 'Merma y proveedor', exact: true })
     .evaluate((element) => element.scrollIntoView({ block: 'start' }));
   await capture(page, '09-waste-create');
-  await dialog
-    .getByRole('heading', { name: 'Referencia del rollo completo de origen', exact: true })
-    .evaluate((element) => element.scrollIntoView({ block: 'start' }));
-  await capture(page, '09a-waste-measurements');
-  await dialog.getByLabel('Observaciones', { exact: true }).scrollIntoViewIfNeeded();
-  await capture(page, '09b-waste-stock');
   await dialog.getByRole('button', { name: 'Cerrar', exact: true }).click();
   await page.setViewportSize({ width: 1440, height: 1100 });
   await page.getByRole('button', { name: 'Agregar stock', exact: true }).click();

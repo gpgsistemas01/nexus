@@ -18,6 +18,10 @@ duplicado bloquea todo el lote. Chromium verifica el número de fila coincidente
 la descarga del informe y la ausencia del botón de confirmación. Si la confirmación
 queda incierta, el aviso de «todavía no guardado» se oculta hasta recuperar el resultado.
 
+Para `CU-ALM-10/11/12/13`, `inventoryFormTest.ts` verifica las tres secciones
+comunes y los campos editables de cada operación. `warehouse.spec.ts` comprueba
+la vista previa del alta, los campos protegidos y los envíos de edición y entrada.
+
 Los casos unitarios viven en `tests/unit/modules/warehouse/` y
 `tests/unit/shared/http/apiClientTest.ts`. `tests/e2e/warehouse.spec.ts`
 comprueba los componentes reales de Vuetify en Chromium. Comparte fixtures de

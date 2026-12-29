@@ -713,7 +713,10 @@ test(
     await expect(
       dialog.getByRole('textbox', { name: 'Unidad de medida', exact: true }),
     ).toHaveValue('m²');
-    await expect(referenceValue(dialog, 'Peso neto de la merma (kg)')).toHaveText('2.5');
+    const measurements = dialog.getByRole('region', { name: 'Datos de la merma' });
+    const stock = dialog.getByRole('region', { name: 'Existencias' });
+    await expect(referenceValue(measurements, 'Peso neto de la merma (kg)')).toHaveText('2.5');
+    await expect(referenceValue(stock, 'Cantidad convertida inicial')).toHaveText('75.00');
     await expect(dialog.getByRole('spinbutton', { name: 'Base' })).toHaveValue('2');
     await expect(dialog.getByRole('spinbutton', { name: 'Altura' })).toHaveValue('12.5');
     await dialog.getByRole('button', { name: 'Guardar', exact: true }).click();
@@ -760,7 +763,9 @@ test('mermas: agregar stock y editar datos usan contratos independientes', async
   await page.goto('/almacen/mermas');
   await page.getByRole('button', { name: 'Agregar stock', exact: true }).click();
   let dialog = page.getByRole('dialog', { name: 'Agregar stock de merma', exact: true });
-  await dialog.getByRole('spinbutton', { name: 'Cantidad a agregar' }).fill('2');
+  const stock = dialog.getByRole('region', { name: 'Existencias' });
+  await expect(stock.getByLabel('Stock mínimo')).not.toBeEditable();
+  await stock.getByRole('spinbutton', { name: 'Cantidad a agregar' }).fill('2');
   await dialog.getByRole('button', { name: 'Guardar', exact: true }).click();
   await expect(dialog).toBeHidden();
   expect(writes[0]?.method).toBe('POST');
@@ -769,6 +774,9 @@ test('mermas: agregar stock y editar datos usan contratos independientes', async
   await page.getByRole('button', { name: 'Editar merma', exact: true }).click();
   dialog = page.getByRole('dialog', { name: 'Editar merma', exact: true });
   await expect(dialog.getByRole('textbox', { name: 'Nombre de la merma' })).toHaveCount(0);
+  await expect(
+    dialog.getByRole('region', { name: 'Existencias' }).getByLabel('Stock mínimo'),
+  ).toBeEditable();
   await dialog.getByRole('button', { name: 'Guardar', exact: true }).click();
   await expect(dialog).toBeHidden();
   expect(writes[1]).toEqual({

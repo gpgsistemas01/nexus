@@ -1,16 +1,6 @@
 import type { InventoryField } from './inventory.js';
 
-type SectionId =
-    | 'origin'
-    | 'identity'
-    | 'measurements'
-    | 'reference'
-    | 'weights'
-    | 'history'
-    | 'presentation'
-    | 'inventory'
-    | 'stock'
-    | 'notes';
+type SectionId = 'identity' | 'measurements' | 'reference' | 'presentation' | 'inventory';
 
 export interface InventoryFieldSpec {
     name: InventoryField;

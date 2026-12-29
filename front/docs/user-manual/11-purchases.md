@@ -17,7 +17,7 @@ factura, proveedor, persona, artículo o fecha y pulse **Buscar**.
 
 ## Corregir una diferencia de inventario
 
-En el listado, marque **Ajuste de inventario** y seleccione la existencia.
+En **Nueva compra**, marque **Ajuste de inventario** y seleccione la existencia.
 Capture el saldo contado en **Nuevo stock**, seleccione el motivo y pulse
 **Aplicar ajuste**. Consulte el ajuste en [Movimientos](13-movements.md).
 
