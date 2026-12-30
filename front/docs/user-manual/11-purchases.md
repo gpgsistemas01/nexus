@@ -37,6 +37,11 @@ Use este recorrido cuando reciba material o consumibles de un proveedor.
 4. Revise cantidades e importes y pulse **Guardar**.
 5. Compruebe el folio en el listado. Al guardar, Nexus suma las unidades recibidas.
 
+Si se cierra el formulario, vuelva a abrir la misma compra o el mismo tipo de
+**Nueva compra** y elija **Continuar borrador** o **Descartar borrador**. Use la
+misma cuenta y navegador. Si aparece **Guardado pendiente**, seleccione
+**Recuperar guardado** en el listado.
+
 <!-- manual:all material-catalogs:manage -->
 En **SKU / Código**, escanee el `NX-ART` o busque por nombre o por el inicio del
 código. Si una etiqueta del proveedor es desconocida, identifique el artículo

@@ -70,6 +70,7 @@ const emit = defineEmits<{
         @close="emit('close')"
         @reload="emit('reload')"
     >
+        <slot name="draft-feedback" />
         <slot name="registration-option" />
         <section aria-label="Encabezado de compra">
             <h3 class="purchase-section-title">Datos de la compra</h3>
@@ -233,6 +234,8 @@ const emit = defineEmits<{
             </PurchaseDetailsTable>
             <VAlert
                 v-if="errors.details"
+                data-field-error
+                tabindex="-1"
                 type="error"
                 role="alert"
                 variant="tonal"

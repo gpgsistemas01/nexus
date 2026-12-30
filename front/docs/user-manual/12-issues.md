@@ -44,6 +44,12 @@ Use **Salidas** para solicitar y registrar entregas.
 5. Revise la tabla, pulse **Guardar** y compruebe el folio y el estado de surtido.
    Una solicitud pendiente conserva las existencias.
 
+Si se cierra el formulario, vuelva a abrir la misma salida o el mismo tipo de
+**Nueva salida** y elija **Continuar borrador** o **Descartar borrador**. Use la
+misma cuenta y navegador. Al agregar una tira, el foco vuelve a su altura para
+capturar la siguiente. Si aparece **Guardado pendiente**, seleccione
+**Recuperar guardado** en el listado.
+
 Si tiene una sola área autorizada, Nexus la deja seleccionada. Un asesor vinculado
 y activo aparece como **Recomendado** si cumple los filtros de la salida. El
 selector muestra el stock por proveedor en Materiales y el total en Consumibles.

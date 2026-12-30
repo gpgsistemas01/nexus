@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import { getLookupArticle } from '../utils/articleOptions.js';
 import { isRecord } from '../utils/isRecord.js';
+import { focusValidationError } from '../ui/focusValidationError.js';
 import { numberText } from '../utils/formatNumbers.js';
 import type { LookupItem } from '../lookup.js';
 
 const props = defineProps<{ columns: string[]; selected?: LookupItem }>();
+const row = useTemplateRef<HTMLTableRowElement>('row');
+defineExpose({ focusError: () => focusValidationError(row.value) });
 const article = computed(() => getLookupArticle(props.selected));
 
 const mobileReference = computed(() => {
@@ -35,6 +38,8 @@ const reference = (column: string) => {
 
 <template>
     <tr
+        ref="row"
+        data-form-draft
         class="detail-entry"
         aria-label="Agregar detalle"
     >

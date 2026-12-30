@@ -6,6 +6,8 @@ import { PERMISSIONS } from '@nexus/permissions';
 import { useRecordForm } from '../../../shared/composables/useRecordForm.js';
 import { useRemoteLookup } from '../../../shared/composables/useRemoteLookup.js';
 import { useSelectedOption } from '../../../shared/composables/useSelectedOption.js';
+import { draftOption, restoreDraftValues } from '../../../shared/composables/useDocumentDraft.js';
+import type { DocumentDraft } from '../../../shared/composables/useDocumentDraft.js';
 import type { LookupItem } from '../../../shared/lookup.js';
 import { purchaseService } from '../services/purchaseService.js';
 import { purchaseLookupService } from '../services/purchaseLookupService.js';
@@ -24,26 +26,39 @@ import type { MutationConfirmation } from '../../../shared/http/recordContract.j
 export const usePurchaseEditor = (options: {
     resource: PurchaseResource;
     target: PurchaseTarget;
+    draft?: DocumentDraft;
     has: (permission: string) => boolean;
     onSaved: (confirmation: MutationConfirmation) => void;
     onDenied: (status: number) => void;
 }) => {
     const write = inject(documentWriteRequestKey, undefined);
     const document = options.target.action === 'create' ? undefined : options.target.document;
+    const { draft } = options;
+    const restored = draft?.initial.value?.snapshot;
     const isReadOnly = options.target.action === 'view';
     const validationSchema = createPurchaseValidationSchema(() => form.values, document);
     const form = useForm<PurchaseValues>({
-        initialValues: createInitialPurchaseValues(document),
+        initialValues: restoreDraftValues(createInitialPurchaseValues(document), restored?.values),
         validateOnMount: false,
         validationSchema,
     });
     for (const field of Object.keys(validationSchema) as PurchaseField[])
         form.defineField(field, { validateOnModelUpdate: false });
     const record = useRecordForm(form, {
-        onSaved: options.onSaved,
+        onSaved: (confirmation: MutationConfirmation) => {
+            draft?.stop();
+            options.onSaved(confirmation);
+        },
         onDenied: options.onDenied,
         isReadOnly: () => isReadOnly,
     });
+
+    const update = (...[field, value]: Parameters<typeof record.update>) => {
+        const previous = form.values[field];
+        record.update(field, value);
+        if (form.values[field] !== previous) draft?.markChanged();
+    };
+
     const canSuppliers = computed(() => options.has(PERMISSIONS.SUPPLIERS_READ));
     const canPersons = computed(() => options.has(PERMISSIONS.PERSONS_READ));
     const suppliers = useRemoteLookup(
@@ -68,15 +83,26 @@ export const usePurchaseEditor = (options: {
         () =>
             document
                 ? { id: document.supplierId, title: document.supplierName, data: {} }
-                : undefined,
+                : canSuppliers.value
+                  ? draftOption(restored?.selections?.supplierId)
+                  : undefined,
     );
-    const receiverSeed = document
-        ? { id: document.receivedById, title: document.receivedByName, data: {} }
-        : undefined;
+    const receiver = useSelectedOption(
+        persons.items,
+        () => form.values.receivedById,
+        () =>
+            canPersons.value && restored?.selections?.receivedById?.id === form.values.receivedById
+                ? draftOption(restored.selections.receivedById)
+                : document
+                  ? { id: document.receivedById, title: document.receivedByName, data: {} }
+                  : undefined,
+    );
     watch(
         () => form.values.supplierId,
         () => {
             if (document) return;
+
+            if (draft) draft.line.value = undefined;
 
             form.setFieldValue('details', [], false);
             form.setFieldValue('receivedById', '', false);
@@ -96,15 +122,14 @@ export const usePurchaseEditor = (options: {
         }
 
         supplier.value = item;
-        record.update('supplierId', item.id);
+        update('supplierId', item.id);
         void suppliers.refresh('');
     };
 
-    const addDetail = (line: PurchaseDetail) =>
-        record.update('details', [...form.values.details, line]);
+    const addDetail = (line: PurchaseDetail) => update('details', [...form.values.details, line]);
 
     const removeDetail = (id: string) =>
-        record.update(
+        update(
             'details',
             form.values.details.filter((row) => row.id !== id),
         );
@@ -115,6 +140,15 @@ export const usePurchaseEditor = (options: {
         }),
     );
     const target = options.target;
+    if (!isReadOnly)
+        draft?.track(() => ({
+            values: { ...form.values },
+            selections: {
+                supplierId: draftOption(supplier.value),
+                receivedById: draftOption(receiver.value),
+            },
+        }));
+
     const submit =
         target.action === 'view'
             ? () => undefined
@@ -126,19 +160,22 @@ export const usePurchaseEditor = (options: {
                           payload: mapPurchaseFormToRequest(values, document),
                           signal,
                       },
-                      write,
+                      write &&
+                          ((request, activeSignal) =>
+                              write(request, activeSignal, draft?.flush(true))),
                   ),
               );
 
     return {
         ...record,
+        update,
         values: form.values,
         errors: form.errors,
         isReadOnly,
         suppliers,
         persons,
         supplier,
-        receiverSeed,
+        receiverSeed: receiver,
         canSuppliers,
         canPersons,
         selectCreatedSupplier,

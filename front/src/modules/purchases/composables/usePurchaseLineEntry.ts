@@ -1,4 +1,4 @@
-import { computed, onBeforeUnmount, ref } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useForm } from 'vee-validate';
 import { addGoodsReceiptMaterialValidation } from '@nexus/form-validation';
 import { isSquareMeterUnitMeasure } from '@nexus/waste-measurements';
@@ -7,6 +7,8 @@ import { getPieceQuantityError } from '@nexus/piece-quantity';
 import { getLookupArticle, getLookupPresentation } from '../../../shared/utils/articleOptions.js';
 import { useFormInteraction } from '../../../shared/composables/useFormInteraction.js';
 import { useRemoteLookup } from '../../../shared/composables/useRemoteLookup.js';
+import { draftOption, restoreDraftValues } from '../../../shared/composables/useDocumentDraft.js';
+import type { DetailDraftSnapshot } from '../../../shared/composables/useDocumentDraft.js';
 import { useSelectedOption } from '../../../shared/composables/useSelectedOption.js';
 import type { LookupItem } from '../../../shared/lookup.js';
 import { purchaseLookupService } from '../services/purchaseLookupService.js';
@@ -16,19 +18,23 @@ import type { PurchaseResource, PurchaseDetail } from '../purchase.js';
 export const usePurchaseLineEntry = (options: {
     resource: PurchaseResource;
     canRead: boolean;
+    initialDraft?: DetailDraftSnapshot;
     isDisabled: () => boolean;
     onAdded: (line: PurchaseDetail) => void;
 }) => {
     type Field = 'materialId' | 'quantity' | 'costPerUnitType';
-    const manualCostIsTotal = ref(false);
-    const costTotalByArea = ref(false);
+    const manualCostIsTotal = ref(options.initialDraft?.costIsTotal === true);
+    const costTotalByArea = ref(options.initialDraft?.costTotalByArea === true);
     let isDisposed = false;
     onBeforeUnmount(() => {
         isDisposed = true;
     });
     const rules = addGoodsReceiptMaterialValidation;
     const form = useForm<Record<Field, string>>({
-        initialValues: { materialId: '', quantity: '', costPerUnitType: '' },
+        initialValues: restoreDraftValues(
+            { materialId: '', quantity: '', costPerUnitType: '' },
+            options.initialDraft?.values,
+        ),
         validateOnMount: false,
         validationSchema: Object.fromEntries(
             Object.entries(rules).map(([field, rule]) => [
@@ -57,7 +63,20 @@ export const usePurchaseLineEntry = (options: {
             ),
         computed(() => options.canRead),
     );
-    const item = useSelectedOption(items.items, () => form.values.materialId);
+    const restoredOption = ref(
+        options.canRead ? draftOption(options.initialDraft?.selected, true) : undefined,
+    );
+    const item = useSelectedOption(
+        items.items,
+        () => form.values.materialId,
+        () => restoredOption.value,
+    );
+    watch(
+        () => form.values.materialId,
+        (id) => {
+            if (id !== restoredOption.value?.id) restoredOption.value = undefined;
+        },
+    );
     const canCostByArea = computed(() => {
         const article = getLookupArticle(item.value);
         const unit = (article.unitMeasure ?? undefined) as
@@ -141,6 +160,7 @@ export const usePurchaseLineEntry = (options: {
         selectCreatedItem,
         selectScannedItem,
         costIsTotal,
+        manualCostIsTotal,
         costTotalByArea,
         canCostByArea,
         automaticTotalCost,

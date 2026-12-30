@@ -49,9 +49,11 @@ const isDetailDisabled = computed(
         props.selected.id !== props.values.materialId ||
         props.selected.isDisabled === true,
 );
+const row = useTemplateRef<InstanceType<typeof DetailEntryRow>>('row');
 const articleSelect = useTemplateRef<InstanceType<typeof RemoteSelect>>('articleSelect');
 const quantityField = useTemplateRef<InstanceType<typeof VTextField>>('quantityField');
 defineExpose({
+    focusError: () => row.value?.focusError(),
     focusArticle: () => articleSelect.value?.focus(),
     focusQuantity: () => quantityField.value?.focus(),
 });
@@ -59,6 +61,7 @@ defineExpose({
 
 <template>
     <DetailEntryRow
+        ref="row"
         :columns="columns"
         :selected="selected"
         @keydown.enter.prevent="!isDetailDisabled && emit('add')"

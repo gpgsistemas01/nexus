@@ -10,6 +10,11 @@ export interface DocumentWrite {
     successCode: string;
 }
 
+export type DocumentWriteSender = (
+    write: DocumentWrite,
+    signal: AbortSignal,
+) => Promise<MutationConfirmation>;
+
 export const requestDocumentWrite = async (
     write: DocumentWrite,
     signal: AbortSignal,

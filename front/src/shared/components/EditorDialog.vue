@@ -6,6 +6,7 @@ import { VCard, VCardTitle, VCardText, VCardActions } from 'vuetify/components/V
 import { VBtn } from 'vuetify/components/VBtn';
 import { VDefaultsProvider } from 'vuetify/components/VDefaultsProvider';
 import { controlDefaults } from '../ui/controlDefaults.js';
+import { focusValidationError } from '../ui/focusValidationError.js';
 import FormErrorDialog from './FormErrorDialog.vue';
 
 const props = withDefaults(
@@ -42,34 +43,21 @@ const titleId = useId();
 const formElement = useTemplateRef<HTMLFormElement>('formElement');
 let submitted = false;
 
-const focusValidationError = () => {
+const focusSubmitError = () => {
     if (!submitted || props.isSubmitting || props.message) return;
 
     submitted = false;
-    const invalid = Array.from(
-        formElement.value?.querySelectorAll<HTMLElement>(
-            '.v-input--error, [aria-invalid="true"], [data-field-error]',
-        ) ?? [],
-    ).find((element) => element.getClientRects().length && !element.closest('[data-form-draft]'));
-    if (!invalid) return;
-
-    invalid.scrollIntoView({ block: 'center', inline: 'nearest' });
-    const focusable =
-        'input:not([disabled]):not([type="hidden"]), textarea:not([disabled]), select:not([disabled]), [tabindex="-1"]';
-    const target = invalid.matches(focusable)
-        ? invalid
-        : invalid.querySelector<HTMLElement>(focusable);
-    target?.focus({ preventScroll: true });
+    focusValidationError(formElement.value, '[data-form-draft]');
 };
 
 const submitForm = async () => {
     submitted = true;
     emit('submit');
     await nextTick();
-    focusValidationError();
+    focusSubmitError();
 };
 
-watch(() => props.isSubmitting, focusValidationError, { flush: 'post' });
+watch(() => props.isSubmitting, focusSubmitError, { flush: 'post' });
 </script>
 
 <template>

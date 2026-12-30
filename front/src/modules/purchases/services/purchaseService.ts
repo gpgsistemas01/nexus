@@ -1,3 +1,4 @@
+import type { DocumentWriteSender } from '../../../shared/http/documentWrite.js';
 import { requestDocumentWrite } from '../../../shared/http/documentWrite.js';
 import { ResponseContractError } from '../../../shared/clientError.js';
 import { successCodeMessages } from '@nexus/api-success-codes';
@@ -53,7 +54,7 @@ export const purchaseService = {
             payload: Record<string, unknown>;
             signal: AbortSignal;
         },
-        write = requestDocumentWrite,
+        write: DocumentWriteSender = requestDocumentWrite,
     ) {
         const { resource, target, payload, signal } = options;
         const documentPath =

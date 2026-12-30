@@ -800,22 +800,24 @@ RecordQuery & IssueFilters
 
 ## IssueEditorPage.defineProps
 
-**Fuente:** [src/modules/issues/pages/IssueEditorPage.vue](../../../../../src/modules/issues/pages/IssueEditorPage.vue) · línea 24, columna 27. **Declaración:** SFC contract.
+**Fuente:** [src/modules/issues/pages/IssueEditorPage.vue](../../../../../src/modules/issues/pages/IssueEditorPage.vue) · línea 27, columna 27. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
 | `resource` | `resource: IssueResource;` |
 | `target` | `target: IssueTarget;` |
+| `draft` | `draft?: DocumentDraft;` |
 | `canChangeDepartment` | `canChangeDepartment: boolean;` |
 
 | Relación | Destino | Origen de la referencia |
 | --- | --- | --- |
 | dependency | [IssueResource](../../../../../src/modules/issues/issue.ts) | `resource` |
 | dependency | [IssueTarget](../../../../../src/modules/issues/issue.ts) | `target` |
+| dependency | [DocumentDraft](../../../../../src/shared/composables/useDocumentDraft.ts) | `draft` |
 
 ## IssueEditorPage.defineEmits
 
-**Fuente:** [src/modules/issues/pages/IssueEditorPage.vue](../../../../../src/modules/issues/pages/IssueEditorPage.vue) · línea 29, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/issues/pages/IssueEditorPage.vue](../../../../../src/modules/issues/pages/IssueEditorPage.vue) · línea 33, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -834,11 +836,12 @@ RecordQuery & IssueFilters
 
 ## IssueLineEntryPage.defineProps
 
-**Fuente:** [src/modules/issues/pages/IssueLineEntryPage.vue](../../../../../src/modules/issues/pages/IssueLineEntryPage.vue) · línea 13, columna 27. **Declaración:** SFC contract.
+**Fuente:** [src/modules/issues/pages/IssueLineEntryPage.vue](../../../../../src/modules/issues/pages/IssueLineEntryPage.vue) · línea 15, columna 27. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
 | `columns` | `columns: string[];` |
+| `draft` | `draft?: DocumentDraft;` |
 | `resource` | `resource: IssueResource;` |
 | `isDisabled` | `isDisabled: boolean;` |
 | `canRead` | `canRead: boolean;` |
@@ -847,11 +850,12 @@ RecordQuery & IssueFilters
 
 | Relación | Destino | Origen de la referencia |
 | --- | --- | --- |
+| dependency | [DocumentDraft](../../../../../src/shared/composables/useDocumentDraft.ts) | `draft` |
 | dependency | [IssueResource](../../../../../src/modules/issues/issue.ts) | `resource` |
 
 ## IssueLineEntryPage.defineEmits
 
-**Fuente:** [src/modules/issues/pages/IssueLineEntryPage.vue](../../../../../src/modules/issues/pages/IssueLineEntryPage.vue) · línea 21, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/issues/pages/IssueLineEntryPage.vue](../../../../../src/modules/issues/pages/IssueLineEntryPage.vue) · línea 24, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -863,7 +867,7 @@ RecordQuery & IssueFilters
 
 ## IssuePage.defineProps
 
-**Fuente:** [src/modules/issues/pages/IssuePage.vue](../../../../../src/modules/issues/pages/IssuePage.vue) · línea 33, columna 27. **Declaración:** SFC contract.
+**Fuente:** [src/modules/issues/pages/IssuePage.vue](../../../../../src/modules/issues/pages/IssuePage.vue) · línea 34, columna 27. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -875,7 +879,7 @@ RecordQuery & IssueFilters
 
 ## IssuePage.defineEmits
 
-**Fuente:** [src/modules/issues/pages/IssuePage.vue](../../../../../src/modules/issues/pages/IssuePage.vue) · línea 34, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/issues/pages/IssuePage.vue](../../../../../src/modules/issues/pages/IssuePage.vue) · línea 35, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |

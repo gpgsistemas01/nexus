@@ -6,6 +6,8 @@ import { usePurchaseLineEntry } from '../composables/usePurchaseLineEntry.js';
 import { PURCHASE_CONFIG } from '../purchaseConfig.js';
 import { getLookupPresentation } from '../../../shared/utils/articleOptions.js';
 import BarcodeLookup from '../../../shared/components/BarcodeLookup.vue';
+import { draftOption } from '../../../shared/composables/useDocumentDraft.js';
+import type { DocumentDraft } from '../../../shared/composables/useDocumentDraft.js';
 import { useBarcodeLookup } from '../../../shared/composables/useBarcodeLookup.js';
 import { usePageAccess } from '../../../app/composables/usePageAccess.js';
 import { materialCatalogService } from '../../../shared/services/materialCatalogService.js';
@@ -17,6 +19,7 @@ import PurchaseLineEntryForm from '../components/PurchaseLineEntryForm.vue';
 
 const props = defineProps<{
     columns: string[];
+    draft?: DocumentDraft;
     resource: PurchaseResource;
     supplier: LookupItem;
     isDisabled: boolean;
@@ -31,6 +34,7 @@ const form = useTemplateRef<InstanceType<typeof PurchaseLineEntryForm>>('form');
 const scanner = useTemplateRef<InstanceType<typeof BarcodeLookup>>('scanner');
 const line = usePurchaseLineEntry({
     resource: props.resource,
+    initialDraft: props.draft?.line.value,
     canRead: props.canRead,
     isDisabled: () => props.isDisabled,
     onAdded: (value) => {
@@ -81,6 +85,7 @@ const scan = useBarcodeLookup({
         if (!props.canRead || props.isDisabled) return;
 
         line.selectScannedItem(scanned);
+        props.draft?.markChanged();
         void nextTick(() => form.value?.focusQuantity());
     },
 });
@@ -93,10 +98,25 @@ watch(
     { flush: 'sync' },
 );
 
+props.draft?.trackLine(() => ({
+    values: { ...line.values },
+    selected: draftOption(line.item.value, true),
+    costIsTotal: line.manualCostIsTotal.value,
+    costTotalByArea: line.costTotalByArea.value,
+}));
+
+const add = async () => {
+    await line.add();
+    await nextTick();
+    form.value?.focusError();
+};
+
 const update = (...args: Parameters<typeof line.update>) => {
     if (args[0] === 'materialId') scan.fromName();
 
     line.update(...args);
+    props.draft?.markChanged();
+    if (args[0] === 'materialId' && args[1]) void nextTick(() => form.value?.focusQuantity());
 };
 
 const requestArticle = (search: string) => {
@@ -107,6 +127,8 @@ const requestArticle = (search: string) => {
             if (!created.isDisabled) scan.fromName();
 
             line.selectCreatedItem(created);
+            if (!created.isDisabled) props.draft?.markChanged();
+
             if (!created.isDisabled && values.materialId === created.id)
                 void nextTick(() => form.value?.focusQuantity());
         },
@@ -155,14 +177,20 @@ const closeCodeDialog = () => {
         :is-disabled="isDisabled"
         :can-read="canRead"
         :can-create="canCreate"
-        @update:cost-is-total="line.costIsTotal.value = $event"
-        @update:cost-total-by-area="line.costTotalByArea.value = $event"
+        @update:cost-is-total="
+            line.costIsTotal.value = $event;
+            draft?.markChanged();
+        "
+        @update:cost-total-by-area="
+            line.costTotalByArea.value = $event;
+            draft?.markChanged();
+        "
         @update="update"
         @blur="line.blur"
         @search="items.updateSearch"
         @more="items.loadMore"
         @retry="items.retry"
-        @add="line.add"
+        @add="add"
         @create="requestArticle"
     >
         <template #sku>

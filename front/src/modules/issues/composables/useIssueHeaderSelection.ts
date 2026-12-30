@@ -7,6 +7,7 @@ import {
 } from '@nexus/issue-header-rules';
 import { useRemoteLookup } from '../../../shared/composables/useRemoteLookup.js';
 import { useSelectedOption } from '../../../shared/composables/useSelectedOption.js';
+import { draftOption } from '../../../shared/composables/useDocumentDraft.js';
 import { isRecord } from '../../../shared/utils/isRecord.js';
 import { issueExternalDirectoryService } from '../services/issueExternalDirectoryService.js';
 import { issueLookupService } from '../services/issueLookupService.js';
@@ -41,6 +42,7 @@ export const useIssueHeaderSelection = (options: {
     resource: IssueResource;
     values: IssueValues;
     document?: IssueDocument;
+    restoredSelections?: Record<string, LookupItem | undefined>;
     canChangeDepartment?: boolean;
     isEnabled: () => boolean;
     has: (permission: string) => boolean;
@@ -110,39 +112,30 @@ export const useIssueHeaderSelection = (options: {
     });
 
     const issueDocument = options.document;
+
+    const restoredOption = (field: keyof IssueValues, allowed: boolean) => {
+        const entry = options.restoredSelections?.[field];
+        return allowed && entry?.id === options.values[field] ? draftOption(entry) : undefined;
+    };
+
     const selectedClient = useSelectedOption(
         clients.items,
         () => options.values.clientId,
         () =>
-            issueDocument
+            restoredOption('clientId', canReadClients.value) ??
+            (issueDocument
                 ? createInitialOption(issueDocument.clientId, issueDocument.clientName)
-                : undefined,
+                : undefined),
     );
     const selectedDepartment = useSelectedOption(
         departments.items,
         () => options.values.departmentId,
         () =>
-            issueDocument
+            restoredOption('departmentId', canReadDepartments.value) ??
+            (issueDocument
                 ? createInitialOption(issueDocument.departmentId, issueDocument.departmentName)
-                : undefined,
+                : undefined),
     );
-    const initialOptions = computed(() => ({
-        clientId: selectedClient.value,
-        departmentId: selectedDepartment.value,
-        advisorId: issueDocument
-            ? createInitialOption(issueDocument.advisorId, issueDocument.advisorName)
-            : undefined,
-        externalIssueProviderId:
-            issueDocument?.externalIssueProviderId && issueDocument.externalIssueProviderName
-                ? createInitialOption(
-                      issueDocument.externalIssueProviderId,
-                      issueDocument.externalIssueProviderName,
-                  )
-                : undefined,
-        requesterId: issueDocument
-            ? createInitialOption(issueDocument.requesterId, issueDocument.requesterName)
-            : undefined,
-    }));
     const clientName = computed(() => selectedClient.value?.title ?? '');
     const departmentName = computed(() => selectedDepartment.value?.title ?? '');
     const advisors = useRemoteLookup(
@@ -257,6 +250,48 @@ export const useIssueHeaderSelection = (options: {
         { dependency: departmentName },
     );
 
+    const selectedAdvisor = useSelectedOption(
+        advisors.items,
+        () => options.values.advisorId,
+        () =>
+            restoredOption('advisorId', canReadPersons.value) ??
+            (issueDocument
+                ? createInitialOption(issueDocument.advisorId, issueDocument.advisorName)
+                : undefined),
+    );
+    const selectedRequester = useSelectedOption(
+        requesters.items,
+        () => options.values.requesterId,
+        () =>
+            restoredOption('requesterId', canReadPersons.value) ??
+            (issueDocument
+                ? createInitialOption(issueDocument.requesterId, issueDocument.requesterName)
+                : undefined),
+    );
+    const selectedExternalProvider = useSelectedOption(
+        externalProviders.items,
+        () => options.values.externalIssueProviderId,
+        () =>
+            restoredOption(
+                'externalIssueProviderId',
+                options.has(PERMISSIONS.ISSUE_EXTERNAL_PROVIDERS_MANAGE),
+            ) ??
+            (issueDocument?.externalIssueProviderId && issueDocument.externalIssueProviderName
+                ? createInitialOption(
+                      issueDocument.externalIssueProviderId,
+                      issueDocument.externalIssueProviderName,
+                  )
+                : undefined),
+    );
+    const initialOptions = computed(() => ({
+        clientId: selectedClient.value,
+        departmentId: selectedDepartment.value,
+        advisorId: selectedAdvisor.value,
+        externalIssueProviderId: selectedExternalProvider.value,
+        requesterId: selectedRequester.value,
+    }));
+    let keepRestoredProject = !!options.restoredSelections;
+
     const updateSuggestedProjectNumber = () =>
         options.setHeaderField(
             'projectNumber',
@@ -269,6 +304,7 @@ export const useIssueHeaderSelection = (options: {
     watch(
         () => options.values.clientId,
         () => {
+            keepRestoredProject = false;
             options.setHeaderField('advisorId', '');
             options.setHeaderField('projectNumber', '');
         },
@@ -283,6 +319,7 @@ export const useIssueHeaderSelection = (options: {
     watch(
         () => options.values.departmentId,
         () => {
+            keepRestoredProject = false;
             cancelDepartmentSuggestion();
             clearRequester();
             options.setHeaderField('projectNumber', '');
@@ -293,7 +330,7 @@ export const useIssueHeaderSelection = (options: {
     watch(usesExternalProvider, clearRequester, { flush: 'sync' });
 
     watch([clientName, departmentName], () => {
-        if (options.isEnabled()) updateSuggestedProjectNumber();
+        if (options.isEnabled() && !keepRestoredProject) updateSuggestedProjectNumber();
     });
 
     const selectCreatedClient = (item: LookupItem) => {
@@ -319,6 +356,7 @@ export const useIssueHeaderSelection = (options: {
         requesters,
         externalProviders,
         initialOptions,
+        selectedExternalProvider,
         canReadClients,
         canReadDepartments,
         canReadPersons,

@@ -1,3 +1,4 @@
+import type { DocumentWriteSender } from '../../../shared/http/documentWrite.js';
 import { requestDocumentWrite } from '../../../shared/http/documentWrite.js';
 import { ResponseContractError } from '../../../shared/clientError.js';
 import { successCodeMessages } from '@nexus/api-success-codes';
@@ -66,7 +67,7 @@ export const issueService = {
             payload: Record<string, unknown>;
             signal: AbortSignal;
         },
-        write = requestDocumentWrite,
+        write: DocumentWriteSender = requestDocumentWrite,
     ) {
         const { resource, target, payload, signal } = options;
         const isCreating = target.mode === 'create';
@@ -98,7 +99,7 @@ export const issueService = {
             payload: Record<string, unknown>;
             signal: AbortSignal;
         },
-        write = requestDocumentWrite,
+        write: DocumentWriteSender = requestDocumentWrite,
     ) {
         const { resource, documentId, detailId, payload, signal } = options;
         return write(

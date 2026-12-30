@@ -178,6 +178,51 @@ for (const isWarehouse of [true, false]) {
   });
 }
 
+test('salidas: continúa o descarta una tira pendiente sin registrar la salida', async ({
+  page,
+}) => {
+  const { writes } = await mockIssues(page);
+  await page.goto('/salidas/materiales');
+  const open = page.getByRole('button', { name: 'Nueva salida', exact: true });
+  const editor = page.getByRole('dialog', { name: 'Registrar salida de materiales', exact: true });
+  const length = editor.getByRole('spinbutton', {
+    name: 'Altura de la tira (m lineales)',
+    exact: true,
+  });
+  await open.click();
+  await chooseOption(page, 'Cliente', clientData.name, editor);
+  await chooseOption(page, 'Asesor', personData.fullName, editor);
+  await editor.getByLabel('Número de proyecto', { exact: true }).fill('120010');
+  await editor.getByRole('combobox', { name: 'Material', exact: true }).click();
+  await page
+    .getByRole('listbox', { name: 'Material' })
+    .getByRole('option', { name: /Lona/ })
+    .click();
+  await editor.getByRole('checkbox', { name: 'Cortar tira', exact: true }).check();
+  await expect(length).toBeFocused();
+  await length.fill('5.25');
+  await editor.getByRole('button', { name: 'Agregar', exact: true }).click();
+  await expect(length).toBeFocused();
+  await length.fill('3.75');
+  await editor.getByRole('button', { name: 'Regresar', exact: true }).click();
+
+  await open.click();
+  await page.getByRole('button', { name: 'Continuar borrador', exact: true }).click();
+  await expect(editor.getByRole('cell', { name: '5.25 m lineales', exact: true })).toBeVisible();
+  await expect(length).toHaveValue('3.75');
+  await expect(editor.getByRole('combobox', { name: 'Asesor', exact: true })).toHaveValue(
+    personData.fullName,
+  );
+  await expect(editor.getByLabel('Número de proyecto', { exact: true })).toHaveValue('120010');
+  await editor.getByRole('button', { name: 'Regresar', exact: true }).click();
+  await open.click();
+  await page.getByRole('button', { name: 'Descartar borrador', exact: true }).click();
+  await expect(editor).toBeVisible();
+  await expect(length).toHaveCount(0);
+  await expect(editor.getByRole('cell', { name: '5.25 m lineales', exact: true })).toHaveCount(0);
+  expect(writes).toHaveLength(0);
+});
+
 test('salidas de mermas: muestra las tiras en metros lineales en tabla y fichas', async ({
   page,
 }) => {

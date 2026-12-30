@@ -13,6 +13,8 @@ import {
 } from '@nexus/form-validation';
 import { useRemoteLookup } from '../../../shared/composables/useRemoteLookup.js';
 import { useVisibleRefresh } from '../../../shared/composables/useVisibleRefresh.js';
+import { draftOption, restoreDraftValues } from '../../../shared/composables/useDocumentDraft.js';
+import type { DetailDraftSnapshot } from '../../../shared/composables/useDocumentDraft.js';
 import { useSelectedOption } from '../../../shared/composables/useSelectedOption.js';
 import { useFormInteraction } from '../../../shared/composables/useFormInteraction.js';
 import { isRecord } from '../../../shared/utils/isRecord.js';
@@ -25,10 +27,11 @@ export const useIssueLineEntry = (options: {
     isDisabled: () => boolean;
     canRead: () => boolean;
     onlyInStock?: boolean;
+    initialDraft?: DetailDraftSnapshot;
     isWarehouse: () => boolean;
     onAdd: (line: IssueDetail) => void;
 }) => {
-    const usePresentation = ref(false);
+    const usePresentation = ref(options.initialDraft?.stripOrDirect === true);
     const isMenuOpen = ref(false);
     const isEnabled = computed(() => options.canRead() && !options.isDisabled());
     let lastAttemptAt = -Infinity;
@@ -72,7 +75,10 @@ export const useIssueLineEntry = (options: {
     };
 
     const form = useForm({
-        initialValues: { itemId: '', quantity: '' },
+        initialValues: restoreDraftValues(
+            { itemId: '', quantity: '' },
+            options.initialDraft?.values,
+        ),
         validateOnMount: false,
         validationSchema: {
             itemId: () =>
@@ -93,7 +99,14 @@ export const useIssueLineEntry = (options: {
     });
     form.defineField('itemId', { validateOnModelUpdate: false });
     form.defineField('quantity', { validateOnModelUpdate: false });
-    const selected = useSelectedOption(items.items, () => form.values.itemId);
+    const restoredOption = ref(
+        options.canRead() ? draftOption(options.initialDraft?.selected, true) : undefined,
+    );
+    const selected = useSelectedOption(
+        items.items,
+        () => form.values.itemId,
+        () => restoredOption.value,
+    );
     const presentation = computed(() => getLookupPresentation(selected.value));
     const isRoll = computed(
         () => options.resource !== 'consumables' && isRollPresentation(presentation.value),
@@ -133,7 +146,11 @@ export const useIssueLineEntry = (options: {
 
     watch(
         () => form.values.itemId,
-        () => setPresentation(false),
+        (id) => {
+            if (id !== restoredOption.value?.id) restoredOption.value = undefined;
+
+            setPresentation(false);
+        },
         { flush: 'sync' },
     );
     const { update } = useFormInteraction(form, {
