@@ -54,6 +54,12 @@ de cookies en la API y comprobar los recorridos de sesión.
 
 ## Docker y VPS
 
+Para publicar Nexus completo con Nginx y HTTPS, use la
+[guía de Docker Compose para VPS](../../../back/docs/architecture/views/physical/01-system-runtime-and-deployment.md#despliegue-con-docker-compose-en-un-vps).
+Nginx sirve Vue y reenvía las solicitudes a la API interna del mismo proyecto.
+
+### Ejecutar sólo la imagen del frontend
+
 Antes de iniciar el frontend, deben existir la red Docker `nexus` y la API con
 el alias `backend`, escuchando en 3000. Desde la raíz:
 
@@ -68,7 +74,8 @@ herramientas mediante `front/Dockerfile.dockerignore`. El backend usa otra image
 La imagen comprueba los tipos de la aplicación; CI conserva la validación de
 pruebas y herramientas con el checkout completo.
 
-`front/nginx.conf` define el proxy y el fallback. El entrypoint oficial de Nginx
+`front/nginx-routes.conf` define el proxy y el fallback compartidos por
+`front/nginx.conf` y la plantilla HTTPS del VPS. El entrypoint oficial de Nginx
 obtiene los servidores DNS de `/etc/resolv.conf`; no presupone el DNS de Docker
 local. Si usas Nginx fuera de esta imagen, sustituye las variables de la plantilla
 y configura TLS, dominio y proxy. Al cambiar código público compartido, reconstruye Vue.

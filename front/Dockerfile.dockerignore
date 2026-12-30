@@ -9,6 +9,7 @@ front/*
 !front/tsconfig*.json
 !front/env.d.ts
 !front/nginx.conf
+!front/nginx-routes.conf
 !front/src/
 !front/src/**
 !front/public/

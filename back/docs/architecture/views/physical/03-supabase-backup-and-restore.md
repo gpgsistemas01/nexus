@@ -1,6 +1,64 @@
-# 3. Respaldo y restauración de Nexus desde Supabase
+# 3. Respaldo y restauración de PostgreSQL
 
-## Alcance y resultado
+## Respaldar y restaurar el VPS
+
+El Compose del VPS usa PostgreSQL 17 y crea el esquema, la extensión `pg_trgm`
+y los roles de Nexus al inicializar un volumen. El respaldo lógico incluye datos
+de inventario, documentos, auditoría, objetos de `public` y el historial Prisma.
+Guarde las claves JWT y los secretos de infraestructura por separado.
+[Despliegue en VPS](01-system-runtime-and-deployment.md#despliegue-con-docker-compose-en-un-vps)
+
+### Obtener y copiar un respaldo
+
+Desde la raíz del repositorio, en el host del VPS:
+
+```sh
+set -e
+archive=$(sh ops/vps/backup.sh .env.vps /var/backups/nexus)
+restic backup --tag nexus-postgres "$archive"
+```
+
+Configure el repositorio restic en un destino externo y cifrado. Guarde el
+archivo de contraseña y las credenciales de acceso fuera del repositorio de
+código, con permisos `0600`. Programe el comando diario con systemd o cron y
+registre y alerte el resultado de ambos pasos. Una copia diaria permite perder
+hasta un día de escrituras desde el último respaldo externo exitoso. Ajuste la
+frecuencia según el objetivo real. Aplique la retención después de comprobar
+que la copia remota existe. Para agrupar esos respaldos al usar `restic forget`,
+use `--tag nexus-postgres --group-by host,tags`.
+
+### Restaurar y verificar
+
+1. Descargar el archivo desde el destino externo. Conservar el volumen inicial
+   y preparar otro proyecto Compose con nombre, archivo de entorno y volumen
+   propios. Si se ensaya junto a otra instancia, usar puertos distintos y
+   publicar en loopback.
+2. Preparar las imágenes de la versión del respaldo e iniciar sólo PostgreSQL
+   en el destino. Restaurar antes de ejecutar Prisma.
+   El script rechaza destinos con tablas existentes y PostgreSQL revierte toda
+   la restauración si encuentra un error.
+
+   ```sh
+   nexus() { docker compose --env-file .env.vps.restore -f compose.vps.yml "$@"; }
+   nexus up -d --wait db
+   nexus exec -T db sh /usr/local/bin/nexus-restore < /ruta/nexus.dump
+   nexus up -d --no-build --wait --wait-timeout 180
+   ```
+
+3. Comparar el historial Prisma, conteos, saldos, documentos, movimientos y
+   auditoría con el origen del respaldo. Comprobar que la API responda y pueda
+   leer y escribir con su rol. Para repetir el ensayo con datos sintéticos use
+   `sh ops/vps/smoke-test.sh`.
+
+Para el primer corte desde Supabase, alinee la versión de PostgreSQL y las
+extensiones antes de restaurar. Si `pg_trgm` aparece en `extensions` en el origen,
+revise las referencias calificadas del respaldo en una base aislada. El destino
+del VPS preinstala la extensión en `public`. Ensaye con una copia autorizada
+antes de detener escrituras en el origen.
+
+## Obtener un respaldo de Supabase
+
+### Alcance y resultado
 
 Procedimiento operativo para obtener una copia consistente del esquema `public` de
 Nexus, conservarla localmente y restaurarla en **una base PostgreSQL nueva y vacía**,

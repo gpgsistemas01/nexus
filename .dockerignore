@@ -15,6 +15,7 @@ docker-compose*.yml
 **/.env
 **/.env.*
 **/nexus-loki-token
+ops/vps/
 
 # Test sources/configuration and generated test artifacts are not needed in production images
 back/tests

@@ -22,6 +22,7 @@ ENV BACKEND_UPSTREAM=http://backend:3000 \
     PORT=80 \
     NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
 COPY front/nginx.conf /etc/nginx/templates/default.conf.template
+COPY front/nginx-routes.conf /etc/nginx/nexus-routes.conf
 COPY --from=build /app/front/dist /usr/share/nginx/html
 
 EXPOSE 80
