@@ -5,9 +5,10 @@ import {
     createWasteIssueDtoForEdit,
     createWasteIssueDtoForRegister,
     createWasteIssueHeaderDtoForEdit,
-    createWasteIssueDtoForReturn
+    createWasteIssueDtoForReturn,
+    createWasteIssueItemsDto
 } from '../../../dtos/wasteIssueDTO.js';
-import { createIssueDetailsDto, presentIssueDocument, presentIssueReturn } from '../../../dtos/issueDTO.js';
+import { presentIssueDocument, presentIssueReturn } from '../../../dtos/issueDTO.js';
 import {
     createWasteIssue,
     appendWasteIssueDetails,
@@ -91,7 +92,7 @@ export const registerWasteIssueDetails = async (req, res) => {
         ...getDocumentOperation(req, res),
         accesses: req.user?.accesses,
         id: req.params.id,
-        details: createIssueDetailsDto(req.body.details, { itemIdField: 'wasteId' })
+        details: createWasteIssueItemsDto(req.body.details)
     });
     return res.status(200).json({ code: successCodeMessages.UPDATED_WASTE_ISSUE });
 };
@@ -121,6 +122,7 @@ export const editWasteIssueDetails = async (req, res) => {
 
     const wasteIssue = await updateWasteIssueDetails({
         ...getDocumentOperation(req, res),
+        userId: req.user.id,
         id: req.params.id,
         wasteIssueDto: sanitizedWasteIssueDto
     });

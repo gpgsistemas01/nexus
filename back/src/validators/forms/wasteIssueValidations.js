@@ -4,9 +4,12 @@ import { validateIssueDetailsArray, validateIssueProjectQuantityDetailsEdition }
 const validateWasteIssueDetails = (allowProjectQuantity = false, allowDocumentChanges = false) => validateIssueDetailsArray({
     itemIdField: 'wasteId',
     minimumQuantity: 0,
+    allowRollGroups: true,
     allowProjectQuantity,
     allowDocumentChanges
 });
+
+export const wasteIssueAppendValidation = validateWasteIssueDetails();
 
 export const wasteIssueValidation = [
     issueImmediateSupplyValidation,

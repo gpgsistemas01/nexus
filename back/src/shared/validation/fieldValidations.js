@@ -8,7 +8,7 @@ import {
 } from '../constants/inputValidation.js';
 import { AUTH_FIELD_LIMITS } from '../constants/auth.js';
 import { getWasteWeightCaptureValidationError } from './weightValidations.js';
-import { getErrorMessage } from "../messages/apiMessages.js";
+import { errorMessages, getErrorMessage } from "../messages/apiMessages.js";
 import { isRollPresentation } from '../inventory/wasteMeasurements.js';
 import {
     includeSpace,
@@ -246,8 +246,9 @@ export const validateWasteIssueDetailsArray = details => {
         if (!detail || typeof detail !== 'object' || Array.isArray(detail)) return 'Cada detalle debe contener merma y cantidad.';
         const error = validateUUID(detail.wasteId, 'La merma') || validatePositiveNumber(detail.quantity, 'La cantidad');
         if (error) return error;
+        if (detail.rollGroup != null) continue;
         const id = detail.wasteId.toLowerCase();
-        if (wasteIds.has(id)) return 'No se puede repetir la misma merma en una salida.';
+        if (wasteIds.has(id)) return errorMessages.WASTE_ISSUE_DUPLICATE_WASTE;
         wasteIds.add(id);
     }
     return null;

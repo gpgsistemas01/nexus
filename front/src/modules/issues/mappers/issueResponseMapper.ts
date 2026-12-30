@@ -126,7 +126,7 @@ const normalizeIssueDetail = (value: unknown, resource: IssueResource): IssueDet
     const quantity = readIssueDecimal(value.quantity);
     const height = item.height == null ? null : readIssueDecimal(item.height);
     const rollGroup =
-        resource === 'materials' && value.rollGroup != null
+        resource !== 'consumables' && value.rollGroup != null
             ? readIssueDecimal(value.rollGroup)
             : undefined;
     if (

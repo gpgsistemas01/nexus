@@ -13,13 +13,13 @@ import { PERMISSIONS } from '../../../shared/constants/permissions.js';
 import { authorizeUserApi, verifyApiTokenRequired } from '../../../middleware/authMiddleware.js';
 import { validate } from '../../../middleware/validatorMiddleware.js';
 import {
+    wasteIssueAppendValidation,
     wasteIssueDetailsValidation,
     wasteIssueHeaderValidation,
     wasteIssueUpdateValidation,
     wasteIssueValidation
 } from '../../../validators/forms/wasteIssueValidations.js';
 import { issueReturnValidation } from '../../../validators/forms/issueReturnValidations.js';
-import { validateIssueDetailsArray } from '../../../validators/fields/fieldsValidator.js';
 
 const router = express.Router();
 
@@ -77,7 +77,7 @@ router.post(
     '/:id/details',
     verifyApiTokenRequired,
     authorizeUserApi(PERMISSIONS.WASTE_ISSUES_MANAGE),
-    validateIssueDetailsArray({ itemIdField: 'wasteId' }),
+    wasteIssueAppendValidation,
     validate,
     registerWasteIssueDetails
 );

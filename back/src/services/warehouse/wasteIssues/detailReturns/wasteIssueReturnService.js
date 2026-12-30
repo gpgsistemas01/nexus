@@ -16,6 +16,7 @@ import { applyWasteMovement } from '../../wastes/wasteMovementService.js';
 import { INVENTORY_MOVEMENT_TYPES } from '../../../../constants/inventory.js';
 import { assertPieceQuantity } from '../../../inventory/stockHelpers.js';
 import { roundTo } from '../../../../shared/utils/numberUtils.js';
+import { buildWasteStripReturnMovement } from '../wasteIssueRollCutService.js';
 
 const serviceLogger = createServiceLogger('warehouse.wasteIssues.wasteIssueReturnService');
 
@@ -24,7 +25,10 @@ const returnWasteIssueDetailInTransaction = async ({ tx, id, detailId, returnDto
     const detail = await tx.wasteIssueDetail.findFirst({
         where: { id: detailId, wasteIssueId: id },
         include: { wasteIssue: { include: { fulfillmentStatus: true, status: true } },
-            fulfillmentStatus: true, waste: { select: { presentation: { select: { name: true } } } } }
+            fulfillmentStatus: true,
+            waste: { include: { presentation: { select: { name: true } } } },
+            rollCut: { select: { sourceMovementDetail: { select: { id: true, cost: true } } } }
+        }
     });
 
     if (!detail) throw new WasteIssueDetailNotFound();
@@ -41,29 +45,34 @@ const returnWasteIssueDetailInTransaction = async ({ tx, id, detailId, returnDto
     const suppliedQuantity = Number(detail.suppliedQuantity);
     const returnQuantity = roundTo(returnDto.returnQuantity);
     const availableQuantity = roundTo(suppliedQuantity - returnedQuantity);
+    const isStrip = detail.rollGroup != null;
 
-    if (returnQuantity <= 0 || returnQuantity > availableQuantity) {
+    if (returnQuantity <= 0 || returnQuantity > availableQuantity
+        || (isStrip && returnQuantity !== availableQuantity)) {
         throw new WasteIssueReturnQuantityConflict();
     }
 
     const newTotalReturnedQuantity = roundTo(returnedQuantity + returnQuantity);
-    const returnAllocations = resolveIssueReturnAllocations({
+    const returnAllocations = isStrip ? [] : resolveIssueReturnAllocations({
         pricedSources: await findAvailableWasteIssueSources({ tx, issueDetailId: detail.id }),
         availableQuantity,
         returnQuantity,
         sourceMovementDetailId: returnDto.sourceMovementDetailId
     });
+    const stockEntry = isStrip ? await buildWasteStripReturnMovement({
+        tx, detail, sourceMovementDetailId: returnDto.sourceMovementDetailId
+    }) : {
+        wasteId: detail.wasteId,
+        wasteIssueDetailId: detail.id,
+        quantity: returnQuantity,
+        convertedQuantity: Number(detail.convertedQuantity) * returnQuantity / Number(detail.quantity),
+        returnAllocations
+    };
     const movement = await applyWasteMovement({
         tx,
         reference: { wasteIssueId: id },
         movementType: INVENTORY_MOVEMENT_TYPES.ENTRY,
-        details: [{
-            wasteId: detail.wasteId,
-            wasteIssueDetailId: detail.id,
-            quantity: returnQuantity,
-            convertedQuantity: Number(detail.convertedQuantity) * returnQuantity / Number(detail.quantity),
-            returnAllocations
-        }]
+        details: [stockEntry]
     });
     const updatedDetail = await tx.wasteIssueDetail.update({
         where: { id: detail.id },
@@ -78,7 +87,7 @@ const returnWasteIssueDetailInTransaction = async ({ tx, id, detailId, returnDto
             wasteIssueDetailId: detail.id,
             movementDetailId: movement.details[0]?.id,
             returnedById: userId,
-            wasteId: detail.wasteId,
+            wasteId: stockEntry.wasteId,
             materialName: detail.materialName,
             currentTotalReturnedQuantity: returnedQuantity,
             newTotalReturnedQuantity,

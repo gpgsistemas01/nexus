@@ -475,6 +475,7 @@ model WasteStockEntry {
   createdBy User          @relation(fields: [createdById], references: [id], onDelete: Restrict)
   movement  WasteMovement @relation(fields: [wasteMovementId], references: [id], onDelete: Restrict)
   rollCutRemainder GoodsIssueRollCutWaste?
+  wasteIssueRollCutRemainder WasteIssueRollCut?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -498,6 +499,7 @@ model WasteMovementDetail {
   movement                   WasteMovement               @relation(fields: [movementId], references: [id], onDelete: Cascade)
   wasteIssueDetail           WasteIssueDetail?           @relation(fields: [wasteIssueDetailId], references: [id])
   wasteIssueReturn           WasteIssueReturn?
+  wasteIssueRollCut          WasteIssueRollCut?
   cost                       WasteMovementDetailCost?
   returnAllocations          WasteMovementReturnAllocation[]
   createdAt                  DateTime                    @default(now())
@@ -593,18 +595,31 @@ model WasteIssueDetail {
   suppliedQuantity            Decimal               @default(0) @db.Decimal(18, 6)
   returnedQuantity            Decimal               @default(0) @db.Decimal(18, 6)
   isSupplied                  Boolean               @default(false)
+  rollGroup                   Int?
+  rollCutId                   String?               @db.Uuid
   fulfillmentStatusId         String                @db.Uuid
   wasteIssue                  WasteIssue            @relation(fields: [wasteIssueId], references: [id], onDelete: Cascade)
   waste                       Waste                 @relation(fields: [wasteId], references: [id])
   fulfillmentStatus           FulfillmentStatus     @relation(fields: [fulfillmentStatusId], references: [id], onDelete: Restrict)
   movementDetails             WasteMovementDetail[]
   returns                     WasteIssueReturn[]
+  rollCut                     WasteIssueRollCut?    @relation(fields: [rollCutId], references: [id], onDelete: Restrict)
   createdAt                   DateTime              @default(now())
   updatedAt                   DateTime              @updatedAt
 
-  @@unique([wasteIssueId, wasteId])
+  @@index([wasteIssueId, wasteId])
+  @@index([rollCutId])
   @@index([wasteId])
   @@index([fulfillmentStatusId])
+}
+
+model WasteIssueRollCut {
+  id                   String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sourceMovementDetailId String             @unique @db.Uuid
+  remainderEntryId      String?             @unique @db.Uuid
+  sourceMovementDetail WasteMovementDetail  @relation(fields: [sourceMovementDetailId], references: [id], onDelete: Restrict)
+  remainderEntry       WasteStockEntry?     @relation(fields: [remainderEntryId], references: [id], onDelete: Restrict)
+  strips               WasteIssueDetail[]
 }
 
 model WasteIssueReturn {

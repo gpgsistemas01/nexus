@@ -1014,6 +1014,7 @@
     },
     "post": {
       "operationId": "postWarehouseWasteIssues",
+      "description": "Admite partidas individuales en metros lineales para tiras de rollos de merma mediante rollGroup. El surtido inmediato descuenta un rollo por grupo y genera una entrada EME por cada sobrante con largo positivo.",
       "security": [
         {
           "cookieAuth": []
@@ -1387,6 +1388,7 @@
     },
     "patch": {
       "operationId": "patchWarehouseWasteIssuesIdDetails",
+      "description": "Surte completa cada tira en metros lineales. El número rollGroup identifica una unidad de la misma merma durante la confirmación. El descuento del rollo y la entrada del sobrante se guardan en una transacción.",
       "security": [
         {
           "cookieAuth": []
@@ -1463,6 +1465,7 @@
   "/api/warehouse/waste-issues/{id}/details/{detailId}/returns": {
     "patch": {
       "operationId": "patchWarehouseWasteIssuesIdDetailsDetailidReturns",
+      "description": "Una tira se devuelve por su largo completo. Reingresa una pieza de sus propias medidas y conserva el costo del corte.",
       "security": [
         {
           "cookieAuth": []

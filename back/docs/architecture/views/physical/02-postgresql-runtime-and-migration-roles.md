@@ -9,8 +9,7 @@ relación se localizan desde el [modelo persistente](../logical/data-and-persist
 
 ## Estado de implementación
 
-Está resuelto **el enrutamiento de las conexiones**, pero no la creación ni los
-privilegios de las cuentas:
+La imagen y Prisma separan las conexiones por tarea:
 
 - La aplicación obtiene su conexión de `DATABASE_URL`.
 - Prisma CLI prefiere `DIRECT_URL`; fuera del entrypoint, la configuración puede
@@ -19,11 +18,13 @@ privilegios de las cuentas:
   ejecuta `prisma migrate deploy` y después inicia la aplicación con `DATABASE_URL`.
   Con `false`, omite las migraciones; otro valor impide el arranque.
 
-Esto permite colocar credenciales distintas en ambas URLs, pero PostgreSQL o el
-proveedor administrado todavía debe crear esas cuentas y conceder sus privilegios.
-Cambiar solamente el nombre de la variable no cambia permisos. Tampoco debe asumirse
-que `DIRECT_URL` significa “cuenta de migraciones”: normalmente “direct” describe una
-conexión sin pooler; son sus credenciales las que determinan los privilegios.
+El [Compose del VPS](01-system-runtime-and-deployment.md#despliegue-con-docker-compose-en-un-vps)
+crea las cuentas y privilegios en el primer arranque del volumen mediante
+`ops/vps/postgres/init.sh`. Preinstala `pg_trgm` en `public` y concede
+`TEMPORARY` al migrador para las conciliaciones históricas. En un proveedor
+administrado, el administrador debe aprovisionar las cuentas y permisos
+correspondientes. `DIRECT_URL` designa una conexión directa; el rol determina los
+privilegios.
 
 ## Cuentas recomendadas
 
@@ -85,6 +86,7 @@ CREATE ROLE nexus_app
   PASSWORD '<secret-app>';
 
 GRANT CONNECT ON DATABASE nexus TO nexus_migrator, nexus_app;
+GRANT TEMPORARY ON DATABASE nexus TO nexus_migrator;
 
 -- Evita que cualquier usuario de la base cree objetos en public.
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
@@ -475,6 +477,11 @@ al tamaño del inventario. Una reversión de la aplicación puede conservar las
 columnas porque las escrituras previas usan el saldo de origen.
 
 ### Migración de cortes de rollo en Salidas
+
+`20261230120000_record_waste_issue_roll_cuts` añade cortes a salidas SME. Los detalles
+anteriores conservan `rollGroup` y `rollCutId` nulos. El índice parcial mantiene la
+unicidad de las partidas ordinarias. Los cortes nuevos vinculan el descuento
+del rollo y la entrada EME del sobrante.
 
 `20261129123000_record_goods_issue_roll_cuts` crea `GoodsIssueRollCut` y añade
 `rollGroup` y `rollCutId` opcionales a `GoodsIssueDetail`. Las partidas anteriores

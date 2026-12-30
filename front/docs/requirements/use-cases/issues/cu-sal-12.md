@@ -15,6 +15,12 @@
 
 Familia: [objetivos y realización](index.md).
 
+Para surtir tiras, asigne el mismo número a las que salen de una unidad de la
+misma merma. Nexus suma sus largos, descuenta un rollo y registra una entrada EME
+cuando queda largo. La entrega y el sobrante se registran en la misma transacción.
+Vea `CA-RF-WST-003-2` y
+[`CP-INT-WST-ROLL-001`](../../../../../back/docs/testing/automated-test-case-index.md#cortes-de-rollo-en-salidas).
+
 ## Diagramas de realización
 
 - [Salida: selección y surtido](../../../architecture/views/processes/07-issues/02-issue-supply.md).
