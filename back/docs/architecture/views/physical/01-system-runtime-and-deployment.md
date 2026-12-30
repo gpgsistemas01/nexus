@@ -1,5 +1,8 @@
 # 1. Ejecución y despliegue de la API
 
+El destino de producción es un [VPS Linux de HostGator](#despliegue-con-docker-compose-en-un-vps).
+La configuración de Render y Supabase se conserva para operar durante la transición.
+
 Ejecuta `docker compose` desde la raíz del repositorio. El contexto de construcción
 es esa raíz y el Dockerfile copia la aplicación de `back/` a `/app`. En el host,
 los comandos npm y Prisma se ejecutan desde `back/`; dentro de la imagen, desde `/app`.
@@ -13,7 +16,8 @@ en la [vista lógica](../logical/01-components-and-reuse.md).
 
 | Aspecto | Fuente | Qué permite afirmar |
 | --- | --- | --- |
-| Render y Supabase | Decisión operativa registrada en el `README.md` | Es la topología vigente documentada; el repositorio no verifica la configuración activa del proveedor. |
+| VPS Linux de HostGator | `README.md`, `compose.vps.yml` y `ops/vps/` | Topología de producción prevista, con PostgreSQL en volumen y servicios del mismo proyecto Compose. |
+| Render y Supabase | [Configuración durante la transición](#despliegue-transitorio-render-y-supabase) | Entorno desde el que se traslada la API y la base. |
 | Imagen de aplicación | `../Dockerfile` (raíz del repositorio) | Node.js 24, generación de Prisma durante la construcción y ejecución con el usuario `node`. |
 | Arranque del contenedor | `docker-entrypoint.sh` | Fuerza producción y, por defecto, aplica migraciones antes de iniciar la aplicación. |
 | Servidor y puerto | `src/server.js`; fábrica Express en `src/app.js` | Express atiende HTTP en `0.0.0.0`, con `PORT` o 3000 por defecto. |
@@ -22,17 +26,17 @@ en la [vista lógica](../logical/01-components-and-reuse.md).
 
 ## Contexto de la API
 
-El cliente Vue consume la interfaz HTTP; los usuarios interactúan con la aplicación,
-no directamente con Express. La API autentica y autoriza las solicitudes. Supabase es
-una dependencia de persistencia y Render se incorpora en la vista de despliegue.
+El cliente Vue consume la interfaz HTTP y la API autentica y autoriza las
+solicitudes. La API usa PostgreSQL, administrado por Supabase durante la
+transición y ejecutado en el VPS en el despliegue definitivo.
 
 ```mermaid
 flowchart TB
     client["Cliente Vue<br/>en navegador"]
     api["API Nexus<br/>Express · HTTP"]
-    supabase[("PostgreSQL<br/>administrado por Supabase")]
+    database[("PostgreSQL")]
     client -->|"Solicitudes y respuestas<br/>JSON, cargas y descargas"| api
-    api -->|"Consultas y transacciones"| supabase
+    api -->|"Consultas y transacciones"| database
 ```
 
 Swagger UI y `curl` pueden consumir el contrato en desarrollo; la aplicación Vue es
@@ -64,7 +68,7 @@ flowchart TB
 La API es quien posee este proceso y escucha HTTP. La figura no atribuye
 al backend la entrega de los assets de Vue ni presupone un servicio de mensajería separado.
 
-## Despliegue actual: Render y Supabase
+## Despliegue transitorio: Render y Supabase
 
 Render publica el servicio web de la API y aloja su contenedor. Supabase administra
 PostgreSQL. Las flechas de esta figura son canales de comunicación; el orden de
@@ -184,9 +188,9 @@ seguridad. La persistencia debe estar disponible mediante las URLs suministradas
 
 ## Despliegue con Docker Compose en un VPS
 
-`compose.vps.yml` define esta topología para un VPS Linux. El corte desde Render
-y Supabase se realiza en una ventana aparte. La API recibe su credencial de
-aplicación y el contenedor temporal de Prisma recibe la de migraciones.
+`compose.vps.yml` define el despliegue en un VPS Linux de HostGator. La API
+recibe su credencial de aplicación y el contenedor temporal de Prisma recibe la
+de migraciones. Nginx sirve Vue y el proxy de la API desde el mismo origen.
 
 ```mermaid
 flowchart TB
@@ -213,9 +217,15 @@ una copia externa recuperable.
 
 ### Preparar HostGator y validar en local
 
-- Usar un VPS Linux con acceso administrativo por SSH, Docker Engine y Compose v2.
-  Confirmar IPv4 pública, puertos 80 y 443, disco persistente y acceso al destino
-  de respaldos. La imagen se puede construir antes de la ventana de despliegue.
+- Antes de contratar, confirmar con HostGator que el plan ofrece un VPS Linux
+  con acceso administrativo por SSH, IPv4 pública, puertos 80 y 443, disco
+  persistente y salida al destino de respaldos. Para cumplir el requisito de
+  alojamiento en México, confirmar la ubicación física del VPS y acordar si
+  ese alcance incluye los respaldos y los logs enviados a servicios externos.
+- En el host, instalar Docker Engine, Compose v2 y Certbot. Configurar restic
+  y un temporizador systemd o cron para las copias externas. Instalar Grafana
+  Alloy en el host si se habilita Loki. Node.js, Prisma, Nginx, PostgreSQL y las
+  herramientas `pg_dump` y `pg_restore` se ejecutan en sus contenedores.
 - Probar primero con `sh ops/vps/smoke-test.sh` desde la raíz. El ensayo genera
   secretos y un certificado local, publica sólo en loopback y elimina los dos
   proyectos y sus volúmenes temporales. Se pueden cambiar los puertos con
@@ -223,7 +233,8 @@ una copia externa recuperable.
   CA privada, el script acepta un Compose adicional sólo para la compilación.
   Ese archivo puede declarar el secreto BuildKit `proxy_ca` en `app.build.secrets`
   y `web.build.secrets`. Para probar las dos imágenes de una versión ya construida,
-  indique su etiqueta con `NEXUS_TEST_IMAGE_VERSION`.
+  indique su etiqueta con `NEXUS_TEST_IMAGE_VERSION`. El ensayo verifica HTTPS,
+  migraciones y restauración con datos sintéticos.
 - Usar 2 vCPU y 4 GB como punto de partida para medir. El límite de memoria es
   768 MiB para PostgreSQL y la API, cada uno, y 128 MiB para Nginx. El proceso de
   migración usa hasta 768 MiB antes de que arranque la API. La generación de XLSX
@@ -237,8 +248,8 @@ una copia externa recuperable.
    valores hexadecimales se pueden interpolar directamente en las URL PostgreSQL.
    Fijar `NEXUS_VERSION` al identificador de la revisión que se va a desplegar.
 2. Configurar el registro DNS A de `NEXUS_DOMAIN`, el firewall y los puertos
-   públicos 80 y 443. Las redes internas de Compose conectan Nginx con la API
-   y la API con PostgreSQL. Restringir SSH a los administradores.
+   públicos 80 y 443. Restringir SSH a los administradores. Los puertos de la API
+   y PostgreSQL permanecen en las redes internas de Compose.
 3. Emitir el certificado con Certbot antes de iniciar Nginx. Los comandos
    siguientes asumen las rutas de la plantilla de entorno y el nombre
    de certificado `nexus`.
@@ -279,19 +290,27 @@ una copia externa recuperable.
    `certbot renew --cert-name nexus --dry-run`.
 
 El Dockerfile de la API tiene un objetivo `api` para el VPS. El objetivo
-predeterminado incorpora Alloy para Render. La API y Nginx usan registros locales
-limitados a tres archivos de 10 MiB por servicio. La integración con Grafana
+predeterminado incorpora Alloy para Render. Por defecto, Compose limita los
+registros locales a tres archivos de 10 MiB por servicio. La integración con Grafana
 está descrita en [Usar Grafana Cloud desde un VPS](#usar-grafana-cloud-desde-un-vps).
 Las cuentas SQL se crean al inicializar el volumen. Un cambio de contraseña en
 `.env.vps` debe coordinarse con su `ALTER ROLE` y la recreación de los consumidores.
 
+Para el corte desde Render y Supabase, ensayar primero la restauración en un
+proyecto aislado. En la ventana de corte, detener las escrituras del origen,
+tomar el respaldo final, restaurarlo en el VPS y verificar saldos y documentos
+antes de publicar el dominio. Conservar el origen para recuperación durante la
+ventana acordada. [Respaldo y restauración](03-supabase-backup-and-restore.md#respaldar-y-restaurar-el-vps)
+
 ### Actualizar o recuperar el despliegue
 
-1. Construir las imágenes de la versión nueva antes de la ventana. Conservar las
-   imágenes y configuración de la versión anterior. Para desplegar, detener
-   `web` y `app` y verificar una copia externa antes de aplicar migraciones.
-2. Cambiar `NEXUS_VERSION`, ejecutar `nexus up -d --no-build --wait` y revisar
-   `nexus logs migrate` y `/health/ready`. Probar login y el flujo modificado.
+1. Conservar las imágenes y configuración de la versión anterior. Desde la
+   revisión nueva, asignar su etiqueta a `NEXUS_VERSION` y ejecutar
+   `nexus build app web` antes de la ventana de mantenimiento.
+2. Detener `web` y `app` y verificar una copia externa antes de aplicar
+   migraciones. Ejecutar `nexus up -d --no-build --wait --wait-timeout 180` y
+   revisar `nexus logs migrate`, `nexus images` y `/health/ready`. Probar login
+   y el flujo modificado.
 3. Ante un fallo, conservar la base para diagnóstico. Si el esquema es compatible
    con la versión anterior, reponer sus imágenes y configuración y arrancar los
    servicios con `nexus up -d --no-deps --no-build app web`. Si el esquema es
@@ -319,8 +338,8 @@ desde aquí.
 
 ## Enviar logs de Nexus a Grafana Cloud (Loki)
 
-La API escribe sus logs en la salida del servicio (visible en **Render → Logs**).
-Grafana Alloy recoge esos logs y los reenvía a Loki, donde se consultan desde Explore.
+La API escribe sus logs JSON en stdout. Grafana Alloy puede reenviarlos a Loki
+para consultarlos en Explore. El origen de recolección depende del despliegue.
 
 ### Consultar logs
 
@@ -369,8 +388,8 @@ no ver una línea por cada solicitud es esperado.
 
 ### Usar Grafana Cloud desde un VPS
 
-Esta alternativa aplica sólo si la API corre en un VPS Linux con Docker y systemd.
-Si usa Render, siga la sección anterior.
+En el VPS Linux con Docker y systemd, Alloy se ejecuta como servicio del host y
+lee el journal de la API.
 
 1. Combine `compose.vps.yml` y `compose.logs.yml` y valide la configuración
    desde la raíz del repositorio:
@@ -381,9 +400,10 @@ Si usa Render, siga la sección anterior.
 
 2. Use ambos archivos en los comandos de despliegue para habilitar journald en
    la API. Configure límites de tamaño y retención del journal en el host.
-   Instale Alloy como servicio con acceso de sólo lectura al journal de Docker.
-   No le dé acceso al socket de Docker. Guarde la configuración en
-   `/etc/alloy/nexus/` y deje la interfaz web de Alloy accesible sólo desde el host.
+   Instale Alloy como servicio con acceso de sólo lectura al journal de Docker,
+   sin acceso al socket de Docker. Copie `ops/alloy/config.alloy` y
+   `ops/alloy/pipeline.alloy` a `/etc/alloy/nexus/`, configure el servicio para
+   cargar ese directorio y limite la interfaz de Alloy a loopback.
 3. Configure `GRAFANA_LOKI_HOST`, `GRAFANA_LOKI_USERNAME`,
    `NEXUS_LOG_ENVIRONMENT` y una sola opción de token. Si usa systemd, proteja el
    archivo de variables para que sólo lo lean Alloy y el administrador.

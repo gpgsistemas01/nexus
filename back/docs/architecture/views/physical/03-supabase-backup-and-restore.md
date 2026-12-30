@@ -2,7 +2,7 @@
 
 ## Respaldar y restaurar el VPS
 
-El Compose del VPS usa PostgreSQL 17 y crea el esquema, la extensión `pg_trgm`
+El Compose del VPS de HostGator usa PostgreSQL 17 y crea el esquema, la extensión `pg_trgm`
 y los roles de Nexus al inicializar un volumen. El respaldo lógico incluye datos
 de inventario, documentos, auditoría, objetos de `public` y el historial Prisma.
 Guarde las claves JWT y los secretos de infraestructura por separado.
@@ -10,7 +10,9 @@ Guarde las claves JWT y los secretos de infraestructura por separado.
 
 ### Obtener y copiar un respaldo
 
-Desde la raíz del repositorio, en el host del VPS:
+Desde la raíz del repositorio, en el host del VPS, ejecute el respaldo con la
+cuenta operativa autorizada para usar Docker. El script llama a `pg_dump` dentro
+del contenedor PostgreSQL y restic copia el archivo desde el host.
 
 ```sh
 set -e
@@ -20,8 +22,10 @@ restic backup --tag nexus-postgres "$archive"
 
 Configure el repositorio restic en un destino externo y cifrado. Guarde el
 archivo de contraseña y las credenciales de acceso fuera del repositorio de
-código, con permisos `0600`. Programe el comando diario con systemd o cron y
-registre y alerte el resultado de ambos pasos. Una copia diaria permite perder
+código, con permisos `0600`. El administrador del VPS configura un temporizador
+systemd o cron con la cuenta operativa, las rutas absolutas, el directorio de
+trabajo y el entorno de restic. Registre y alerte el resultado de ambos pasos.
+Una copia diaria permite perder
 hasta un día de escrituras desde el último respaldo externo exitoso. Ajuste la
 frecuencia según el objetivo real. Aplique la retención después de comprobar
 que la copia remota existe. Para agrupar esos respaldos al usar `restic forget`,

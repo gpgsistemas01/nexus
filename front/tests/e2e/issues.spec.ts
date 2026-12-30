@@ -4,7 +4,7 @@ import { PERMISSIONS } from '@nexus/permissions';
 import { mockIssues, openIssueMode } from './issueFixtures.js';
 import { chooseOption } from './warehouseFixtures.js';
 import { issuePermissions, issueDetailId, departmentId, issueFor } from '../fixtures/issues.js';
-import { ids, material, pageOf, user } from '../fixtures/inventory.js';
+import { ids, material, pageOf, user, waste } from '../fixtures/inventory.js';
 import { clientData, personData, recordIds } from '../fixtures/records.js';
 
 const externalIssuePermissions = [...issuePermissions, PERMISSIONS.ISSUE_EXTERNAL_PROVIDERS_MANAGE];
@@ -177,6 +177,44 @@ for (const isWarehouse of [true, false]) {
     }
   });
 }
+
+test('salidas de mermas: muestra las tiras en metros lineales en tabla y fichas', async ({
+  page,
+}) => {
+  await mockIssues(page);
+  await page.route('**/api/warehouse/wastes?**', (route) =>
+    route.fulfill({ json: pageOf([{ ...waste, sourceMaterialId: ids.material }]) }),
+  );
+  await page.goto('/salidas/mermas');
+  await page.getByRole('button', { name: 'Nueva salida', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Registrar salida de mermas', exact: true });
+  await dialog.getByRole('combobox', { name: 'Merma', exact: true }).click();
+  await page
+    .getByRole('listbox', { name: 'Merma' })
+    .getByRole('option', { name: new RegExp(waste.name) })
+    .click();
+  await dialog.getByRole('checkbox', { name: 'Cortar tira', exact: true }).check();
+  const length = dialog.getByRole('spinbutton', {
+    name: 'Altura de la tira (m lineales)',
+    exact: true,
+  });
+  for (const value of ['1.25', '0.75']) {
+    await length.fill(value);
+    await dialog.getByRole('button', { name: 'Agregar', exact: true }).click();
+  }
+
+  const quantities = ['1.25 m lineales', '0.75 m lineales', '2.50', '1.50'];
+  for (const value of quantities) {
+    await expect(dialog.getByRole('cell', { name: value, exact: true })).toBeVisible();
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const cards = dialog.locator('.responsive-table-cards');
+  await expect(cards).toBeVisible();
+  for (const value of quantities) {
+    await expect(cards.getByText(value, { exact: true })).toBeVisible();
+  }
+});
 
 test('salidas: muestra fichas en móvil y tabla desplazable desde 600 px', async ({ page }) => {
   await mockIssues(page);

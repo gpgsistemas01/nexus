@@ -7,11 +7,11 @@ al navegador y reenvía las peticiones de datos a la API.
 
 | Necesito… | Ir a |
 | --- | --- |
-| Publicar Vue en Render con Nginx | [Web Service Docker](#render-conservar-la-api-y-publicar-vue). |
-| Configurar un Render Static Site | [Rutas hacia la API y fallback de Vue](#render-static-site-rutas-y-api). |
+| Publicar Nexus en HostGator | [Docker y VPS](#docker-y-vps). |
+| Mantener Vue en Render durante la transición | [Web Service Docker](#render-conservar-la-api-y-publicar-vue) o [Static Site](#render-static-site-rutas-y-api). |
 | Resolver `Not Found` o un login con `200` vacío | [Diagnóstico del despliegue](#diagnóstico-del-despliegue). |
-| Comprobar qué cambios están publicados | [Rama y versión publicada](#rama-y-versión-publicada). |
-| Configurar el servicio API | [Despliegue del backend](../../../back/docs/architecture/views/physical/01-system-runtime-and-deployment.md#configurar-el-servicio-api-en-render). |
+| Comprobar qué cambios están publicados | [Versión en HostGator](#docker-y-vps) o [commit en Render](#rama-y-versión-publicada). |
+| Configurar la API en el VPS | [Despliegue con Docker Compose](../../../back/docs/architecture/views/physical/01-system-runtime-and-deployment.md#despliegue-con-docker-compose-en-un-vps). |
 
 ## Construcción reproducible
 
@@ -54,9 +54,11 @@ de cookies en la API y comprobar los recorridos de sesión.
 
 ## Docker y VPS
 
-Para publicar Nexus completo con Nginx y HTTPS, use la
-[guía de Docker Compose para VPS](../../../back/docs/architecture/views/physical/01-system-runtime-and-deployment.md#despliegue-con-docker-compose-en-un-vps).
-Nginx sirve Vue y reenvía las solicitudes a la API interna del mismo proyecto.
+En HostGator, `compose.vps.yml` construye Vue en la imagen `web`. Nginx sirve
+los archivos por HTTPS y reenvía las solicitudes a `http://app:3000` dentro del
+mismo proyecto. Vue y API se publican juntos con la versión elegida en
+`NEXUS_VERSION`. Use `nexus images` para verificar las etiquetas de los
+contenedores que ejecuta Compose. [Guía de Docker Compose para el VPS](../../../back/docs/architecture/views/physical/01-system-runtime-and-deployment.md#despliegue-con-docker-compose-en-un-vps)
 
 ### Ejecutar sólo la imagen del frontend
 
@@ -138,7 +140,7 @@ integrar esos cambios en `main` para que se publiquen. La opción **After CI Che
 Pass** espera las comprobaciones del commit. Confirma la versión activa de Vue y
 API antes de probar; un despliegue iniciado todavía puede estar construyéndose.
 
-## Hosting estático
+## Hosting estático durante la transición
 
 El proveedor debe descargar el repositorio completo y permitir las fuentes
 públicas de `back/` durante el build. En Render conserva **Root Directory vacío**,
@@ -211,7 +213,7 @@ con HTML no cumple ese contrato; un `OPTIONS 200` tampoco confirma el login.
 | POST de login con `200`, vacío o HTML | Revisar que `/api/*` llegue al backend antes del fallback. Conservar la validación de `SUCCESS_LOGIN` del cliente. |
 | Login correcto, pero `/api/auth/me` devuelve `401` | Comprobar `Set-Cookie` del login y el envío de cookies en `/me`, su dominio y el proxy del mismo origen. |
 | `/api/auth/me` devuelve HTML | Corregir el destino o el orden de las reglas de API. Sin sesión, se espera un `401` JSON; con sesión válida, un `200` JSON con `user`. |
-| Los cambios de `features` no aparecen | Revisar [rama y commit Live](#rama-y-versión-publicada) de ambos servicios. |
+| Los cambios esperados no aparecen | Verificar las imágenes activas en HostGator o la [rama y commit Live](#rama-y-versión-publicada) de ambos servicios en Render. |
 
 Si falla la publicación, conserva la versión anterior y revisa los logs de build,
 proxy y Network del navegador. Corrige las variables de compilación y reconstruye

@@ -216,7 +216,7 @@ const deliveryClass = (item: IssueDetail) => {
 
 const quantityText = (item: IssueDetail, value: number | null) => {
     const formatted = numberText(value);
-    if (value == null || props.resource === 'wastes') return formatted;
+    if (value == null || (props.resource === 'wastes' && item.rollGroup == null)) return formatted;
 
     const unit = getIssueQuantityUnit(item, value);
     return unit ? `${formatted} ${unit}` : formatted;
