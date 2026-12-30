@@ -103,7 +103,8 @@ capture la cantidad entera de rollos completos.
 <!-- module:any salidas-mermas -->
 
 En **Salidas → Mermas**, **Cortar tira** está disponible para rollos vinculados a su
-artículo de origen y con medidas en m².
+artículo de origen y con medidas en m². En Materiales y Mermas, el detalle muestra
+la longitud de cada tira en **m lineales** y su conversión en **m²**.
 
 <!-- module:end -->
 
