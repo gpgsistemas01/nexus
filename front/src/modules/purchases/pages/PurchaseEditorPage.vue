@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { VAlert } from 'vuetify/components/VAlert';
 import { VBtn } from 'vuetify/components/VBtn';
 import { PERMISSIONS } from '@nexus/permissions';
 import { usePageAccess } from '../../../app/composables/usePageAccess.js';
@@ -14,9 +15,12 @@ import type { ItemCreation } from '../../../shared/lookup.js';
 import type { MutationConfirmation } from '../../../shared/http/recordContract.js';
 import type { LookupCreation } from '../../../shared/lookup.js';
 
+import type { DocumentDraft } from '../../../shared/composables/useDocumentDraft.js';
+
 const props = defineProps<{
     resource: PurchaseResource;
     target: PurchaseTarget;
+    draft?: DocumentDraft;
     canChangeDetails: boolean;
     isChanging: boolean;
 }>();
@@ -34,6 +38,7 @@ const { has, onDenied } = usePageAccess();
 const editor = usePurchaseEditor({
     resource: props.resource,
     target: props.target,
+    draft: props.draft,
     has,
     onSaved: (confirmation) => emit('saved', confirmation),
     onDenied,
@@ -107,6 +112,15 @@ const title = document
             emit('createSupplier', { search: $event, onCreated: editor.selectCreatedSupplier })
         "
     >
+        <template #draft-feedback>
+            <VAlert
+                v-if="draft?.problem.value"
+                type="warning"
+                variant="tonal"
+            >
+                {{ draft.problem.value }}
+            </VAlert>
+        </template>
         <template
             v-if="target.action === 'create'"
             #registration-option
@@ -133,6 +147,7 @@ const title = document
                 v-if="supplier && !editor.isReadOnly"
                 :key="supplier.id"
                 :columns="columns"
+                :draft="draft"
                 :resource="resource"
                 :supplier="supplier"
                 :is-disabled="isSubmitting"

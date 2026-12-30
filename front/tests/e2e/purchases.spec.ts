@@ -1,9 +1,81 @@
 import { expect, test } from '@playwright/test';
 import { acknowledgeFormError } from '../helpers/formFeedback.js';
+import { chooseOption } from './warehouseFixtures.js';
 import { mockPurchases } from './purchaseFixtures.js';
 import { ids, pageOf } from '../fixtures/inventory.js';
 import { personData, supplierData } from '../fixtures/records.js';
 import { purchaseItem } from '../fixtures/purchases.js';
+
+test('compras: reanuda el borrador y recupera un guardado incierto con la misma clave', async ({
+  page,
+}) => {
+  const { writes } = await mockPurchases(page);
+  const submissions: { key: string | undefined; data: unknown }[] = [];
+  await page.route('**/api/warehouse/goods-receipts/materials', (route) => {
+    const request = route.request();
+    if (request.method() !== 'POST') return route.fallback();
+
+    submissions.push({
+      key: request.headers()['idempotency-key'],
+      data: request.postDataJSON(),
+    });
+    if (submissions.length === 1) return route.fulfill({ status: 502, json: {} });
+
+    return route.fallback();
+  });
+  await page.goto('/compras/materiales');
+  const open = page.getByRole('button', { name: 'Nueva compra', exact: true });
+  const editor = page.getByRole('dialog', { name: 'Registrar compra de materiales', exact: true });
+  const quantity = editor.getByLabel('Cantidad', { exact: true });
+  const cost = editor.getByLabel('Costo por presentación', { exact: true });
+  const chooseMaterial = () => chooseOption(page, 'Material', 'Lona · 2 × 50 · ROLLO', editor);
+  const add = editor.getByRole('button', { name: 'Agregar', exact: true });
+  await open.click();
+  await chooseOption(page, 'Proveedor', supplierData.tradeName, editor);
+  await chooseOption(page, 'Persona que recibe', personData.fullName, editor);
+  await editor.getByRole('radio', { name: 'Remisión', exact: true }).check();
+  await chooseMaterial();
+  await expect(quantity).toBeFocused();
+  await quantity.fill('1');
+  await add.click();
+  await expect(cost).toBeFocused();
+  await cost.fill('100');
+  await add.click();
+  await expect(editor.getByRole('combobox', { name: 'Material', exact: true })).toBeFocused();
+  await chooseMaterial();
+  await quantity.fill('2');
+  await editor.getByRole('button', { name: 'Cerrar formulario' }).click();
+  await expect(editor).toBeHidden();
+  await page.reload();
+  await open.click();
+  await page.getByRole('button', { name: 'Continuar borrador', exact: true }).click();
+  await expect(editor.getByRole('cell', { name: 'Lona', exact: true })).toHaveCount(1);
+  await expect(quantity).toHaveValue('2');
+  await expect(
+    editor.getByRole('combobox', { name: 'Persona que recibe', exact: true }),
+  ).toHaveValue(personData.fullName);
+  await cost.fill('110');
+  await add.click();
+  await editor.getByRole('button', { name: 'Guardar', exact: true }).click();
+  await expect.poll(() => submissions.length).toBe(1);
+
+  // Una pestaña nueva no hereda el almacenamiento de sesión.
+  await page.evaluate(() => sessionStorage.clear());
+  await page.reload();
+  await open.click();
+  const pending = page.getByRole('dialog', { name: 'Guardado pendiente', exact: true });
+  await expect(pending).toBeVisible();
+  await pending.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await page.getByRole('button', { name: 'Recuperar guardado', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Recuperar guardado', exact: true })).toBeHidden();
+  expect(submissions).toHaveLength(2);
+  expect(submissions[0]?.key).toMatch(/^[0-9a-f-]{36}$/);
+  expect(submissions[1]).toEqual(submissions[0]);
+  expect(writes).toHaveLength(1);
+  await open.click();
+  await expect(editor).toBeVisible();
+  await expect(editor.getByRole('cell', { name: 'Lona', exact: true })).toHaveCount(0);
+});
 
 test('compras: muestra el nombre completo del proveedor en alta y consulta', async ({ page }) => {
   const { document } = await mockPurchases(page);

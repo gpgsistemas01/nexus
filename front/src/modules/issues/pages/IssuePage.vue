@@ -4,6 +4,7 @@ import {
     documentWriteRequestKey,
     useDocumentWriteRecovery,
 } from '../../../shared/composables/useDocumentWriteRecovery.js';
+import DocumentDraftGate from '../../../shared/components/DocumentDraftGate.vue';
 import DocumentWriteRecoveryNotice from '../../../shared/components/DocumentWriteRecoveryNotice.vue';
 import { computed, defineAsyncComponent, onMounted, provide, ref } from 'vue';
 import { VBtn } from 'vuetify/components/VBtn';
@@ -216,22 +217,38 @@ onMounted(() => {
         @retry="actions.retry"
         @cancel="actions.cancelRead"
     />
-    <IssueEditorPage
+    <DocumentDraftGate
         v-if="editor"
         :key="editorKey"
-        :resource="resource"
-        :target="editor"
-        :can-change-department="showDepartment"
-        @saved="actions.handleSaved"
-        @detail-saved="actions.handleDetailSaved"
-        @change-mode="actions.changeMode"
-        @close="actions.close"
-        @reload="
-            actions.close();
-            list.load();
+        v-slot="{ draft }"
+        :user-id="session.user.value?.id"
+        :path="API_PATHS.issues[resource]"
+        :scope="
+            editor.mode !== 'view' && editor.mode !== 'return'
+                ? editor.mode + ':' + (editor.document?.id ?? '')
+                : undefined
         "
-        @create-client="emit('createClient', $event)"
-    />
+        :revision="editor.document?.updatedAt"
+        :pending-write="recovery.pending.value"
+        eyebrow="SALIDAS"
+        @close="actions.close"
+    >
+        <IssueEditorPage
+            :resource="resource"
+            :target="editor"
+            :draft="draft"
+            :can-change-department="showDepartment"
+            @saved="actions.handleSaved"
+            @detail-saved="actions.handleDetailSaved"
+            @change-mode="actions.changeMode"
+            @close="actions.close"
+            @reload="
+                actions.close();
+                list.load();
+            "
+            @create-client="emit('createClient', $event)"
+        />
+    </DocumentDraftGate>
     <ReportScopeDialog
         v-if="isReportOpen"
         eyebrow="SALIDAS"

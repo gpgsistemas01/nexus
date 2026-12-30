@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue';
+import { VAlert } from 'vuetify/components/VAlert';
 import { VBtn } from 'vuetify/components/VBtn';
 import { PERMISSIONS } from '@nexus/permissions';
 import { usePageAccess } from '../../../app/composables/usePageAccess.js';
@@ -21,9 +22,12 @@ import ManualAdjustmentAction from '../../warehouse/pages/ManualAdjustmentAction
 import IssueLineEntryPage from './IssueLineEntryPage.vue';
 import IssueReturnPage from './IssueReturnPage.vue';
 
+import type { DocumentDraft } from '../../../shared/composables/useDocumentDraft.js';
+
 const props = defineProps<{
     resource: IssueResource;
     target: IssueTarget;
+    draft?: DocumentDraft;
     canChangeDepartment: boolean;
 }>();
 const emit = defineEmits<{
@@ -46,7 +50,6 @@ const { headerSelection } = editor;
 const canUseExternal = computed(() => has(PERMISSIONS.ISSUE_EXTERNAL_PROVIDERS_MANAGE));
 const usesExternalProvider = computed(() => editor.values.requesterType === 'external');
 const externalCreation = shallowRef<{ initialName: string; department: LookupItem }>();
-const newProvider = shallowRef<LookupItem>();
 
 const openExternalCreation = (initialName: string) => {
     const department = headerSelection.initialOptions.value.departmentId;
@@ -66,7 +69,11 @@ const selectCreatedExternal = (provider: ExternalIssueProvider) => {
     if (!usesExternalProvider.value || provider.department?.id !== editor.values.departmentId)
         return;
 
-    newProvider.value = { id: provider.id, title: provider.name, data: {} };
+    headerSelection.selectedExternalProvider.value = {
+        id: provider.id,
+        title: provider.name,
+        data: {},
+    };
     editor.update('externalIssueProviderId', provider.id);
 };
 
@@ -112,10 +119,7 @@ const selects = computed<IssueHeaderSelect[]>(() => [
               kind: 'externalProviders',
               label: 'Proveedor externo',
               state: headerSelection.externalProviders.state.value,
-              initialOption:
-                  newProvider.value?.id === editor.values.externalIssueProviderId
-                      ? newProvider.value
-                      : headerSelection.initialOptions.value.externalIssueProviderId,
+              initialOption: headerSelection.initialOptions.value.externalIssueProviderId,
               isDisabled: !canUseExternal.value || !editor.values.departmentId,
               hint:
                   !editor.canEditHeader && props.target.document?.historicalExternalContactName
@@ -205,7 +209,10 @@ const openReturnDialog = (line: IssueDetail) => {
         :can-supply-on-create="editor.canSupplyOnCreate.value"
         :will-supply-on-create="editor.willSupplyOnCreate.value"
         :supply-immediately="editor.supplyImmediately.value"
-        @update:supply-immediately="editor.supplyImmediately.value = $event"
+        @update:supply-immediately="
+            editor.supplyImmediately.value = $event;
+            draft?.markChanged();
+        "
         @create-client="
             emit('createClient', { search: $event, onCreated: headerSelection.selectCreatedClient })
         "
@@ -222,6 +229,15 @@ const openReturnDialog = (line: IssueDetail) => {
         @close="emit('close')"
         @reload="emit('reload')"
     >
+        <template #draft-feedback>
+            <VAlert
+                v-if="draft?.problem.value"
+                type="warning"
+                variant="tonal"
+            >
+                {{ draft.problem.value }}
+            </VAlert>
+        </template>
         <template
             v-if="mode === 'create'"
             #registration-option
@@ -259,6 +275,7 @@ const openReturnDialog = (line: IssueDetail) => {
         <template #entry="{ columns }">
             <IssueLineEntryPage
                 :columns="columns"
+                :draft="draft"
                 :resource="resource"
                 :is-disabled="editor.isSubmitting.value"
                 :can-read="canReadItems"

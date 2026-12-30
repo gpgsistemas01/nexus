@@ -23,6 +23,7 @@ const open = (user = 'actor-a') => {
 afterEach(() => {
   for (const scope of scopes.splice(0)) scope.stop();
   sessionStorage.clear();
+  localStorage.clear();
   vi.restoreAllMocks();
 });
 
@@ -40,6 +41,7 @@ describe('recuperación de guardado documental', () => {
     expect(transport).toHaveBeenCalledTimes(1);
     expect(open('actor-b').pending.value).toBe(false);
 
+    sessionStorage.clear();
     const reopened = open();
     expect(reopened.pending.value).toBe(true);
     await expect(reopened.recover(signal)).resolves.toMatchObject({ code: write.successCode });

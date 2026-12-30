@@ -67,7 +67,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## DetailEntryRow.defineProps
 
-**Fuente:** [src/shared/components/DetailEntryRow.vue](../../../../../src/shared/components/DetailEntryRow.vue) · línea 8, columna 27. **Declaración:** SFC contract.
+**Fuente:** [src/shared/components/DetailEntryRow.vue](../../../../../src/shared/components/DetailEntryRow.vue) · línea 9, columna 27. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -77,6 +77,27 @@ Generado con `npm run docs:generate`. No editar manualmente.
 | Relación | Destino | Origen de la referencia |
 | --- | --- | --- |
 | association | [LookupItem](../../../../../src/shared/lookup.ts) | `selected` |
+
+## DocumentDraftGate.defineProps
+
+**Fuente:** [src/shared/components/DocumentDraftGate.vue](../../../../../src/shared/components/DocumentDraftGate.vue) · línea 9, columna 17. **Declaración:** SFC contract.
+
+| Miembro | Firma completa |
+| --- | --- |
+| `userId` | `userId?: string;` |
+| `path` | `path: string;` |
+| `scope` | `scope?: string;` |
+| `revision` | `revision?: string;` |
+| `pendingWrite` | `pendingWrite: boolean;` |
+| `eyebrow` | `eyebrow: string;` |
+
+## DocumentDraftGate.defineEmits
+
+**Fuente:** [src/shared/components/DocumentDraftGate.vue](../../../../../src/shared/components/DocumentDraftGate.vue) · línea 19, columna 26. **Declaración:** SFC contract.
+
+| Miembro | Firma completa |
+| --- | --- |
+| `close` | `close: []` |
 
 ## DocumentReadDialog.defineProps
 
@@ -139,7 +160,7 @@ Awaited<ReturnType<DocumentWriteRecovery['recover']>>
 
 ## EditorDialog.defineProps
 
-**Fuente:** [src/shared/components/EditorDialog.vue](../../../../../src/shared/components/EditorDialog.vue) · línea 12, columna 17. **Declaración:** SFC contract.
+**Fuente:** [src/shared/components/EditorDialog.vue](../../../../../src/shared/components/EditorDialog.vue) · línea 13, columna 17. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -158,7 +179,7 @@ Awaited<ReturnType<DocumentWriteRecovery['recover']>>
 
 ## EditorDialog.defineEmits
 
-**Fuente:** [src/shared/components/EditorDialog.vue](../../../../../src/shared/components/EditorDialog.vue) · línea 38, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/shared/components/EditorDialog.vue](../../../../../src/shared/components/EditorDialog.vue) · línea 39, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -510,22 +531,89 @@ Awaited<ReturnType<DocumentWriteRecovery['recover']>>
 | --- | --- |
 | `readonly` | `readonly?: boolean` |
 
+## DocumentDraftTicket
+
+**Fuente:** [src/shared/composables/useDocumentDraft.ts](../../../../../src/shared/composables/useDocumentDraft.ts) · línea 11, columna 1. **Declaración:** interface.
+
+| Miembro | Firma completa |
+| --- | --- |
+| `key` | `key: string;` |
+| `id` | `id: string;` |
+
+## DocumentDraftSnapshot
+
+**Fuente:** [src/shared/composables/useDocumentDraft.ts](../../../../../src/shared/composables/useDocumentDraft.ts) · línea 16, columna 1. **Declaración:** interface.
+
+| Miembro | Firma completa |
+| --- | --- |
+| `values` | `values: Record<string, unknown>;` |
+| `selections` | `selections?: Record<string, LookupItem \| undefined>;` |
+| `supplyImmediately` | `supplyImmediately?: boolean;` |
+
+| Relación | Destino | Origen de la referencia |
+| --- | --- | --- |
+| dependency | [LookupItem](../../../../../src/shared/lookup.ts) | `selections` |
+
+## DetailDraftSnapshot
+
+**Fuente:** [src/shared/composables/useDocumentDraft.ts](../../../../../src/shared/composables/useDocumentDraft.ts) · línea 22, columna 1. **Declaración:** interface.
+
+| Miembro | Firma completa |
+| --- | --- |
+| `values` | `values: Record<string, unknown>;` |
+| `selected` | `selected?: LookupItem;` |
+| `stripOrDirect` | `stripOrDirect?: boolean;` |
+| `costIsTotal` | `costIsTotal?: boolean;` |
+| `costTotalByArea` | `costTotalByArea?: boolean;` |
+
+| Relación | Destino | Origen de la referencia |
+| --- | --- | --- |
+| association | [LookupItem](../../../../../src/shared/lookup.ts) | `selected` |
+
+## StoredDocumentDraft
+
+**Fuente:** [src/shared/composables/useDocumentDraft.ts](../../../../../src/shared/composables/useDocumentDraft.ts) · línea 30, columna 1. **Declaración:** interface.
+
+| Miembro | Firma completa |
+| --- | --- |
+| `id` | `id: string;` |
+| `revision` | `revision: string;` |
+| `snapshot` | `snapshot: DocumentDraftSnapshot;` |
+| `line` | `line?: DetailDraftSnapshot;` |
+
+| Relación | Destino | Origen de la referencia |
+| --- | --- | --- |
+| association | [DocumentDraftSnapshot](../../../../../src/shared/composables/useDocumentDraft.ts) | `snapshot` |
+| association | [DetailDraftSnapshot](../../../../../src/shared/composables/useDocumentDraft.ts) | `line` |
+
+## DocumentDraft
+
+**Fuente:** [src/shared/composables/useDocumentDraft.ts](../../../../../src/shared/composables/useDocumentDraft.ts) · línea 286, columna 1. **Declaración:** type.
+
+**Definición completa:**
+
+```typescript
+ReturnType<typeof useDocumentDraft>
+```
+
 ## PendingWrite
 
-**Fuente:** [src/shared/composables/useDocumentWriteRecovery.ts](../../../../../src/shared/composables/useDocumentWriteRecovery.ts) · línea 15, columna 1. **Declaración:** interface.
+**Fuente:** [src/shared/composables/useDocumentWriteRecovery.ts](../../../../../src/shared/composables/useDocumentWriteRecovery.ts) · línea 17, columna 1. **Declaración:** interface.
 
 | Miembro | Firma completa |
 | --- | --- |
 | `operationId` | `operationId: string;` |
 | `request` | `request: DocumentWrite;` |
+| `draft` | `draft?: DocumentDraftTicket;` |
 
 | Relación | Destino | Origen de la referencia |
 | --- | --- | --- |
 | association | [DocumentWrite](../../../../../src/shared/http/documentWrite.ts) | `request` |
+| association | [DocumentDraftTicket](../../../../../src/shared/composables/useDocumentDraft.ts) | `draft` |
 
 ## DocumentWriteRecovery
 
-**Fuente:** [src/shared/composables/useDocumentWriteRecovery.ts](../../../../../src/shared/composables/useDocumentWriteRecovery.ts) · línea 145, columna 1. **Declaración:** type.
+**Fuente:** [src/shared/composables/useDocumentWriteRecovery.ts](../../../../../src/shared/composables/useDocumentWriteRecovery.ts) · línea 195, columna 1. **Declaración:** type.
 
 **Definición completa:**
 
@@ -696,6 +784,24 @@ keyof typeof API_PATHS.inventoryCatalogs
 | `method` | `method: 'POST' \| 'PATCH';` |
 | `payload` | `payload: Record<string, unknown>;` |
 | `successCode` | `successCode: string;` |
+
+## DocumentWriteSender
+
+**Fuente:** [src/shared/http/documentWrite.ts](../../../../../src/shared/http/documentWrite.ts) · línea 13, columna 1. **Declaración:** type.
+
+**Definición completa:**
+
+```typescript
+(
+    write: DocumentWrite,
+    signal: AbortSignal,
+) => Promise<MutationConfirmation>
+```
+
+| Relación | Destino | Origen de la referencia |
+| --- | --- | --- |
+| dependency | [DocumentWrite](../../../../../src/shared/http/documentWrite.ts) | `type` |
+| dependency | [MutationConfirmation](../../../../../src/shared/http/recordContract.ts) | `type` |
 
 ## PageResult
 

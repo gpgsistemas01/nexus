@@ -4,6 +4,8 @@ import { DECIMAL_INPUT_FORMAT } from '@nexus/input-validation';
 import { useIssueLineEntry } from '../composables/useIssueLineEntry.js';
 import { ISSUE_CONFIG } from '../issueConfig.js';
 import BarcodeLookup from '../../../shared/components/BarcodeLookup.vue';
+import { draftOption } from '../../../shared/composables/useDocumentDraft.js';
+import type { DocumentDraft } from '../../../shared/composables/useDocumentDraft.js';
 import { useBarcodeLookup } from '../../../shared/composables/useBarcodeLookup.js';
 import { usePageAccess } from '../../../app/composables/usePageAccess.js';
 import { issueLookupService } from '../services/issueLookupService.js';
@@ -12,6 +14,7 @@ import IssueLineEntryForm from '../components/IssueLineEntryForm.vue';
 
 const props = defineProps<{
     columns: string[];
+    draft?: DocumentDraft;
     resource: IssueResource;
     isDisabled: boolean;
     canRead: boolean;
@@ -23,6 +26,7 @@ const form = useTemplateRef<InstanceType<typeof IssueLineEntryForm>>('form');
 const scanner = useTemplateRef<InstanceType<typeof BarcodeLookup>>('scanner');
 const entry = useIssueLineEntry({
     resource: props.resource,
+    initialDraft: props.draft?.line.value,
     isDisabled: () => props.isDisabled,
     canRead: () => props.canRead,
     onlyInStock: props.onlyInStock,
@@ -32,7 +36,8 @@ const entry = useIssueLineEntry({
         const sku = scan.selectedCode.value;
         emit('add', sku ? { ...line, sku } : line);
         void nextTick(() => {
-            if (focusCode) scanner.value?.focus();
+            if (entry.isStrip.value) form.value?.focusQuantity();
+            else if (focusCode) scanner.value?.focus();
             else form.value?.focusArticle();
         });
     },
@@ -68,14 +73,35 @@ const scan = useBarcodeLookup({
 
         entry.selected.value = scanned;
         entry.update('itemId', scanned.id);
+        props.draft?.markChanged();
         void nextTick(() => form.value?.focusQuantity());
     },
 });
+
+props.draft?.trackLine(() => ({
+    values: { ...entry.values },
+    selected: draftOption(entry.selected.value, true),
+    stripOrDirect: entry.usePresentation.value,
+}));
+
+const add = async () => {
+    await entry.add();
+    await nextTick();
+    form.value?.focusError();
+};
+
+const setPresentation = (value: boolean) => {
+    entry.setPresentation(value);
+    props.draft?.markChanged();
+    void nextTick(() => form.value?.focusQuantity());
+};
 
 const update = (...args: Parameters<typeof entry.update>) => {
     if (args[0] === 'itemId') scan.fromName();
 
     entry.update(...args);
+    props.draft?.markChanged();
+    if (args[0] === 'itemId' && args[1]) void nextTick(() => form.value?.focusQuantity());
 };
 </script>
 
@@ -105,8 +131,8 @@ const update = (...args: Parameters<typeof entry.update>) => {
         @menu="entry.setMenuOpen"
         @more="entry.items.loadMore"
         @retry="entry.items.retry"
-        @add="entry.add"
-        @mode="entry.setPresentation"
+        @add="add"
+        @mode="setPresentation"
     >
         <template
             v-if="resource !== 'wastes'"

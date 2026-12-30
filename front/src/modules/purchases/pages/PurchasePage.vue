@@ -4,6 +4,7 @@ import {
     documentWriteRequestKey,
     useDocumentWriteRecovery,
 } from '../../../shared/composables/useDocumentWriteRecovery.js';
+import DocumentDraftGate from '../../../shared/components/DocumentDraftGate.vue';
 import DocumentWriteRecoveryNotice from '../../../shared/components/DocumentWriteRecoveryNotice.vue';
 import { computed, onMounted, provide, ref } from 'vue';
 import { VBtn } from 'vuetify/components/VBtn';
@@ -81,6 +82,27 @@ const actions = usePurchaseActions({
     onError,
 });
 const { editor, editorKey, isReading, readError, correction } = actions;
+const purchaseDraftRevision = computed(() => {
+    const target = editor.value;
+    if (target?.action !== 'edit') return '';
+
+    const { status, receivedById, isInvoiced, invoice, receptionDate, observations, details } =
+        target.document;
+    return JSON.stringify([
+        status,
+        receivedById,
+        isInvoiced,
+        invoice,
+        receptionDate,
+        observations,
+        details.map(({ id, status, quantity, costPerUnitType }) => [
+            id,
+            status,
+            quantity,
+            costPerUnitType,
+        ]),
+    ]);
+});
 const report = useReportScope({
     canExport: () => canExport.value,
     filename: `reporte_compras_${config.path}`,
@@ -201,22 +223,40 @@ onMounted(() => {
         @retry="actions.retry"
         @cancel="actions.cancelRead"
     />
-    <PurchaseEditorPage
+    <DocumentDraftGate
         v-if="editor"
         :key="editorKey"
-        :resource="resource"
-        :target="editor"
-        :is-changing="actions.isChanging.value"
-        :can-change-details="!isReading && !actions.isChanging.value && !actions.needsReload.value"
-        @saved="actions.handleSaved"
+        v-slot="{ draft }"
+        :user-id="session.user.value?.id"
+        :path="API_PATHS.purchases[resource]"
+        :scope="
+            editor.action !== 'view'
+                ? editor.action + ':' + (editor.action === 'create' ? '' : editor.document.id)
+                : undefined
+        "
+        :revision="purchaseDraftRevision"
+        :pending-write="recovery.pending.value"
+        eyebrow="COMPRAS"
         @close="actions.close"
-        @reload="actions.reload"
-        @edit="actions.edit"
-        @correct="actions.correct"
-        @cancel="actions.cancel"
-        @create-supplier="emit('createSupplier', $event)"
-        @create-item="emit('createItem', $event)"
-    />
+    >
+        <PurchaseEditorPage
+            :resource="resource"
+            :target="editor"
+            :draft="draft"
+            :is-changing="actions.isChanging.value"
+            :can-change-details="
+                !isReading && !actions.isChanging.value && !actions.needsReload.value
+            "
+            @saved="actions.handleSaved"
+            @close="actions.close"
+            @reload="actions.reload"
+            @edit="actions.edit"
+            @correct="actions.correct"
+            @cancel="actions.cancel"
+            @create-supplier="emit('createSupplier', $event)"
+            @create-item="emit('createItem', $event)"
+        />
+    </DocumentDraftGate>
     <PurchaseCorrectionPage
         v-if="correction && editor && editor.action !== 'create'"
         :resource="resource"

@@ -1,20 +1,23 @@
-import { computed, ref, watch } from 'vue';
+import { computed, onScopeDispose, ref, watch } from 'vue';
 import type { InjectionKey } from 'vue';
 import { ApiError } from '../http/apiError.js';
 import { requestDocumentWrite } from '../http/documentWrite.js';
 import type { DocumentWrite } from '../http/documentWrite.js';
 import { createUuid } from '../utils/createUuid.js';
 import { isRecord } from '../utils/isRecord.js';
+import { clearConfirmedDraft, isCurrentDraft } from './useDocumentDraft.js';
+import type { DocumentDraftTicket } from './useDocumentDraft.js';
 
 const RECOVERY_MESSAGE =
     'El guardado está pendiente de confirmación. Cierra el formulario y selecciona Recuperar guardado en el listado.';
 
 const STORAGE_ERROR =
-    'El navegador no permite conservar el envío. Habilita el almacenamiento de sesión antes de guardar.';
+    'El navegador no permite conservar el envío. Habilita el almacenamiento local antes de guardar.';
 
 interface PendingWrite {
     operationId: string;
     request: DocumentWrite;
+    draft?: DocumentDraftTicket;
 }
 
 const validatePending = (value: unknown, path: string): value is PendingWrite => {
@@ -27,7 +30,11 @@ const validatePending = (value: unknown, path: string): value is PendingWrite =>
         (request.path === path || request.path.startsWith(`${path}/`)) &&
         ['POST', 'PATCH'].includes(String(request.method)) &&
         typeof request.successCode === 'string' &&
-        isRecord(request.payload)
+        isRecord(request.payload) &&
+        (value.draft === undefined ||
+            (isRecord(value.draft) &&
+                typeof value.draft.key === 'string' &&
+                value.draft.id === value.operationId))
     );
 };
 
@@ -39,7 +46,7 @@ export const useDocumentWriteRecovery = (path: string, userId: () => string | un
     const isSending = ref(false);
 
     const read = (key: string): PendingWrite | undefined => {
-        const stored = sessionStorage.getItem(key);
+        const stored = localStorage.getItem(key) ?? sessionStorage.getItem(key);
         if (!stored) return undefined;
 
         const capture: unknown = JSON.parse(stored);
@@ -48,30 +55,47 @@ export const useDocumentWriteRecovery = (path: string, userId: () => string | un
         return capture;
     };
 
-    watch(
-        storageKey,
-        (key) => {
-            try {
-                pending.value = key !== undefined && read(key) !== undefined;
-            } catch {
-                pending.value = false;
-            }
-        },
-        { immediate: true },
-    );
+    const refreshPending = () => {
+        const key = storageKey.value;
+
+        try {
+            pending.value = key !== undefined && read(key) !== undefined;
+        } catch {
+            pending.value = false;
+        }
+    };
+
+    const syncPending = (event: StorageEvent) => {
+        if (event.key === null || event.key === storageKey.value) refreshPending();
+    };
+
+    watch(storageKey, refreshPending, { immediate: true });
+    window.addEventListener('storage', syncPending);
+    onScopeDispose(() => window.removeEventListener('storage', syncPending));
+
+    const clearPending = (key: string, operationId: string) => {
+        if (read(key)?.operationId === operationId) {
+            localStorage.removeItem(key);
+            sessionStorage.removeItem(key);
+        }
+
+        refreshPending();
+    };
 
     const send = async (
         capture: PendingWrite,
         key: string,
         signal: AbortSignal,
         replay: boolean,
+        owner: string,
     ) => {
         isSending.value = true;
 
         try {
             const result = await requestDocumentWrite(capture.request, signal, capture.operationId);
-            sessionStorage.removeItem(key);
-            if (storageKey.value === key) pending.value = false;
+            if (capture.draft) clearConfirmedDraft(capture.draft, owner);
+
+            clearPending(key, capture.operationId);
 
             return result;
         } catch (error) {
@@ -83,9 +107,7 @@ export const useDocumentWriteRecovery = (path: string, userId: () => string | un
                         [400, 401, 403, 404, 409, 422].includes(error.status));
 
                 if (rejected) {
-                    sessionStorage.removeItem(key);
-                    if (storageKey.value === key) pending.value = false;
-
+                    clearPending(key, capture.operationId);
                     throw error;
                 }
 
@@ -107,36 +129,64 @@ export const useDocumentWriteRecovery = (path: string, userId: () => string | un
         }
     };
 
-    const request = async (write: DocumentWrite, signal: AbortSignal) => {
+    const request = async (
+        write: DocumentWrite,
+        signal: AbortSignal,
+        draft?: DocumentDraftTicket,
+    ) => {
         const key = storageKey.value;
-        if (!key || signal.aborted)
+        const owner = userId();
+        if (!key || !owner || signal.aborted)
             throw new Error('La sesión del guardado ya no está disponible.');
 
-        if (isSending.value || pending.value) throw new Error(RECOVERY_MESSAGE);
+        if (isSending.value) throw new Error(RECOVERY_MESSAGE);
 
-        let capture: PendingWrite;
+        const reserve = (): PendingWrite => {
+            if (userId() !== owner || signal.aborted)
+                throw new Error('La sesión del guardado ya no está disponible.');
 
-        try {
-            const serialized = JSON.stringify({ operationId: createUuid(), request: write });
-            sessionStorage.setItem(key, serialized);
-            // Se envía la misma captura serializada que quedará disponible para recuperar.
-            capture = JSON.parse(serialized) as PendingWrite;
-        } catch (error) {
-            throw new Error(STORAGE_ERROR, { cause: error });
-        }
+            pending.value = read(key) !== undefined;
+            if (pending.value) throw new Error(RECOVERY_MESSAGE);
+
+            if (draft && !isCurrentDraft(draft, owner))
+                throw new Error(
+                    'El borrador cambió en otra pestaña. Cierra y vuelve a abrir el formulario.',
+                );
+
+            try {
+                const serialized = JSON.stringify({
+                    operationId: draft?.id ?? createUuid(),
+                    request: write,
+                    draft,
+                });
+                localStorage.setItem(key, serialized);
+                // Se envía la misma captura serializada que quedará disponible para recuperar.
+                return JSON.parse(serialized) as PendingWrite;
+            } catch (error) {
+                throw new Error(STORAGE_ERROR, { cause: error });
+            }
+        };
+
+        const capture = navigator.locks
+            ? await navigator.locks.request(key, { signal }, reserve)
+            : reserve();
 
         pending.value = true;
-        return send(capture, key, signal, false);
+        return send(capture, key, signal, false, owner);
     };
 
     const recover = async (signal: AbortSignal) => {
         const key = storageKey.value;
-        if (!key || isSending.value) throw new Error('Espera a que termine el envío actual.');
+        const owner = userId();
+        if (!key || !owner || isSending.value)
+            throw new Error('Espera a que termine el envío actual.');
 
         const capture = read(key);
         if (!capture) throw new Error('El guardado pendiente ya no está disponible.');
 
-        return send(capture, key, signal, true);
+        if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(capture));
+
+        return send(capture, key, signal, true, owner);
     };
 
     return { pending, isSending, request, recover };

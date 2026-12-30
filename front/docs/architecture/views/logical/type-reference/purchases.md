@@ -267,7 +267,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## Field
 
-**Fuente:** [src/modules/purchases/composables/usePurchaseLineEntry.ts](../../../../../src/modules/purchases/composables/usePurchaseLineEntry.ts) · línea 22, columna 5. **Declaración:** type.
+**Fuente:** [src/modules/purchases/composables/usePurchaseLineEntry.ts](../../../../../src/modules/purchases/composables/usePurchaseLineEntry.ts) · línea 25, columna 5. **Declaración:** type.
 
 **Definición completa:**
 
@@ -307,12 +307,13 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## PurchaseEditorPage.defineProps
 
-**Fuente:** [src/modules/purchases/pages/PurchaseEditorPage.vue](../../../../../src/modules/purchases/pages/PurchaseEditorPage.vue) · línea 17, columna 27. **Declaración:** SFC contract.
+**Fuente:** [src/modules/purchases/pages/PurchaseEditorPage.vue](../../../../../src/modules/purchases/pages/PurchaseEditorPage.vue) · línea 20, columna 27. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
 | `resource` | `resource: PurchaseResource;` |
 | `target` | `target: PurchaseTarget;` |
+| `draft` | `draft?: DocumentDraft;` |
 | `canChangeDetails` | `canChangeDetails: boolean;` |
 | `isChanging` | `isChanging: boolean;` |
 
@@ -320,10 +321,11 @@ Generado con `npm run docs:generate`. No editar manualmente.
 | --- | --- | --- |
 | dependency | [PurchaseResource](../../../../../src/modules/purchases/purchase.ts) | `resource` |
 | dependency | [PurchaseTarget](../../../../../src/modules/purchases/purchase.ts) | `target` |
+| dependency | [DocumentDraft](../../../../../src/shared/composables/useDocumentDraft.ts) | `draft` |
 
 ## PurchaseEditorPage.defineEmits
 
-**Fuente:** [src/modules/purchases/pages/PurchaseEditorPage.vue](../../../../../src/modules/purchases/pages/PurchaseEditorPage.vue) · línea 23, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/purchases/pages/PurchaseEditorPage.vue](../../../../../src/modules/purchases/pages/PurchaseEditorPage.vue) · línea 27, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -346,11 +348,12 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## PurchaseLineEntryPage.defineProps
 
-**Fuente:** [src/modules/purchases/pages/PurchaseLineEntryPage.vue](../../../../../src/modules/purchases/pages/PurchaseLineEntryPage.vue) · línea 18, columna 27. **Declaración:** SFC contract.
+**Fuente:** [src/modules/purchases/pages/PurchaseLineEntryPage.vue](../../../../../src/modules/purchases/pages/PurchaseLineEntryPage.vue) · línea 20, columna 27. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
 | `columns` | `columns: string[];` |
+| `draft` | `draft?: DocumentDraft;` |
 | `resource` | `resource: PurchaseResource;` |
 | `supplier` | `supplier: LookupItem;` |
 | `isDisabled` | `isDisabled: boolean;` |
@@ -359,12 +362,13 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 | Relación | Destino | Origen de la referencia |
 | --- | --- | --- |
+| dependency | [DocumentDraft](../../../../../src/shared/composables/useDocumentDraft.ts) | `draft` |
 | dependency | [PurchaseResource](../../../../../src/modules/purchases/purchase.ts) | `resource` |
 | association | [LookupItem](../../../../../src/shared/lookup.ts) | `supplier` |
 
 ## PurchaseLineEntryPage.defineEmits
 
-**Fuente:** [src/modules/purchases/pages/PurchaseLineEntryPage.vue](../../../../../src/modules/purchases/pages/PurchaseLineEntryPage.vue) · línea 26, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/purchases/pages/PurchaseLineEntryPage.vue](../../../../../src/modules/purchases/pages/PurchaseLineEntryPage.vue) · línea 29, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -378,7 +382,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## PurchasePage.defineProps
 
-**Fuente:** [src/modules/purchases/pages/PurchasePage.vue](../../../../../src/modules/purchases/pages/PurchasePage.vue) · línea 35, columna 27. **Declaración:** SFC contract.
+**Fuente:** [src/modules/purchases/pages/PurchasePage.vue](../../../../../src/modules/purchases/pages/PurchasePage.vue) · línea 36, columna 27. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |
@@ -390,7 +394,7 @@ Generado con `npm run docs:generate`. No editar manualmente.
 
 ## PurchasePage.defineEmits
 
-**Fuente:** [src/modules/purchases/pages/PurchasePage.vue](../../../../../src/modules/purchases/pages/PurchasePage.vue) · línea 36, columna 26. **Declaración:** SFC contract.
+**Fuente:** [src/modules/purchases/pages/PurchasePage.vue](../../../../../src/modules/purchases/pages/PurchasePage.vue) · línea 37, columna 26. **Declaración:** SFC contract.
 
 | Miembro | Firma completa |
 | --- | --- |

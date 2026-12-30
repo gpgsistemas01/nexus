@@ -55,17 +55,20 @@ const supplierName = computed(() => {
     const supplier = props.selected?.data.supplier;
     return isRecord(supplier) ? String(supplier.tradeName ?? '') : '';
 });
+const row = useTemplateRef<InstanceType<typeof DetailEntryRow>>('row');
 const articleSelect = useTemplateRef<InstanceType<typeof RemoteSelect>>('articleSelect');
 const quantityField = useTemplateRef<InstanceType<typeof VTextField>>('quantityField');
+const modeField = useTemplateRef<InstanceType<typeof VCheckbox>>('modeField');
 defineExpose({
+    focusError: () => row.value?.focusError(),
     focusArticle: () => articleSelect.value?.focus(),
-    focusQuantity: () => quantityField.value?.focus(),
+    focusQuantity: () => (quantityField.value ?? modeField.value)?.focus(),
 });
 </script>
 
 <template>
     <DetailEntryRow
-        data-form-draft
+        ref="row"
         :columns="columns"
         :selected="selected"
         @keydown.enter.prevent="!isDisabled && !isReadingCode && emit('add')"
@@ -152,6 +155,7 @@ defineExpose({
             />
             <VCheckbox
                 v-if="showMode"
+                ref="modeField"
                 :label="
                     isRoll
                         ? 'Cortar tira'
