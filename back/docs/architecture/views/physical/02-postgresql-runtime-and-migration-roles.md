@@ -478,6 +478,11 @@ columnas porque las escrituras previas usan el saldo de origen.
 
 ### Migración de cortes de rollo en Salidas
 
+`20261230120000_record_waste_issue_roll_cuts` añade cortes a salidas SME. Los detalles
+anteriores conservan `rollGroup` y `rollCutId` nulos. El índice parcial mantiene la
+unicidad de las partidas ordinarias. Los cortes nuevos vinculan el descuento
+del rollo y la entrada EME del sobrante.
+
 `20261129123000_record_goods_issue_roll_cuts` crea `GoodsIssueRollCut` y añade
 `rollGroup` y `rollCutId` opcionales a `GoodsIssueDetail`. Las partidas anteriores
 conservan sus datos. El grupo debe ser positivo y se requiere cuando un detalle

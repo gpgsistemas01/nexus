@@ -10,7 +10,6 @@ import { EXTERNAL_ISSUE_DESTINATION_SELECT } from '../issues/issueHeaderService.
 import { FULFILLMENT_STATUS_NAMES } from '../../../shared/constants/fulfillmentStatuses.js';
 import {
     WasteIssueAlreadySuppliedConflict,
-    WasteIssueDuplicateWasteConflict,
     WasteIssueNotFound,
     WasteIssueCreateDatabaseError,
     WasteIssueUpdateDatabaseError,
@@ -18,6 +17,7 @@ import {
 import { getDb } from '../../../repository/baseRepository.js';
 import { lockWasteIssue } from '../../../repository/warehouse/documentLockRepository.js';
 import {
+    assertDistinctWholeWastes,
     buildWasteIssueDetails,
     normalizeWasteIssueResponse,
     resolveWasteIssueHeaderData,
@@ -128,7 +128,7 @@ const createWasteIssueInTransaction = async ({ tx, wasteIssueDto, userId, supply
     });
 
     if (supplyImmediately) return supplyWasteIssue({
-        id: issue.id, tx,
+        id: issue.id, tx, userId,
         wasteIssueDto: { details: buildInitialIssueSupplyDetails(issue.details) }
     });
     return normalizeWasteIssueResponse(issue);
@@ -179,10 +179,7 @@ const updateWasteIssueInTransaction = async ({ tx, id, wasteIssueDto, accesses }
         issue: current, expectedUpdatedAt, removedDetailIds, addedDetails: requestedDetails
     });
     if (changesDocument) {
-        const existingWasteIds = new Set(edit.retainedDetails.map(detail => detail.wasteId));
-        if (requestedDetails.some(detail => existingWasteIds.has(detail.wasteId))) {
-            throw new WasteIssueDuplicateWasteConflict();
-        }
+        assertDistinctWholeWastes(requestedDetails, edit.retainedDetails);
     } else if (current.details.some(detail => Number(detail.suppliedQuantity) > 0)) {
         throw new WasteIssueAlreadySuppliedConflict();
     }
@@ -245,15 +242,12 @@ export const appendWasteIssueDetails = ({ id, details, accesses = [], operation 
                 historicalDeliveryBatchId: true,
                 status: true,
                 fulfillmentStatus: true,
-                details: { select: { wasteId: true } }
+                details: { select: { wasteId: true, rollGroup: true } }
             }
         });
         if (!issue) throw new WasteIssueNotFound();
         assertIssueCanAppendDetails(issue);
-        const existingWasteIds = new Set(issue.details.map(detail => detail.wasteId));
-        if (details.some(detail => existingWasteIds.has(detail.wasteId))) {
-            throw new WasteIssueDuplicateWasteConflict();
-        }
+        assertDistinctWholeWastes(details, issue.details);
 
         const statusIds = await findWasteIssueFulfillmentStatusIds(tx);
         const rows = await buildWasteIssueDetails({

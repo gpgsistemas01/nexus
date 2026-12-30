@@ -18,7 +18,7 @@ flowchart LR
     controllers["controllers (39 módulos)"] --> errors["errors (25 módulos)"]
     controllers["controllers (39 módulos)"] --> messages["messages (1 módulos)"]
     controllers["controllers (39 módulos)"] --> middleware["middleware (6 módulos)"]
-    controllers["controllers (39 módulos)"] --> services["services (98 módulos)"]
+    controllers["controllers (39 módulos)"] --> services["services (101 módulos)"]
     controllers["controllers (39 módulos)"] --> shared["shared (26 módulos)"]
     controllers["controllers (39 módulos)"] --> utils["utils (14 módulos)"]
     dtos["dtos (13 módulos)"] --> shared["shared (26 módulos)"]
@@ -28,7 +28,7 @@ flowchart LR
     messages["messages (1 módulos)"] --> shared["shared (26 módulos)"]
     middleware["middleware (6 módulos)"] --> errors["errors (25 módulos)"]
     middleware["middleware (6 módulos)"] --> messages["messages (1 módulos)"]
-    middleware["middleware (6 módulos)"] --> services["services (98 módulos)"]
+    middleware["middleware (6 módulos)"] --> services["services (101 módulos)"]
     middleware["middleware (6 módulos)"] --> shared["shared (26 módulos)"]
     middleware["middleware (6 módulos)"] --> utils["utils (14 módulos)"]
     repository["repository (12 módulos)"] --> constants["constants (11 módulos)"]
@@ -37,23 +37,23 @@ flowchart LR
     repository["repository (12 módulos)"] --> shared["shared (26 módulos)"]
     routes["routes (38 módulos)"] --> controllers["controllers (39 módulos)"]
     routes["routes (38 módulos)"] --> middleware["middleware (6 módulos)"]
-    routes["routes (38 módulos)"] --> services["services (98 módulos)"]
+    routes["routes (38 módulos)"] --> services["services (101 módulos)"]
     routes["routes (38 módulos)"] --> shared["shared (26 módulos)"]
     routes["routes (38 módulos)"] --> utils["utils (14 módulos)"]
     routes["routes (38 módulos)"] --> validators["validators (18 módulos)"]
-    services["services (98 módulos)"] --> constants["constants (11 módulos)"]
-    services["services (98 módulos)"] --> dtos["dtos (13 módulos)"]
-    services["services (98 módulos)"] --> errors["errors (25 módulos)"]
-    services["services (98 módulos)"] --> lib["lib (3 módulos)"]
-    services["services (98 módulos)"] --> messages["messages (1 módulos)"]
-    services["services (98 módulos)"] --> repository["repository (12 módulos)"]
-    services["services (98 módulos)"] --> shared["shared (26 módulos)"]
-    services["services (98 módulos)"] --> utils["utils (14 módulos)"]
-    services["services (98 módulos)"] --> validators["validators (18 módulos)"]
+    services["services (101 módulos)"] --> constants["constants (11 módulos)"]
+    services["services (101 módulos)"] --> dtos["dtos (13 módulos)"]
+    services["services (101 módulos)"] --> errors["errors (25 módulos)"]
+    services["services (101 módulos)"] --> lib["lib (3 módulos)"]
+    services["services (101 módulos)"] --> messages["messages (1 módulos)"]
+    services["services (101 módulos)"] --> repository["repository (12 módulos)"]
+    services["services (101 módulos)"] --> shared["shared (26 módulos)"]
+    services["services (101 módulos)"] --> utils["utils (14 módulos)"]
+    services["services (101 módulos)"] --> validators["validators (18 módulos)"]
     utils["utils (14 módulos)"] --> constants["constants (11 módulos)"]
     utils["utils (14 módulos)"] --> errors["errors (25 módulos)"]
     utils["utils (14 módulos)"] --> messages["messages (1 módulos)"]
-    utils["utils (14 módulos)"] --> services["services (98 módulos)"]
+    utils["utils (14 módulos)"] --> services["services (101 módulos)"]
     utils["utils (14 módulos)"] --> shared["shared (26 módulos)"]
     validators["validators (18 módulos)"] --> constants["constants (11 módulos)"]
     validators["validators (18 módulos)"] --> messages["messages (1 módulos)"]
@@ -324,6 +324,7 @@ sólo cuando aportan información que el código no expresa por sí mismo.
 | [`src/services/warehouse/issues/issueFulfillmentRules.js`](../../../../src/services/warehouse/issues/issueFulfillmentRules.js) | `assertIssueCanAppendDetails`, `assertIssueNotCanceled`, `assertIssueNotHistorical`, `resolveIssueDetailFulfillmentStatus`, `resolveIssueDocumentEdit`, `resolveIssueFulfillmentStatus` |
 | [`src/services/warehouse/issues/issueHeaderService.js`](../../../../src/services/warehouse/issues/issueHeaderService.js) | `EXTERNAL_ISSUE_DESTINATION_SELECT`, `resolveIssueHeaderData` |
 | [`src/services/warehouse/issues/issueReturnAllocationService.js`](../../../../src/services/warehouse/issues/issueReturnAllocationService.js) | `resolveIssueReturnAllocations` |
+| [`src/services/warehouse/issues/issueRollStrips.js`](../../../../src/services/warehouse/issues/issueRollStrips.js) | `groupIssueRollStrips` |
 | [`src/services/warehouse/issues/issueSupplyRules.js`](../../../../src/services/warehouse/issues/issueSupplyRules.js) | `buildInitialIssueSupplyDetails`, `resolveIssueSupplyChange` |
 | [`src/services/warehouse/materials/inventorySkuService.js`](../../../../src/services/warehouse/materials/inventorySkuService.js) | `currentInventorySku`, `inventorySkuLookupSelect`, `inventorySkuSelect`, `updateInventorySku` |
 | [`src/services/warehouse/materials/materialBarcodeFilters.js`](../../../../src/services/warehouse/materials/materialBarcodeFilters.js) | `barcodeTextMatch`, `materialBarcodeMatch` |
@@ -344,8 +345,10 @@ sólo cuando aportan información que el código no expresa por sí mismo.
 | [`src/services/warehouse/wasteIssues/detailReturns/wasteIssueReturnService.js`](../../../../src/services/warehouse/wasteIssues/detailReturns/wasteIssueReturnService.js) | `returnWasteIssueDetail` |
 | [`src/services/warehouse/wasteIssues/wasteIssueDetailService.js`](../../../../src/services/warehouse/wasteIssues/wasteIssueDetailService.js) | `supplyWasteIssue`, `updateWasteIssueDetails` |
 | [`src/services/warehouse/wasteIssues/wasteIssueFulfillmentService.js`](../../../../src/services/warehouse/wasteIssues/wasteIssueFulfillmentService.js) | `findWasteIssueFulfillmentStatusIds` |
-| [`src/services/warehouse/wasteIssues/wasteIssueHelpers.js`](../../../../src/services/warehouse/wasteIssues/wasteIssueHelpers.js) | `WASTE_ISSUE_INCLUDE`, `buildWasteIssueDetails`, `normalizeWasteIssueResponse`, `resolveWasteIssueHeaderData` |
+| [`src/services/warehouse/wasteIssues/wasteIssueHelpers.js`](../../../../src/services/warehouse/wasteIssues/wasteIssueHelpers.js) | `WASTE_ISSUE_INCLUDE`, `assertDistinctWholeWastes`, `assertWasteRollCanBeCut`, `buildWasteIssueDetails`, `normalizeWasteIssueResponse`, `resolveWasteIssueHeaderData` |
+| [`src/services/warehouse/wasteIssues/wasteIssueRollCutService.js`](../../../../src/services/warehouse/wasteIssues/wasteIssueRollCutService.js) | `applyWasteIssueRollCuts`, `buildWasteStripReturnMovement` |
 | [`src/services/warehouse/wasteIssues/wasteIssueService.js`](../../../../src/services/warehouse/wasteIssues/wasteIssueService.js) | `appendWasteIssueDetails`, `createWasteIssue`, `findAllWasteIssues`, `updateWasteIssue`, `updateWasteIssueHeader` |
+| [`src/services/warehouse/wastes/measuredWastePieceService.js`](../../../../src/services/warehouse/wastes/measuredWastePieceService.js) | `resolveMeasuredWastePiece` |
 | [`src/services/warehouse/wastes/wasteHelpers.js`](../../../../src/services/warehouse/wastes/wasteHelpers.js) | `assertWasteMaterialReference`, `prepareWasteMeasurements` |
 | [`src/services/warehouse/wastes/wasteInventoryService.js`](../../../../src/services/warehouse/wastes/wasteInventoryService.js) | `applyWasteStockChanges` |
 | [`src/services/warehouse/wastes/wasteMaterialService.js`](../../../../src/services/warehouse/wastes/wasteMaterialService.js) | `findWasteMaterialTemplates` |

@@ -12,6 +12,7 @@ import {
   mapIssueItemOption,
 } from '../../../../src/modules/issues/mappers/issueResponseMapper.js';
 import {
+  createIssueValidationSchema,
   createInitialIssueValues,
   emptyIssueFilters,
 } from '../../../../src/modules/issues/issueForm.js';
@@ -954,53 +955,73 @@ it.each(['KILOGRAMOS', 'METRO LINEAL'])(
   },
 );
 
-it('captura tiras iguales de un rollo como partidas independientes y conserva la base', async () => {
-  vi.spyOn(issueLookupService, 'list').mockResolvedValue(pageOf([]));
-  const added = vi.fn();
-  const entry = mountComposable(() =>
-    useIssueLineEntry({
-      resource: 'materials',
-      isDisabled: () => false,
-      canRead: () => true,
-      isWarehouse: () => true,
-      onAdd: added,
-    }),
-  );
-  const item = mapIssueItemOption(
-    {
-      ...material,
-      material: {
-        ...material.material,
-        type: 'MATERIAL',
-        presentation: { ...material.material.presentation, name: 'ROLLO' },
-        base: 2,
-        height: 50,
-      },
-    },
-    'materials',
-  );
-  entry.value.selected.value = item;
-  entry.value.update('itemId', item.id);
-  entry.value.setPresentation(true);
-  entry.value.update('quantity', '5.25');
-  await entry.value.add();
-  expect(entry.value.values.itemId).toBe(item.id);
-  expect(entry.value.values.quantity).toBe('');
-  entry.value.update('quantity', '5.25');
-  await entry.value.add();
-  expect(added).toHaveBeenCalledTimes(2);
-  const [first, second] = added.mock.calls.map(([row]) => row);
-  expect(first).toMatchObject({
-    base: 2,
-    height: 5.25,
-    quantity: 5.25,
-    rollLength: 50,
-    convertedQuantity: 10.5,
-  });
-  expect(second.id).not.toBe(first.id);
-  expect(addIssueDetail([first], second)).toEqual([first, second]);
-  entry.wrapper.unmount();
-});
+it.each(['materials', 'wastes'] as const)(
+  'captura tiras iguales de un rollo en %s como partidas independientes y conserva la base',
+  async (resource) => {
+    vi.spyOn(issueLookupService, 'list').mockResolvedValue(pageOf([]));
+    const added = vi.fn();
+    const entry = mountComposable(() =>
+      useIssueLineEntry({
+        resource,
+        isDisabled: () => false,
+        canRead: () => true,
+        isWarehouse: () => true,
+        onAdd: added,
+      }),
+    );
+    const item = mapIssueItemOption(
+      resource === 'wastes'
+        ? {
+            ...waste,
+            sourceMaterialId: ids.material,
+            presentation: { ...waste.presentation, name: 'ROLLO' },
+            unitMeasure: { ...waste.unitMeasure, symbol: 'M2' },
+            base: 2,
+            height: 50,
+          }
+        : {
+            ...material,
+            material: {
+              ...material.material,
+              type: 'MATERIAL',
+              presentation: { ...material.material.presentation, name: 'ROLLO' },
+              base: 2,
+              height: 50,
+            },
+          },
+      resource,
+    );
+    entry.value.selected.value = item;
+    entry.value.update('itemId', item.id);
+    entry.value.setPresentation(true);
+    entry.value.update('quantity', '5.25');
+    await entry.value.add();
+    expect(entry.value.values.itemId).toBe(item.id);
+    expect(entry.value.values.quantity).toBe('');
+    entry.value.update('quantity', '5.25');
+    await entry.value.add();
+    expect(added).toHaveBeenCalledTimes(2);
+    const [first, second] = added.mock.calls.map(([row]) => row);
+    expect(first).toMatchObject({
+      base: 2,
+      height: 5.25,
+      quantity: 5.25,
+      rollLength: 50,
+      convertedQuantity: 10.5,
+    });
+    expect(second.id).not.toBe(first.id);
+    const details = addIssueDetail([first], second);
+    expect(details).toEqual([first, second]);
+    const values = { ...createInitialIssueValues(document()), details };
+    const schema = createIssueValidationSchema({
+      resource,
+      mode: 'create',
+      getValues: () => values,
+    });
+    expect(schema.details?.()).toBe(true);
+    entry.wrapper.unmount();
+  },
+);
 
 it('muestra la partida histórica aunque cambien el nombre y las medidas del catálogo', () => {
   const source = structuredClone(issue);

@@ -713,7 +713,7 @@ erDiagram
     IssueExternalProvider o|..o{ WasteIssue : "externalIssueProviderId = IssueExternalProvider.id"
 ```
 
-### WasteIssueDetail
+### WasteIssueDetail · WasteIssueRollCut
 
 ```mermaid
 erDiagram
@@ -722,7 +722,13 @@ erDiagram
         String id PK
         String wasteIssueId FK
         String wasteId FK
+        String rollCutId FK
         String fulfillmentStatusId FK
+    }
+    WasteIssueRollCut {
+        String id PK
+        String sourceMovementDetailId UK,FK
+        String remainderEntryId UK,FK
     }
     WasteIssue {
         String id PK
@@ -733,9 +739,18 @@ erDiagram
     FulfillmentStatus {
         String id PK
     }
+    WasteMovementDetail {
+        String id PK
+    }
+    WasteStockEntry {
+        String id PK
+    }
     WasteIssue ||..o{ WasteIssueDetail : "wasteIssueId = WasteIssue.id"
     Waste ||..o{ WasteIssueDetail : "wasteId = Waste.id"
     FulfillmentStatus ||..o{ WasteIssueDetail : "fulfillmentStatusId = FulfillmentStatus.id"
+    WasteIssueRollCut o|..o{ WasteIssueDetail : "rollCutId = WasteIssueRollCut.id"
+    WasteMovementDetail ||..o| WasteIssueRollCut : "sourceMovementDetailId = WasteMovementDetail.id"
+    WasteStockEntry o|..o| WasteIssueRollCut : "remainderEntryId = WasteStockEntry.id"
 ```
 
 ### WasteIssueReturn · WasteMovement
@@ -1001,6 +1016,9 @@ forma parte de la PK del dependiente; la discontinua, una relación no identific
 | `WasteIssueDetail.wasteIssueId` | `WasteIssue.id` | 1 | 0..N |
 | `WasteIssueDetail.wasteId` | `Waste.id` | 1 | 0..N |
 | `WasteIssueDetail.fulfillmentStatusId` | `FulfillmentStatus.id` | 1 | 0..N |
+| `WasteIssueDetail.rollCutId` | `WasteIssueRollCut.id` | 0..1 | 0..N |
+| `WasteIssueRollCut.sourceMovementDetailId` | `WasteMovementDetail.id` | 1 | 0..1 |
+| `WasteIssueRollCut.remainderEntryId` | `WasteStockEntry.id` | 0..1 | 0..1 |
 | `WasteIssueReturn.wasteIssueId` | `WasteIssue.id` | 1 | 0..N |
 | `WasteIssueReturn.wasteIssueDetailId` | `WasteIssueDetail.id` | 1 | 0..N |
 | `WasteIssueReturn.movementDetailId` | `WasteMovementDetail.id` | 0..1 | 0..1 |

@@ -17,7 +17,7 @@ export const mapIssueFormToRequest = (
                 quantityToSupply: Number(row.quantityToSupply),
                 expectedSuppliedQuantity: row.suppliedQuantity,
                 projectConvertedQuantity: Number(row.projectConvertedQuantity),
-                ...(resource === 'materials' &&
+                ...(resource !== 'consumables' &&
                     row.rollGroup != null && { rollGroup: row.rollGroup }),
             })),
         };
@@ -29,9 +29,9 @@ export const mapIssueFormToRequest = (
                 : {
                       materialId: row.itemId,
                       ...(resource === 'materials' && { supplierId: row.supplierId }),
-                      ...(resource === 'materials' &&
-                          row.rollGroup != null && { rollGroup: row.rollGroup }),
                   }),
+            ...(resource !== 'consumables' &&
+                row.rollGroup != null && { rollGroup: row.rollGroup }),
             quantity: row.quantity,
             ...(mode === 'create' &&
                 includeInitialProject &&

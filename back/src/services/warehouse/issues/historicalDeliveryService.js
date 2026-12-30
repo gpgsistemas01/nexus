@@ -69,7 +69,7 @@ export const previewHistoricalDeliveries = async ({ user, resource, query = {} }
     const where = { ...contextWhere(resource, user),
         historicalDeliveryBatchId: null, requestDate: { lte: cutoffDate },
         status: { name: { not: GOODS_ISSUE_STATUS_NAMES.CANCELED } }, fulfillmentStatus: { name: { in: pendingStatuses } },
-        details: { ...(resource === INVENTORY_COLLECTIONS.MATERIALS && { none: { rollGroup: { not: null } } }),
+        details: { ...(resource !== INVENTORY_COLLECTIONS.CONSUMABLES && { none: { rollGroup: { not: null } } }),
             some: { isSupplied: false,
             fulfillmentStatus: { name: { not: FULFILLMENT_STATUS_NAMES.CANCELED } },
             ...(resource === INVENTORY_COLLECTIONS.WASTES ? remainingQuantity

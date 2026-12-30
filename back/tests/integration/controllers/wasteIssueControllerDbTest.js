@@ -22,12 +22,25 @@ const cleanCreatedRecords = async () => {
     select: { id: true }
   });
   const issueIds = issues.map(({ id }) => id);
+  const entries = await prisma.wasteStockEntry.findMany({
+    where: { createdById: ids.user }, select: { id: true, wasteMovementId: true }
+  });
   const movements = await prisma.wasteMovement.findMany({ where: { wasteIssueId: { in: issueIds } }, select: { id: true } });
   await prisma.wasteIssueReturn.deleteMany({ where: { wasteIssueId: { in: issueIds } } });
-  await prisma.wasteMovementDetail.deleteMany({ where: { movementId: { in: movements.map(({ id }) => id) } } });
-  await prisma.wasteMovement.deleteMany({ where: { id: { in: movements.map(({ id }) => id) } } });
+  await prisma.wasteIssueDetail.deleteMany({ where: { wasteIssueId: { in: issueIds } } });
+  await prisma.wasteIssueRollCut.deleteMany({
+    where: { sourceMovementDetail: { movement: { wasteIssueId: { in: issueIds } } } }
+  });
+  await prisma.wasteStockEntry.deleteMany({ where: { id: { in: entries.map(({ id }) => id) } } });
+  const movementIds = [...movements.map(({ id }) => id), ...entries.map(({ wasteMovementId }) => wasteMovementId)];
+  await prisma.wasteMovementDetail.deleteMany({ where: { movementId: { in: movementIds } } });
+  await prisma.wasteMovement.deleteMany({ where: { id: { in: movementIds } } });
   await prisma.wasteIssue.deleteMany({ where: { id: { in: issueIds } } });
   await prisma.waste.deleteMany({ where: { id: { in: [ids.waste, ids.secondWaste, ids.partialWaste].filter(Boolean) } } });
+  if (ids.rollMaterial) {
+    await prisma.waste.deleteMany({ where: { sourceMaterialId: ids.rollMaterial } });
+    await prisma.material.delete({ where: { id: ids.rollMaterial } });
+  }
   await prisma.supplierMaterial.deleteMany({ where: { id: ids.supplierMaterial } });
   await prisma.material.deleteMany({ where: { id: ids.material } });
   await prisma.supplier.deleteMany({ where: { id: ids.supplier } });
@@ -128,6 +141,84 @@ describe('waste issue controller database integration', () => {
   });
 
   afterAll(cleanCreatedRecords);
+
+  it('surte tiras de un mismo rollo de merma, ingresa el resto una vez y devuelve la tira completa', async () => {
+    const presentation = await prisma.presentation.upsert({
+      where: { name: 'ROLLO' }, update: {}, create: { name: 'ROLLO' }
+    });
+    const unit = await prisma.unitMeasure.upsert({
+      where: { name_symbol: { name: 'METROS CUADRADOS', symbol: 'M2' } },
+      update: {}, create: { name: 'METROS CUADRADOS', symbol: 'M2' }
+    });
+    const name = `IT WI Corte ${suffix}`;
+    const dimensions = { base: 2, height: 50, presentationId: presentation.id, unitMeasureId: unit.id };
+    const material = await prisma.material.create({ data: { name, ...dimensions } });
+    ids.rollMaterial = material.id;
+    const origin = await prisma.waste.create({ data: {
+      name, ...dimensions, sourceMaterialId: material.id, supplierId: ids.supplier,
+      maxUnitCost: 25, currentStock: 2, convertedQuantity: 200
+    } });
+    const created = await request(app).post('/waste-issues').send({
+      requesterId: ids.requester, advisorId: ids.advisor, clientId: ids.client, departmentId: ids.department,
+      projectNumber: 'CORTE', requestDate: '2026-08-11T12:30:00.000Z',
+      details: [6, 9].map(quantity => ({ wasteId: origin.id, quantity, rollGroup: 1 }))
+    }).expect(201);
+    const issue = created.body.wasteIssue;
+    const lines = [...issue.details].sort((a, b) => Number(a.quantity) - Number(b.quantity));
+    expect(lines.map(line => [Number(line.quantity), Number(line.convertedQuantity), line.rollGroup]))
+      .toEqual([[6, 12, 1], [9, 18, 1]]);
+    const details = lines.map(line => ({
+      id: line.id, isSupplied: true, quantityToSupply: Number(line.quantity),
+      expectedSuppliedQuantity: 0, projectConvertedQuantity: Number(line.convertedQuantity),
+      rollGroup: 2
+    }));
+    const supplyPath = `/waste-issues/${issue.id}/details`;
+    await request(app).patch(supplyPath).send({
+      details: [{ ...details[0], quantityToSupply: 2 }]
+    }).expect(409);
+    const stock = () => prisma.waste.findUnique({ where: { id: origin.id } });
+    expect(Number((await stock()).currentStock)).toBe(2);
+    const operationKey = randomUUID();
+    const supplied = await request(app).patch(supplyPath).set('Idempotency-Key', operationKey)
+      .send({ details }).expect(200);
+    await request(app).patch(supplyPath).set('Idempotency-Key', operationKey)
+      .send({ details }).expect(200);
+    const cutIds = supplied.body.wasteIssue.details.map(line => line.rollCutId);
+    expect(cutIds[0]).toBeTruthy();
+    expect(new Set(cutIds).size).toBe(1);
+    expect(supplied.body.wasteIssue.details.every(line => line.rollGroup === 2)).toBe(true);
+    expect(Number((await stock()).currentStock)).toBe(1);
+    expect(Number((await stock()).convertedQuantity)).toBe(100);
+    const cut = await prisma.wasteIssueRollCut.findUnique({
+      where: { id: cutIds[0] }, include: { remainderEntry: { include: { waste: true } } }
+    });
+    expect(cut.remainderEntry.referenceNumber).toMatch(/^EME-/);
+    const remainder = cut.remainderEntry.waste;
+    expect([Number(remainder.base), Number(remainder.height), Number(remainder.currentStock),
+      Number(remainder.convertedQuantity), Number(remainder.maxUnitCost), remainder.weightKg])
+      .toEqual([2, 35, 1, 70, 25, null]);
+
+    const returnPath = `${supplyPath}/${lines[0].id}/returns`;
+    await request(app).patch(returnPath).send({ returnQuantity: 3 }).expect(409);
+    const returned = await request(app).patch(returnPath).send({ returnQuantity: 6 }).expect(200);
+    expect(Number(returned.body.wasteIssueReturn.detail.returnedQuantity)).toBe(6);
+    const piece = await prisma.waste.findUnique({ where: { id: returned.body.wasteIssueReturn.wasteId } });
+    expect([Number(piece.base), Number(piece.height), Number(piece.currentStock), Number(piece.convertedQuantity)])
+      .toEqual([2, 6, 1, 12]);
+    expect(Number((await stock()).currentStock)).toBe(1);
+
+    const immediate = await request(app).post('/waste-issues').send({
+      requesterId: ids.requester, advisorId: ids.advisor, clientId: ids.client, departmentId: ids.department,
+      projectNumber: 'CORTE-TODO', requestDate: '2026-08-11T12:30:00.000Z',
+      supplyImmediately: true,
+      details: [{ wasteId: origin.id, quantity: 50, rollGroup: 1 }]
+    }).expect(201);
+    const [wholeCutLine] = immediate.body.wasteIssue.details;
+    expect(wholeCutLine.isSupplied).toBe(true);
+    const wholeCut = await prisma.wasteIssueRollCut.findUnique({ where: { id: wholeCutLine.rollCutId } });
+    expect(wholeCut.remainderEntryId).toBeNull();
+    expect(Number((await stock()).currentStock)).toBe(0);
+  });
 
   it('rechaza merma sin costo y descarta el costo manipulado sin crear documentos ni descontar stock', async () => {
     const beforeCount = await prisma.wasteIssue.count({ where: { createdById: ids.user } });

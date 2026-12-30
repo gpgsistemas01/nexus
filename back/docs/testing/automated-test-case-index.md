@@ -409,6 +409,7 @@ importe, payload y conservación del flujo normal.
 | Diseño y caso | Requisito o riesgo | Técnica y escenarios | Evidencia |
 | --- | --- | --- | --- |
 | `DP-ISS-ROLL-001` / `CP-INT-ISS-ROLL-001` | `CA-RF-ISS-002-3` y `CA-RF-ISS-003-3`. Descuentos duplicados, origen incorrecto del sobrante, cortes fuera de rango y devoluciones parciales. | HTTP/Prisma en base aislada. Verifica partidas separadas, EME con medidas y costo por sobrante, agotamiento exacto, exceso, devolución, concurrencia y reversión de saldos y folio si falla la entrada. | [goodsIssueControllerDbTest.js](../../tests/integration/controllers/goodsIssueControllerDbTest.js), cortes y devoluciones. |
+| `DP-WST-ROLL-001` / `CP-INT-WST-ROLL-001` | `CA-RF-WST-002-2` y `CA-RF-WST-003-2`. Stock y trazabilidad después de cortar una merma. | HTTP/Prisma. Verifica tiras independientes, entrega y devolución completas, descuento por rollo, sobrante con medidas y costo, reintento sin otro descuento y surtido al guardar con agotamiento exacto. | [wasteIssueControllerDbTest.js](../../tests/integration/controllers/wasteIssueControllerDbTest.js), corte de merma. |
 
 ## Cantidades fraccionarias en KILOGRAMOS y METRO LINEAL
 

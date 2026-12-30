@@ -126,6 +126,7 @@ describe('wasteIssueController', () => {
     updateWasteIssueDetails.mockResolvedValue(wasteIssue);
 
     await editWasteIssueDetails({
+      user: { id: 'user-1' },
       params: { id: 'issue-1' },
       body: {
         details: [{
@@ -138,6 +139,7 @@ describe('wasteIssueController', () => {
     }, response);
 
     expect(updateWasteIssueDetails).toHaveBeenCalledWith({
+      userId: 'user-1',
       id: 'issue-1',
       wasteIssueDto: {
         details: [{ id: 'detail-1', isSupplied: true, projectConvertedQuantity: 2.25 }]

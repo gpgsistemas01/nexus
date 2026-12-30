@@ -16,6 +16,10 @@
 
 Familia: [objetivos y realización](index.md).
 
+Para un rollo de merma vinculado a su artículo, active **Cortar tira** y agregue
+una partida por cada largo. Nexus conserva el ancho del rollo y expresa cada
+cantidad de tira en metros lineales.
+
 ## Diagramas de realización
 
 - [Salida: apertura, modos y escritura](../../../architecture/views/processes/07-issues/01-issue-open-save.md).

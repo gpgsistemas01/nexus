@@ -1,6 +1,10 @@
 import { computed, ref, watch } from 'vue';
 import { getPieceQuantityError } from '@nexus/piece-quantity';
-import { getFixedUnitPresentationUnit, isRollPresentation } from '@nexus/waste-measurements';
+import {
+    getFixedUnitPresentationUnit,
+    isRollPresentation,
+    isSquareMeterUnitMeasure,
+} from '@nexus/waste-measurements';
 import { getLookupArticle, getLookupPresentation } from '../../../shared/utils/articleOptions.js';
 import { useForm } from 'vee-validate';
 import {
@@ -11,6 +15,7 @@ import { useRemoteLookup } from '../../../shared/composables/useRemoteLookup.js'
 import { useVisibleRefresh } from '../../../shared/composables/useVisibleRefresh.js';
 import { useSelectedOption } from '../../../shared/composables/useSelectedOption.js';
 import { useFormInteraction } from '../../../shared/composables/useFormInteraction.js';
+import { isRecord } from '../../../shared/utils/isRecord.js';
 import { issueLookupService } from '../services/issueLookupService.js';
 import { createIssueDetailDraft } from '../issueDetails.js';
 import type { IssueResource, IssueDetail } from '../issue.js';
@@ -91,18 +96,33 @@ export const useIssueLineEntry = (options: {
     const selected = useSelectedOption(items.items, () => form.values.itemId);
     const presentation = computed(() => getLookupPresentation(selected.value));
     const isRoll = computed(
-        () => options.resource === 'materials' && isRollPresentation(presentation.value),
+        () => options.resource !== 'consumables' && isRollPresentation(presentation.value),
     );
     const directUnit = computed(() =>
         options.resource === 'wastes'
             ? ''
             : getFixedUnitPresentationUnit({ name: presentation.value }),
     );
-    const isStrip = computed(() => isRoll.value && usePresentation.value);
+    const material = computed(() => getLookupArticle(selected.value));
+    const canCutRoll = computed(() => {
+        if (!isRoll.value || options.resource !== 'wastes') return isRoll.value;
+
+        const { sourceMaterialId, unitMeasure, base, height } = material.value;
+        return (
+            !!sourceMaterialId &&
+            Number(base) > 0 &&
+            Number(height) > 0 &&
+            isRecord(unitMeasure) &&
+            isSquareMeterUnitMeasure({
+                name: String(unitMeasure.name ?? ''),
+                symbol: String(unitMeasure.symbol ?? ''),
+            })
+        );
+    });
+    const isStrip = computed(() => canCutRoll.value && usePresentation.value);
     const canEnterQuantity = computed(
         () => !directUnit.value || options.isWarehouse() || usePresentation.value,
     );
-    const material = computed(() => getLookupArticle(selected.value));
     const rollBase = computed(() => Number(material.value.base ?? 0));
     const rollLength = computed(() => Number(material.value.height ?? 0));
 
@@ -155,6 +175,7 @@ export const useIssueLineEntry = (options: {
         add,
         presentation,
         isRoll,
+        canCutRoll,
         isStrip,
         directUnit,
         rollBase,

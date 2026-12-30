@@ -1,5 +1,6 @@
 import { AppError } from '../AppError.js';
 import { errorMap } from '../../messages/codeMessages.js';
+import { errorMessages } from '../../shared/messages/apiMessages.js';
 
 export class WasteIssueNotFound extends AppError {
 
@@ -22,7 +23,7 @@ export class WasteIssueStateConflict extends AppError {
 
 export class WasteIssueDuplicateWasteConflict extends AppError {
     constructor() {
-        super('No se puede repetir la misma merma en una salida.', errorMap.wasteIssue.DUPLICATE_WASTE, 409);
+        super(errorMessages.WASTE_ISSUE_DUPLICATE_WASTE, errorMap.wasteIssue.DUPLICATE_WASTE, 409);
     }
 }
 

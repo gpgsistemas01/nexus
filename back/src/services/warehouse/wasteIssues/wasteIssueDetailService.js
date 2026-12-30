@@ -20,24 +20,34 @@ import {
 } from '../issues/issueFulfillmentRules.js';
 import { findWasteIssueFulfillmentStatusIds } from './wasteIssueFulfillmentService.js';
 import { normalizeWasteIssueResponse, WASTE_ISSUE_INCLUDE } from './wasteIssueHelpers.js';
+import { applyWasteIssueRollCuts } from './wasteIssueRollCutService.js';
+import { IssueRollCutConflict } from '../../../errors/warehouse/issueSupplyError.js';
+import { isRollPresentation } from '../../../shared/inventory/wasteMeasurements.js';
 
 const serviceLogger = createServiceLogger('warehouse.wasteIssues.wasteIssueDetailService');
 
-export const supplyWasteIssue = async ({ id, wasteIssueDto, tx }) => {
+export const supplyWasteIssue = async ({ id, wasteIssueDto, tx, userId }) => {
     await lockWasteIssue({ tx, id });
 
     const issue = await tx.wasteIssue.findUnique({
         where: { id },
         select: {
             id: true,
+            referenceNumber: true,
             fulfillmentStatus: { select: { name: true } },
             details: {
                 select: {
                     id: true,
                     wasteId: true,
                     materialName: true,
-                    waste: { select: { maxUnitCost: true, presentation: { select: { name: true } } } },
+                    waste: { select: {
+                        id: true, name: true, sourceMaterialId: true, isActive: true, base: true, height: true,
+                        supplierId: true, presentationId: true, unitMeasureId: true, maxUnitCost: true,
+                        presentation: { select: { name: true } },
+                        unitMeasure: { select: { name: true, symbol: true } }
+                    } },
                     quantity: true,
+                    rollGroup: true,
                     convertedQuantity: true,
                     suppliedQuantity: true,
                     isSupplied: true,
@@ -56,6 +66,7 @@ export const supplyWasteIssue = async ({ id, wasteIssueDto, tx }) => {
     const currentById = new Map(issue.details.map(detail => [detail.id, detail]));
     const updates = [];
     const supplyDetails = [];
+    const strips = [];
 
     for (const requested of wasteIssueDto.details) {
         const detail = currentById.get(requested.id);
@@ -67,6 +78,16 @@ export const supplyWasteIssue = async ({ id, wasteIssueDto, tx }) => {
         const change = resolveIssueSupplyChange({ current: detail, requested });
         if (!change) continue;
 
+        if (requested.rollGroup !== undefined && detail.rollGroup == null) throw new IssueRollCutConflict();
+        if (detail.rollGroup == null && isRollPresentation(detail.waste.presentation?.name)
+            && Number.isInteger(Number(detail.quantity)) && Number.isInteger(Number(detail.suppliedQuantity))
+            && !Number.isInteger(change.quantityToSupply)) {
+            throw new IssueRollCutConflict('La cantidad de rollos completos debe ser entera.');
+        }
+        if (detail.rollGroup != null && change.quantityToSupply > 0
+            && (!detail.waste.isActive || change.quantityToSupply !== Number(detail.quantity))) {
+            throw new IssueRollCutConflict('Surta el largo completo de cada tira de una merma activa.');
+        }
         if (change.quantityToSupply > 0 && !(Number(detail.waste.maxUnitCost) > 0)) {
             throw new WasteIssueMissingMaxUnitCost({ materialName: detail.materialName });
         }
@@ -74,6 +95,13 @@ export const supplyWasteIssue = async ({ id, wasteIssueDto, tx }) => {
         Object.assign(detail, change.data);
         detail.fulfillmentStatusId = statusIds.get(resolveIssueDetailFulfillmentStatus(detail));
         updates.push(detail);
+        if (detail.rollGroup != null) {
+            if (change.quantityToSupply > 0) {
+                detail.rollGroup = requested.rollGroup ?? detail.rollGroup;
+                strips.push(detail);
+            }
+            continue;
+        }
         supplyDetails.push({
             wasteId: detail.wasteId,
             wasteIssueDetailId: detail.id,
@@ -86,12 +114,14 @@ export const supplyWasteIssue = async ({ id, wasteIssueDto, tx }) => {
     const updatedCount = await persistWasteIssueDetails({ tx, id, details: updates });
     if (updatedCount !== updates.length) throw new WasteIssueDetailNotFound();
 
-    await applyWasteMovement({
-        tx,
-        reference: { wasteIssueId: id },
-        details: supplyDetails,
-        movementType: INVENTORY_MOVEMENT_TYPES.ISSUE
-    });
+    if (strips.length) {
+        await applyWasteIssueRollCuts({ tx, issue, strips, movements: supplyDetails, userId });
+    } else {
+        await applyWasteMovement({
+            tx, reference: { wasteIssueId: id }, details: supplyDetails,
+            movementType: INVENTORY_MOVEMENT_TYPES.ISSUE
+        });
+    }
 
     const updatedIssue = await tx.wasteIssue.update({
         where: { id },
@@ -102,7 +132,7 @@ export const supplyWasteIssue = async ({ id, wasteIssueDto, tx }) => {
     return normalizeWasteIssueResponse(updatedIssue);
 };
 
-export const updateWasteIssueDetails = ({ id, wasteIssueDto, operation }) => executeServiceOperation({
+export const updateWasteIssueDetails = ({ id, wasteIssueDto, operation, userId }) => executeServiceOperation({
     logger: serviceLogger,
     operation: 'warehouse.wasteIssues.wasteIssueDetailService.updateWasteIssueDetails',
     model: 'wasteIssue',
@@ -111,5 +141,5 @@ export const updateWasteIssueDetails = ({ id, wasteIssueDto, operation }) => exe
     action: () => executeDocumentOperation({
         operation,
         command: { action: 'waste-issue:supply', id, wasteIssueDto }
-    }, tx => supplyWasteIssue({ id, wasteIssueDto, tx }))
+    }, tx => supplyWasteIssue({ id, wasteIssueDto, tx, userId }))
 });

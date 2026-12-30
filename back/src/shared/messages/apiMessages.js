@@ -38,7 +38,7 @@ export const errorMessages = {
     OPERATION_KEY_CONFLICT: 'La clave corresponde a otra captura. Recupere la operación pendiente.',
     RECORD_VERSION_CONFLICT: 'El registro cambió. Actualice la información y revise la captura.',
     WASTE_ISSUE_STATE_CONFLICT: 'La salida de merma no tiene detalles pendientes por surtir. Actualice la información.',
-    WASTE_ISSUE_DUPLICATE_WASTE: 'No se puede repetir la misma merma en una salida.',
+    WASTE_ISSUE_DUPLICATE_WASTE: 'Agrupe en una sola partida las cantidades de la misma merma sin corte.',
     WASTE_ISSUE_WASTE_UNAVAILABLE: 'Una o más mermas no existen o están inactivas. Actualice la selección.',
     WASTE_ISSUE_MISSING_MAX_UNIT_COST: meta => `Configure un costo unitario máximo mayor que cero en Almacén antes de usar la merma: ${ meta.materialName }.`,
     WASTE_ISSUE_FULFILLMENT_STATUS_NOT_FOUND: 'No están configurados los estados de surtido. Contacte al administrador.',

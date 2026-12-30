@@ -100,6 +100,13 @@ capture la cantidad entera de rollos completos.
 <!-- module:end -->
 <!-- manual:end -->
 
+<!-- module:any salidas-mermas -->
+
+En **Salidas → Mermas**, **Cortar tira** está disponible para rollos vinculados a su
+artículo de origen y con medidas en m².
+
+<!-- module:end -->
+
 Al surtir, asigne el mismo **Rollo de origen** a las tiras del mismo rollo. Nexus
 descuenta el rollo y registra el sobrante en **Mermas**, con el ancho original.
 

@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-import { DOCUMENT_REFERENCE_TYPES } from '../../../constants/documentReferenceTypes.js';
 import { INVENTORY_MOVEMENT_TYPES } from '../../../constants/inventory.js';
 import { IssueRollCutConflict } from '../../../errors/warehouse/issueSupplyError.js';
 import { GoodsIssueDetailNotFound } from '../../../errors/warehouse/goodsIssueError.js';
@@ -9,13 +7,14 @@ import { lockSupplierMaterialsForIssue } from '../../../repository/warehouse/sto
 import { createGoodsIssueRollCut } from '../../../repository/warehouse/issueDetailRepository.js';
 import { normalizeDecimal } from '../../../shared/utils/numberUtils.js';
 import { buildStockKey, parseStockKey } from '../../../utils/formattersUtils.js';
-import { generateYearlyReferenceNumber } from '../../document/referenceNumberService.js';
 import { applyInventoryMovement } from '../../inventory/movementService.js';
 import { findMaterialByIdentity } from '../materials/materialHelpers.js';
 import { ensureSupplierMaterials } from '../materials/supplierMaterialService.js';
 import { findSupplierMaterialsForStockMovement } from '../materials/supplierMaterialStockService.js';
 import { assertMaterialDetailMatchesInventory } from '../materials/materialDocumentSnapshot.js';
 import { registerWasteStockEntry } from '../wastes/wasteStockEntryService.js';
+import { resolveMeasuredWastePiece } from '../wastes/measuredWastePieceService.js';
+import { groupIssueRollStrips } from '../issues/issueRollStrips.js';
 
 const keyFor = item => buildStockKey(item.materialId, item.supplierId);
 const stockPair = ({ materialId, supplierId }) => ({ materialId, supplierId });
@@ -37,20 +36,6 @@ const resolveStockPieceMaterialId = async ({ tx, material, height }) => {
     const stored = await findMaterialByIdentity({ tx, rest, relations });
     if (!stored) throw new IssueRollCutConflict();
     return stored.id;
-};
-
-const groupStrips = strips => {
-    const groups = new Map();
-    for (const strip of strips) {
-        const key = `${keyFor(strip)}:${strip.rollGroup}`;
-        if (!groups.has(key)) {
-            groups.set(key, { ...stockPair(strip), rollGroup: strip.rollGroup, sourceMovementDetailId: randomUUID(), strips: [], length: 0 });
-        }
-        const group = groups.get(key);
-        group.strips.push(strip);
-        group.length = normalizeDecimal(group.length + Number(strip.quantity));
-    }
-    return [...groups.values()];
 };
 
 const ensureOffers = async ({ tx, pieces }) => {
@@ -81,40 +66,23 @@ const applyPieceEntries = ({ tx, goodsIssueId, pieces, offers }) => {
 
 const registerWasteRemainder = async ({ tx, issue, group, userId }) => {
     const { material, materialId, supplierId, remaining, unitCost } = group;
-    const referenceNumber = await generateYearlyReferenceNumber({
-        type: DOCUMENT_REFERENCE_TYPES.WASTE_STOCK_ENTRY, tx
+    const waste = await resolveMeasuredWastePiece({
+        tx, height: remaining, unitCost,
+        origin: {
+            name: material.name, base: material.base, sourceMaterialId: materialId, supplierId,
+            presentationId: material.presentation.id, unitMeasureId: material.unitMeasure.id
+        }
     });
-    const wasteLink = {
-        sourceMaterialId: materialId,
-        supplierId,
-        presentationId: material.presentation.id,
-        unitMeasureId: material.unitMeasure.id,
-        base: material.base,
-        height: remaining,
-        coneWeightKg: null,
-        totalWeightKg: null
-    };
-    let waste = await tx.waste.findFirst({
-        where: wasteLink,
-        select: { id: true, name: true, base: true, height: true }
-    });
-    if (!waste) {
-        waste = await tx.waste.create({
-            data: {
-                name: material.name,
-                ...wasteLink,
-                maxUnitCost: unitCost
-            }
-        });
-    }
     return registerWasteStockEntry({
-        tx, waste, userId, referenceNumber, quantity: 1, cost: { unitCost },
+        tx, waste, userId, quantity: 1, cost: { unitCost },
         observations: `Sobrante de corte en ${issue.referenceNumber}, rollo ${group.rollGroup}.`
     });
 };
 
 export const applyGoodsIssueRollCuts = async ({ tx, issue, strips, movements, userId }) => {
-    const groups = groupStrips(strips);
+    const groups = groupIssueRollStrips(strips, keyFor).map(group => ({
+        ...group, ...stockPair(group.strips[0]), rollGroup: group.strips[0].rollGroup
+    }));
     const pairs = uniquePairs([...movements, ...groups]);
     await lockSupplierMaterialsForIssue({ tx, pairs, supplyImmediately: true });
     const lockedOffers = await loadOffers({ tx, pairs });

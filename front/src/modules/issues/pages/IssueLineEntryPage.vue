@@ -93,7 +93,7 @@ const update = (...args: Parameters<typeof entry.update>) => {
         :is-roll="entry.isRoll.value"
         :is-strip="entry.isStrip.value"
         :direct-unit="entry.directUnit.value"
-        :show-mode="entry.isRoll.value || (!!entry.directUnit.value && !isWarehouse)"
+        :show-mode="entry.canCutRoll.value || (!!entry.directUnit.value && !isWarehouse)"
         :mode-selected="entry.usePresentation.value"
         :can-enter-quantity="entry.canEnterQuantity.value"
         :roll-base="entry.rollBase.value"

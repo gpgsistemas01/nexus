@@ -192,8 +192,16 @@ regla de precisión.
   parcialmente surtida. Retirar el último pendiente sin entrega la deja surtida
   cuando todos los detalles restantes están completos. La edición conserva el
   folio y el stock y requiere al menos una partida vigente.
-- **CA-RF-WST-002-2:** las partidas nuevas de la misma merma se agrupan. Cada
-  merma sólo puede aparecer una vez entre las partidas del documento.
+- **CA-RF-WST-002-2:** las cantidades de la misma merma se agrupan en una partida
+  ordinaria. Las tiras de un rollo se registran en partidas independientes, con
+  el ancho de la merma y su largo en metros lineales.
+- **CA-RF-WST-003-2:** al surtir, Nexus suma las tiras por merma y rollo de origen,
+  exige entregar cada tira completa y descuenta una unidad por grupo. Rechaza el
+  corte si supera el largo o stock. Cuando queda largo, genera una entrada EME
+  con las medidas del sobrante, el proveedor y el costo por m² del origen.
+  La devolución completa de una tira ingresa una pieza con sus propias medidas.
+  Los sobrantes y tiras devueltas quedan sin peso registrado. Las tiras requieren
+  surtido físico y quedan fuera de la regularización histórica.
 
 Cada detalle de compra permite indicar si el costo capturado es el total sin IVA. En ese modo, el subtotal es ese costo, el costo unitario es costo ÷ cantidad comprada y el IVA se calcula sobre el subtotal. Sin marcar se conserva cantidad × costo. La selección persiste por detalle y se conserva en correcciones, consulta y Excel, para cualquier presentación.
 

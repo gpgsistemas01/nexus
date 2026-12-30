@@ -1470,6 +1470,12 @@
               "type": "string",
               "format": "uuid"
             },
+            "rollGroup": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99999999,
+              "description": "Número de rollo de origen para una tira de merma. quantity indica el largo de la tira en metros lineales."
+            },
             "quantity": {
               "type": [
                 "number",
@@ -1568,7 +1574,7 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 99999999,
-              "description": "Sólo para tiras de un ROLLO de material. El mismo número agrupa tiras que salen de una unidad del mismo artículo y proveedor."
+              "description": "Sólo para tiras de ROLLO. El mismo número agrupa las tiras que salen de una unidad de la misma oferta de material o de la misma merma."
             }
           },
           "additionalProperties": false,

@@ -1,8 +1,15 @@
 import { createIssueDocumentChangesDto, createIssueDetailsDto, createIssueHeaderDto, createIssueSupplyDetailsDto } from './issueDTO.js';
 
+const mapRollGroup = ({ rollGroup }) => rollGroup === undefined ? {} : { rollGroup };
+
+export const createWasteIssueItemsDto = details => createIssueDetailsDto(details, {
+    itemIdField: 'wasteId',
+    mapAdditionalFields: mapRollGroup
+});
+
 const buildWasteIssueDto = (body = {}) => ({
     ...createIssueHeaderDto(body),
-    details: createIssueDetailsDto(body.details, { itemIdField: 'wasteId' })
+    details: createWasteIssueItemsDto(body.details)
 });
 
 export const createWasteIssueDtoForRegister = (body = {}) => ({ ...buildWasteIssueDto(body), ...(typeof body.supplyImmediately === 'boolean' && { supplyImmediately: body.supplyImmediately }) });
@@ -15,7 +22,7 @@ export const createWasteIssueDtoForEdit = (body = {}) => ({
 export const createWasteIssueHeaderDtoForEdit = (body = {}) => createIssueHeaderDto(body);
 
 export const createWasteIssueDetailsDtoForEdit = (body = {}) => ({
-    details: createIssueSupplyDetailsDto(body.details)
+    details: createIssueSupplyDetailsDto(body.details, { mapAdditionalFields: mapRollGroup })
 });
 
 export const createWasteIssueDtoForReturn = (body = {}) => ({

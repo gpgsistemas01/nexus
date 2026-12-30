@@ -9,7 +9,8 @@ export const createWasteMovement = ({
     tx = null,
     reference = {},
     details,
-    movementType
+    movementType,
+    includeCost = false
 }) => {
     const db = getDb(tx);
 
@@ -19,7 +20,7 @@ export const createWasteMovement = ({
             type: movementType,
             details: { create: details }
         },
-        include: { details: true }
+        include: { details: includeCost ? { include: { cost: true } } : true }
     });
 };
 
@@ -32,6 +33,7 @@ export const applyWasteMovement = async ({
     if (!details.length) return null;
 
     const isIssue = movementType === INVENTORY_MOVEMENT_TYPES.ISSUE;
+    const recordsIssueCost = detail => isIssue && (detail.wasteIssueDetailId != null || detail.movementDetailId != null);
     const grouped = new Map();
     for (const detail of details) {
         const signedQuantity = isIssue ? -detail.quantity : detail.quantity;
@@ -52,7 +54,7 @@ export const applyWasteMovement = async ({
     const balances = await applyWasteStockChanges({
         tx,
         changes: [...grouped.values()],
-        includeMaxUnitCost: isIssue && details.some(detail => detail.wasteIssueDetailId)
+        includeMaxUnitCost: details.some(recordsIssueCost)
     });
     const movementDetails = details.map(detail => {
         const quantity = isIssue ? -detail.quantity : detail.quantity;
@@ -61,11 +63,13 @@ export const applyWasteMovement = async ({
         const newStock = normalizeDecimal(previousStock + quantity);
         balance.previousStock = newStock;
 
-        if (isIssue && detail.wasteIssueDetailId && !(Number(balance.maxUnitCost) > 0)) {
+        const useCurrentCost = recordsIssueCost(detail);
+        if (useCurrentCost && !(Number(balance.maxUnitCost) > 0)) {
             throw new WasteIssueMissingMaxUnitCost({ materialName: detail.materialName });
         }
-        const cost = isIssue && detail.wasteIssueDetailId ? { unitCost: balance.maxUnitCost } : detail.cost;
+        const cost = useCurrentCost ? { unitCost: balance.maxUnitCost } : detail.cost;
         return {
+            ...(detail.movementDetailId && { id: detail.movementDetailId }),
             wasteId: detail.wasteId,
             ...(detail.wasteIssueDetailId && { wasteIssueDetailId: detail.wasteIssueDetailId }),
             quantity,
@@ -79,6 +83,7 @@ export const applyWasteMovement = async ({
         tx,
         reference,
         details: movementDetails,
-        movementType
+        movementType,
+        includeCost: isIssue && details.some(detail => detail.movementDetailId)
     });
 };

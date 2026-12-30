@@ -15,6 +15,9 @@
 
 Familia: [objetivos y realización](index.md).
 
+Si la partida es una tira, devuelva el largo completo. Nexus ingresa una pieza
+de merma con las medidas de la tira y conserva el vínculo con el corte original.
+
 ## Diagramas de realización
 
 - [Salida: devolución por saldo leído](../../../architecture/views/processes/07-issues/03-issue-return.md).

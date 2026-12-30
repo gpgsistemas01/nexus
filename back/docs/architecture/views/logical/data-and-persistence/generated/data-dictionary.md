@@ -777,6 +777,8 @@ usuarios y responsables se mantiene en el
 | `suppliedQuantity` | `Decimal` | Sí | — | `0` | `@db.Decimal(18, 6)` |
 | `returnedQuantity` | `Decimal` | Sí | — | `0` | `@db.Decimal(18, 6)` |
 | `isSupplied` | `Boolean` | Sí | — | `false` | — |
+| `rollGroup` | `Int?` | No | — | — | — |
+| `rollCutId` | `String?` | No | FK | — | `@db.Uuid` |
 | `fulfillmentStatusId` | `String` | Sí | FK | — | `@db.Uuid` |
 | `createdAt` | `DateTime` | Sí | — | `now()` | — |
 | `updatedAt` | `DateTime` | Sí | — | — | `@updatedAt` |
@@ -786,6 +788,20 @@ usuarios y responsables se mantiene en el
 | `wasteIssue` | `WasteIssue` | `wasteIssueId` | Exactamente uno |
 | `waste` | `Waste` | `wasteId` | Exactamente uno |
 | `fulfillmentStatus` | `FulfillmentStatus` | `fulfillmentStatusId` | Exactamente uno |
+| `rollCut` | `WasteIssueRollCut` | `rollCutId` | Cero o uno |
+
+### `WasteIssueRollCut`
+
+| Campo | Tipo Prisma | Obligatorio | Claves | Predeterminado | Reglas Prisma/BD |
+| --- | --- | --- | --- | --- | --- |
+| `id` | `String` | Sí | PK | `dbgenerated("gen_random_uuid()")` | `@db.Uuid` |
+| `sourceMovementDetailId` | `String` | Sí | UK,FK | — | `@db.Uuid` |
+| `remainderEntryId` | `String?` | No | UK,FK | — | `@db.Uuid` |
+
+| Relación Prisma | Destino | Campos FK | Cardinalidad desde este modelo |
+| --- | --- | --- | --- |
+| `sourceMovementDetail` | `WasteMovementDetail` | `sourceMovementDetailId` | Exactamente uno |
+| `remainderEntry` | `WasteStockEntry` | `remainderEntryId` | Cero o uno |
 
 ### `WasteIssueReturn`
 

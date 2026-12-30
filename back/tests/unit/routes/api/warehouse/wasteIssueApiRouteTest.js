@@ -10,6 +10,7 @@ const wasteIssueValidation = [vi.fn()];
 const wasteIssueUpdateValidation = [vi.fn()];
 const wasteIssueHeaderValidation = [vi.fn()];
 const wasteIssueDetailsValidation = [vi.fn()];
+const wasteIssueAppendValidation = vi.fn();
 const issueReturnValidation = [vi.fn()];
 const getAllWasteIssues = vi.fn();
 const registerWasteIssue = vi.fn();
@@ -33,6 +34,7 @@ vi.mock('../../../../../src/middleware/authMiddleware.js', () => ({
 vi.mock('../../../../../src/middleware/validatorMiddleware.js', () => ({ validate }));
 
 vi.mock('../../../../../src/validators/forms/wasteIssueValidations.js', () => ({
+  wasteIssueAppendValidation,
   wasteIssueDetailsValidation,
   wasteIssueHeaderValidation,
   wasteIssueUpdateValidation,
@@ -102,7 +104,7 @@ describe('wasteIssueApiRoute', () => {
       '/:id/details',
       verifyApiTokenRequired,
       `authorize:${PERMISSIONS.WASTE_ISSUES_MANAGE}`,
-      expect.any(Function),
+      wasteIssueAppendValidation,
       validate,
       registerWasteIssueDetails
     );
